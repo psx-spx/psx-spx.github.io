@@ -337,7 +337,7 @@ roughly 15.5ms.<br/>
   3     RAM    Enable cache scratchpad mode        (usually 1, broken - see note)
   4-5   DBLKSZ Data cache refill size              (usually 0, broken - see note)
   6     -      Always 0 (R)
-  7     DS     Enable data cache                   (usually 1, disables scratchpad when 0)
+  7     DS     Enable data cache                   (usually 1, disables scratchpad when 0, see note)
   8-9   IBLKSZ Instruction cache refill size       (0=2 words, 1=4 words/default, 2-3=invalid/crash)
   10    IS0    Always 0 (R)                        (supposedly "Enable instruction cache set 0")
   11    IS1    Enable instruction cache
@@ -383,9 +383,27 @@ the address portion to 0, effectively invalidating the line. Code words are not
 affected by tag writes.<br/>
 TAG mode reads (loads with TAG set in BCC and IsC set) return the valid bits in
 bits [3:0] and a tag match result in bit [4]. Bit 4 is set if the stored tag's
-address field matches the read address. The upper bits [31:5] contain code word
-data that leaks through and should be ignored. TAG mode reads are primarily
-useful for diagnostics, not for normal cache management.<br/>
+address field matches the read address. The upper bits [31:5] do not carry the
+code word and should be ignored. TAG mode reads are primarily useful for
+diagnostics, not for normal cache management.<br/>
+With IsC set, where an access goes depends on the BCC value. Only address bits
+11-2 select the i-cache word, unmapped and I/O addresses included, and none of
+them raises a bus error:
+```
+  BCC        stores                                loads
+  0001E988h  i-cache code word, and the scratchpad i-cache code word
+             for a scratchpad address
+  0001E98Ch  i-cache tag                           i-cache tag
+  0001E90Ch  i-cache tag                           i-cache tag
+  0001E908h  i-cache code word                     i-cache code word
+  0001E188h  nowhere in the i-cache                not the i-cache (see below)
+```
+Halfword and byte stores write the whole register to every target above. With
+IS1 clear (0001E188h), an isolated load returned the word an earlier isolated
+store under 0001E988h had left at the same address. Under 0001E988h, SCPH-7001
+and SCPH-9002 do not load the code word as is: in the scratchpad tests the
+lower half came back as the code word ANDed with the scratchpad word of the
+same index. SCPH-1000, SCPH-1001 and SCPH-5501 load the code word.<br/>
 Used primarily by the BIOS to flush the i-cache in combination with the COP0
 status register, like so:<br/>
 ```c
@@ -462,4 +480,7 @@ to have no effect in normal scratchpad mode either. The CPU will always
 fetch one word at a time from RAM, rather than attempting to prefetch an
 entire line using a burst read (as it does with the i-cache).
 - Bits 0-2 (LOCK / INV / TAG) are inert when COP0 SR.IsC is clear.
+- The reverse setting, RAM=1 and DS=0, also leaves the scratchpad unusable:
+with IsC clear, a store to 1F800000h is dropped and a load from it hangs the
+console.
 - COP0 SR.SwC has no observable effect on this behavior.<br/>
