@@ -400,10 +400,14 @@ them raises a bus error:
 ```
 Halfword and byte stores write the whole register to every target above. With
 IS1 clear (0001E188h), an isolated load returned the word an earlier isolated
-store under 0001E988h had left at the same address. Under 0001E988h, SCPH-7001
-and SCPH-9002 do not load the code word as is: in the scratchpad tests the
-lower half came back as the code word ANDed with the scratchpad word of the
-same index. SCPH-1000, SCPH-1001 and SCPH-5501 load the code word.<br/>
+store under 0001E988h had left at the same address.
+
+Isolated loads under 0001E988h depend on the console. In the scratchpad tests:
+
+- SCPH-1000, SCPH-1001, SCPH-5501: load the whole code word.
+- SCPH-7001, SCPH-9002: load the code word, except that the lower halfword is
+  ANDed with the lower halfword of the scratchpad word at the same index.
+
 Used primarily by the BIOS to flush the i-cache in combination with the COP0
 status register, like so:<br/>
 ```c
