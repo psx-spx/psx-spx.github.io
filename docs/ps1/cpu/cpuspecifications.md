@@ -668,8 +668,13 @@ Bits marked 0 read back 0 after writing 1. No bit reads back 1 after writing 0.
   instead of main memory. Which cache is accessed depends on the BCC register
   (FFFE0130h): with TAG+IS1, stores go to i-cache tag memory; with IS1 only,
   stores go to i-cache code words. An isolated load returns the contents of the
-  cache line selected by the address, without comparing the line's tag. (Used by
-  PSX Kernel, in combination with Port FFFE0130h)
+  cache line selected by the address, without comparing the line's tag. Only
+  address bits 11-2 select the word, so any address works, and an isolated
+  access never raises a bus error, even at an address that does with IsC clear.
+  Halfword and byte stores write the whole register. Isolated loads never read
+  the scratchpad; stores to it are covered in
+  [BCC](../system/memorycontrol.md#fffe0130h-bcc-biucache-configuration-register-rw).
+  (Used by PSX Kernel, in combination with Port FFFE0130h)
 - SwC (bit 17): holds what is written. IsC+SwC behaves the same as IsC alone
   for both TAG and code word reads/writes. (Not used by PSX Kernel)
 - PZ: no effect on loads and stores.
