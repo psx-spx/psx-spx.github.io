@@ -6560,8 +6560,13 @@ reference; generic R3000 manuals describe bits this core does not have.</p>
   instead of main memory. Which cache is accessed depends on the BCC register
   (FFFE0130h): with TAG+IS1, stores go to i-cache tag memory; with IS1 only,
   stores go to i-cache code words. An isolated load returns the contents of the
-  cache line selected by the address, without comparing the line's tag. (Used by
-  PSX Kernel, in combination with Port FFFE0130h)</li>
+  cache line selected by the address, without comparing the line's tag. Only
+  address bits 11-2 select the word, so any address works, and an isolated
+  access never raises a bus error, even at an address that does with IsC clear.
+  Halfword and byte stores write the whole register. Isolated loads never read
+  the scratchpad; stores to it are covered in
+  <a href="../../system/memorycontrol/#fffe0130h-bcc-biucache-configuration-register-rw">BCC</a>.
+  (Used by PSX Kernel, in combination with Port FFFE0130h)</li>
 <li>SwC (bit 17): holds what is written. IsC+SwC behaves the same as IsC alone
   for both TAG and code word reads/writes. (Not used by PSX Kernel)</li>
 <li>PZ: no effect on loads and stores.</li>
