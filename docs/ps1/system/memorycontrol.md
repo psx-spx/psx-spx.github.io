@@ -402,11 +402,14 @@ Halfword and byte stores write the whole register to every target above. With
 IS1 clear (0001E188h), an isolated load returned the word an earlier isolated
 store under 0001E988h had left at the same address.
 
-Isolated loads under 0001E988h depend on the console. In the scratchpad tests:
+Isolated loads under 0001E988h depend on the console, not on its model number.
+In the scratchpad tests:
 
-- SCPH-1000, SCPH-1001, SCPH-5501: load the whole code word.
-- SCPH-7001, SCPH-9002: load the code word, except that the lower halfword is
-  ANDed with the lower halfword of the scratchpad word at the same index.
+- SCPH-1000, SCPH-1001, one SCPH-5501 (CXD8606Q, PU-18): load the
+  whole code word.
+- Another SCPH-5501, SCPH-7001 (CXD8606BQ, PU-20), SCPH-9002: load the code
+  word, except that the lower halfword is ANDed with the lower halfword of the
+  scratchpad word at the same index.
 
 Used primarily by the BIOS to flush the i-cache in combination with the COP0
 status register, like so:<br/>
