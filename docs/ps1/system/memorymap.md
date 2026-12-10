@@ -152,12 +152,13 @@ Cause.ExcCode=7 (Cause=0000001Ch), EPC = address of the access instruction + 4,
 and BadVaddr is not updated. A store that faults has no effect.<br/>
 The scratchpad is exactly 1KB: 1F800400h-1F800FFFh bus-errors, and so does
 BF800000h (the scratchpad is not reachable through KSEG1).<br/>
-In the I/O region, these bus-error: 1F801024h, 1F801064h, 1F801200h, 1F801830h,
-1F801A00h and 1F802100h-1F803FFFh. These do not: 1F801130h (reads 0) and
-1F801E80h-1F801FFFh (reads FFFFFFFFh).<br/>
+In the I/O region, these bus-error: 1F801024h, 1F801064h, 1F801200h, 1F801830h
+and 1F801A00h. These do not: 1F801130h (reads 0), and 1F801E80h and 1F801FFCh
+(read FFFFFFFFh).<br/>
 The Expansion 1, Expansion 2 and BIOS regions end where the Delay/Size
 registers say: accesses past the configured size bus-error, for example
-1F080000h with the default 512KB Expansion 1 size, and 1FC80000h past the BIOS.<br/>
+1F080000h with the default 512KB Expansion 1 size, 1FC80000h past the BIOS,
+and 1F802100h onwards when Expansion 2 is configured for 256 bytes.<br/>
 For RAM, see [DRAM_CTRL](memorycontrol.md#1f801060h-dram_ctrl-rw-usually-00000b88h-or-00000888h).<br/>
 
 #### Write queue
