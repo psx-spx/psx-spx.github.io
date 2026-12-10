@@ -267,7 +267,15 @@ Assuming two banks of the same size, possible values for bits 8-11 are thus:
 
 Notes:
 
-- "Unmapped" means that the CPU generates an exception when accessing that area.
+- "Unmapped" means that the CPU generates a bus error exception when accessing
+  that area (loads and stores alike; a faulting store has no effect).
+- The window follows these bits, not the installed RAM: at the default 0B88h
+  (8MB window) a 2MB chip is mirrored every 2MB up to 8MB, and 8MB and above
+  bus-errors. With the 2MB, 4MB and 1MB settings, the access bus-errors from
+  2MB, 4MB and 1MB respectively (a 2MB chip mirrors every 2MB inside a 4MB or
+  8MB window).
+- An enabled /RAS1 bank with no chip fitted (for example 0111, 4MB+4MB, on a
+  2MB console) reads FFFFFFFFh and ignores stores, without a bus error.
 - The DRAM controller determines which bank to access from the CPU address bit
   immediately above the /RAS0 bank size: A20 for 1MB, A21 for 2MB, A22 for 4MB
   or A23 for 8MB.
