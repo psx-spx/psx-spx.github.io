@@ -178,9 +178,11 @@ Samples consist of one or more 16-byte blocks:<br/>
   0   Loop End    (0=No change, 1=Set ENDX flag and Jump to [1F801C0Eh+N*10h])
   1   Loop Repeat (0=Force Release and set ADSR Level to Zero; only if Bit0=1)
   2   Loop Start  (0=No change, 1=Copy current address to [1F801C0Eh+N*10h])
-  3-7 Unknown    (usually 0)
+  3-7 Unused     (usually 0, ignored by the hardware)
 ```
-Possible combinations for Bit0-1 are:<br/>
+Possible combinations for Bit0-1 are (only Bit0-1 decide this; Bit2 and Bit3-7
+make no difference, so a block flagged 07h latches its own address and then
+repeats, looping on itself):<br/>
 ```
   Code 0 = Normal     (continue at next 16-byte block)
   Code 1 = End+Mute   (jump to Loop-address, set ENDX flag, Release, Env=0000h)
@@ -937,8 +939,14 @@ Capture IRQs do NOT occur if 1F801DACh.bit3-2 are both zero.<br/>
 
 #### Reverb Interrupt
 Reverb is also triggering interrupts if the IRQ address is located in the
-reverb buffer area. Unknown \<which\> of the various reverb read(s) and/or
-reverb write(s) are triggering interrupts.<br/>
+reverb buffer area. Every address the reverb formula reads or writes is
+compared against the IRQ address, all 28 per 22050Hz step (the 20 reads,
+including the [mLSAME-2] style ones, and the 8 writes). The write addresses
+trigger even when reverb master enable (1F801DAAh.bit7) is cleared and nothing
+is written. Reverb accesses match only one of the four halfwords in the 8-byte
+unit the IRQ address register selects. While the access lasts,
+the flag comes back immediately after an acknowledge, for about one 44100Hz
+cycle.<br/>
 
 #### Data Transfers
 Data Transfers (usually via DMA4) to/from SPU-RAM do also trap SPU interrupts.<br/>
