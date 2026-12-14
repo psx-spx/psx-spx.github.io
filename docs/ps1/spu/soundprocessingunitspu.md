@@ -1033,8 +1033,11 @@ notes).<br/>
   0-7   Voice 16..23 Destination (0=To Mixer, 1=To Mixer and to Reverb)
   8-15  Not used
 ```
-Sets reverb for the channel. As soon as the sample ends, the reverb for that
-channel is turned off... that's fine, but WHEN does it end?<br/>
+Sets reverb for the channel. The bits are not cleared by hardware: they read
+back unchanged after the sample ends (ENDX set, ENVX 0) and after key-off, and
+the next key-on feeds the reverb again without rewriting them. The reverb input
+is the voice output, so it goes silent when the voice does (measured on
+SCPH-1001 and SCPH-9002).<br/>
 In Reverb mode, the voice seems to output BOTH normal (immediately) AND via
 Reverb (delayed).<br/>
 
