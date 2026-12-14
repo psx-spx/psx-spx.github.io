@@ -1019,7 +1019,9 @@ does additionally set the current buffer address to that value.<br/>
 ESA is the register other documents call mBASE. The work area is ESA\*8 to
 7FFFFh, whatever the other reverb registers need: the buffer address steps
 through all of it and wraps back to ESA\*8, so every cell in the area gets
-written, and nothing below ESA\*8 is touched.<br/>
+written. Writes stay at or above ESA\*8 only while every write offset fits the
+area; reads with a negative offset are always below it (see the Reverb Formula
+notes).<br/>
 
 #### `0x1f801d98`: `EON0` (voice 0..15 echo/reverb enable)
 ```
@@ -1081,8 +1083,23 @@ to zero and/or zerofill the reverb buffer).<br/>
 #### Notes
 The values written to memory are saturated to -8000h..+7FFFh.<br/>
 The multiplication results are divided by +8000h, to fit them to 16bit range.<br/>
-All memory addresses are relative to the current BufferAddress, and wrapped
-within ESA..7FFFEh when exceeding that region.<br/>
+All memory addresses are relative to the current BufferAddress. The offset
+(register\*8, minus 2 or minus dAPFn\*8 where the formula says so) is taken as
+a 19bit value, so 0000h-2 is 7FFFEh, and the address wraps only once, at the
+top of sound RAM:
+```
+  Addr = BufferAddress + (Offset AND 7FFFFh)
+  IF Addr > 7FFFFh THEN Addr = (Addr - 80000h + ESA*8) AND 7FFFEh
+```
+An offset up to the work area size wraps back to ESA\*8 as expected. A larger
+offset does not wrap again: the address is below ESA\*8, and writes there overwrite
+whatever is stored (with ESA=FFFEh and the Space Echo registers, writes land at
+01170h, 02300h, 03CF0h, 056E0h, 08288h, 0AF50h, 0D168h and 0F690h). A negative
+offset always carries, so it reads one work area size below the intended
+address: with mLDIFF=0000h (Room, Chaos Echo, Delay), [mLDIFF-2] reads
+BufferAddress-2-size, outside the work area, and so does [mxAPFn-dAPFn] when
+dAPFn is larger than mxAPFn. Accesses below ESA\*8 also match the SPU IRQ
+address. Measured on SCPH-1001, SCPH-5501, SCPH-7001 and SCPH-9002.<br/>
 All data in the Reverb buffer consists of signed 16bit samples. The Left and
 Right Reverb Buffer addresses should be choosen so that one half of the buffer
 contains Left samples, and the other half Right samples (ie. the data is
@@ -1184,10 +1201,14 @@ each preset. The reverb unit itself needs only the largest address register
 (mLSAME..mRAPF2, dLSAME..dRDIFF, in 8-byte units) plus one unit: that is within
 a few bytes of the listed size for most presets, but Half Echo needs only
 1B90h bytes, and Chaos Echo and Delay only 10000h. The write pointer sweeps the
-whole area from 1F801DA2h*8 to 7FFFFh and wraps back to the start, nothing below
-1F801DA2h*8 is ever written, so a smaller area computed this way is safe; with
-the listed sizes the extra space is written but never read back by these
-settings.<br/>
+whole area from 1F801DA2h*8 to 7FFFFh and wraps back to the start. Nothing below
+1F801DA2h*8 is written as long as every address register fits the area, so a
+smaller area computed this way is safe; with the listed sizes the extra space is
+written but never read back by these settings. When shrinking the area, change
+the address registers first: values left over from a larger preset write below
+1F801DA2h*8 and overwrite sample data there. The [mLDIFF-2] and [mRDIFF-2] reads
+of presets with mLDIFF=mRDIFF=0000h come from below the area whatever its size
+(see the Reverb Formula notes).<br/>
 
 #### Room (size=26C0h bytes)
 ```
@@ -1268,12 +1289,15 @@ settings.<br/>
   0000h,0000h,0001h,0001h,0001h,0001h,0001h,0001h
   0000h,0000h,0001h,0001h,0001h,0001h,0000h,0000h
 ```
-Note that the memory offsets should be 0001h here (not 0000h), otherwise
-zerofilling the reverb buffer seems to fail (maybe because zero memory offsets
-somehow cause the fill-value to mixed with the old value or so; that appears
-even when reverb master enable is zero). Also, when not using reverb, Port
-1F801D84h, 1F801D86h, 1F801D98h, and the ATTR reverb bits should be set to
-zero.<br/>
+Note that the memory offsets should be 0001h here (not 0000h). With 0000h,
+[mxSAME-2] and [mxDIFF-2] read from below the work area (see the Reverb
+Formula notes), so while reverb master enable is set, a zerofilled work area
+is refilled with whatever lies below it. With reverb master enable clear the
+zerofill holds; with it set and 0001h offsets it holds on a 40h-byte area, but
+with a 10h-byte area an SCPH-9002 kept two halfwords of the old data (measured
+on SCPH-1001, SCPH-5501, SCPH-7001 and SCPH-9002). Also, when not using reverb,
+Port 1F801D84h, 1F801D86h, 1F801D98h, and the ATTR reverb bits should be set
+to zero.<br/>
 
 
 
