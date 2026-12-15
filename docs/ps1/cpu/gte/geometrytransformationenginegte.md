@@ -76,8 +76,12 @@ instead of its own result (seen with SQR on IR1).<br/>
 GTE instructions and functions should not be used in<br/>
 ```
   - Delay slots of jumps and branches
-  - Event handlers or interrupts (sounds like nonsense?) (need push/pop though)
+  - Event handlers or interrupts, unless they save and restore the GTE registers they use
 ```
+The kernel's exception handler saves the CPU registers but none of the GTE data
+or control registers. A handler that runs GTE commands or writes GTE registers
+overwrites the state of the code it interrupted, so the GTE is either kept to
+the main thread, or a handler saves and restores every GTE register it uses.<br/>
 If an instruction that reads a GTE register or a GTE command is executed before
 the current GTE command is finished, the CPU will hold until the instruction
 has finished. The number of cycles each GTE instruction takes is shown in the
