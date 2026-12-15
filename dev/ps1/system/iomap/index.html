@@ -4786,8 +4786,8 @@ names are suffixed with a question mark.</p>
   1F8010Exh  12  D6_*          Channel 6 (OTC)     ...
   1F8010F0h   4  DPCR / D_PCR  DMA Priority Control Register
   1F8010F4h   4  DICR / D_ICR  DMA Interrupt Control Register
-  1F8010F8h   4  unknown
-  1F8010FCh   4  unknown
+  1F8010F8h   4  unknown, updated when a transfer ends (R)
+  1F8010FCh   4  unknown, fixed per console (R)
 </code></pre></div>
 <h4 id="timers-aka-root-counters">Timers (aka Root counters)</h4>
 <div class="highlight"><pre><span></span><code>  1F801100h   2  T0_COUNT             Timer 0 (dotclock) Current Value (R/W)
