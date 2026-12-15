@@ -269,6 +269,16 @@ alignment:<br/>
   nop                  ;-requires load delay HERE (before reading from r2)
   and   r2,r2,0ffffh   ;-access r2 (eg. reducing it to unaligned 16bit data)
 ```
+The order of the two doesn't matter. An instruction reading r2 right after the
+second load, without the nop, still gets the value r2 had before the lwl. With
+t0=N\*4+1, the lwl takes the byte at N\*4+4 and the lwr the three bytes at
+N\*4+1..3:<br/>
+
+![lwl/lwr pair loading the unaligned word at N*4+1](diagrams/lwl-lwr-pair.svg)
+
+The same merge works with a plain load still in its delay slot: a lwl or lwr
+right after "lw r2,..." merges its bytes into the word that lw is loading, not
+into the older contents of r2.<br/>
 
 #### Unaligned Load/Store (Details)
 LWR/SWR transfers the right (=lower) bits of Rt, up-to 32bit memory boundary:<br/>
@@ -290,10 +300,33 @@ can transfer all fragments of Rt at once (including for odd 24bit amounts). The
 transferred data is not zero- or sign-expanded, eg. when transferring 8bit
 data, the other 24bit of Rt and [mem] will remain intact.<br/>
 
-Note: The aligned variant can also be misused for blocking memory access on
-aligned addresses (in that case, if the address is known to be aligned, only
-one of the opcodes are needed, either LWL or LWR).... Uhhhhhhhm, OR is that NOT
-allowed... more PROBABLY that doesn't work?<br/>
+Memory is little-endian: the byte at N\*4+n holds bits 8n+7..8n of the word.
+The diagrams below draw each word with its highest address on the left, so
+every byte sits above the register bits it lines up with, and the arrows show
+how far each instruction shifts the bytes it moves. The values are what the
+instructions leave behind starting from rt=AABBCCDDh and a memory word of
+44332211h.<br/>
+
+=== "lwl"
+
+    ![lwl, the four alignment cases](diagrams/lwl.svg)
+
+=== "lwr"
+
+    ![lwr, the four alignment cases](diagrams/lwr.svg)
+
+=== "swl"
+
+    ![swl, the four alignment cases](diagrams/swl.svg)
+
+=== "swr"
+
+    ![swr, the four alignment cases](diagrams/swr.svg)
+
+On an aligned address, a single "lwr rt,N\*4+0" or "lwl rt,N\*4+3" loads the
+whole word, the same as lw, and "swr rt,N\*4+0" or "swl rt,N\*4+3" stores the
+whole word, the same as sw. These never raise an address error, so either one
+alone can stand in for lw or sw on an address known to be aligned.<br/>
 
 
 

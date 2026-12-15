@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560px" height="370px" viewBox="0 0 560 370" role="img" aria-label="lwl/lwr pair loading an unaligned word"><defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#f6f8fa" stroke="none"/><path d="M 0 0 L 0 6" stroke="#ccc" stroke-width="3"/></pattern><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#1a7f37" stroke="none"/></marker><marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#222" stroke="none"/></marker></defs>
+<rect x="20" y="10" width="46" height="30" fill="#f6f8fa" stroke="none"/>
+<rect x="20" y="10" width="46" height="30" fill="#1a7f37" fill-opacity="0.18" stroke="#1a7f37" stroke-width="2"/>
+<text x="43.0" y="30" fill="#222" font-family="monospace" font-size="14px" text-anchor="middle">11</text>
+<text x="74" y="30" fill="#222" font-family="Helvetica" font-size="12px" text-anchor="start">transferred</text>
+<text x="20" y="76" fill="#222" font-family="Helvetica" font-size="12px" text-anchor="start" font-weight="bold">lwl rt, 3(t0)</text>
+<text x="20" y="92" fill="#222" font-family="Helvetica" font-size="12px" text-anchor="start" font-weight="bold">lwr rt, 0(t0)</text>
+<text x="20" y="108" fill="#555" font-family="Helvetica" font-size="12px" text-anchor="start">t0 = N&#42;4+1</text>
+<text x="20" y="210" fill="#222" font-family="Helvetica" font-size="12px" text-anchor="start">memory</text>
+<rect x="140" y="190" width="46" height="30" fill="#f6f8fa" stroke="#222"/>
+<text x="163.0" y="210" fill="#222" font-family="monospace" font-size="14px" text-anchor="middle">88</text>
+<text x="163.0" y="184" fill="#555" font-family="Helvetica" font-size="12px" text-anchor="middle">+7</text>
+<rect x="192" y="190" width="46" height="30" fill="#f6f8fa" stroke="#222"/>
+<text x="215.0" y="210" fill="#222" font-family="monospace" font-size="14px" text-anchor="middle">77</text>
+<text x="215.0" y="184" fill="#555" font-family="Helvetica" font-size="12px" text-anchor="middle">+6</text>
+<rect x="244" y="190" width="46" height="30" fill="#f6f8fa" stroke="#222"/>
+<text x="267.0" y="210" fill="#222" font-family="monospace" font-size="14px" text-anchor="middle">66</text>
+<text x="267.0" y="184" fill="#555" font-family="Helvetica" font-size="12px" text-anchor="middle">+5</text>
+<rect x="296" y="190" width="46" height="30" fill="#f6f8fa" stroke="#222"/>
+<text x="319.0" y="210" fill="#222" font-family="monospace" font-size="14px" text-anchor="middle">55</text>
+<text x="319.0" y="184" fill="#555" font-family="Helvetica" font-size="12px" text-anchor="middle">+4</text>
+<rect x="348" y="190" width="46" height="30" fill="#f6f8fa" stroke="#222"/>
+<text x="371.0" y="210" fill="#222" font-family="monospace" font-size="14px" text-anchor="middle">44</text>
+<text x="371.0" y="184" fill="#555" font-family="Helvetica" font-size="12px" text-anchor="middle">+3</text>
+<rect x="400" y="190" width="46" height="30" fill="#f6f8fa" stroke="#222"/>
+<text x="423.0" y="210" fill="#222" font-family="monospace" font-size="14px" text-anchor="middle">33</text>
+<text x="423.0" y="184" fill="#555" font-family="Helvetica" font-size="12px" text-anchor="middle">+2</text>
+<rect x="452" y="190" width="46" height="30" fill="#f6f8fa" stroke="#222"/>
+<text x="475.0" y="210" fill="#222" font-family="monospace" font-size="14px" text-anchor="middle">22</text>
+<text x="475.0" y="184" fill="#555" font-family="Helvetica" font-size="12px" text-anchor="middle">+1</text>
+<rect x="504" y="190" width="46" height="30" fill="#f6f8fa" stroke="#222"/>
+<text x="527.0" y="210" fill="#222" font-family="monospace" font-size="14px" text-anchor="middle">11</text>
+<text x="527.0" y="184" fill="#555" font-family="Helvetica" font-size="12px" text-anchor="middle">+0</text>
+<path d="M 140 176 L 140 170 L 342 170 L 342 176" fill="none" stroke="#888"/>
+<text x="241.0" y="165" fill="#888" font-family="Helvetica" font-size="12px" text-anchor="middle">word N&#42;4+4</text>
+<path d="M 348 176 L 348 170 L 550 170 L 550 176" fill="none" stroke="#888"/>
+<text x="449.0" y="165" fill="#888" font-family="Helvetica" font-size="12px" text-anchor="middle">word N&#42;4</text>
+<text x="20" y="300" fill="#222" font-family="Helvetica" font-size="12px" text-anchor="start">rt</text>
+<rect x="244" y="280" width="46" height="30" fill="#f6f8fa" stroke="none"/>
+<rect x="244" y="280" width="46" height="30" fill="#1a7f37" fill-opacity="0.18" stroke="#1a7f37" stroke-width="2"/>
+<text x="267.0" y="300" fill="#222" font-family="monospace" font-size="14px" text-anchor="middle">55</text>
+<text x="267.0" y="324" fill="#555" font-family="Helvetica" font-size="12px" text-anchor="middle">31..24</text>
+<rect x="296" y="280" width="46" height="30" fill="#f6f8fa" stroke="none"/>
+<rect x="296" y="280" width="46" height="30" fill="#1a7f37" fill-opacity="0.18" stroke="#1a7f37" stroke-width="2"/>
+<text x="319.0" y="300" fill="#222" font-family="monospace" font-size="14px" text-anchor="middle">44</text>
+<text x="319.0" y="324" fill="#555" font-family="Helvetica" font-size="12px" text-anchor="middle">23..16</text>
+<rect x="348" y="280" width="46" height="30" fill="#f6f8fa" stroke="none"/>
+<rect x="348" y="280" width="46" height="30" fill="#1a7f37" fill-opacity="0.18" stroke="#1a7f37" stroke-width="2"/>
+<text x="371.0" y="300" fill="#222" font-family="monospace" font-size="14px" text-anchor="middle">33</text>
+<text x="371.0" y="324" fill="#555" font-family="Helvetica" font-size="12px" text-anchor="middle">15..8</text>
+<rect x="400" y="280" width="46" height="30" fill="#f6f8fa" stroke="none"/>
+<rect x="400" y="280" width="46" height="30" fill="#1a7f37" fill-opacity="0.18" stroke="#1a7f37" stroke-width="2"/>
+<text x="423.0" y="300" fill="#222" font-family="monospace" font-size="14px" text-anchor="middle">22</text>
+<text x="423.0" y="324" fill="#555" font-family="Helvetica" font-size="12px" text-anchor="middle">7..0</text>
+<path d="M 319.0 222 L 267.0 277" fill="none" stroke="#1a7f37" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#ah)"/>
+<path d="M 371.0 222 L 319.0 277" fill="none" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M 423.0 222 L 371.0 277" fill="none" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M 475.0 222 L 423.0 277" fill="none" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M 319.0 134 L 319.0 148" fill="none" stroke="#222" stroke-width="1.5" marker-end="url(#ap)"/>
+<text x="319.0" y="130" fill="#222" font-family="Helvetica" font-size="12px" text-anchor="middle">lwl</text>
+<path d="M 475.0 134 L 475.0 148" fill="none" stroke="#222" stroke-width="1.5" marker-end="url(#ap)"/>
+<text x="475.0" y="130" fill="#222" font-family="Helvetica" font-size="12px" text-anchor="middle">lwr</text>
+<text x="456" y="300" fill="#555" font-family="Helvetica" font-size="12px" text-anchor="start">= 55443322h</text>
+<path d="M 360 76 L 400 76" fill="none" stroke="#1a7f37" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#ah)"/>
+<text x="406" y="80" fill="#222" font-family="Helvetica" font-size="12px" text-anchor="start">lwl</text>
+<path d="M 360 96 L 400 96" fill="none" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#ah)"/>
+<text x="406" y="100" fill="#222" font-family="Helvetica" font-size="12px" text-anchor="start">lwr</text>
+</svg>
