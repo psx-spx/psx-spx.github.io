@@ -198,16 +198,46 @@ Upon 0-to-1 transition of Bit 31, the IRQ3 flag in I\_STAT gets set.<br/>
 Bits 24-30 are acknowledged (reset to zero) when writing a "1" to that bits (and
 additionally, IRQ3 must be acknowledged via I\_STAT).<br/>
 
-#### 1F8010F8h (usually 7FFAC68Bh? or 0BFAC688h)
+#### 1F8010F8h - unknown (R)
 ```
-    (changes to 7FE358D1h after DMA transfer)
+  0-23  Updated when a transfer ends, meaning unknown
+  24-31 Changes while a transfer is running, meaning unknown
 ```
-#### 1F8010FCh (usually 00FFFFF7h) (...maybe OTC fill-value)
+Reads 0BFAC688h after boot. The low 24 bits do not move while a transfer runs
+and are not the address or the remaining length: they change only when a
+transfer ends, to a value that depends on the channel and on the transfers
+before it, and not on MADR, BCR, the length or the SyncMode. One sequence, the
+same on every console tried:
 ```
-    (stays so even after DMA transfer)
+  transfer          bits 0-23 afterwards
+  (after boot)      FAC688h
+  DMA6              E358D1h
+  DMA2              E7581Ah
+  DMA6              E3585Ah
+  DMA4              E70AA3h
+  DMA6              E31AA3h
+  DMA0              E72AE0h
+  DMA2              EB3A21h
+  DMA6              E33A62h
+  DMA2              E73A22h
 ```
-Contains strange read-only values (but not the usual "Garbage").<br/>
-Not yet tested during transfer, might be remaining length and address?<br/>
+A second transfer on the same channel right after the first leaves the value as
+it is.<br/>
+Bits 24-31 read 0Bh when idle. While DMA2 moves data they read 23h (bit 27
+clear, bit 29 set), with some reads in the gaps of a chopped transfer back at
+0Bh, and they return to 0Bh one read after D2\_CHCR bit 24 clears. The first
+read after starting DMA6 gives 0Ah (bit 24 clear), after starting DMA4 09h (bit
+25 clear) and after starting DMA0 03h (bit 27 clear). A DMA6 transfer or an
+unchopped DMA2 SyncMode 0 transfer cannot be sampled mid-way, because the CPU
+waits on its bus read until the transfer is done.<br/>
+The values 7FFAC68Bh and 7FE358D1h listed here before have 7Fh in bits 24-31,
+a top byte no console tried has shown.<br/>
+
+#### 1F8010FCh - unknown (R)
+Holds a fixed value that differs between consoles and that no transfer on
+DMA0, DMA2, DMA4 or DMA6 changes: 00000000h, 00008004h and 00FFFFFFh on three
+different consoles. It is not the OTC fill value, which is 00FFFFFFh on all of
+them. The 00FFFFF7h listed here before has not been seen.<br/>
 
 #### Commonly used DMA Control Register values for starting DMA transfers
 ```
