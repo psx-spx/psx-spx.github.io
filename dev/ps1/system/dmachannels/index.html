@@ -4749,17 +4749,29 @@ starts as soon as DPCR enables the channel.<br/></p>
   28-30 CPU memory access priority  (0..7) (R/W, but no effect)
   31    No effect, should be CPU memory access enable (R/W)
 </code></pre></div>
-Initial value on reset is 07654321h. If two or more channels have the same
-priority setting, then the priority is determined by the channel number
-(DMA0=Lowest, DMA6=Highest).<br/>
+Initial value on reset is 07654321h.<br/>
+The controller picks again before every block (SyncMode 1) or list node
+(SyncMode 2), among the channels requesting at that moment, and the highest
+priority goes first. Among channels with the same priority, the highest channel
+number goes first, except that the channel that was just served sits out that
+pick. So equal-priority channels that start together go in channel number order
+(DMA6 before DMA3 before DMA2 before DMA1, DMA3 before DMA0), but a channel that
+keeps requesting does not hold the others off: an equal-priority DMA2 linked
+list lets DMA0, DMA1, DMA3, DMA4 and DMA6 in between its nodes. How long a
+served channel sits out is unknown (?).<br/>
 The CPU priority in bits 28-30 does nothing: whatever its value, a transfer
 stalls the CPU as described in <a href="#cpu-operation-during-dma">CPU Operation during DMA</a>.<br/>
 A channel started while its Master Enable is off waits, and begins when the
 enable bit is set.<br/>
-Priority decides which of the waiting channels starts first, but does not keep
-the others off the bus for the whole transfer. With DMA2 (SyncMode 1) set to a
-higher priority than DMA6, DMA6 takes over between two DMA2 blocks, after about
-5 to 7 of them, runs to completion, and DMA2 then resumes.<br/></p>
+A higher-priority channel that never drops its request keeps every
+lower-priority one off the bus until it finishes. A DMA2 linked list of empty
+nodes (the GPU requests all the time) at a higher priority keeps DMA1, DMA3 and
+DMA6 out for its whole length, and DMA4 gets one block in. Chopping does not
+help: a chopped DMA3 gets one or two of its windows in and then waits too. Most transfers do drop the
+request, which lets the others in: during a SyncMode 1 upload to the GPU the
+request is mostly off while the GPU FIFO is full, and DMA6 then runs to
+completion between two DMA2 blocks even when DMA2 has the higher priority, after
+which DMA2 resumes.<br/></p>
 <h4 id="1f8010f4h-dicr-dma-interrupt-register-rw">1F8010F4h - DICR - DMA Interrupt Register (R/W)</h4>
 <!-- psx-figure --><div class="psx-figure">
 <svg xmlns="http://www.w3.org/2000/svg" width="649" height="325" viewBox="0 0 649 325" role="img" aria-label="register bit layout">
@@ -4878,7 +4890,8 @@ cycles. Whether a stop can cut a multi-word node short is unknown (?).<br/></p>
   DMA5 PIO         20 clks/word ;1400h clks per 100h words ;-not actually used
   DMA6 OTC         1 clk/word   ;0110h clks per 100h words ;-plus nothing
 </code></pre></div>
-MDEC decompression time is still unknown (may vary on RLE and color/mono).<br/>
+MDEC decompression takes 512 clks per 8x8 block at every output depth, so 3072
+clks per colour macroblock; see <a href="../../cpu/mdec/macroblockdecodermdec/#timing">MDEC timing</a>.<br/>
 GPU polygon rendering time is unknown (may be quite slow for large polys).<br/>
 GPU vram read/write time is unknown (may vary on horizontal screen resolution).<br/>
 CDROM BIOS default is 24 clks, for some reason most games change it to 40 clks.<br/>
