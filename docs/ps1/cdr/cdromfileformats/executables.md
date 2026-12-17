@@ -60,6 +60,13 @@ PSX executables are having an 800h-byte header, followed by the code/data.<br/>
 ```
 The code/data is simply loaded to the specified destination address, ie. unlike
 as in MSDOS .EXE files, there is no relocation info in the header.<br/>
+The BIOS loads exactly [01Ch] bytes, without rounding; anything after that in
+the file is ignored. When booting from CD-ROM, [01Ch] really must be a multiple
+of 800h: the CD-ROM device rejects any read whose length or file position is not
+(EINVAL, nothing transferred), and Load (A(42h)) does not check the read result,
+so the exe then starts on whatever was already in RAM at [018h]. PC-side
+loaders do not all follow this, some send the whole file regardless of
+[01Ch].<br/>
 Note: In bootfiles, SP is usually 801FFFF0h (ie. not 801FFF00h as in
 system.cnf). When SP is 0, the unmodified caller's stack is used. In most cases
 (except when manually calling DoExecute), the stack values in the exeheader
