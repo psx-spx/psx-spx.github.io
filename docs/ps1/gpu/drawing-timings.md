@@ -265,9 +265,12 @@ where rows and pixels are the rows and pixels actually drawn.<br/>
 - A line cut by the drawing area pays for the hidden pixels it passes before
   reaching the visible part: about 1 cycle per hidden pixel for horizontal and
   vertical lines, 1.5 for 2:1 and 1:2 slopes and 2 at 45 degrees, on both GPUs,
-  flat or gouraud. Hidden pixels after the visible part cost nothing on
-  horizontal, vertical and 1:2 lines, but about 0.5 per pixel on 2:1 lines and
-  0.8 to 1.0 at 45 degrees. Which end is "before" follows the drawing order:
+  flat or gouraud. Hidden pixels after the visible part cost nothing when the
+  line leaves the drawing area through its top or bottom edge, at any slope.
+  When it leaves through the right edge, they cost about 1 cycle per scanline
+  the hidden part crosses on the v0 GPU and 0.75 to 1.0 on the v2 GPU (so 0.5
+  per pixel at a 2:1 slope and nothing for a horizontal line), whatever the
+  slope, direction and vertex order. Which end is "before" follows the drawing order:
   horizontal, 2:1 and 45-degree lines are drawn from left to right and 1:2
   lines from top to bottom whatever the vertex order, while a vertical line is
   drawn from its second vertex. A poly-line of two collinear horizontal
