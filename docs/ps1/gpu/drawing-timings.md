@@ -196,7 +196,10 @@ where rows and pixels are the rows and pixels actually drawn.<br/>
   off the left cost almost nothing: a rectangle 32 pixels wide on screen costs
   about 1 more cycle per row for every 256 pixels it extends past the left edge
   (0.004 cycles per clipped pixel per row on both GPUs, 0 to 768 clipped
-  pixels). Clipped pixels are not textured: an uncached 15bpp semi-transparent triangle with three
+  pixels). Moving the drawing area over a fixed primitive gives the same 0.004
+  cycles per clipped pixel per row for flat rectangles and triangles, 0.008 for
+  a gouraud triangle and 0.016 for gouraud and textured quads. Clipped pixels
+  are not textured: an uncached 15bpp semi-transparent triangle with three
   quarters cut off costs about what its visible quarter costs. Rows cut off the
   top of a rectangle or triangle cost about 1 cycle each; rows cut off the
   bottom of a rectangle cost nothing. The order of a triangle's vertices does not change this. Both GPUs.
@@ -259,6 +262,16 @@ where rows and pixels are the rows and pixels actually drawn.<br/>
   about 3.8 cycles per scanline (4.3 when semi-transparent), and the v2 x-major
   1:2 slope about 2.2 (4.7 when semi-transparent). Other slopes were not measured.
   Poly-lines were not fitted.
+- A line cut by the drawing area pays for the hidden pixels it passes before
+  reaching the visible part: about 1 cycle per hidden pixel for horizontal and
+  vertical lines, 1.5 for 2:1 and 1:2 slopes and 2 at 45 degrees, on both GPUs,
+  flat or gouraud. Hidden pixels after the visible part cost nothing on
+  horizontal, vertical and 1:2 lines, but about 0.5 per pixel on 2:1 lines and
+  0.8 to 1.0 at 45 degrees. Which end is "before" follows the drawing order:
+  horizontal, 2:1 and 45-degree lines are drawn from left to right and 1:2
+  lines from top to bottom whatever the vertex order, while a vertical line is
+  drawn from its second vertex. A poly-line of two collinear horizontal
+  segments behaves like one horizontal line.
 - On the v2 GPU the horizontal semi-transparent line fits between 0.89 and 1.09
   cycles per pixel depending on the blend mode, which is within the scatter of
   that GPU's 16-pixel chunks.
