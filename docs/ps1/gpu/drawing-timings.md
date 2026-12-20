@@ -137,7 +137,7 @@ where rows and pixels are the rows and pixels actually drawn.<br/>
 ```
   Transfer                              Setup  Per row  Per pixel
   GP0(02h) fill                            10        5       0.08
-  GP0(80h) VRAM to VRAM                    50       21       1.26
+  GP0(80h) VRAM to VRAM                    80       24       1.11
   GP0(A0h) by DMA, 16-word blocks          80        1       0.87
   GP0(C0h) by DMA, 16-word blocks          40        2       1.09
 ```
@@ -169,6 +169,15 @@ where rows and pixels are the rows and pixels actually drawn.<br/>
   uncached, and a 4bpp 128x64 or 64x128, 8bpp 32x64 or 15bpp 64x32 sprite costs
   the uncached figure again (minus the CLUT load, which stays cached). Both
   GPUs.
+- A textured quad not mapped 1:1 costs its cached figure plus a cost per
+  texture cache miss, counting misses on the block geometry of
+  [Texture Caching](texture-caching.md). Fitted over 1:1, 2:1 shrunk, 1:2
+  enlarged and 45-degree rotated quads of 32 to 128 pixels square, the miss
+  costs about 13 cycles on the v0 GPU, semi-transparent or not, and about 9.3 to
+  9.8 on the v2 GPU (10 to 11.4 when semi-transparent). One figure fits the four
+  mappings only to within about 1600 cycles (4900 for 15bpp semi-transparent on
+  the v2 GPU): an enlarged quad pays more per miss, about 13.5 to 17 on the v0
+  GPU and 11 to 17.5 on the v2 GPU.
 - A quad is drawn as two triangles, so its per-row cost is about twice a
   triangle's and its setup is higher.
 - The setup of untextured and cached primitives is the same on both GPUs. Setup
@@ -177,7 +186,17 @@ where rows and pixels are the rows and pixels actually drawn.<br/>
   pixel counts. Two v2 consoles agree on them within 0.3 cycles per row.
 - A primitive entirely outside the drawing area still costs its setup plus
   0.7 to 1.3 cycles for each row it would have covered. A rectangle of width 0 costs
-  the same; one of height 0 costs only its setup.
+  the same; one of height 0 costs only its setup. A triangle entirely outside
+  can cost its setup alone (about 45 cycles): of three flat triangles above and
+  left of the drawing area, the one listed (64,64) (192,64) (64,192) walked its
+  rows, the same one listed (64,192) (192,64) (64,64) and a triangle (192,64)
+  (192,192) (64,192) did not. Both GPUs.
+- A primitive cut by the drawing area costs its setup plus the rows and pixels
+  it draws. Pixels cut off the left or right of a drawn row cost nothing, and
+  are not textured: an uncached 15bpp semi-transparent triangle with three
+  quarters cut off costs about what its visible quarter costs. Rows cut off the
+  top of a rectangle or triangle cost about 1 cycle each; rows cut off the
+  bottom of a rectangle cost nothing. The order of a triangle's vertices does not change this. Both GPUs.
 - A degenerate polygon (all vertices on one point or one row) draws nothing and
   is not skipped: flat untextured ones cost their setup, gouraud and textured ones
   cost more than a 1-pixel primitive of the same kind (for example about 460
@@ -189,8 +208,13 @@ where rows and pixels are the rows and pixels actually drawn.<br/>
   GPU draws, fills and copies at the same speed in every display mode.
 - A GP0(80h) copy opens one VRAM page for every 128 pixels of width in each row it
   writes (seen on the v0 GPU's VRAM bus). The per-row figure above is the cost of
-  one such page open, so the cost steps up at widths 129, 257 and 385: by about
-  16 cycles per row on the v0 GPU and 25 to 37 on the v2 GPU. The 128 pixels are
+  one such page open: rows in the formula are the rows times the width rounded
+  up to a multiple of 128. The first page of a row is not cheaper: at widths
+  128, 256, 384 and 512 and heights 1 to 128, each 128 pixels of width adds the
+  same 165 (v2) or 209 (v0) cycles per row. The v2 figures fit within about 900
+  cycles, narrow copies taking a few percent less than they predict. The cost steps
+  up at widths 129, 257 and 385: by about 16 cycles per row on the v0 GPU and
+  25 to 37 on the v2 GPU. The 128 pixels are
   counted from the copy's own left edge: source and destination X (0, 1, 32, 64,
   96, 127 or 128) do not change the cost. On the v0 GPU a 256x16 copy and a
   128x32 one take the same time and a 16x256 copy of the same 4096 pixels is
@@ -242,9 +266,13 @@ where rows and pixels are the rows and pixels actually drawn.<br/>
   pixels predict.
 - The figures were taken with the display enabled (320x240, 15bpp, NTSC)
   showing the drawn area, drawing at the top left of VRAM.
-- Not measured: PAL consoles, poly-lines, interlaced drawing that skips the
-  lines of the displayed field, texture windows other than 16x16, textures not
-  mapped 1:1, and lines with GP0(E6h) bits set.
+- In 480-line interlaced mode with GP0(E1h) bit 10 clear, the lines of the
+  displayed field are not drawn and cost almost nothing: flat, semi-transparent
+  and uncached textured rectangles take half their bit-10-set time plus 0 to 1.7
+  cycles per skipped line, in either field. The drawn lines cost as usual. Both
+  GPUs.
+- Not measured: PAL consoles, poly-lines, texture windows other than 16x16, and
+  lines with GP0(E6h) bits set.
 
 The figures are produced by the gpu-timing test in
 [pcsx-redux/nugget](https://github.com/pcsx-redux/nugget/tree/main/tests/gpu/timing).<br/>
