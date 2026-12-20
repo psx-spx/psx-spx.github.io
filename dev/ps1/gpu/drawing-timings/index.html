@@ -4363,6 +4363,11 @@ where rows and pixels are the rows and pixels actually drawn.<br/></p>
   Triangle, textured 8bpp, uncached       380        7       2.67
   Triangle, textured 15bpp, uncached      130        6       4.33
   Triangle, tex 15bpp, uncached, semi     130        6       6.36
+  Triangle, tex 4bpp, uncached, semi      170        7       3.88
+  Triangle, tex 8bpp, uncached, semi      380        7       4.71
+  Triangle, tex gouraud, cached, semi     295        6       3.06
+  Triangle, tex gouraud 4bpp, uncached    295        7       1.85
+  Triangle, tex gouraud 15bpp, uncached   295        6       4.33
   Quad, flat                               50       12       0.51
   Quad, flat, semi                         50       13       1.53
   Quad, gouraud                           335       12       1.02
@@ -4374,12 +4379,20 @@ where rows and pixels are the rows and pixels actually drawn.<br/></p>
   Quad, textured 8bpp, uncached           460       13       2.68
   Quad, textured 15bpp, uncached          215       11       4.33
   Quad, tex 15bpp, uncached, semi         215       11       6.37
+  Quad, tex 4bpp, uncached, semi          220       13       3.90
+  Quad, tex 8bpp, uncached, semi          460       13       4.72
+  Quad, tex gouraud, cached, semi         465       12       3.06
+  Quad, tex gouraud 4bpp, uncached        465       13       1.86
+  Quad, tex gouraud 15bpp, uncached       465       11       4.34
   Rectangle, flat                          50        6       0.51
   Rectangle, flat, semi                    50        6       1.53
   Rectangle, textured, cached              50        6       0.51
+  Rectangle, textured, cached, semi        50        6       1.53
   Rectangle, textured 4bpp, uncached       50        0       1.36
   Rectangle, textured 8bpp, uncached      300        1       2.16
   Rectangle, textured 15bpp, uncached      50        1       3.81
+  Rectangle, tex 4bpp, uncached, semi      50        0       2.38
+  Rectangle, tex 8bpp, uncached, semi     300        1       3.18
   Rectangle, tex 15bpp, uncached, semi     50        1       4.84
 </code></pre></div>
 <div class="highlight"><pre><span></span><code>  Line (single segment)                 Setup            Per pixel
@@ -4409,6 +4422,11 @@ where rows and pixels are the rows and pixels actually drawn.<br/></p>
   Triangle, textured 8bpp, uncached       420        5       2.25
   Triangle, textured 15bpp, uncached      130        4       3.48
   Triangle, tex 15bpp, uncached, semi     165        6       3.88
+  Triangle, tex 4bpp, uncached, semi      170        7       1.71
+  Triangle, tex 8bpp, uncached, semi      420        6       2.53
+  Triangle, tex gouraud, cached, semi     295        3       1.04
+  Triangle, tex gouraud 4bpp, uncached    295        6       1.62
+  Triangle, tex gouraud 15bpp, uncached   295        4       3.48
   Quad, flat                               50        5       0.53
   Quad, flat, semi                         50       11       0.79
   Quad, gouraud                           335        3       1.02
@@ -4420,12 +4438,20 @@ where rows and pixels are the rows and pixels actually drawn.<br/></p>
   Quad, textured 8bpp, uncached           470        9       2.31
   Quad, textured 15bpp, uncached          215        9       3.49
   Quad, tex 15bpp, uncached, semi         215       14       3.90
+  Quad, tex 4bpp, uncached, semi          220       10       1.88
+  Quad, tex 8bpp, uncached, semi          470       12       2.64
+  Quad, tex gouraud, cached, semi         495        6       1.04
+  Quad, tex gouraud 4bpp, uncached        495        9       1.69
+  Quad, tex gouraud 15bpp, uncached       495        9       3.49
   Rectangle, flat                          50        2       0.53
   Rectangle, flat, semi                    50        8       0.78
   Rectangle, textured, cached              50        2       0.53
+  Rectangle, textured, cached, semi        50        8       0.78
   Rectangle, textured 4bpp, uncached       50        1       1.21
   Rectangle, textured 8bpp, uncached      300        1       1.88
   Rectangle, textured 15bpp, uncached      50        3       3.03
+  Rectangle, tex 4bpp, uncached, semi      50        7       1.49
+  Rectangle, tex 8bpp, uncached, semi     300        4       2.28
   Rectangle, tex 15bpp, uncached, semi     50        7       3.49
 </code></pre></div>
 <div class="highlight"><pre><span></span><code>  Line (single segment)                 Setup            Per pixel
@@ -4454,6 +4480,24 @@ where rows and pixels are the rows and pixels actually drawn.<br/></p>
   cache) was invalidated with GP0(01h) before the draw and the texture is mapped
   1:1, so no texel is fetched twice. Most textured primitives fall in between.</li>
 <li>The setup of 4bpp and 8bpp uncached primitives includes loading the CLUT.</li>
+<li>Rectangles cost the same with a raw texture and a modulated one. Gouraud
+  shading on a textured polygon adds setup and leaves the per-pixel cost of the
+  textured polygon unchanged.</li>
+<li>A semi-transparent textured rectangle whose texels are cached costs what an
+  untextured semi-transparent rectangle costs (4bpp and 15bpp, blend modes 0
+  and 3). A single cached 16x16 semi-transparent rectangle takes about 475 to
+  505 cycles on the v0 GPU and 310 to 380 on the v2 GPU (225 to 255 and 185 to
+  210 when opaque), with the fixed-size and the variable-size command alike.</li>
+<li>Drawing a sprite twice: after GP0(01h), a sprite that fits in one cache block
+  (see <a href="../texture-caching/">Texture Caching</a>) and is drawn again without a
+  texture window costs the cached figure the second time, also when it starts 8
+  or 16 texels into a block. In a larger sprite, a texel is still cached for the
+  second draw only if no other texel of the same sprite uses its cache entry: a
+  4bpp 96x64 sprite costs about what 32 cached and 64 uncached columns would, an
+  8bpp 96x32 one 32 cached and 64 uncached, a 15bpp 48x32 one 16 cached and 32
+  uncached, and a 4bpp 128x64 or 64x128, 8bpp 32x64 or 15bpp 64x32 sprite costs
+  the uncached figure again (minus the CLUT load, which stays cached). Both
+  GPUs.</li>
 <li>A quad is drawn as two triangles, so its per-row cost is about twice a
   triangle's and its setup is higher.</li>
 <li>The setup of untextured and cached primitives is the same on both GPUs. Setup
@@ -4473,11 +4517,23 @@ where rows and pixels are the rows and pixels actually drawn.<br/></p>
   does not remove it. A 640x480i 24bpp display costs another 5 to 10%. The v0
   GPU draws, fills and copies at the same speed in every display mode.</li>
 <li>A GP0(80h) copy opens one VRAM page for every 128 pixels of width in each row it
-  writes. The per-row figure above is the cost of one such page open. A row wider
-  than 128 pixels opens a second page. A copy's total cost follows the page-open
-  count, which is the row count times the width rounded up to a multiple of 128. A
-  256x16 copy and a 128x32 one open 32 pages each and take the same time; a 16x256
-  copy of the same 4096 pixels opens 256 and is about 40% slower.</li>
+  writes (seen on the v0 GPU's VRAM bus). The per-row figure above is the cost of
+  one such page open, so the cost steps up at widths 129, 257 and 385: by about
+  16 cycles per row on the v0 GPU and 25 to 37 on the v2 GPU. The 128 pixels are
+  counted from the copy's own left edge: source and destination X (0, 1, 32, 64,
+  96, 127 or 128) do not change the cost. On the v0 GPU a 256x16 copy and a
+  128x32 one take the same time and a 16x256 copy of the same 4096 pixels is
+  about 37% slower. On the v2 GPU 256x16 and 128x32 also match, and 16x256 is
+  about 95% slower.</li>
+<li>A GP0(80h) copy onto the same rows costs the same as one onto other rows,
+  overlapping its source or not (318x1 to 318x32, and 64 and 160 wide, with the
+  destination one pixel left, right, up or down, onto itself, or elsewhere).</li>
+<li>GP0(E6h) bit 0 (set the mask bit) does not change the cost of a flat
+  rectangle. With bit 1 set (draw only to unmasked pixels), each primitive
+  measured (flat and textured rectangles and quads) costs what it costs when
+  semi-transparent, for example 1.53 (v0) and 0.78 (v2) cycles per pixel for a
+  flat rectangle and 4.84 and 3.49 for an uncached 15bpp one. A flat rectangle
+  costs the same when every pixel under it is masked and nothing is drawn.</li>
 <li>With GP0(E6h) bit 1 set (draw only to unmasked pixels), a GP0(80h) copy costs
   extra: exactly 1 cycle per pixel on the v0 GPU, and on the v2 GPU about 0.25
   cycles per pixel for rows of 64 pixels or more (5 to 7 cycles for a row of 8
@@ -4493,8 +4549,8 @@ where rows and pixels are the rows and pixels actually drawn.<br/></p>
   even width below it, at even and odd X alike.</li>
 <li>On the v2 GPU, rectangles narrower than 8 pixels cost more per row: about 4.5
   cycles per row in total at widths 1 to 3 and 5 at widths 4 and 5. A
-  semi-transparent rectangle costs 5 to 6 more cycles per row at widths 16 and
-  32 than at 15 and 31.</li>
+  semi-transparent rectangle, untextured or with cached texels, costs 5 to 8
+  more cycles per row at widths 16 and 32 than at 15 and 31.</li>
 <li>Line pixels are the pixels drawn along the line (its length along the major
   axis). Gouraud shading adds about 40 to 90 cycles of setup to a
   line and leaves its per-pixel cost unchanged. A line's per-pixel cost depends on how many
@@ -4510,11 +4566,17 @@ where rows and pixels are the rows and pixels actually drawn.<br/></p>
   that GPU's 16-pixel chunks.</li>
 <li>DMA transfers in 16-word blocks take about the same time on both GPUs. Larger
   blocks are faster, so the block size sets the rate.</li>
+<li>The 4bpp uncached quad and rectangle rows fit their eight shapes only to within
+  about 600 cycles: they cost more at 120x128 and less at 240x64 than rows and
+  pixels predict.</li>
 <li>The figures were taken with the display enabled (320x240, 15bpp, NTSC)
   showing the drawn area, drawing at the top left of VRAM.</li>
+<li>Not measured: PAL consoles, poly-lines, interlaced drawing that skips the
+  lines of the displayed field, texture windows other than 16x16, textures not
+  mapped 1:1, and lines with GP0(E6h) bits set.</li>
 </ul>
 <p>The figures are produced by the gpu-timing test in
-<a href="https://github.com/pcsx-redux/nugget/tree/main/tests/gpu-timing">pcsx-redux/nugget</a>.<br/></p>
+<a href="https://github.com/pcsx-redux/nugget/tree/main/tests/gpu/timing">pcsx-redux/nugget</a>.<br/></p>
 
 
 
