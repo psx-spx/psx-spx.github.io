@@ -12,6 +12,15 @@ and can be set to any arbitrary value.
   4th  Width+Height      (YsizXsizh)  ;Xsiz counted in halfwords
 ```
 Copies data within framebuffer. The transfer is affected by Mask setting.<br/>
+The copy runs row by row from the top, and each row from left to right in pieces
+of 128 pixels, each piece read before it is written. A copy whose destination
+overlaps its source therefore comes out right when it moves the data up or to
+the left, and not otherwise. Moved down by one row, every destination row
+repeats the source's top row. Moved right along the same rows by N pixels (1 to
+128), the first 128 pixels of each row are right and, in every later piece of
+128, the first N pixels come from pixels the copy has already overwritten, so a
+copy 128 pixels wide or less comes out right. The v0 and v2 GPUs do the same, and the
+overlap does not change the copy's time (see [Drawing Timings](drawing-timings.md)).<br/>
 
 #### CPU to VRAM blitting - command 5 (101)
 ```
