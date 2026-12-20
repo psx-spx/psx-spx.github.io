@@ -192,8 +192,11 @@ where rows and pixels are the rows and pixels actually drawn.<br/>
   rows, the same one listed (64,192) (192,64) (64,64) and a triangle (192,64)
   (192,192) (64,192) did not. Both GPUs.
 - A primitive cut by the drawing area costs its setup plus the rows and pixels
-  it draws. Pixels cut off the left or right of a drawn row cost nothing, and
-  are not textured: an uncached 15bpp semi-transparent triangle with three
+  it draws. Pixels cut off the right of a drawn row cost nothing. Pixels cut
+  off the left cost almost nothing: a rectangle 32 pixels wide on screen costs
+  about 1 more cycle per row for every 256 pixels it extends past the left edge
+  (0.004 cycles per clipped pixel per row on both GPUs, 0 to 768 clipped
+  pixels). Clipped pixels are not textured: an uncached 15bpp semi-transparent triangle with three
   quarters cut off costs about what its visible quarter costs. Rows cut off the
   top of a rectangle or triangle cost about 1 cycle each; rows cut off the
   bottom of a rectangle cost nothing. The order of a triangle's vertices does not change this. Both GPUs.
