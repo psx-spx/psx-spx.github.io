@@ -174,10 +174,11 @@ where rows and pixels are the rows and pixels actually drawn.<br/>
   [Texture Caching](texture-caching.md). Fitted over 1:1, 2:1 shrunk, 1:2
   enlarged and 45-degree rotated quads of 32 to 128 pixels square, the miss
   costs about 13 cycles on the v0 GPU, semi-transparent or not, and about 9.3 to
-  9.8 on the v2 GPU (10 to 11.4 when semi-transparent). One figure fits the four
-  mappings only to within about 1600 cycles (4900 for 15bpp semi-transparent on
-  the v2 GPU): an enlarged quad pays more per miss, about 13.5 to 17 on the v0
-  GPU and 11 to 17.5 on the v2 GPU.
+  9.9 on the v2 GPU (10.1 to 11.5 when semi-transparent). Texels are counted at
+  the pixel's UV rounded half up. One figure fits the four mappings to within
+  about 1100 cycles on the v0 GPU and 1500 on the v2 GPU (3800 for 15bpp
+  semi-transparent), and on the v2 GPU an enlarged semi-transparent quad pays
+  more per miss, about 12.6 to 14 cycles.
 - A quad is drawn as two triangles, so its per-row cost is about twice a
   triangle's and its setup is higher.
 - The setup of untextured and cached primitives is the same on both GPUs. Setup
