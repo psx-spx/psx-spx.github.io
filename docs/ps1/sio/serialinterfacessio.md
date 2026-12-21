@@ -50,7 +50,7 @@ SIO transfers in Wipeout 2097).
   8     CTS     (SIO1) CTS Input Level   (0=Off, 1=On) (remote RTS) ;CTS required for TX
   9     IRQ     Interrupt Request        (0=None, 1=IRQ) (See CR.Bit4,10-12)   (sticky)
   10            Not used                 (always zero)
-  11-31 ?       Baudrate Timer           (15-21 bit timer, decrementing at 33MHz)
+  11-31         Baudrate Timer           (decrementing at 33MHz, see BR)
 ```
 Bit 0 gets set after sending the start bit, bit 2 is set after sending all bits
 including the stop bit if any.
@@ -59,8 +59,9 @@ On SIO0, DSR is wired to the /ACK pin on the controller and memory card ports;
 bit 7 is thus set when /ACK is low (asserted) and cleared when it is high. Bits
 4-6 and 8 are always zero.
 
-The number of bits actually used by the baud rate timer is probably affected by
-the reload factor set in MR.
+The timer field counts down by one per CPU clock cycle on both ports, but the two
+ports reload it differently, see BR below: it uses up to 21 bits on SIO0 and up to
+15 bits on SIO1.
 
 #### `0x1f801048 + 0x10*N`: `MR` (mode register)
 ```
@@ -149,20 +150,22 @@ that word.
   0-15  Baudrate Reload value for decrementing Baudrate Timer
 ```
 The timer is decremented on every clock cycle and reloaded when writing to this
-register and when it reaches zero. Upon reload, the 16-bit Reload value is
-multiplied by the Baudrate Factor (see MR.Bit0-1), divided by 2, and then copied
-to the 21-bit Baudrate Timer (MR.Bit11-31). The resulting transfer rate can be
-calculated as follows:
+register and when it elapses. The value copied to the Baudrate Timer (SR.Bit11-31)
+upon reload depends on the port:
 ```
-  SIO0: BitsPerSecond = 33868800 / MAX(((Reload*Factor) AND NOT 1),1)
-  SIO1: BitsPerSecond = 33868800 / MAX(((Reload*Factor) AND NOT 1),Factor)
+  SIO0: Reload*Factor/2   ;elapses 2 times per bit
+  SIO1: Reload/2          ;elapses 2*Factor times per bit
 ```
-According to the original nocash page, the way this register works is actually
-slightly different for SIO0 vs. SIO1:
+So with Reload=0100h and Factor=MUL16 the field counts from 2048 down to 1 on
+SIO0, and from 128 down to 1 on SIO1. The factor (see MR.Bit0-1) is not visible in
+SIO1's SR. The resulting transfer rate can be calculated as follows:
 ```
-  SIO0_BAUD is multiplied by Factor, and does then elapse "2" times per bit.
-  SIO1_BAUD is NOT multiplied, and, instead, elapses "2*Factor" times per bit.
+  SIO0: BitsPerSecond = 33868800 / MAX(Reload*Factor,1)
+  SIO1: BitsPerSecond = 33868800 / MAX(Reload*Factor,Factor)
 ```
+An odd Reload*Factor is not rounded down: the timer then alternates between the
+two nearest reload values, eg. a bit takes 257 cycles with Reload=0101h and MUL1.
+
 The standard baud rate for SIO0 devices, including both controllers and memory
 cards, is ~250 kHz, with BR being set to 0088h (serial clock high for 44h cycles
 then low for 44h cycles).
