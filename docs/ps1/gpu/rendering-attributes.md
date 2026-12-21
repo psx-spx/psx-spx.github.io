@@ -22,10 +22,12 @@ which for a single coordinate leaving the range means exactly the values that
 land on -1024. Software that computes screen coordinates without clamping them
 to the field range gets a misplaced polygon rather than a missing one.<br/>
 
-For quads the checked edges are the four perimeter edges plus the edge between
-Vertex2 and Vertex3, which is the diagonal the two rendered triangles share.
-Vertex1 and Vertex4 are not an edge of either triangle and are not compared, so
-a quad may legally span more than 1023 horizontally between those two.<br/>
+A quad is rendered as two triangles, Vertex1,2,3 and Vertex2,3,4, and each one
+is checked on its own: if only one of them exceeds the limit, the other is still
+rendered. The edge between Vertex2 and Vertex3 belongs to both, so if that one
+is too long nothing is rendered. Vertex1 and Vertex4 are not an edge of either
+triangle and are not compared, so a quad may legally span more than 1023
+horizontally between those two.<br/>
 If portions of the polygon/line/rectangle are located outside of the drawing
 area, then the hardware renders only the portion that is inside of the drawing
 area. Not sure if the hardware is skipping all clipped pixels at once (within a
