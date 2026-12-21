@@ -1778,9 +1778,11 @@ The Write Sector command has two new error codes (additonally to the normal
 47h="G"=Good, 4Eh="N"=BadChecksum, FFh=BadSector responses). The new error
 codes are (see below for details):<br/>
 ```
-  FDh Reject write to Directory Entries of currently executed file
-  FEh Reject write to write-protected Broken Sector region (sector 16..55)
+  FDh Reject write to write-protected Broken Sector region (sector 16..55)
+  FEh Reject write to Directory Entries of currently executed file
 ```
+FDh takes precedence over the checksum result: a write to a protected sector
+returns FDh even when its checksum is bad.<br/>
 And, like Read Sector, it returns 00h instead of "(pre)" as dummy values.<br/>
 
 #### McxExecFlag (Directory Byte 7Eh)
@@ -1791,14 +1793,14 @@ the flag value and byte 7Fh to the new XOR checksum, and writes the frame back
 with command 57h. The
 Pocketstation can read that byte via SWI 18h.<br/>
 
-#### Write Error Code FDh (Directory Entries of currently executed file)
-The FDh error code is intended to prevent the PSX bootmenu (or other PSX games)
+#### Write Error Code FEh (Directory Entries of currently executed file)
+The FEh error code is intended to prevent the PSX bootmenu (or other PSX games)
 to delete the currently executed file (which would crash the pocketstation -
 once when the deleted region gets overwritten by a new file), because the PSX
-bootmenu and normal PSX games do not recognize the new FDh error code the
+bootmenu and normal PSX games do not recognize the new FEh error code the
 pocketstation does additionally set FLAG.3 (new card), which should be
 understood by all PSX programs.<br/>
-The FDh error code occurs only on directory sectors of the file (not on its
+The FEh error code occurs only on directory sectors of the file (not on its
 data blocks). However, other PSX games should never modify files that belong to
 other games (so there should be no compatibility problem with other PSX
 programs that aren't aware of the file being containing currently executed
@@ -1812,14 +1814,14 @@ the dir\_index of the currently executed file via BU Command 5Ah, and comparing
 it against the first block number in the files FCB at the PSX side; for file
 handle "fd", the first block is found at "[104h]+fd\*2Ch+24h" in PSX memory).<br/>
 
-#### Write Error Code FEh (write-protected Broken Sector region, sector 16..55)
+#### Write Error Code FDh (write-protected Broken Sector region, sector 16..55)
 The write-protection is enabled by ComFlags.bit10 (which can be set/cleared via
 BU Command 5Dh). That bit should be set before writing Pocketstation
 excecutables (the Virtual Memory banking granularity is 2000h bytes, which
 allows to map whole blocks only, but cannot map single sectors, which would be
 required for files with broken sector replacements).<br/>
-Unlike Error FDh, this error code doesn't set FLAG.3 for notifying normal PSX
-programs about the error (which is no problem since normally Error FEh should
+Unlike Error FEh, this error code doesn't set FLAG.3 for notifying normal PSX
+programs about the error (which is no problem since normally Error FDh should
 never occur since ComFlags.10 is usually zero). For more info on ComFlags.10,
 see SWI 0Bh aka ClearComFlagsBit10(), and BU Command 5Dh.<br/>
 
