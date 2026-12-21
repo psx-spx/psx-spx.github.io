@@ -4676,7 +4676,7 @@ the controller's reply (41h).</p>
   rising clock edge that follows it (CPHA=1).</li>
 <li>The device has to pull /ACK low for a moment to request the host to transfer
   another byte. Once the last byte of the packet is transferred, the device shall
-  no longer pulse /ACK. Controllers hold it low for about 2 to 4.5 µs (70-155
+  no longer pulse /ACK. Controllers hold it low for about 1.8 to 4.5 µs (60-155
   clock cycles, depending on the model). A PocketStation holds it for about 2 µs
   on the first byte of a command, and only about 1.4 µs (46 cycles) on the
   following ones.</li>
