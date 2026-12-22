@@ -4472,8 +4472,8 @@ for other renamed registers.<br/></p>
   11    PBW   Set Mask-bit when drawing pixels (0=No, 1=Yes/Mask)       ;GP0(E6h).0
   12    PBC   Draw Pixels           (0=Always, 1=Not to Masked areas)   ;GP0(E6h).1
   13    ODE2  Interlace Field       (v2 GPU only, see below)
-  14    REV?  Flip screen horizontally (0=Off, 1=On, v1 only)           ;GP1(08h).7
-  15    TBY2  Texture page Y Base 2 (N*512) (only for 2 MB VRAM)        ;GP0(E1h).11
+  14    REV?  Flip screen horizontally (v1 only; v2 only reads it back) ;GP1(08h).7
+  15    TBY2  Texture page Y Base 2 (N*512) (v2 only, if GP1(09h).0=1)  ;GP0(E1h).11
   16    HDS2  Horizontal Resolution 2     (0=256/320/512/640, 1=368)    ;GP1(08h).6
   17-18 HDS   Horizontal Resolution 1     (0=256, 1=320, 2=512, 3=640)  ;GP1(08h).0-1
   19    VDS   Vertical Resolution         (0=240, 1=480, when Bit22=1)  ;GP1(08h).2

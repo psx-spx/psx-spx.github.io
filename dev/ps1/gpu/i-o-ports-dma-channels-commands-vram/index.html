@@ -4644,7 +4644,17 @@ full 8 bits value.</p>
 </code></pre></div>
 The GPU has a small texture cache, in order to reduce VRAM access. This command
 flushes it, when mutating the VRAM, similar to how the CPU i-cache must be
-flushed after writing new code and before executing it.<br/>
+flushed after writing new code and before executing it. It does also flush the
+CLUT cache.<br/>
+The need for it depends on how the VRAM was changed:<br/>
+<div class="highlight"><pre><span></span><code>  Texture changed by GP0(A0h) or GP0(80h) transfer   flushed automatically
+  Texture changed by GP0(02h) fill or by drawing     needs GP0(01h)
+  CLUT changed by any of the above                   needs GP0(01h)
+</code></pre></div>
+The texture cache is flushed by any GP0(A0h), GP0(80h) or GP0(C0h) transfer,
+even if it is for a different part of VRAM. The CLUT cache isn't flushed by
+any of them, so changing a palette in place needs GP0(01h), unless something using
+a different CLUT is drawn in between.<br/>
 Note that it is possible to abuse the texture cache by changing pixels in VRAM that
 the GPU loaded in its cache, therefore creating weird drawing effects, but this is
 only seen in some demos, and never in actual games.<br/></p>
