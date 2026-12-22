@@ -4456,7 +4456,10 @@ passed to InitHeap.<br/>
 Caution: The BIOS (tries to) initialize the heap size to 0 bytes (actually it
 accidently overwrites that initial setting by garbage during relocation), so
 any call to malloc will fail, unless InitHeap has been used to initialize the
-address/size of the heap.<br/></p>
+address/size of the heap.<br/>
+If there is no room left, malloc returns 0 (last block of the heap is free, or
+nothing was allocated yet) or FFFFFFFFh (last block is in use), so check for
+both.<br/></p>
 <h4 id="a34h-freebuf">A(34h) - free(buf)</h4>
 <p><code>void free(void *buf);</code><br/>
 Deallocates the memory block. There's no return value, and no error checking.
@@ -4472,13 +4475,26 @@ address of the memory block (or zero if failed).<br/></p>
 <p><code>void *realloc(void *old_buf, size_t new_size);</code><br/>
 If "old_buf" is zero, executes malloc(new_size), and returns r2=new_buf (or
 0=failed). Else, if "new_size" is zero, executes free(old_buf), and returns
-r2=garbage. Else, executes malloc(new_size), bcopy(old_buf,new_buf,new_size),
-and free(old_buf), and returns r2=new_buf (or 0=failed).<br/>
-Caution: The bcopy function is SLOW, and realloc does accidently copy
-"new_size" bytes from old_buf, so, if the old_size was smaller than new_size
-then it'll copy whatever garbage data - in worst case, if it exceeds the top of
-the 2MB RAM region, it may crash with a locked memory exception, although
-that'd happen only if SetMem(2) was used to restrict RAM to 2MBs.<br/></p>
+r2=garbage. Else, if the block is already big enough, shrinks it in place, and
+returns r2=old_buf. Else, tries to grow it in place (see below), and returns
+r2=old_buf. If that fails, executes malloc(new_size),
+bcopy(old_buf,new_buf,new_size), and free(old_buf), and returns
+r2=new_buf (or 0=failed, with old_buf still allocated).<br/>
+BUG: Growing in place adds the size of each free block behind old_buf, but not
+the 4 bytes of its header, so the kernel then looks for the next header at the
+wrong place, and the heap is broken. That happens even if there is not enough room
+and the block is moved after all.<br/>
+BUG: The last block of the heap can also grow into memory that was never allocated
+(only if about four times the added size is left there), but malloc is not told
+about it: the next malloc that needs more of the heap writes into the grown
+block, and may run off the end of the heap and crash.<br/>
+BUG: malloc may return FFFFFFFFh when it fails (see there), and realloc takes that
+for a valid address.<br/>
+Caution: The bcopy function is SLOW, and when realloc moves the block, it does
+accidently copy "new_size" bytes from old_buf, so, if the old_size was smaller
+than new_size then it'll copy whatever garbage data - in worst case, if it exceeds
+the top of the 2MB RAM region, it may crash with a locked memory exception,
+although that'd happen only if SetMem(2) was used to restrict RAM to 2MBs.<br/></p>
 <h4 id="a39h-initheapaddr-size">A(39h) - InitHeap(addr, size)</h4>
 <p><code>void InitHeap(void *addr, size_t size);</code><br/>
 Initializes the address and size of the heap - the BIOS does not automatically
