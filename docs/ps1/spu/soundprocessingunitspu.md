@@ -165,6 +165,11 @@ does not set the flag, so it is overwritten by the first block's Loop-Start-Bit,
 or by the next Loop-Start-Bit found later in the sample. A write made after it
 sets the flag as usual. The cutoff depends only on the time since Key On, not on
 the pitch or on whether the first block has a Loop-Start-Bit.<br/>
+A voice that is keyed on while it still reads another sample goes on reading that
+one until the Key On is serviced. A Loop-Start-Bit found there still changes LSAX,
+up to 3 samples after the KON write, and the new note starts with that address.
+Writing LSAX prevents that, before the KON write or directly after it (SCPH-1001,
+SCPH-5501, SCPH-7001).<br/>
 
 #### Sample Data (BRR/SPU-ADPCM)
 Samples consist of one or more 16-byte blocks:<br/>
