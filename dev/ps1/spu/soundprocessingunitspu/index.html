@@ -6652,7 +6652,8 @@ register doesn't increment during playback).<br/>
 <div class="highlight"><pre><span></span><code>  15-0   Startaddress of sound in Sound buffer (in 8-byte units)
 </code></pre></div>
 Writing to this register has no effect on the currently playing voice.<br/>
-The start address is copied to the current address upon Key On.<br/></p>
+The start address is copied to the current address upon Key On (a few samples after
+the KON write, see Key On latency).<br/></p>
 <h4 id="0x1f801c0e-0x10n-lsax-loop-start-address"><code>0x1f801c0e + 0x10*N</code>: <code>LSAX</code> (loop start address)</h4>
 <p>If the hardware finds an ADPCM header with Loop-Start-Bit, then it copies the
 current address to the repeat address register.<br/>
@@ -7126,8 +7127,14 @@ written level. After Key Off, a voice whose level has reached 0 is still in its
 Release phase, so a write makes it audible again, until Release brings it back
 to 0. A voice ended by an End flag without Repeat, or by ATTR.Bit15=0, stays
 silent: ENVX goes back to 0, until the next Key On. Negative levels invert the
-sample, and a Release step sets them to 0. A write can be lost. That happened
-once in 42 test writes, probably because it met the ADSR generator's own update.
+sample, and a Release step sets them to 0.<br/>
+Two kinds of write are lost. One is a level written between a KON write and the
+start of the Attack phase (see Key On latency), however often it is written. The
+other is a write that falls into a window of less than 16 CPU cycles, which comes
+once per sample. The windows of Voice 1, 12 and 23 come 264 cycles after each
+other, that is 24 cycles per voice, so this looks like the SPU updating the levels
+of its voices in turn. Software that depends on a level can write it a second time
+about 400 cycles later.<br/>
 Measured on SCPH-1001, SCPH-5501 and SCPH-7001 (negative levels in Release on
 SCPH-1000, SCPH-5501 and SCPH-7001).<br/>
 This register is most commonly used to check if a given channel has finished
@@ -7188,6 +7195,10 @@ first three, it fetches the header of the first block and applies its
 Loop-Start-Bit; ENDX is cleared on the first of them. The Attack phase starts
 on the fifth sample, so ENVX becomes nonzero four samples after ENDX is
 cleared.<br/>
+SSA is not taken at the KON write either, but between 1.5 and 2 samples after the
+SPU has looked at KON. A write to SSA before that still changes the note. From 4
+samples after the KON write on, SSA can be set up for the next note. Measured on
+SCPH-1001, SCPH-5501 and SCPH-7001 with Voice 1.<br/>
 Playback starts two samples before the Attack phase: the interpolation is loaded
 with the first four ADPCM samples, and the pitch counter then advances twice
 while the voice is still silent. At PITCH=1000h, the first audible sample is
