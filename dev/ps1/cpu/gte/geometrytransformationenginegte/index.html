@@ -5703,8 +5703,8 @@ Each element is 32bit (1bit sign, 27bit integer, 4bit fraction).<br/></p>
 </code></pre></div>
 The X and Y values are each 32bit (1bit sign, 15bit integer, 16bit fraction).<br/>
 The H value is 16bit unsigned (0bit sign, 16bit integer, 0bit fraction). BUG:
-When reading the H register, the hardware does accidently \&lt;sign-expand&gt;
-the \&lt;unsigned&gt; 16bit value (ie. values +8000h..+FFFFh are returned as
+When reading the H register, the hardware does accidently &lt;sign-expand&gt;
+the &lt;unsigned&gt; 16bit value (ie. values +8000h..+FFFFh are returned as
 FFFF8000h..FFFFFFFFh) (this bug applies only to "mov rd,cop2r58" opcodes; the
 actual calculations via RTPS/RTPT opcodes are working okay).<br/>
 The DQA value is only 16bit (1bit sign, 7bit integer, 8bit fraction).<br/>
@@ -6019,7 +6019,7 @@ set.<br/>
 If the result of the "(((H*20000h/SZ3)+1)/2)" division is greater than 1FFFFh,
 then the division result is saturated to +1FFFFh, and the divide overflow bit
 in the FLAG register gets set; that happens if the vertex is exceeding the
-"near clip plane", ie. if it is very close to the camera (SZ3\&lt;=H/2), exactly
+"near clip plane", ie. if it is very close to the camera (SZ3&lt;=H/2), exactly
 at the camara position (SZ3=0), or behind the camera (negative Z coordinates
 are saturated to SZ3=0). For details on the division, see:<br/>
 <a href="#gte-division-inaccuracy">GTE Division Inaccuracy</a><br/>
@@ -6030,7 +6030,7 @@ compare the SZ3 value with any desired MaxZ value by software.<br/>
 Note: IR1 and IR2 are saturated per the lm bit as normal. The IR3 saturation
 flag (FLAG.22) is always checked as if lm=0, while the stored IR3 is clamped
 from MAC3 per the actual lm bit. When using RTPS/RTPT with sf=0, FLAG.22 gets set
-\&lt;only&gt; if "MAC3 SAR 12" exceeds -8000h..+7FFFh (although IR3 is set from
+&lt;only&gt; if "MAC3 SAR 12" exceeds -8000h..+7FFFh (although IR3 is set from
 MAC3 using the lm-dependent range).<br/></p>
 <h4 id="cop2-1400006h-8-cycles-nclip-normal-clipping">COP2 1400006h - 8 Cycles - NCLIP - Normal clipping</h4>
 <p><div class="highlight"><pre><span></span><code>  MAC0 =   SX0*SY1 + SX1*SY2 + SX2*SY0 - SX0*SY2 - SX1*SY0 - SX2*SY1
@@ -6222,7 +6222,7 @@ the GTE's unr_table[000h..100h] consists of following values:<br/>
 </code></pre></div>
 Above can be generated as "unr_table[i]=max(0,(40000h/(i+100h)+1)/2-101h)".<br/>
 Some special cases: NNNNh/0001h uses a big multiplier (d=20000h), in practice,
-this can occur only for 0000h/0001h and 0001h/0001h (due to the H\&lt;SZ3*2
+this can occur only for 0000h/0001h and 0001h/0001h (due to the H&lt;SZ3*2
 overflow check).<br/>
 The min(1FFFFh) limit is needed for cases like FE3Fh/7F20h, F015h/780Bh, etc.
 (these do produce UNR result 20000h, and are saturated to 1FFFFh, but without

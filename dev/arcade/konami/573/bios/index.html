@@ -4695,12 +4695,14 @@ follows this convention.</p>
 pointers to the following strings:</p>
 <ul>
 <li><code>boot.rom=700B01</code></li>
-<li><code>boot.from=&lt;device&gt;</code>, where <code>&lt;device&gt;</code> is one of the following:</li>
+<li><code>boot.from=&lt;device&gt;</code>, where <code>&lt;device&gt;</code> is one of the following:<ul>
 <li><code>flash.0</code> (internal flash memory)</li>
 <li><code>flash.1</code> (PCMCIA flash card in slot 1)</li>
 <li><code>flash.2</code> (PCMCIA flash card in slot 2)</li>
 <li><code>ata.2</code> (CF card in slot 2)</li>
 <li><code>cdrom</code></li>
+</ul>
+</li>
 </ul>
 <p>The launchers used by later Bemani games use these arguments if present to
 determine where to load the main game executable from, and fall back to

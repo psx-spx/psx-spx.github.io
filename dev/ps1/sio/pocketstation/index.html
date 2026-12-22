@@ -3588,7 +3588,7 @@ For the human-written reference, see the <a href="/">stable version</a>.
           <li class="md-nav__item">
   <a href="#gui-param-values-for-prepareexecute10param" class="md-nav__link">
     <span class="md-ellipsis">
-      GUI \&lt;param> values - for PrepareExecute(1,0,param)
+      GUI &lt;param> values - for PrepareExecute(1,0,param)
     </span>
   </a>
   
@@ -7368,7 +7368,7 @@ For the human-written reference, see the <a href="/">stable version</a>.
           <li class="md-nav__item">
   <a href="#gui-param-values-for-prepareexecute10param" class="md-nav__link">
     <span class="md-ellipsis">
-      GUI \&lt;param> values - for PrepareExecute(1,0,param)
+      GUI &lt;param> values - for PrepareExecute(1,0,param)
     </span>
   </a>
   
@@ -8335,7 +8335,7 @@ registers. Bit fields are listed LSB-first.<br/></p>
 <td>R/W</td>
 <td>0</td>
 <td>F_BANK_VAL</td>
-<td>0..3 VIRTUALADDR (virtual base = 02000000h + VIRTUALADDR\&lt;\&lt;13)</td>
+<td>0..3 VIRTUALADDR (virtual base = 02000000h + VIRTUALADDR&lt;&lt;13)</td>
 </tr>
 </tbody>
 </table>
@@ -9596,7 +9596,7 @@ current status of the register, and that the bits in that register seem to be
 </code></pre></div>
 Unknown. Not used by the BIOS. Reportedly this register is 0010h if IR
 Connection...? This register is read by Rewrite ID, and by Harvest Moon. Maybe
-bit4 doesn't mean \&lt;if&gt; IR connection exist, but rather \&lt;contains&gt;
+bit4 doesn't mean &lt;if&gt; IR connection exist, but rather &lt;contains&gt;
 the received IR data level...?<br/></p>
 <h4 id="0d800020h-batt_ctrl-low-voltage-detection-control-official-lvdcontrol">0D800020h - BATT_CTRL - Low-Voltage Detection Control (official: LVDControl)</h4>
 <p>The official Sony devref names this LVDControl (reset value 00000003h):<br/></p>
@@ -10217,7 +10217,7 @@ SetCallbacks(index,proc), and BU Command 5Dh for details.<br/></p>
 <h4 id="swi-08h-prepareexecuteflagdir_indexparam">SWI 08h - PrepareExecute(flag,dir_index,param)</h4>
 <p>dir_index should be 0=GUI, or 1..15=First block of game. When calling
 DoExecute, param is passed to the entrypoint of the game or GUI in r0 register
-(see notes on GUI \&lt;param&gt; values belows). For games, param may be
+(see notes on GUI &lt;param&gt; values belows). For games, param may be
 interpreted in whatever way.<br/>
 When flag=0, the function simply returns the old dir_index value. When flag=1,
 the new dir_index and param values are stored in Kernel RAM (for being used by
@@ -10225,9 +10225,9 @@ DoExecute); the values are stored only if dir_index=0 (GUI), or if dir_index
 belongs to a file with "SC" and "MCX0" or "MCX1" IDs in it's title sector. If
 dir_index was accepted, then the new dir_index value is returned, otherwise the
 old dir_index is returned.<br/></p>
-<h4 id="gui-param-values-for-prepareexecute10param">GUI \&lt;param&gt; values - for PrepareExecute(1,0,param)</h4>
+<h4 id="gui-param-values-for-prepareexecute10param">GUI &lt;param&gt; values - for PrepareExecute(1,0,param)</h4>
 <p>PrepareExecute(1,0,param) prepares to execute the GUI (rather than a file).
-When executing the GUI, \&lt;param&gt; consists of the following destructive
+When executing the GUI, &lt;param&gt; consists of the following destructive
 bits:<br/></p>
 <!-- psx-figure --><div class="psx-figure">
 <svg xmlns="http://www.w3.org/2000/svg" width="289" height="306" viewBox="0 0 289 306" role="img" aria-label="register bit layout">
@@ -10624,7 +10624,7 @@ ComFlags.11 is set, the GUI does handle that request, but the Kernel doesn't
 handle it (so it must be handled in the game; ie. check ComFlags.11 in your
 mainloop, and call DoExecute when that bit is set, there's no need to call
 PrepareExecute, since that was already done by the BU Command).<br/>
-Caution: When dir_index=0000h, then \&lt;param&gt; should be a value that does
+Caution: When dir_index=0000h, then &lt;param&gt; should be a value that does
 NOT erase the RTC time/date (eg. 10h or 20h) (most other values do erase the
 RTC, see SWI 08h for details).<br/>
 Upon dir_index=FFFEh, a similar request flag is set in ComFlags.30, and, the
@@ -11020,7 +11020,7 @@ any location).<br/></p>
 up. The entrypoint can be anywhere in the file Body, and it gets called with a
 parameter value in r0 (when started by the GUI, that parameter is always zero,
 but it may be nonzero when the executable was started by a game, ie. the
-\&lt;param&gt; from SWI 08h, PrepareExecute, or the \&lt;param&gt; from BU
+&lt;param&gt; from SWI 08h, PrepareExecute, or the &lt;param&gt; from BU
 Command 59h).<br/>
 Caution: Games (and GUI) are started with the ARM CPU running in Non-privileged
 User Mode (however, there are several ways to hook IRQ/FIQ handlers, and from

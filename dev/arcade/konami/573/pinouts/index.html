@@ -9178,10 +9178,12 @@ to a separate set of RCA jacks on the front I/O panel instead.</p>
   always be 256 * the sampling rate.</li>
 <li>Pin 119 is set up by the DDR bitstream as a logical AND of pins 61-64. It is
   currently unclear if it goes to any other part on the board.</li>
-<li>Konami's bitstreams map the DRAM chips into a single address space as follows:</li>
+<li>Konami's bitstreams map the DRAM chips into a single address space as follows:<ul>
 <li><code>0x0000000-0x07fffff</code>: 22H</li>
 <li><code>0x0800000-0x0ffffff</code>: 22J</li>
 <li><code>0x1000000-0x17fffff</code>: 22G</li>
+</ul>
+</li>
 </ul>
 <h3 id="security-cartridge-pinouts">Security cartridge pinouts</h3>
 <h4 id="rs-232-network-connector">RS-232 "network" connector</h4>

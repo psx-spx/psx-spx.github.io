@@ -5537,28 +5537,30 @@ burst behavior. The most useful pattern in this mode is loading a 1KB block
 from main RAM into scratchpad with a sequence of <code>lw</code> instructions, saving
 the explicit <code>sw</code> to scratchpad that a manual copy would require.<br/>
 The mechanism has several specific characteristics, all hardware-verified on
-SCPH-5501:<br/>
-- The cache <strong>never produces a true hit</strong>. Every load is a miss-fill, even
+SCPH-5501:<br/></p>
+<ul>
+<li>The cache <strong>never produces a true hit</strong>. Every load is a miss-fill, even
 immediately after a previous load filled the same slot. If main RAM is
 modified between two loads of the same address (e.g. via the uncached KSEG1
-mirror), the second load sees the new RAM value.
-- <strong>KSEG1 (uncached) loads bypass the d-cache entirely.</strong> They do not fill
-scratchpad.
-- <strong>Stores do not spill into scratchpad.</strong> Only loads do. Stores in this mode
-go to main RAM (or the targeted I/O) without touching scratchpad.
-- Reads or writes targeting the scratchpad address range
+mirror), the second load sees the new RAM value.</li>
+<li><strong>KSEG1 (uncached) loads bypass the d-cache entirely.</strong> They do not fill
+scratchpad.</li>
+<li><strong>Stores do not spill into scratchpad.</strong> Only loads do. Stores in this mode
+go to main RAM (or the targeted I/O) without touching scratchpad.</li>
+<li>Reads or writes targeting the scratchpad address range
 (1F800000h..1F8003FFh) <strong>deadlock the bus</strong> in this mode. With scratchpad
 disabled by RAM=0, those addresses no longer have a normal responder.
-Recovery requires a power cycle.
-- Bits 4-5 (DBLKSZ) have no effect on fill behavior in this mode, and seem
+Recovery requires a power cycle.</li>
+<li>Bits 4-5 (DBLKSZ) have no effect on fill behavior in this mode, and seem
 to have no effect in normal scratchpad mode either. The CPU will always
 fetch one word at a time from RAM, rather than attempting to prefetch an
-entire line using a burst read (as it does with the i-cache).
-- Bits 0-2 (LOCK / INV / TAG) are inert when COP0 SR.IsC is clear.
-- The reverse setting, RAM=1 and DS=0, also leaves the scratchpad unusable:
+entire line using a burst read (as it does with the i-cache).</li>
+<li>Bits 0-2 (LOCK / INV / TAG) are inert when COP0 SR.IsC is clear.</li>
+<li>The reverse setting, RAM=1 and DS=0, also leaves the scratchpad unusable:
 with IsC clear, a store to 1F800000h is dropped and a load from it hangs the
-console.
-- COP0 SR.SwC has no observable effect on this behavior.<br/></p>
+console.</li>
+<li>COP0 SR.SwC has no observable effect on this behavior.<br/></li>
+</ul>
 <!-- psx-figure -->
 
 

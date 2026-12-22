@@ -1772,7 +1772,7 @@ For the human-written reference, see the <a href="/">stable version</a>.
           <li class="md-nav__item">
   <a href="#file-filename-binarymototolaormotorolaaiffwavemp3" class="md-nav__link">
     <span class="md-ellipsis">
-      FILE \&lt;filename> BINARY|MOTOTOLA..or..MOTOROLA?|AIFF|WAVE|MP3
+      FILE &lt;filename> BINARY|MOTOTOLA..or..MOTOROLA?|AIFF|WAVE|MP3
     </span>
   </a>
   
@@ -2487,7 +2487,7 @@ For the human-written reference, see the <a href="/">stable version</a>.
           <li class="md-nav__item">
   <a href="#compressed-v5-map-loading-when-filehdr10h00000000h" class="md-nav__link">
     <span class="md-ellipsis">
-      Compressed V5 Map loading (when [filehdr+10h]\&lt;>00000000h)
+      Compressed V5 Map loading (when [filehdr+10h]&lt;>00000000h)
     </span>
   </a>
   
@@ -5861,7 +5861,7 @@ For the human-written reference, see the <a href="/">stable version</a>.
           <li class="md-nav__item">
   <a href="#file-filename-binarymototolaormotorolaaiffwavemp3" class="md-nav__link">
     <span class="md-ellipsis">
-      FILE \&lt;filename> BINARY|MOTOTOLA..or..MOTOROLA?|AIFF|WAVE|MP3
+      FILE &lt;filename> BINARY|MOTOTOLA..or..MOTOROLA?|AIFF|WAVE|MP3
     </span>
   </a>
   
@@ -6576,7 +6576,7 @@ For the human-written reference, see the <a href="/">stable version</a>.
           <li class="md-nav__item">
   <a href="#compressed-v5-map-loading-when-filehdr10h00000000h" class="md-nav__link">
     <span class="md-ellipsis">
-      Compressed V5 Map loading (when [filehdr+10h]\&lt;>00000000h)
+      Compressed V5 Map loading (when [filehdr+10h]&lt;>00000000h)
     </span>
   </a>
   
@@ -7243,7 +7243,7 @@ value must be additionally added to all following MM:SS:FF addresses.<br/>
 The end address of the last track is not stored in the .CUE, instead, it can be
 only calculated by converting the .BIN filesize to MM:SS:FF format and adding 2
 seconds (plus any PREGAP values) to it.<br/></p>
-<h4 id="file-filename-binarymototolaormotorolaaiffwavemp3">FILE \&lt;filename&gt; BINARY|MOTOTOLA..or..MOTOROLA?|AIFF|WAVE|MP3</h4>
+<h4 id="file-filename-binarymototolaormotorolaaiffwavemp3">FILE &lt;filename&gt; BINARY|MOTOTOLA..or..MOTOROLA?|AIFF|WAVE|MP3</h4>
 <div class="highlight"><pre><span></span><code>  (must appear before any other commands, except CATALOG)
   (uh, may also appear before further tracks)
 </code></pre></div>
@@ -7391,7 +7391,7 @@ Trackmode:<br/>
 </code></pre></div>
 Index blocks are usually/always 8 bytes in size (two indices per track, even
 when recording a CD with more than 2 indices per track).<br/>
-The MDS file does usually contain Index blocks for \&lt;all&gt; Data Blocks (ie.
+The MDS file does usually contain Index blocks for &lt;all&gt; Data Blocks (ie.
 including unused dummy Index Blocks for Data Blocks with Point&gt;=A0h).<br/></p>
 <h4 id="filename-blocks-10h-bytes">Filename Blocks (10h bytes)</h4>
 <p><div class="highlight"><pre><span></span><code>  00h 4  Offset to Filename (from begin of .MDS file)
@@ -7618,7 +7618,7 @@ one can rename them to .BIN, and then compress them as CUE-less .BIN file).<br/>
 Note: v0 wasn't ever released (it's only noteworthy because later versions do
 have backwards compatibility for decompressing old v0 files). v1 didn't work
 with all operating systems (on Win98 it just says "Error: Couldn't create
-\&lt;output&gt;" no matter what one is doing, however, v1 does work on later
+&lt;output&gt;" no matter what one is doing, however, v1 does work on later
 windows versions like WinXP or so?).<br/></p>
 <h2 id="cdrom-disk-imagecontainers-ecm">CDROM Disk Image/Containers ECM</h2>
 <p>ECM (Error Code Modeler by Neill Corlett) is a utility that removes
@@ -8084,7 +8084,7 @@ mean "always FLAC" for cdroms, and "not used" elsewhere).<br/></p>
     bigendian16bit[map+i*0Ch+0Ah]=none  ;no crc            ; options)
     ofs=ofs+len, i=i+1                                     ;/
 </code></pre></div>
-<h5 id="compressed-v5-map-loading-when-filehdr10h00000000h">Compressed V5 Map loading (when [filehdr+10h]\&lt;&gt;00000000h)</h5>
+<h5 id="compressed-v5-map-loading-when-filehdr10h00000000h">Compressed V5 Map loading (when [filehdr+10h]&lt;&gt;00000000h)</h5>
 <p><div class="highlight"><pre><span></span><code>  readfile(hdr,10h)                                        ;\read map hdr and
   readfile(src,bigendian32bit[hdr+0])                      ; compressed map
   InitBitstream(src,BigEndianMsbFirst)                     ;/
@@ -8193,7 +8193,7 @@ merely using Deflate).<br/></p>
   Fixing just means to overwrite those values (there&#39;s no XOR-filter or so).
   CHD doesn&#39;t filter EDC values, MM:SS:FF:Mode Sector headers, nor  Subheaders.
 </code></pre></div>
-The Size entry is 16bit (when N*990h\&lt;10000h) or 24bit (when
+The Size entry is 16bit (when N*990h&lt;10000h) or 24bit (when
 N*990h&gt;=10000h), the size entry has no real purpose, however, it may be
 useful for:<br/>
 <div class="highlight"><pre><span></span><code>  decompressing the subchannel part without decompressing the whole data part,
@@ -8380,7 +8380,7 @@ renamed to CHDMAN (V3/V4/V5).<br/></p>
 <p>Contains raw sectors without any sub-channel information (and thus it's
 restricted to the ISO filesystem region only, and cannot contain extras like
 additional audio tracks or additional sessions). The image should start at
-00:02:00 (although I wouldn't be surprised if some \&lt;might&gt; start at
+00:02:00 (although I wouldn't be surprised if some &lt;might&gt; start at
 00:00:00 or so). Obviously, all sectors must have the same size, either 800h or
 930h bytes (if the image contains only Mode1 or Mode2/Form1 sectors then 800h
 bytes would usually enough; if it contains one or more Mode2/Form2 sectors then
@@ -8478,9 +8478,9 @@ The header "definition" from the "Xe User's Manual" is as unclear as this:<br/>
 Unknown if MM:SS:FF values and/or First+Last Track numbers are BCD or non-BCD.<br/>
 Unknown if Last track is separately defined even if there is only ONE track.<br/>
 Unknown if Track 2 and up include ADR/Control (and if yes: where?).<br/>
-Unknown if ADR/Control is really meant to be \&lt;before&gt; MM:SS:FF on Track
+Unknown if ADR/Control is really meant to be &lt;before&gt; MM:SS:FF on Track
 1.<br/>
-Unknown if ADR/Control is really meant to be \&lt;after&gt; MM:SS:FF on
+Unknown if ADR/Control is really meant to be &lt;after&gt; MM:SS:FF on
 Last+Lead-Out.<br/>
 Unknown if this format does have a file extension (if yes: which?).<br/>
 Unknown if subchannel data is meant to be interleaved or not.<br/>

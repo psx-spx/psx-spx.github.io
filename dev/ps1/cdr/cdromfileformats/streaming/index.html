@@ -1671,7 +1671,7 @@ For the human-written reference, see the <a href="/">stable version</a>.
           <li class="md-nav__item">
   <a href="#pga-tour-96-97-98-videoxa-and-zzbufferstr" class="md-nav__link">
     <span class="md-ellipsis">
-      PGA Tour 96, 97, 98 (VIDEO..\.XA and ZZBUFFER\.STR)
+      PGA Tour 96, 97, 98 (VIDEO..\*.XA and ZZBUFFER\*.STR)
     </span>
   </a>
   
@@ -1779,7 +1779,7 @@ For the human-written reference, see the <a href="/">stable version</a>.
           <li class="md-nav__item">
   <a href="#final-fantasy-vii-ff7-moviemov-and-moviestr" class="md-nav__link">
     <span class="md-ellipsis">
-      Final Fantasy VII (FF7) (MOVIE\.MOV and MOVIE\.STR)
+      Final Fantasy VII (FF7) (MOVIE\*.MOV and MOVIE\*.STR)
     </span>
   </a>
   
@@ -1830,7 +1830,7 @@ For the human-written reference, see the <a href="/">stable version</a>.
           <li class="md-nav__item">
   <a href="#judge-dredd-1998-gremlin-cutsixa-and-levelsixa" class="md-nav__link">
     <span class="md-ellipsis">
-      Judge Dredd (1998, Gremlin) (CUTS\.IXA and LEVELS\\*.IXA)
+      Judge Dredd (1998, Gremlin) (CUTS\*.IXA and LEVELS\*\*.IXA)
     </span>
   </a>
   
@@ -2042,7 +2042,7 @@ For the human-written reference, see the <a href="/">stable version</a>.
           <li class="md-nav__item">
   <a href="#best-sports-games-ever-ddvlc-and-moviesvlc-powerline-demo-disc-menu" class="md-nav__link">
     <span class="md-ellipsis">
-      Best Sports Games Ever (DD\.VLC and MOVIES\.VLC) (Powerline Demo Disc menu)
+      Best Sports Games Ever (DD\*.VLC and MOVIES\*.VLC) (Powerline Demo Disc menu)
     </span>
   </a>
   
@@ -5676,7 +5676,7 @@ For the human-written reference, see the <a href="/">stable version</a>.
           <li class="md-nav__item">
   <a href="#pga-tour-96-97-98-videoxa-and-zzbufferstr" class="md-nav__link">
     <span class="md-ellipsis">
-      PGA Tour 96, 97, 98 (VIDEO..\.XA and ZZBUFFER\.STR)
+      PGA Tour 96, 97, 98 (VIDEO..\*.XA and ZZBUFFER\*.STR)
     </span>
   </a>
   
@@ -5784,7 +5784,7 @@ For the human-written reference, see the <a href="/">stable version</a>.
           <li class="md-nav__item">
   <a href="#final-fantasy-vii-ff7-moviemov-and-moviestr" class="md-nav__link">
     <span class="md-ellipsis">
-      Final Fantasy VII (FF7) (MOVIE\.MOV and MOVIE\.STR)
+      Final Fantasy VII (FF7) (MOVIE\*.MOV and MOVIE\*.STR)
     </span>
   </a>
   
@@ -5835,7 +5835,7 @@ For the human-written reference, see the <a href="/">stable version</a>.
           <li class="md-nav__item">
   <a href="#judge-dredd-1998-gremlin-cutsixa-and-levelsixa" class="md-nav__link">
     <span class="md-ellipsis">
-      Judge Dredd (1998, Gremlin) (CUTS\.IXA and LEVELS\\*.IXA)
+      Judge Dredd (1998, Gremlin) (CUTS\*.IXA and LEVELS\*\*.IXA)
     </span>
   </a>
   
@@ -6047,7 +6047,7 @@ For the human-written reference, see the <a href="/">stable version</a>.
           <li class="md-nav__item">
   <a href="#best-sports-games-ever-ddvlc-and-moviesvlc-powerline-demo-disc-menu" class="md-nav__link">
     <span class="md-ellipsis">
-      Best Sports Games Ever (DD\.VLC and MOVIES\.VLC) (Powerline Demo Disc menu)
+      Best Sports Games Ever (DD\*.VLC and MOVIES\*.VLC) (Powerline Demo Disc menu)
     </span>
   </a>
   
@@ -6866,7 +6866,7 @@ The text strings are ASCII, with special 2-byte codes (80h,7Bh=Linebreak,
   01Eh 2    Number of Frames in this STR file           ;&lt;-- instead of zero
 </code></pre></div>
 <h5 id="capcom-games">Capcom games</h5>
-<p>Resident Evil 2 (ZMOVIE\<em>.STR, PL0\ZMOVIE\</em>.STR)<br/>
+<p>Resident Evil 2 (ZMOVIE\*.STR, PL0\ZMOVIE\*.STR)<br/>
 Super Puzzle Fighter II Turbo (STR/CAPCOM15.STR)<br/>
 <div class="highlight"><pre><span></span><code>  01Ch 4    Sector number of 1st sector of current frame  ;&lt;-- instead of zero
 </code></pre></div></p>
@@ -6880,8 +6880,8 @@ properties". Unknown, what that means, it does probably refer to the last movie
 on Chrono Cross Disc 2, which is quite huge (90Mbyte), and has lower resolution
 (160x112), and might have whatever "additional properties"?<br/></p>
 <h5 id="need-for-speed-3">Need for Speed 3</h5>
-<p>Need for Speed 3 Hot Pursuit (MOVIES\<em>.XA, contains videos, not raw XA-ADPCM)<br/>
-Jackie Chan Stuntmaster (FE\MOVIES\</em>.STR)<br/>
+<p>Need for Speed 3 Hot Pursuit (MOVIES\*.XA, contains videos, not raw XA-ADPCM)<br/>
+Jackie Chan Stuntmaster (FE\MOVIES\*.STR)<br/>
 With slightly modified STR headers:<br/>
 <div class="highlight"><pre><span></span><code>  014h 4    Number of Frames (..excluding last some frames?) ;-instead BS[0..3]
   018h 4    Unlike the above modified entry, this is normal  ;-copy of BS[4..7]
@@ -6905,7 +6905,7 @@ Caution: The STR header values aren't constant throughout the frame:<br/>
 <div class="highlight"><pre><span></span><code>  Namely, flags in [012h] are toggled on first/last sector of each frame,
   and of course [04h] does also increase per sector.
 </code></pre></div></p>
-<h5 id="pga-tour-96-97-98-videoxa-and-zzbufferstr">PGA Tour 96, 97, 98 (VIDEO..\<em>.XA and ZZBUFFER\</em>.STR)</h5>
+<h5 id="pga-tour-96-97-98-videoxa-and-zzbufferstr">PGA Tour 96, 97, 98 (VIDEO..\*.XA and ZZBUFFER\*.STR)</h5>
 <p>Used by all movies in PGA Tour 96, 97 (and for the ZZBUFFER\BIGSPY.STR dummy
 padding movie in PGA Tour 98).<br/>
 The videos have normal BS v2 data, but the Frame Size entry is 8 smaller than
@@ -6992,8 +6992,8 @@ frame, but it's accidentally leaving the last sector unused:<br/>
 <div class="highlight"><pre><span></span><code>  For 9 sectors:  Only 1..7 are used, sector 8 is same as in previous frame
   For 10 sectors: Only 1..8 are used, sector 9 is zerofilled
 </code></pre></div>
-Apart from the odd format in FILMS\1..3\<em>.STR, the game does also have normal
-videos in FILMS\</em>.STR.<br/></p>
+Apart from the odd format in FILMS\1..3\*.STR, the game does also have normal
+videos in FILMS\*.STR.<br/></p>
 <h5 id="chiisana-kyojin-microman-datstagemv">Chiisana Kyojin Microman (DAT\STAGE*\*.MV)</h5>
 <p>The .MV files have 5 sectors/frame: Either 5 video sectors without audio, or
 4-5 video sectors plus XA-ADPCM audio (in the latter case, audio is in each 8th
@@ -7015,12 +7015,12 @@ Caution: The STR header values aren't constant throughout the frame:<br/>
 The Junk values can be zero, or increase/decrease during the movie, some or all
 of them seem to be sign-expanded from 12bit (eg. increasing values can wrap
 from 07xxh to F8xxh).<br/>
-Apart from the odd DAT\STAGE*\<em>.MV files, the game does also have .STR files
-with normal STR headers and more sectors per frame (DAT\STAGE16,21,27\</em>.STR,
-DAT\OTHER\<em>.STR, DAT\OTHER\CM\</em>.STR, and MAT\DAT\*.STR).<br/></p>
+Apart from the odd DAT\STAGE*\*.MV files, the game does also have .STR files
+with normal STR headers and more sectors per frame (DAT\STAGE16,21,27\*.STR,
+DAT\OTHER\*.STR, DAT\OTHER\CM\*.STR, and MAT\DAT\*.STR).<br/></p>
 <h5 id="black-silence-padding">Black Silence padding</h5>
-<p>Used by Bugriders: The Race of Kings (MOVIE\<em>XB.STR)<br/>
-Used by Rugrats Studio Tour (MagDemo32: RUGRATS\DATA\OPEN\</em>B.STR)<br/>
+<p>Used by Bugriders: The Race of Kings (MOVIE\*XB.STR)<br/>
+Used by Rugrats Studio Tour (MagDemo32: RUGRATS\DATA\OPEN\*B.STR)<br/>
 <div class="highlight"><pre><span></span><code>  Each movie file is followed by dummy padding file. For example, in Bugriders:
   MOVIE\*XA.STR  Movie clip             (with correct size, 320x192)
   MOVIE\*XB.STR  Black Silence padding  (wrong size 640x192, should be 320x192)
@@ -7108,7 +7108,7 @@ Last 96h Sectors:<br/>
   012h 2    Bitmap Height (always 40h)
   014h 7ECh Zerofilled
 </code></pre></div></p>
-<h5 id="final-fantasy-vii-ff7-moviemov-and-moviestr">Final Fantasy VII (FF7) (MOVIE\<em>.MOV and MOVIE\</em>.STR)</h5>
+<h5 id="final-fantasy-vii-ff7-moviemov-and-moviestr">Final Fantasy VII (FF7) (MOVIE\*.MOV and MOVIE\*.STR)</h5>
 <p>These movies have Extra stuff in the data section. The STR header is quite
 normal (apart from reflecting the Extra stuff):<br/>
 <div class="highlight"><pre><span></span><code>  00Ch 4    Frame Size in bytes (including 28h-byte extra stuff)
@@ -7204,7 +7204,7 @@ Caution: The STR header values aren't constant throughout the frame:<br/>
 The Japanese version may be the only game that has two streaming videos running
 in parallel on different channels.<br/>
 That means, non-japanese version is different...?<br/></p>
-<h5 id="judge-dredd-1998-gremlin-cutsixa-and-levelsixa">Judge Dredd (1998, Gremlin) (CUTS\<em>.IXA and LEVELS\</em>\*.IXA)</h5>
+<h5 id="judge-dredd-1998-gremlin-cutsixa-and-levelsixa">Judge Dredd (1998, Gremlin) (CUTS\*.IXA and LEVELS\*\*.IXA)</h5>
 <p>This is a lightgun-game with "interactive movies". The gameplay consists of
 running on a fixed path through a scene with pre-recorded background graphics,
 the only player interaction is aiming the gun at other people that show up in
@@ -7566,7 +7566,7 @@ Note: Total number of 10h-byte SPU-ADPCM blocks can be odd (so the audio seems
 to be mono).<br/>
 Apart from the .MOV files, there's also one standard .STR file for the Knnami
 Intro (with normal STR headers and BS v2 data).<br/></p>
-<h4 id="best-sports-games-ever-ddvlc-and-moviesvlc-powerline-demo-disc-menu">Best Sports Games Ever (DD\<em>.VLC and MOVIES\</em>.VLC) (Powerline Demo Disc menu)</h4>
+<h4 id="best-sports-games-ever-ddvlc-and-moviesvlc-powerline-demo-disc-menu">Best Sports Games Ever (DD\*.VLC and MOVIES\*.VLC) (Powerline Demo Disc menu)</h4>
 <p>This format is used for still images with only frame, and for looping short
 animation sequences in the Demo Disc Menu. There's no audio.<br/>
 <div class="highlight"><pre><span></span><code> Header Chunk:
@@ -8284,8 +8284,8 @@ Some other possible, but rather unlikely results would be:<br/>
 Witch of Salzburg has many small .BS files with various uncommon resolutions
 (most of them are bundled with 16-byte .TXT files with resolution info).<br/></p>
 <h4 id="extended-bs-with-widthheight">Extended BS with Width/Height</h4>
-<p>Starwars Demolition (MagDemo39: STARWARS\SHELL\DEMOLOGO.BS+RESOURCE.TBL\<em>)<br/>
-Starwars Demolition (MagDemo41: STARWARS\SHELL\DEMOLOGO.BS+RESOURCE.TBL\</em>)<br/>
+<p>Starwars Demolition (MagDemo39: STARWARS\SHELL\DEMOLOGO.BS+RESOURCE.TBL\*)<br/>
+Starwars Demolition (MagDemo41: STARWARS\SHELL\DEMOLOGO.BS+RESOURCE.TBL\*)<br/>
 <div class="highlight"><pre><span></span><code>  000h 2    Width  (280h)       ;\extra header
   002h 2    Height (1E0h)       ;/
   004h 2    MDEC Size/4 (after huffman decompression) (rounded to 80h/4 bytes)
@@ -8419,7 +8419,7 @@ To simplify things, one could store the escape codes in the tables (eg. using
 special MDEC values like FC00h+35h for run=3bit, level=signed5bit).<br/></p>
 <h2 id="cdrom-file-video-polygon-streaming">CDROM File Video Polygon Streaming</h2>
 <h4 id="ape-escape-polygon-streaming">Ape Escape - Polygon Streaming</h4>
-<p>Used by Ape Escape (Sony 1999) (DEMO\<em>.STR and some STR\</em>.STR files and
+<p>Used by Ape Escape (Sony 1999) (DEMO\*.STR and some STR\*.STR files and
 KKIIDDZZ.HED\STR\0006h and up).<br/>
 The files start with zerofilled sectors (without STR headers), followed by
 sectors with STR headers with [00h]=0160h, [02h]=8001h (same values as for

@@ -1835,7 +1835,7 @@ For the human-written reference, see the <a href="/">stable version</a>.
           <li class="md-nav__item">
   <a href="#ninja-magdemo13-ninjaloadpicspak-and-ninjavrwforestvrw" class="md-nav__link">
     <span class="md-ellipsis">
-      Ninja (MagDemo13: NINJA\LOADPICS\.PAK and NINJA\VRW\FOREST.VRW\)
+      Ninja (MagDemo13: NINJA\LOADPICS\*.PAK and NINJA\VRW\FOREST.VRW\*)
     </span>
   </a>
   
@@ -1853,7 +1853,7 @@ For the human-written reference, see the <a href="/">stable version</a>.
           <li class="md-nav__item">
   <a href="#psx-army-men-air-attack-2-magdemo40-amaa2pckpak" class="md-nav__link">
     <span class="md-ellipsis">
-      PSX Army Men Air Attack 2 (MagDemo40: AMAA2\.PCK\.PAK)
+      PSX Army Men Air Attack 2 (MagDemo40: AMAA2\*.PCK\*.PAK)
     </span>
   </a>
   
@@ -2081,7 +2081,7 @@ For the human-written reference, see the <a href="/">stable version</a>.
           <li class="md-nav__item">
   <a href="#gundam-battle-assault-2-datapac-with-idlzs" class="md-nav__link">
     <span class="md-ellipsis">
-      Gundam Battle Assault 2 (DATA\.PAC\, with ID="lzs")
+      Gundam Battle Assault 2 (DATA\*.PAC\*, with ID="lzs")
     </span>
   </a>
   
@@ -2282,7 +2282,7 @@ For the human-written reference, see the <a href="/">stable version</a>.
           <li class="md-nav__item">
   <a href="#legend-of-dragoon-magdemo34-lodovlov_-and-lodsectbin" class="md-nav__link">
     <span class="md-ellipsis">
-      Legend of Dragoon (MagDemo34: LOD\OVL\.OV_ and LOD\SECT\.BIN\*)
+      Legend of Dragoon (MagDemo34: LOD\OVL\*.OV_ and LOD\SECT\*.BIN\*)
     </span>
   </a>
   
@@ -2441,7 +2441,7 @@ For the human-written reference, see the <a href="/">stable version</a>.
           <li class="md-nav__item">
   <a href="#running-wild-magdemo15-runwildbinz-and-z" class="md-nav__link">
     <span class="md-ellipsis">
-      Running Wild (MagDemo15: RUNWILD\.BIN\.Z and *.z)
+      Running Wild (MagDemo15: RUNWILD\*.BIN\*.Z and *.z)
     </span>
   </a>
   
@@ -6860,7 +6860,7 @@ For the human-written reference, see the <a href="/">stable version</a>.
           <li class="md-nav__item">
   <a href="#ninja-magdemo13-ninjaloadpicspak-and-ninjavrwforestvrw" class="md-nav__link">
     <span class="md-ellipsis">
-      Ninja (MagDemo13: NINJA\LOADPICS\.PAK and NINJA\VRW\FOREST.VRW\)
+      Ninja (MagDemo13: NINJA\LOADPICS\*.PAK and NINJA\VRW\FOREST.VRW\*)
     </span>
   </a>
   
@@ -6878,7 +6878,7 @@ For the human-written reference, see the <a href="/">stable version</a>.
           <li class="md-nav__item">
   <a href="#psx-army-men-air-attack-2-magdemo40-amaa2pckpak" class="md-nav__link">
     <span class="md-ellipsis">
-      PSX Army Men Air Attack 2 (MagDemo40: AMAA2\.PCK\.PAK)
+      PSX Army Men Air Attack 2 (MagDemo40: AMAA2\*.PCK\*.PAK)
     </span>
   </a>
   
@@ -7106,7 +7106,7 @@ For the human-written reference, see the <a href="/">stable version</a>.
           <li class="md-nav__item">
   <a href="#gundam-battle-assault-2-datapac-with-idlzs" class="md-nav__link">
     <span class="md-ellipsis">
-      Gundam Battle Assault 2 (DATA\.PAC\, with ID="lzs")
+      Gundam Battle Assault 2 (DATA\*.PAC\*, with ID="lzs")
     </span>
   </a>
   
@@ -7307,7 +7307,7 @@ For the human-written reference, see the <a href="/">stable version</a>.
           <li class="md-nav__item">
   <a href="#legend-of-dragoon-magdemo34-lodovlov_-and-lodsectbin" class="md-nav__link">
     <span class="md-ellipsis">
-      Legend of Dragoon (MagDemo34: LOD\OVL\.OV_ and LOD\SECT\.BIN\*)
+      Legend of Dragoon (MagDemo34: LOD\OVL\*.OV_ and LOD\SECT\*.BIN\*)
     </span>
   </a>
   
@@ -7466,7 +7466,7 @@ For the human-written reference, see the <a href="/">stable version</a>.
           <li class="md-nav__item">
   <a href="#running-wild-magdemo15-runwildbinz-and-z" class="md-nav__link">
     <span class="md-ellipsis">
-      Running Wild (MagDemo15: RUNWILD\.BIN\.Z and *.z)
+      Running Wild (MagDemo15: RUNWILD\*.BIN\*.Z and *.z)
     </span>
   </a>
   
@@ -9063,7 +9063,7 @@ version=0.<br/></p>
   ...  ..   Compressed data     (16bit entries)
 </code></pre></div>
 Most files use version=2 (eg. US:ACE.BPH\0006h\000Fh contains DOT1 with TIMs).<br/>
-Some files use version=0 (eg. US:ACE.BPH\0048h\<em>\</em> contains TIMs).<br/></p>
+Some files use version=0 (eg. US:ACE.BPH\0048h\*\* contains TIMs).<br/></p>
 <h4 id="ulz-format-time-crisis-namco">ULZ Format (Time Crisis, Namco)</h4>
 <p><div class="highlight"><pre><span></span><code>  000h 4    ID (&quot;ULZ&quot;,1Ah) (all uppercase)
   004h 2    Zero
@@ -9126,8 +9126,8 @@ per 32bit, plus 32 null bits at end of data (which is all rather wasteful,
 there's no good reason to use version=0).<br/></p>
 <h2 id="cdrom-file-compression-slz01z-chunk-based-compressed-archive">CDROM File Compression SLZ/01Z (chunk-based compressed archive)</h2>
 <p>SLZ/01Z files are Chunk-based archives with one or more compressed chunk(s).<br/>
-Used by Hot Shots Golf 2 (retail: DATA\F0000.BIN\<em>, MagDemo31/42:
-HSG2\MINGOL2.BIN\</em>)<br/></p>
+Used by Hot Shots Golf 2 (retail: DATA\F0000.BIN\*, MagDemo31/42:
+HSG2\MINGOL2.BIN\*)<br/></p>
 <h4 id="slz01z-chunk-headers">SLZ/01Z chunk headers</h4>
 <p>The archive consists of Chunk(s) in following format:<br/>
 <div class="highlight"><pre><span></span><code>  000h 3     ID (either &quot;01Z&quot; or &quot;SLZ&quot;, both are used)
@@ -9223,7 +9223,7 @@ files, and maybe in further files elsewhere.<br/></p>
   018h SIZ   zLATAD Compressed data                               ;-Data
   ...  ..    Padding to 4-byte boundary                           ;-Padding
 </code></pre></div>
-<h4 id="ninja-magdemo13-ninjaloadpicspak-and-ninjavrwforestvrw">Ninja (MagDemo13: NINJA\LOADPICS\<em>.PAK and NINJA\VRW\FOREST.VRW\</em>)</h4>
+<h4 id="ninja-magdemo13-ninjaloadpicspak-and-ninjavrwforestvrw">Ninja (MagDemo13: NINJA\LOADPICS\*.PAK and NINJA\VRW\FOREST.VRW\*)</h4>
 <p><div class="highlight"><pre><span></span><code>  000h 8     ID &quot;VRAM-WAD&quot;
   008h 4     Compressed size (Filesize-Padding-10h)
   00Ch 4     Decompressed size       (18000h, 28000h, 40000h bytes)
@@ -9240,7 +9240,7 @@ The compressed &amp; decompressed size is stored in the BIZ archive.<br/>
 Note: Power Spike 20h-filled initial BIZ ringbuf is required for sky pixels in:<br/>
 <div class="highlight"><pre><span></span><code>  MagDemo43: POWER\GAME.IDX\PERSOS\PSX\CUSTOM\\TEXTURE\NFIELD.BIZ\LPORJ.PSI
 </code></pre></div></p>
-<h4 id="psx-army-men-air-attack-2-magdemo40-amaa2pckpak">PSX Army Men Air Attack 2 (MagDemo40: AMAA2\<em>.PCK\</em>.PAK)</h4>
+<h4 id="psx-army-men-air-attack-2-magdemo40-amaa2pckpak">PSX Army Men Air Attack 2 (MagDemo40: AMAA2\*.PCK\*.PAK)</h4>
 <p>SCRATCH compression is used in PAK archives (which are nested in PCK archive).
 The compressed &amp; decompressed size is stored in the PAK archive.<br/>
 Note: The decompressor uses half of the 1Kbyte Scratchpad RAM at 1F800000h as
@@ -9468,8 +9468,8 @@ files (without any NOGT header).<br/>
 <a href="https://zenhax.com/viewtopic.php?t=13175">https://zenhax.com/viewtopic.php?t=13175</a> (specs)<br/>
 See also: <a href="http://wiki.xentax.com/index.php/GT20_Archive">http://wiki.xentax.com/index.php/GT20_Archive</a> (blurp)<br/></p>
 <h4 id="pre-gt20-compressed-files">Pre-GT20 Compressed Files</h4>
-<p>Used by Bloody Roar 1 (MagDemo06: BL\<em>.DAT\</em>)<br/>
-Used by Bloody Roar 2 (MagDemo22: ASC,CMN,EFT,LON,SND,ST5,STU\<em>.DAT\</em>)<br/>
+<p>Used by Bloody Roar 1 (MagDemo06: BL\*.DAT\*)<br/>
+Used by Bloody Roar 2 (MagDemo22: ASC,CMN,EFT,LON,SND,ST5,STU\*.DAT\*)<br/>
 <div class="highlight"><pre><span></span><code>  000h 4    Compression Method (0=None, 2=Compressed, Other=Invalid)
   004h 4    Compressed Size (SIZ) (same as decompressed when method=0)
   008h 4    Decompressed Size
@@ -9547,7 +9547,7 @@ Alternately, one could check the Chunktype (in the parent archive):<br/>
 Note: The end code has all bits zero, except, disp is don't care (it's usually
 FFFh).<br/></p>
 <h2 id="cdrom-file-compression-lzs-gundam-battle-assault-2">CDROM File Compression LZS (Gundam Battle Assault 2)</h2>
-<h4 id="gundam-battle-assault-2-datapac-with-idlzs">Gundam Battle Assault 2 (DATA\<em>.PAC\</em>, with ID="lzs")</h4>
+<h4 id="gundam-battle-assault-2-datapac-with-idlzs">Gundam Battle Assault 2 (DATA\*.PAC\*, with ID="lzs")</h4>
 <p><div class="highlight"><pre><span></span><code>  000h 4     ID (&quot;lzs&quot;,00h)
   004h 4     Zerofilled
   008h 4     Fixed (must be 1) (method/version?)
@@ -9691,7 +9691,7 @@ some Nested archives with compression in BallBlazer Champions:<br/>
 The Nested archives don't have any compression flag or decompressed size
 entries (so there's no good way for detecting compression in nested files).<br/></p>
 <h2 id="cdrom-file-compression-tim-rle4rle8">CDROM File Compression TIM-RLE4/RLE8</h2>
-<p>Ape Escape (Sony 1999) (MagDemo22: KIDZ\<em>) has several compressed and
+<p>Ape Escape (Sony 1999) (MagDemo22: KIDZ\*) has several compressed and
 uncompressed TIMs in headerless archives, the archives can contain:<br/>
 <div class="highlight"><pre><span></span><code>  Compressed 4bpp RLE4-TIM with uncompressed CLUT ;\only 4bpp can be compressed
   Compressed 4bpp RLE8-TIM with uncompressed CLUT ;/
@@ -9726,7 +9726,7 @@ Method=0002h (RLE8):<br/>
   for i=1 to len, putpixel(color)       ;len=1..10h
   if numpixels&lt;Width*Height*4 then goto @@decompress_lop
 </code></pre></div>
-The decompression functions in Ape Escape (MagDemo22: KIDZ\</em>) are found at:<br/>
+The decompression functions in Ape Escape (MagDemo22: KIDZ\*) are found at:<br/>
 <div class="highlight"><pre><span></span><code>  80078760h ape_escape_load_tim_archive
   8007894Ch ape_escape_decompress_with_4bit_lengths
   800789FCh ape_escape_decompress_with_8bit_lengths
@@ -9816,7 +9816,7 @@ The decompression function in Bust A Groove (MagDemo18) is at 80023860h, the
 heap is in 1Kbyte Scratchpad RAM at 1F800208h, so heap size should be max 1F8h
 bytes (assuming that the remaining Scratchpad isn't used for something else).
 The fileheader lacks info about the decompressed size.<br/></p>
-<h4 id="legend-of-dragoon-magdemo34-lodovlov_-and-lodsectbin">Legend of Dragoon (MagDemo34: LOD\OVL\<em>.OV_ and LOD\SECT\</em>.BIN\*)</h4>
+<h4 id="legend-of-dragoon-magdemo34-lodovlov_-and-lodsectbin">Legend of Dragoon (MagDemo34: LOD\OVL\*.OV_ and LOD\SECT\*.BIN\*)</h4>
 <p><div class="highlight"><pre><span></span><code>  000h 4     Decompressed size (little-endian)
   004h 4     ID &quot;BPE&quot;,1Ah
   008h ..    Compression block(s)
@@ -10070,7 +10070,7 @@ For whatever reason, there are only 4Kbyte per Dict allocated (although the
   return (collected/100h) AND 1
 </code></pre></div></p>
 <h2 id="cdrom-file-compression-z-running-wild">CDROM File Compression Z (Running Wild)</h2>
-<h4 id="running-wild-magdemo15-runwildbinz-and-z">Running Wild (MagDemo15: RUNWILD\<em>.BIN\</em>.Z and *.z)</h4>
+<h4 id="running-wild-magdemo15-runwildbinz-and-z">Running Wild (MagDemo15: RUNWILD\*.BIN\*.Z and *.z)</h4>
 <p><div class="highlight"><pre><span></span><code>  decompress_z:
    src=src+4            ;skip 32bit decompressed size entry
   @@reload_lop:
@@ -10236,7 +10236,7 @@ Or to compress texture bitmaps inside of .PSH file chunks:<br/>
 The decompressor supports further methods (like 34FBh, 46FBh, 4AFBh), but there
 aren't any files or chunks known to actually use those compression formats.<br/></p>
 <p>Note: Some compressed files are slightly larger than uncompressed files (eg.
-filesizes for PGA Tour 96, 97, 98 COURSES\<em>\</em>.VIV\*.mis are compressed=58h,
+filesizes for PGA Tour 96, 97, 98 COURSES\*\*.VIV\*.mis are compressed=58h,
 uncompressed=50h).<br/></p>
 <h4 id="see-also">See also</h4>
 <p><a href="http://wiki.niotso.org/RefPack">http://wiki.niotso.org/RefPack</a> - LZ method<br/></p>
@@ -11971,7 +11971,7 @@ as so:<br/>
   ...  2   CRC16 on uncompressed file, or what (?)
 </code></pre></div>
 The transfer uses stdin/stdout instead of source/dest filenames (although, the
-OS commandline interface may allow to assign filenames via "&gt;" and "\&lt;").<br/>
+OS commandline interface may allow to assign filenames via "&gt;" and "&lt;").<br/>
 There is no compression method entry (so both sides must know whether they
 shall use LZW or LZH).<br/>
 Unknown if there are any transfer size entries, or LZW/LZH end codes, or maybe
@@ -12299,8 +12299,8 @@ Note: Many files with .hqx extension are actually raw .sit or .cpt files (maybe
 because somebody had removed the binhex encoding without altering the filename
 extension).<br/></p>
 <h4 id="packit-pit-macintosh-1986-big-endian">PackIt (.pit) (Macintosh) (1986) (big-endian)</h4>
-<p>MAC File Type,Creator IDs = "PIT ","PIT " \&lt;-- normal (=uncompressed?)<br/>
-MAC File Type,Creator IDs = "PIT ","UPIT" \&lt;-- other (=compressed?)<br/>
+<p>MAC File Type,Creator IDs = "PIT ","PIT " &lt;-- normal (=uncompressed?)<br/>
+MAC File Type,Creator IDs = "PIT ","UPIT" &lt;-- other (=compressed?)<br/>
 <div class="highlight"><pre><span></span><code> Bitstream for Uncompressed File Entries:
   32bits    Uncompressed Header[000h..003h] (Method/Crypto=&quot;PMag&quot;)
   ..bits    Uncompressed Header[004h..061h] (uncompressed size = 5Eh)
@@ -12803,11 +12803,13 @@ know which sector it is on).<br/>
 Of course, Sony could as well pad the discs with longer Lead-Out areas, but the
 dummy files may have been needed during development with CDRs (though burning
 such large files doesn't exactly speed up development).<br/>
-There are different ways to make sure that the file is at end of the disc:<br/>
-- Some CDROM burning tools may allow to specify which file is where<br/>
-- Some games have the file alphabetically sorted as last file in last folder<br/>
-- Some games have the file declared as audio track<br/>
-- Some games (additionally) have large zeropadding at end of their archive file<br/></p>
+There are different ways to make sure that the file is at end of the disc:<br/></p>
+<ul>
+<li>Some CDROM burning tools may allow to specify which file is where<br/></li>
+<li>Some games have the file alphabetically sorted as last file in last folder<br/></li>
+<li>Some games have the file declared as audio track<br/></li>
+<li>Some games (additionally) have large zeropadding at end of their archive file<br/></li>
+</ul>
 <h4 id="xyz-files">XYZ Files</h4>
 <p>To reduce seek times, it can make sense to have the boot files &amp; small
 files at the begin of the disc.<br/>

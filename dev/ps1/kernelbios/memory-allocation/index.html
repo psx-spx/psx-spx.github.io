@@ -4509,11 +4509,13 @@ the "fast" memory at 1F800000h..1F8003FFh.<br/></p>
 <p><code>void SetMem(int megabytes);</code><br/>
 Changes the effective RAM size by manipulating bits 8-10 of DRAM_CTRL
 (1F801060h), and additionally stores the size in megabytes in RAM at 00000060h.
-There are two known variants of this function:<br/>
-- the one found in retail and devkit kernels, which only supports setting the
-  size to 2 or 8MB (single bank);
-- the one used in arcade kernels, which additionally supports 4 and 16MB (as
-  2x2MB and 2x8MB respectively).</p>
+There are two known variants of this function:<br/></p>
+<ul>
+<li>the one found in retail and devkit kernels, which only supports setting the
+  size to 2 or 8MB (single bank);</li>
+<li>the one used in arcade kernels, which additionally supports 4 and 16MB (as
+  2x2MB and 2x8MB respectively).</li>
+</ul>
 <p>The values written to DRAM_CTRL assume bit 11 is already set and will be
 incorrect otherwise.<br/>
 Note: The retail BIOS bootcode accidently sets the RAM value to 2MB (which is
