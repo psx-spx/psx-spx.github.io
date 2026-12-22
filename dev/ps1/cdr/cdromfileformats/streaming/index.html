@@ -6694,7 +6694,7 @@ pictures:<br/>
   002h 2    StType (0000h..7FFFh=User Defined, 8000h..FFFFh=System; 8001h=MDEC)
   004h 2    StSectorOffset (Sector number in the frame, 0=First)
   006h 2    StSectorSize   (Number of sectors in the frame) (eg. 4 or 5)
-  008h 4    StFrameNo      (Frame number, 1=First) (except Viewpoint=0)
+  008h 4    StFrameNo      (Frame number, 1=First) (0=First in some games)
   00Ch 4    StFrameSize    (in bytes, in this frame, excluding headers/padding)
  When StType=0000h..7FFFh:
   010h 10h  StUser         (user defined data)
@@ -6704,7 +6704,7 @@ pictures:<br/>
   012h 2    StMovieHeight                 (eg. 00F0h)
   014h 4    StHeadM (reserved for system) (eg. 38000720h) ;\same as [020h-027h]
   018h 4    StHeadV (reserved for system) (eg. 00020001h) ;/from 1st STR sector
-  01Ch 4    Unspecified                   (eg. 00000000h) (except Viewpoint&lt;&gt;0)
+  01Ch 4    Unspecified                   (eg. 00000000h) (&lt;&gt;0 in some games)
   020h 7E0h Data (in BS format) (or padding, when image is smaller than frame)
 </code></pre></div>
 The default file extension .STR is used by various games. Some games use other
@@ -6724,6 +6724,10 @@ BS compressed bitmaps:<br/>
 are a few exceptions:<br/>
 <div class="highlight"><pre><span></span><code>  Height=260 (104h) in Star Wars Rebel Assault II, NTSC (S1\L01_PLAY.STR)
   Height=200 (0C8h) in Perfect Assassin (DATA.JFS\CDV\*.STR)
+  Height=200 (0C8h) in Rayman (VIDEO\*.STR)
+  Height=184 (0B8h) in Omega Boost (MOVIE\OPEN_ALL.IKI, MOVIE\END_ALL.IKI)
+  Height=216 (0D8h) in Hot Shots Golf 2 (MagDemo31: HSG2\MINGOL2X.BIN)
+  Height=75  (04Bh) in Crash Team Racing (BIGFILE.BIG)
   Height=40  (028h) in Gran Turismo 1 (TITLE.DAT\*, MagDemo10 and MagDemo15)
   Width=232  (0E8h) in Gran Turismo 1 (TITLE.DAT\*, MagDemo10 only)
 </code></pre></div>
@@ -6768,9 +6772,11 @@ In practice, the following values are used (of which, 8001h is most common).<br/
   0000h=MDEC Video, Alice in Cyberland
   0001h=MDEC Video, Ridge Racer Type 4 (PAL version, 320x176 pix)
   0001h=Whatever extra data for XA-ADPCM streams (Bits Laboratory games)
-  0001h=Whatever non-audio waveform? (3D Baseball)
+  0001h=8bpp Bitmaps (3D Baseball)
   0001h=Subtitles, Metal Gear Solid MGS\ZMOVIE.STR
   0002h=Software-rendered video (without using MDEC/GTE) (Cyberia)
+  0004h=Whatever extra data (Cyberia)
+  0005h=Whatever extra data (Cyberia)
   0002h=MDEC Video, Wacwac with IntroTableSet
   0003h=MDEC Video, Wacwac with EndingTableSet
   0004h=MDEC Video, Final Fantasy 9 (MODE2/FORM2)
@@ -6779,6 +6785,7 @@ In practice, the following values are used (of which, 8001h is most common).<br/
   0001h=SPU-ADPCM, AKAO audio (Chrono Cross Disc 1, Legend of Mana)
   0100h=SPU-ADPCM, AKAO audio (Chrono Cross Disc 2)
   0101h=SPU-ADPCM, AKAO audio (Chrono Cross Disc 2)
+  0103h=Whatever extra data in final movie (Chrono Cross Disc 2)
   0000h=Whatever special, channel 0 header (Nightmare Project: Yakata)
   0400h=Whatever special, channel 1 header (Nightmare Project: Yakata)
   0001h=Whatever special, channel 0 data   (Nightmare Project: Yakata)
@@ -6820,9 +6827,10 @@ certain.<br/>
   ...  ..   Zerofilled
 </code></pre></div>
 File List entries:<br/>
-<div class="highlight"><pre><span></span><code>  000h 2    Unknown... decreasing values?
+<div class="highlight"><pre><span></span><code>  000h 2    Unknown (movie ID or so, same for same movie in all regions)
   002h 2    Number of Frames (same as last frame number in STR header)
-  004h 4    Offset/800h (to begin of STR movie, with subtitles in 1st sector)
+  004h 4    Offset/800h (to begin of STR movie, with subtitles in 1st sector,
+             if any) (last movie on Disc 2 has no subtitles)
 </code></pre></div>
 Disc 1 has four movies: The first one has a bit more than 12.5 sectors/frame,
 the other three have a bit more than 10 sectors/frame. For example, one could
@@ -6835,13 +6843,15 @@ Example, from Disc 1:<br/>
   02 23 73 02  1C 42 00 00 ;num sectors=1881h ;div273h=A.01h ;2302h-0000h=2302h
 </code></pre></div>
 The files in the ZMOVIE.STR archive start with subtitles in 1st sector (this is
-usually/always only one single sector for the whole movie):<br/>
+usually only one single sector for the whole movie, or two sectors in some
+japanese movies):<br/>
 <div class="highlight"><pre><span></span><code>  000h 2    STR ID   (0160h)                                       ;\
   002h 2    STR Type (0001h=Subtitles)                             ;
   004h 2    Sector number within Subtitles (0)                     ; STR
-  006h 2    Number of Sectors with Subtitles (1)                   ; header
+  006h 2    Number of Sectors with Subtitles (1 or 2)              ; header
   008h 4    Frame number (1)                                       ;
-  00Ch 4    Data size counted in 4-byte units (same as [02Ch]/4)   ;
+  00Ch 4    Data size counted in 4-byte units (same as [02Ch]/4,   ;
+             or bigger in japanese version)                        ;
   010h 10h  Zerofilled                                             ;/
   020h 4    Unknown (2)                                            ;\
   024h 4    Unknown (1AAh, 141h, or 204h)                          ; Data
@@ -6852,8 +6862,8 @@ usually/always only one single sector for the whole movie):<br/>
 </code></pre></div>
 Subtitle entries:<br/>
 <div class="highlight"><pre><span></span><code>  000h 4    Offset from current subtitle to next subtitle (or 0=Last subtitle)
-  004h 4    First Frame number when to display the subtitle?
-  008h 4    Number of frames when to display the subtitle?
+  004h 4    Time when to display the subtitle (not in STR frame units)
+  008h 4    Duration for displaying the subtitle (in same units)
   00Ch 4    Zero
   010h ..   Text string, terminated by 00h
   ...  ..   Zeropadding to 4-byte boundary
@@ -6879,18 +6889,20 @@ toggled:<br/>
 And, the Chrono Cross "final movie" does reportedly have "additional
 properties". It is unknown what that means. It does probably refer to the last
 movie on Chrono Cross Disc 2, which is quite huge (90Mbyte), and has lower
-resolution (160x112). That movie might have some "additional properties", but
-this is not certain.<br/></p>
+resolution (160x112). That movie has an additional sector with STR Type=0103h
+per video frame (with 7E0h bytes of unknown data at offset 20h).<br/></p>
 <h5 id="need-for-speed-3">Need for Speed 3</h5>
 <p>Need for Speed 3 Hot Pursuit (MOVIES\*.XA, contains videos, not raw XA-ADPCM)<br/>
 Jackie Chan Stuntmaster (FE\MOVIES\*.STR)<br/>
 With slightly modified STR headers:<br/>
-<div class="highlight"><pre><span></span><code>  014h 4    Number of Frames (..excluding last some frames?) ;-instead BS[0..3]
+<div class="highlight"><pre><span></span><code>  014h 4    Number of Frames (NFS3: minus 29)                ;-instead BS[0..3]
   018h 4    Unlike the above modified entry, this is normal  ;-copy of BS[4..7]
 </code></pre></div></p>
 <h5 id="reboot-movieswxa">ReBoot (MOVIES\*.WXA)</h5>
-<p>This has leading XA-ADPCM, and customized STR header:<br/>
-<div class="highlight"><pre><span></span><code>  014h 2    Type (0000h=Normal, 01FFh=Empty frames at end of video)
+<p>This has leading XA-ADPCM (except CHPT_*.WXA and VIDWINDO.WXA), and customized
+STR header:<br/>
+<div class="highlight"><pre><span></span><code>  014h 2    Type (0000h=Normal, 01FFh=Empty frames at end of video,
+             or 0100h..0107h in MUSIC.WXA)
   016h 2    Number of Frames (excluding empty ones at end of video)
   018h 8    Zerofilled
 </code></pre></div></p>
@@ -6934,7 +6946,7 @@ to be only unused padding files.<br/></p>
   010h 10h  Zerofilled (instead width/height and BS header copy)  ;-special
   020h 7E0h Data (in BS v2 format)
 </code></pre></div>
-Frames are always 320x240.<br/>
+Frames are always 320x224.<br/>
 The frame number of the last used frame of a movie has the bit15 set. After
 that last frame, there are some empty frame(s) with frame number FFFFh.<br/>
 There are "extra audio sectors in between movies", for an unknown reason.<br/>
@@ -6963,8 +6975,13 @@ normal (apart from reflecting the Extra stuff):<br/>
 The data part looks as so:<br/>
 <div class="highlight"><pre><span></span><code>  000h 2    Size of BS Data area    (S1)        ;\Extra Header
   002h 2    Size of Extra Data area (S2)        ;/
-  004h S1   BS Data (in BS v3 format)           ;-BS Data
-  ..   S2   Extra Data (unknown purpose)        ;-Extra Data
+  004h S1   BS Data (in BS v1/v2/v3 format)     ;-BS Data
+  ..   S2   Extra Data (see below)              ;-Extra Data
+</code></pre></div>
+Extra Data (unknown purpose):<br/>
+<div class="highlight"><pre><span></span><code>  000h 4    Number of entries (N)
+  004h 0Ch  Zerofilled
+  010h N*x  Entries (1Ch bytes each in Starblade, one 14h-byte entry in Galaxian)
 </code></pre></div>
 Note: Starblade Alpha does use that format for GAMEn.STR and NAME.STR in FLT
 and TEX folders (the other movies in that game are in normal STR format).<br/></p>
@@ -6981,7 +6998,8 @@ screen.<br/></p>
   00Ch 4    Frame Size in bytes               (8..9*7E0h = 3F00h or 46E0h)
   010h 2    Bitmap Width                      (always F0h)
   012h 2    Bitmap Height                     (always 50h)
-  014h 0Ch  Zerofilled (instead copy of BS header or copy of Extra header)
+  014h 4    Last Frame flag (0=No, 1=Yes)     ;\instead copy of BS header
+  018h 8    Zerofilled                        ;/or copy of Extra header
   020h 7E0h Data (Extra Stuff, BS v2 data, plus Unused stuff)
 </code></pre></div>
 The data part occupies 9-10 sectors, consisting of:<br/>
@@ -7119,8 +7137,16 @@ normal (apart from reflecting the Extra stuff):<br/>
   020h 7E0h Data (ExtraData + BsData)
 </code></pre></div>
 The data part looks as so:<br/>
-<div class="highlight"><pre><span></span><code>  000h 28h  Extra data (unknown purpose, reportedly &quot;Camera data&quot; ... whut?)
+<div class="highlight"><pre><span></span><code>  000h 28h  Extra data (camera data, or zerofilled, see below)
   028h ..   BS Data (in BS v1 format)
+</code></pre></div>
+Camera data:<br/>
+<div class="highlight"><pre><span></span><code>  000h 9x2  Rotation matrix (3x3, signed 16bit, 1000h=1.0)
+  012h 2    Same as [010h]
+  014h 3x4  Translation X,Y,Z (signed 32bit)
+  020h 2x2  Screen offset X,Y? (usually 0)
+  024h 2    Projection distance?
+  026h 2    Flag (0 or 1)
 </code></pre></div></p>
 <h5 id="final-fantasy-ix-ff9-str-and-mbg">Final Fantasy IX (FF9) (*.STR and *.MBG)</h5>
 <p>There are several customized STR header entries:<br/>
@@ -7129,8 +7155,9 @@ The data part looks as so:<br/>
   006h 2    Total number of Audio+Video sectors in this frame (always 0Ah)
   00Ch 4    Frame Size/4 (of BS data, excluding MBG extra)  ;instead of Size/1
   014h 8    Copy of BS[0..7] from 8th video sector          ;instead 1st sector
-  01Ch 2    Usually 0000h (or 0004h in some MBG sectors)    ;instead of 0000h
-  01Eh 2    Usually 0000h (or 3xxxh in some MBG sectors)    ;instead of 0000h
+  01Ch 2    Usually 0000h (or Size of MBG data)             ;instead of 0000h
+  01Eh 2    Usually 0000h (or Offset of MBG data in         ;instead of 0000h
+             sector data area, plus 3020h)
   020h 8F4h Data (in BS v2 format, plus MBG extra data, if any)
 </code></pre></div>
 Caution: The STR header values aren't constant throughout the frame:<br/>
@@ -7158,17 +7185,23 @@ doing that for 001Eh, but 03E1h is instead encoded as 22bit Escape code:<br/>
   0000010000001111100001  MDEC=03E1h (run=0, level=-1Eh) ;-escape (used)
 </code></pre></div>
 There are two movie variants: *.STR and *.MBG. Most MBG files (except
-SEQ02\MBG102.MBG) contain extra MBG info in [01Ch..01Fh] and extra MBG data
-appended after the BS data. If present, the appended MBG data is often (or
-possibly always) just these 28h-bytes:<br/>
-<div class="highlight"><pre><span></span><code>  FF FF FF FF FE FF FE 41 AD AD AD AD AD AD AD AD
-  AD AD AD AD AD AD AD AD AD AD AD AD AD AD AD AD
-  AD AD AD AD AD AD AD AD
-  (followed by FF&#39;s, which might be padding, or part of the extra data)
+SEQ02\MBG103.MBG, SEQ05\MBG107.MBG, SEQ06\MBG110.MBG, SEQ11\MBG119.MBG) contain
+extra MBG info in [01Ch..01Fh] and extra MBG data appended after the BS data:<br/>
+<div class="highlight"><pre><span></span><code>  000h 4    FFFFFFFFh
+  004h ..   MBG data    ;size=[01Ch] in STR header
+  ...  ..   ADh-padding to 4-byte boundary, plus 20h bytes ADh-filled
+  ...  ..   FFh-padding
 </code></pre></div>
-It is unknown if some sectors contain more/other MBG data. Such data might be
-compressed BG pixel-depth values for drawing OBJs in front/behind BG pixels,
-but this is not certain.<br/></p>
+The MBG data describes the 320 columns of the picture (from left to right?),
+with a list of Y-coordinates (00h..DFh, in ascending order) for each column:<br/>
+<div class="highlight"><pre><span></span><code>  00h..DFh       One column with one Y-coordinate
+  E0h..FCh,yy..  One column with 2..30 Y-coordinates
+  FDh,nn,yy..    One column with nn Y-coordinates
+  FEh,nn         Skip nn columns (without Y-coordinates)
+  FFh            Unknown (prefix for the following entry, isn&#39;t a column itself)
+</code></pre></div>
+For example, FE,FF,FE,41 means 320 empty columns. The purpose might be masking
+OBJs behind BG pixels, but this is not certain.<br/></p>
 <h4 id="non-standard-str-video-headers">Non-standard STR Video Headers</h4>
 <h5 id="final-fantasy-viii-ff8">Final Fantasy VIII (FF8)</h5>
 <p>Video frames are always 320x224. The video frames are preceded by two
@@ -7185,7 +7218,8 @@ SPU-ADPCM audio sectors.<br/>
   000h 1    Always 01h
   001h 1    Sector number within current Frame (00h..num-1) (8bit)
   002h 2    Number of Sectors in this Frame
-  004h 2    Unknown (1 or 3)
+  004h 2    Frame duration in 60Hz units, minus 1 (1=30fps, 3=15fps)
+             (but 2Ch=25fps in european version)
   006h 2    Frame number (decreasing, 0=Last)
   008h 2    Bitmap Width in pixels    ;\130hxE0h or 140hxB0h or 80hx60h
   00Ah 2    Bitmap Height in pixels   ;/
@@ -7228,14 +7262,18 @@ Data for LEVELS is 320x352pix plus extra stuff (9 sectors per frame):<br/>
 <div class="highlight"><pre><span></span><code>  Note: LEVELS videos have 1 leading XA-ADPCM sector
   000h 4    Offset to BS Data (always 28h)                      ;\
   004h 4*6  Offsets to Extra Stuff 1..6                         ; extra header
-  01Ch 0Ch  Zerofilled                                          ;/
+  01Ch 4    Offset to Extra Stuff 7 (or 0=None)                 ;
+  020h 8    Zerofilled                                          ;/
   028h ..   BS Data (in BS v2/v3 format)                        ;-BS picture
-  ...  ..   Extra Stuff 1..6                                    ;-extra data
+  ...  ..   Extra Stuff 1..7                                    ;-extra data
 </code></pre></div>
 The unusual 320x352pix resolution contains a 320x240pix BG image, with
 additional 320x112pix texture data appended at the bottom.<br/>
-Extra Stuff 1..6 does supposedly contain info for animating enemies and/or
-backgrounds.<br/></p>
+Extra Stuff 1 is 0Ch bytes (starting with 16bit frame number, 0=First). The
+other Extra Stuff does supposedly contain info for animating enemies and/or
+backgrounds.<br/>
+The last 10 frames (LEVELS) or last 5 frames (CUTS) are dummies without BS
+data.<br/></p>
 <h4 id="iki">iki</h4>
 <p>The .iki video format (found in files with .IKI or .IK2 extension) is used in
 several games made by Sony. iki movie sectors have some different properties:<br/>
@@ -7334,16 +7372,17 @@ Chrono Cross Disc 2 (HiddenDirectory\1793h..179Dh)<br/>
 Legend of Mana (MOVIE\*.STR, except some movies without audio)<br/>
 <div class="highlight"><pre><span></span><code>  000h 2    STR ID   (0160h)
   002h 2    STR Type (0000h, 0001h, 0100h, or 0101h)
-              0000h=Legend of Mana, Audio normal sectors
-              0001h=Legend of Mana, Audio sectors near end of movie
+              0001h=Legend of Mana, Audio normal sectors
+              0000h=Legend of Mana, Audio sectors near end of movie
               0000h=Chrono Cross Disc 1, Audio.left?
               0001h=Chrono Cross Disc 1, Audio.right?
               0100h=Chrono Cross Disc 2, Audio.left?
               0101h=Chrono Cross Disc 2, Audio.right?
   004h 2    Sector number in Frame (0=Audio.left?, 1=Audio.right?)
   006h 2    Number of Audio sectors in this frame (always 2)
-  008h 4    Frame number (1=First)
-  00Ch 4    Unused (Chrono: FFh-filled or Mana: 00000FC0h=2x7E0h=Framesize?)
+  008h 2    Frame number (1=First)
+  00Ah 2    Unused (Chrono: FFFFh or 0000h, Mana: 0000h)
+  00Ch 4    Unused (Chrono: FFh-filled or 7E0h, Mana: 00000FC0h=2x7E0h)
   010h 10h  Unused (Chrono: FFh-filled or Mana: 00h-filled)
   020h 60h  Unused (FFh-filled)
   080h 4    ID &quot;AKAO&quot;
@@ -7371,11 +7410,13 @@ with Video frames.<br/></p>
   0F6h 0Ah  Unknown (10 bytes) (reportedly 10 bytes at offset 250 = FAh ?????)
   100h 4    ID &quot;AKAO&quot;
   104h 4    Frame number (0=First)
-  108h 14h  Unknown (20 bytes)
+  108h 8    Zerofilled
+  110h 4    Remaining Time (step 690h)
+  114h 4    Zero
+  118h 4    Unknown (11h)
   11Ch 4    Pitch (1000h=44100Hz)
   120h 4    Number of bytes of audio data (always 690h)
-  124h 2Ch  Unknown (44 bytes)
-  150h 20h  Unknown (32 bytes)
+  124h 4Ch  Zerofilled
   170h 690h SPU-ADPCM Audio data (690h bytes)
 </code></pre></div>
 There is one special case on disc 1: a movie with no video. Each 'frame'
@@ -7399,7 +7440,10 @@ sectors, which are MODE2/FORM2).<br/>
  on Disc 4&quot; (unknown which movie, and if that occurs in other movies, too)
   080h 4    ID &quot;AKAO&quot;
   084h 4    Frame number (0=First)
-  088h 14h  Unknown (20 bytes)
+  088h 8    Zerofilled
+  090h 4    Remaining Time
+  094h 4    Zero
+  098h 4    Unknown (11h)
   09Ch 4    Pitch (116Ah=48000Hz) (or 1000h=44100Hz in final movie)
   0A0h 4    Number of bytes of audio data (0, 720h, 730h, or 690h=final movie)
   0A4h 2Ch  Unknown (44 bytes)
@@ -7414,7 +7458,7 @@ SLES-04162 All Music Dance! (Italy)<br/>
 <div class="highlight"><pre><span></span><code>  000h 2    STR ID   (0160h)
   002h 2    STR Type (8001h, same as MDEC)
   004h 2    Sector number within current Frame (0000h..num-1)
-  006h 2    Number of Sectors in this Frame (always 9)
+  006h 2    Number of Sectors in this Frame (9, or less in last frame)
   008h 4    Frame number (0=First)
   00Ch 4    Frame Size in bytes (always 4000h)
   010h 4    Whatever (always 00A000A0h, would be width/height if it were video)
@@ -7471,7 +7515,7 @@ Battle Stations (1997 Electronic Arts)<br/>
 Andretti Racing (1996 Electronic Arts)<br/>
 <div class="highlight"><pre><span></span><code> STR Sector Header:
   000h 4    ID (DDCCBBAAh) (aka AABBCCDDh big-endian)
-  004h 4    Sector number within STR file (0=First, up to Filesize/800h-1)
+  004h 4    Sector number within STR file (0=First)      (big-endian)
   008h 7F8h Data (video and audio chunks, see below) (first chunk is &quot;ad20&quot;)
  Video Chunks (MDEC):
   000h 4    Chunk ID &quot;MDEC&quot;                           ;\
@@ -7489,8 +7533,7 @@ Andretti Racing (1996 Electronic Arts)<br/>
   010h ..   SPU-ADPCM audio data, left  (10h bytes per sample block)
   ...  ..   SPU-ADPCM audio data, right (10h bytes per sample block)
  Last STR Sector:
-  000h 18h  FFh-filled (aka 8-byte STR header and 10h-byte Chunk header)
-  018h -    Nothing (total STR filesize is N*800h+18h bytes)
+  Can be smaller than 800h bytes (the file ends right after the last chunk)
 </code></pre></div></p>
 <h4 id="oldest-electronic-arts-videos">Oldest Electronic Arts videos</h4>
 <p>Wing Commander III: Heart of the Tiger (MOVIES1.LIB\*.wve) (1995, EA/Origin)<br/>
@@ -7502,18 +7545,15 @@ Andretti Racing (1996 Electronic Arts)<br/>
   008h 2    Bitmap Width in pixels       (big-endian) ; custom chunk header
   00Ah 2    Bitmap Height in pixels      (big-endian) ;
   00Ch 2    Unknown (7FFFh)              (big-endian) ;
-  00Eh 2    Unknown (AD14h or AD24h)     (big-endian) ;/
+  00Eh 2    Unknown (ADxxh, eg. AD14h)   (big-endian) ;/
   010h ..   Data (in BS v2 format)                    ;-standard BS v2 data
   ...  ..   Padding, up to circa 20h bytes, FFh-filled
- Audio Chunks (Ad10/Ad11) (22050Hz stereo):
+ Audio Chunks (Ad10/Ad11) (22050Hz mono):
   000h 4    Chunk ID (&quot;Ad10&quot;=normal, &quot;Ad11&quot;=last audio chunk)
   004h 4    Chunk Size (D38h or D28h) (or less in last chunk)  (big-endian)
-  010h ..   SPU-ADPCM audio data, left  ? (10h bytes per sample block)
-  ...  ..   SPU-ADPCM audio data, right ? (10h bytes per sample block)
+  008h ..   SPU-ADPCM audio data (10h bytes per sample block)
 </code></pre></div>
-Audio seems to be 22050Hz stereo. However, chunks with size=D38h have odd
-amounts of sampleblocks, so it isn't as simple as having left/right in
-first/second half.<br/></p>
+There is one audio chunk per four video frames.<br/></p>
 <h4 id="policenauts-japan-1996-konami-nautsmoviemov">Policenauts (Japan, 1996 Konami) (NAUTS\MOVIE\*.MOV)</h4>
 <p><div class="highlight"><pre><span></span><code> STR Sector Header:
   No STR Sector header (first sector starts directly with &quot;VMNK&quot; chunk)
@@ -7522,7 +7562,7 @@ first/second half.<br/></p>
   004h 4     Unknown (01h)
   008h 4     Unknown (01h)
   00Ch 4     Unknown (F0h)
-  010h 4     Size of KLBS chunks?          (40000h)
+  010h 4     Size of KLBS chunks           (40000h)
   014h 4     Bitmap X1 (aka left border)?  (16pix, 10h)
   018h 4     Bitmap Y1 (aka upper border)? (16pix, 10h)
   01Ch 4     Bitmap Width                  (288pix, 120h)
@@ -7556,16 +7596,16 @@ Data Formats for the different Data Types:<br/>
   004h 4     Maybe Pitch? (800h)                            (big-endian)
   008h 4     Total SPU-ADPCM size in bytes (for whole .MOV) (big-endian)
   00Ch 4     Unknown (FFFFFFFFh)                            (whatever)
-  010h 4     Unknown (00007FFFh)                            (big-endian)
+  010h 4     Unknown (0 or 00007FFFh)                       (big-endian)
   014h 7ECh  Zerofilled
  Type &quot;SDNSSDTS&quot; aka SNDS,STDS - SoundStdStream (Size=10h..4000h, Duration=9Ch)
   000h 4000h SPU-ADPCM data in 10h-byte blocks (last chunk is less than 4000h)
- Type &quot;SCIPPDTS&quot; aka PICS,STDP - PictureStdPicture (Size=3xxxh, Duration=14h)
-  000h 3xxxh Picture Frame (in BS v1 format)
+ Type &quot;SCIPPDTS&quot; aka PICS,STDP - PictureStdPicture (Size=xxxxh, Duration=14h)
+  000h xxxxh Picture Frame (in BS v1 format)
  Type &quot;SCTELLEC&quot; aka ETCS,CELL - ExtraCells? (Size=0Ch, Duration=1)
   000h ..    Maybe subtitle related...?
- Type &quot;SCTEGOLD&quot; aka ETCS,DLOG - ExtraD-log? (Size=19h..31h, Duration=27h..44h)
-  000h ..    Maybe subtitle related...?
+ Type &quot;SCTEGOLD&quot; aka ETCS,DLOG - ExtraDialog? (Size=5..5Fh, Duration=0Ah..9Bh)
+  000h ..    Text string (2-byte character codes, terminated by 00h)
 </code></pre></div>
 Note: Total number of 10h-byte SPU-ADPCM blocks can be odd (so the audio seems
 to be mono).<br/>
@@ -7628,7 +7668,7 @@ Video frames are 8 sectors (4000h-byte), first and last 8 bytes are swapped:<br/
  The footer bits are:
   0-4    5bit   Quant (00h..1Fh) (only 5bit, not 6bit)
   5-15   11bit  MDEC Size in 20h-word units (80h-byte units)
-  16-23  8bit   Unknown (lowbits are often same as bit48 and up?)
+  16-23  8bit   Next Sector Number modulo 40 (position in sector arrangement)
   24-31  8bit   BS ID/100h (3800h/100h)
   32-47  16bit  Frame Number (0=First)
   48-63  16bit  Next Sector Number (start of next video frame)
@@ -7656,7 +7696,7 @@ arrangement pattern.<br/></p>
 <p>There are several discs that have streaming data stored as partial CDROM images
 (instead of as real CDROM sectors).<br/>
 <div class="highlight"><pre><span></span><code>  Format        Content    Where
-  raw 920h-byte STR        K9.5 1 - Live in Airedale (ZZBUFFER.STR)  ;\
+  raw 920h-byte STR        K9.5 1 - Live in Airedale (ZZDUMMY.STR)   ;\
   raw 920h-byte STR        Need for Speed 3 (MOVIES\ZZZZZZZ*.PAD)    ;
   raw 920h-byte STR        3D Baseball (ZZZZZZZZ.ZZZ)                ; intended
   raw 920h-byte STR        Wing Commander III (DUMMY.DAT)            ; padding
@@ -7669,7 +7709,7 @@ arrangement pattern.<br/></p>
   raw 920h-byte Data BABEh Rugrats (MagDemo19: STREAMS\OPEN.BIN)     ; dupes
   raw ???-byte  CDDA       Championship Surfer (MagDemo43: HWX\MUSIC);/
   raw ???-byte  CDDA       Twisted Metal 2 (MagDemo50: TM2\FRWYSUB.DA) ;-?
-  raw 920h-byte STR        Sonic Wings Special (MOV\MQ*.STR)         ;-unused?
+  raw 920h-byte STR        Sonic Wings Special (Europe) (MOV\MQ*.STR);-unused?
   raw 920h-byte STR        Apocalypse (MagDemo16: APOC\*.STR)
   raw 920h-byte XA-ADPCM   Apocalypse (MagDemo16: APOC\*.XA)
   raw 920h-byte XA-ADPCM   NFL Xtreme (MagDemo13: NFLX\GAME\SOUND\2PLAYRNO.XA)
@@ -7686,7 +7726,8 @@ arrangement pattern.<br/></p>
 </code></pre></div>
 The 920h-byte sectors exclude the leading Sync mark and MM:SS:FF:Mode2 value.<br/>
 <div class="highlight"><pre><span></span><code> Data/movie sectors look as so:
-  000h 4    Sub-Header (File, Channel, Submode OR 20h, Codinginfo)
+  000h 4    Sub-Header (File, Channel, Submode=42h or 48h, Codinginfo)
+             (or Submode=28h in some dummy sectors)
   004h 4    Copy of Sub-Header
   008h 800h Data (2048 bytes)           ;&lt;-- contains STR movie sectors
   808h 4    EDC (zerofilled)
@@ -7719,7 +7760,7 @@ mis-mastered. It has two sub-headers:
 looking okay.<br/></p>
 <h4 id="porsche-challenge-usa-srcmenustreamstr">Porsche Challenge (USA) (SRC\MENU\STREAM\*.STR)</h4>
 <p>The subheader and data of the 1st sector are accidentally overwritten by some
-ASCII string:<br/>
+ASCII string (except in INTRO.STR, which is intact):<br/>
 <div class="highlight"><pre><span></span><code>  000h 4    Subheader       01 44 2D 52            &quot;.D-R&quot;    ;\distorted
   004h 4    Subheader copy  01 4D 20 47            &quot;.M G&quot;    ;/&quot;CD-ROM G&quot;
   008h 299h Data ASCII      65 6E 65 72 61 ...     &quot;enerator for Windows&quot;...
@@ -7770,7 +7811,7 @@ codes with different AC values than v1/v2/v3/iki.<br/></p>
   v1 used by Ridge Racer Revolution (MOVIE\*.STR)
   v1 used by Policenauts
   v1 used by Final Fantasy VII (FF7)
-  v1? used by Tekken 2
+  v1 used by Tekken 2 (TEKKEN2\TEKKEN2.XAS)
   v1/v2 used by Final Fantasy Tactics (OPEN*.STR)
   v1/v2 used by Project Horned Owl (*.STR)
   v1/v2 used by Gex (*.FMV)
@@ -7787,7 +7828,8 @@ completely if the next code is EOB.<br/></p>
   v2 used by Alone (STR*\*.STR)
   v2 used by Kain (*.STR)
   v2 used by Fear Effect (BOOT.SID, LOGO.SID, ABGA\ABGA.FLX)
-  v2 used by Parasite Eve 2 (INTERx.STR, and in .CDF&#39;s eg. stage1\folder501)
+  v2/v3 used by Parasite Eve 2 (INTERx.STR)
+  v2 used by Parasite Eve 2 (in .CDF&#39;s, eg. stage1\folder501)
   v2 used by Witch of Salzburg (MOVIE\*.STR)
   v2 used by Breath of Fire III (LOGO\*.STR)
   v2 used by Hear it Now (MOVIE\*.STR)
@@ -7875,7 +7917,7 @@ Same as normal iki, with some SWAP/ADD/XOR-encryption in first 20h-bytes.<br/></
 </code></pre></div>
 Same as normal v2/v3 with simple XOR-encryption or SWAP-encryption.<br/></p>
 <h4 id="wacwac-mdec">Wacwac MDEC</h4>
-<p><div class="highlight"><pre><span></span><code>  Aconcagua (JP) (2000 Sony/WACWAC!) (STR_01_00.STR and STR_09_01.STR)
+<p><div class="highlight"><pre><span></span><code>  Aconcagua (JP) (2000 Sony/WACWAC!) (SE01_00.STR and SE09_01.STR)
 </code></pre></div>
 Similar to v3, but uses completely different Huffman codes than BS video.<br/></p>
 <h4 id="polygon-streaming-instead-of-mdec-picture-streaming">Polygon Streaming (instead of MDEC picture streaming)</h4>
@@ -7983,8 +8025,9 @@ contain movie data. The rest is unknown data, often with zeroes followed by
   Eagle One: Harrier Attack (\*.STR, DATA*\*.STR) (leading zerofilled sectors)
   Blue&#39;s Clues: Blue&#39;s Big Musical (*.STR) (has one leading zerofilled sector)
 </code></pre></div>
-This has a normal BS v1/v2/v3 header, with special quant entry:<br/>
-<div class="highlight"><pre><span></span><code>  004h 2    Quant (0001h..0003h, or fixed-point 8000h..9xxxh)
+This has a normal BS v1/v2/v3 header, with special size and quant entries:<br/>
+<div class="highlight"><pre><span></span><code>  000h 2    MDEC Size/2 (rounded to 40h/2 bytes) (or Size/4 when quant&lt;8000h)
+  004h 2    Quant (0001h..0003h, or fixed-point 8000h..9xxxh)
 </code></pre></div>
 The decoder is using the default_quant_table (02h,10h,10h,13h,..,53h)
 multiplied with a fixed point number:<br/>
@@ -8163,9 +8206,10 @@ negate the AC level (in lower 10bit of the 16bit MDEC value) when s=1.<br/></p>
   000001xxxxxx0xxxxxxx         0000h..FC00h+(+001h..+07Fh AND 3FFh) ;\
   000001xxxxxx000000001xxxxxxx 0000h..FC00h+(+080h..+0FFh AND 3FFh) ; Escape
   000001xxxxxx000000000xxxxxxx Unused                               ; codes
-  000001xxxxxx1xxxxxxx         0000h..FC00h+(-080h..-001h AND 3FFh) ;
+  000001xxxxxx1xxxxxxx         0000h..FC00h+(-07Fh..-001h AND 3FFh) ;
   000001xxxxxx100000000xxxxxxx 0000h..FC00h+(-100h..-081h AND 3FFh) ;
-  000001xxxxxx100000001xxxxxxx Unused                               ;/
+  000001xxxxxx1000000010000000 0000h..FC00h+(-080h AND 3FFh)        ;
+  000001xxxxxx100000001xxxxxxx Unused (except above -080h)          ;/
   0000001xxxs                  000Fh,0802h,2001h,0404h,0010h,0011h,2401h,0012h
   00000001xxxxs                0013h,0405h,0014h,2801h,0015h,0C02h,3001h,0017h,
                                0016h,2C01h,0018h,001Ch,0019h,0406h,0803h,001Bh
@@ -8278,10 +8322,10 @@ Common resolutions are:<br/>
   4B0h   640x480  Vigilante 8 (MagDemo09), Jet Moto 2 (MagDemo03)
   var    random   Witch of Salzburg has various random resolutions
   iki    ikihdr   Gran Turismo 1 has A0hxA0h and odd size (!) E8hx28h
-  ?      ?        Final Fantasy VII (FF7)
-  ?      ?        Ultimate Fighting Championship (UFC\CU00.RBB\3B7h..3E2h)
+  A0h    320x128  Final Fantasy VII (FF7) (MOVIE\FSHIP2*.BIN)
+  96h    160x240  Ultimate Fighting Championship (UFC\CU00.RBB\3B7h..3E2h)
   118h   320x224  Alice in Cyberland (most files; or two such as panorama)
-  230h   ?        Alice in Cyberland (AD_115.BS and AD_123A.BS)
+  230h   320x448  Alice in Cyberland (AD_115.BS and AD_123A.BS)
 </code></pre></div>
 Some other possible, but rather unlikely results would be:<br/>
 <div class="highlight"><pre><span></span><code>  C8h    320x160  Unlikely for pictures (but used for STR videos, eg. Alone)
@@ -8327,7 +8371,7 @@ names.<br/></p>
 </code></pre></div>
 Aconcagua has dozens of STR files with Polygon Streams. MDEC Streams are found
 only in two STR files for Intro and Ending scenes:<br/>
-<div class="highlight"><pre><span></span><code>  Intro=Disc1:\ST01_01\STR_01_00.STR     Ending=Disc2:\ST09_01\STR_09_01.STR
+<div class="highlight"><pre><span></span><code>  Intro=Disc1:\ST01_01\SE01_00.STR       Ending=Disc2:\ST09_01\SE09_01.STR
   Leading zeroes (150 sectors)           Leading zeroes (150 sectors)
   Frame 0001h..0005h Polygon Frames      Frame 0001h..000Ah Polygon Frames
   Frame 0006h..0545h MDEC Frames 20MB    Frame 000Bh..0D79h MDEC Frames 50MB
@@ -8432,9 +8476,27 @@ The files start with zerofilled sectors (without STR headers), followed by
 sectors with STR headers with [00h]=0160h, [02h]=8001h (same values as for
 MDEC), but with [10h..1Fh]=zero (without resolution/header info). And the data
 at [20h] starts with something like 14h,00h,03h,FFh,2Ah,02h,00h,00h.<br/>
-That data seems to consist of polygon coordinates/attributes that are rendered
-as movie frames. The texture seems to be stored elsewhere (maybe in the .ALL
-files that are bundled with some .STR files).<br/></p>
+That data consists of chunks with polygon coordinates/attributes that are
+rendered as movie frames. The texture seems to be stored elsewhere (maybe in the
+.ALL files that are bundled with some .STR files).<br/>
+<div class="highlight"><pre><span></span><code>  000h 2    Chunk Size/2 (including this header) (or 0=End of frame)
+  002h 1    Chunk Type
+  003h 1    Object number (or FFh=None)
+  004h ..   Chunk Data
+ Type 03h (always first chunk in frame, or after Type 22h) (Size/2=14h):
+  004h 4    Projection distance?         ;\
+  008h 9x2  Rotation matrix (1000h=1.0)  ; Camera
+  01Ah 2    Zero                         ;
+  01Ch 3x4  Translation X,Y,Z            ;/
+ Type 0Fh (Size/2=12h):
+  004h 9x2  Rotation/scaling matrix      ;\
+  016h 2    Zero                         ; Object
+  018h 3x4  Translation X,Y,Z            ;/
+ Type 10h (Size/2=112h, etc):
+  004h 20h  Same as Type 0Fh
+  024h ..   Object coordinates?
+ Other types: 01h,02h,04h,06h,07h,0Ah..0Ch,11h,13h,14h,18h..1Ch,1Eh,1Fh,21h..25h
+</code></pre></div></p>
 <h4 id="panekit-polygon-streaming">Panekit - Polygon Streaming</h4>
 <p>Panekit STR seems to use Polygon Streaming (except that some Megabytes at the
 start are MDEC).<br/></p>
@@ -8473,25 +8535,23 @@ ASCII strings with "c2str" command line tool usage instructions).<br/></p>
   BIGFILE.FOO\0152h\0186h,018Ch,0192h,0198h
   BIGFILE.FOO\0153h\029Ah,02A0h,02A6h,02ACh
 </code></pre></div>
-The files contain some kind of custom streaming data, with custom STR header.
-The data contains increasing/decreasing bytes, which may be non-audio
-waveforms.<br/>
+The files contain 8bpp bitmaps, with custom STR header. Each sector contains
+some scanlines of the bitmap.<br/>
 <div class="highlight"><pre><span></span><code>  000h 2    STR ID   (0160h)
   002h 2    STR Type (0001h=Custom)
   004h 2    Sector number within current Frame (always 0)
   006h 2    Number of Sectors in this Frame    (always 1)
   008h 4    Frame Number (1=First)
-  00Ch 4    Frame Size (6FAh or 77Ah, sometimes 17Ah or 1FAh or 20Ah)
-  010h 2    Unknown (280h, or sometimes 300h or 340h)
-  012h 2    Frame Time (0=First, increases with step [19h], usually +5 or +7)
-  014h 2    Unknown (280h, or sometimes 300h or 3C0h, or 0)
-  016h 1    Frame Time (same as [012h] AND FFh)
-  017h 1    Unknown (0 or 1)
-  018h 1    Unknown (40h, or 80h, or C0h)
-  019h 1    Duration? (5 or 7, or sometimes less, step for Frame Time)
+  00Ch 4    Frame Size (Width*Height*2-6) (or 20Ah in last sector)
+  010h 2    VRAM X (280h, 300h, or 340h)
+  012h 2    VRAM Y (0=First, increases with step [19h])
+  014h 2    VRAM X for 2nd buffer? (0, 280h, 300h, or 3C0h)
+  016h 2    VRAM Y for 2nd buffer? (same as [012h], or plus/minus 100h)
+  018h 1    Width in halfwords (40h, 80h, or C0h)
+  019h 1    Height in scanlines (05h, 07h, 0Fh, or less in last sectors)
   01Ah 1    Unknown (3, or less in last some frames)
   01Bh 5    Zerofilled
-  020h 7E0h Data (increasing/decreasing bytes... maybe non-audio waveforms?)
+  020h 7E0h Data (8bpp bitmap)
 </code></pre></div></p>
 <h4 id="army-men-air-attack-2-magdemo40-amaa2pmb">Army Men Air Attack 2 (MagDemo40: AMAA2\*.PMB)</h4>
 <p><div class="highlight"><pre><span></span><code>  000h 2     STR ID   (0160h)
@@ -8500,26 +8560,38 @@ waveforms.<br/>
   006h 2     Number of Sectors in this Frame    (always 4) (3xSTR + 1xADPCM)
   008h 4     Frame Number (1=First)
   00Ch 4     Frame Size? (800h, despite having 3 sectors with 7E0h each?)
-  010h 2     Unknown (00h or 01h)
-  012h 2     Unknown (A3h or ABh ... 6Ch or 7Bh ... or 43h or 49h)
+  010h 2     Channel? (toggles each frame) (0=1st,3rd,5th.., 1=2nd,4th,6th..)
+  012h 2     Number of items (same as in .PMH file)
   014h 2     Sector number within current Frame (0..2) (same as [004h])
   016h 0Ah   Zerofilled
   020h 7E0h  Data (polygon streaming or so?)
 </code></pre></div>
-Note: The .PMB file is bundled with a .PMH file, which might contain header
-info?<br/></p>
+Note: The .PMB file is bundled with a .PMH file (in MagDemo40):<br/>
+<div class="highlight"><pre><span></span><code>  000h 4     Number of entries (N)
+  004h N*0Ch Entries
+ Entries (ordered as in the .PMB file, in pairs for STR[010h]=0 and 1):
+  000h 4     Unknown
+  004h 4     Offset (0=First, increases by count*8 of the 1st entry per pair)
+  008h 2     Same as STR header [010h]
+  00Ah 2     Same as STR header [012h] (count)
+</code></pre></div></p>
 <h4 id="bits-laboratory-games-charumera-and-true-love-story-series">Bits Laboratory games (Charumera, and True Love Story series)</h4>
-<p><div class="highlight"><pre><span></span><code>  Charumera                  ENDING.XA     (with dummy/zero data)
-  True Love Story            TLS\MULTI.XA  (with nonzero data)
-  True Love Story 2          TLS2\ENDING.STR and TLS2\MULTI.XA
-  True Love Story Fan Disc            ;\probably use that format, too
-  True Love Story: Remember My Heart  ;/(not verified)
+<p><div class="highlight"><pre><span></span><code>  Charumera                  RAHMEN\ENDING.XA                (dummy/zero data)
+  True Love Story            TLS\MULTI.XA                    (nonzero data)
+  True Love Story            TLS\STEREO.XA                   (dummy/zero data)
+  True Love Story 2          TLS2\MULTI.XA                   (nonzero data)
+  True Love Story 2          TLS2\ENDING.STR                 (dummy/zero data)
+  True Love Story Fan Disc   TLSEXT\MULTI.XA                 (nonzero data)
+  True Love Story Fan Disc   TLSEXT\STEREO.XA                (dummy/zero data)
+  True Love Story: Remember My Heart  TLS\MULTI.XA           (nonzero data)
+  True Love Story: Remember My Heart  TLS\STEREO.XA          (dummy/zero data)
 </code></pre></div>
 The STR headers have STR ID=0160h and STR Type=0001h. STR header[10h..1Fh]
 contains nonsense BS video info with BS ID=3800h, although there isn't any BS
 data in the actual data part at offset 20h and up.<br/>
 The files do mainly contain XA-ADPCM sectors, plus some STR sectors in non-MDEC
-format. It is unknown if those STR sectors are separate channels, or if they
+format (in MULTI.XA: one STR sector per 31 XA-ADPCM channels). It is unknown if
+those STR sectors are separate channels, or if they
 are used in parallel with the XA-ADPCM channel(s).<br/>
 It is unknown what the STR sectors are used for. Perhaps they are Polygon
 Streaming, audio subtitles, or simple garbage padding for unused audio sectors.
