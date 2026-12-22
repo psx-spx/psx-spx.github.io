@@ -275,7 +275,7 @@ version=0.<br/>
   ...  ..   Compressed data     (16bit entries)
 ```
 Most files use version=2 (eg. US:ACE.BPH\0006h\000Fh contains DOT1 with TIMs).<br/>
-Some files use version=0 (eg. US:ACE.BPH\0048h\\*\\* contains TIMs).<br/>
+Some files use version=0 (eg. US:ACE.BPH\0048h\\\*\\\* contains TIMs).<br/>
 
 #### ULZ Format (Time Crisis, Namco)
 ```
@@ -345,8 +345,8 @@ there's no good reason to use version=0).<br/>
 
 ##   CDROM File Compression SLZ/01Z (chunk-based compressed archive)
 SLZ/01Z files are Chunk-based archives with one or more compressed chunk(s).<br/>
-Used by Hot Shots Golf 2 (retail: DATA\F0000.BIN\\*, MagDemo31/42:
-HSG2\MINGOL2.BIN\\*)<br/>
+Used by Hot Shots Golf 2 (retail: DATA\F0000.BIN\\\*, MagDemo31/42:
+HSG2\MINGOL2.BIN\\\*)<br/>
 
 #### SLZ/01Z chunk headers
 The archive consists of Chunk(s) in following format:<br/>
@@ -459,7 +459,7 @@ files, and maybe in further files elsewhere.<br/>
   ...  ..    Padding to 4-byte boundary                           ;-Padding
 ```
 
-#### Ninja (MagDemo13: NINJA\LOADPICS\\*.PAK and NINJA\VRW\FOREST.VRW\\*)
+#### Ninja (MagDemo13: NINJA\LOADPICS\\\*.PAK and NINJA\VRW\FOREST.VRW\\\*)
 ```
   000h 8     ID "VRAM-WAD"
   008h 4     Compressed size (Filesize-Padding-10h)
@@ -480,7 +480,7 @@ Note: Power Spike 20h-filled initial BIZ ringbuf is required for sky pixels in:<
   MagDemo43: POWER\GAME.IDX\PERSOS\PSX\CUSTOM\\TEXTURE\NFIELD.BIZ\LPORJ.PSI
 ```
 
-#### PSX Army Men Air Attack 2 (MagDemo40: AMAA2\\*.PCK\\*.PAK)
+#### PSX Army Men Air Attack 2 (MagDemo40: AMAA2\\\*.PCK\\\*.PAK)
 SCRATCH compression is used in PAK archives (which are nested in PCK archive).
 The compressed &amp; decompressed size is stored in the PAK archive.<br/>
 Note: The decompressor uses half of the 1Kbyte Scratchpad RAM at 1F800000h as
@@ -740,8 +740,8 @@ files (without any NOGT header).<br/>
 See also: <http://wiki.xentax.com/index.php/GT20_Archive> (blurp)<br/>
 
 #### Pre-GT20 Compressed Files
-Used by Bloody Roar 1 (MagDemo06: BL\\*.DAT\\*)<br/>
-Used by Bloody Roar 2 (MagDemo22: ASC,CMN,EFT,LON,SND,ST5,STU\\*.DAT\\*)<br/>
+Used by Bloody Roar 1 (MagDemo06: BL\\\*.DAT\\\*)<br/>
+Used by Bloody Roar 2 (MagDemo22: ASC,CMN,EFT,LON,SND,ST5,STU\\\*.DAT\\\*)<br/>
 ```
   000h 4    Compression Method (0=None, 2=Compressed, Other=Invalid)
   004h 4    Compressed Size (SIZ) (same as decompressed when method=0)
@@ -832,7 +832,7 @@ FFFh).<br/>
 
 
 ##   CDROM File Compression LZS (Gundam Battle Assault 2)
-#### Gundam Battle Assault 2 (DATA\\*.PAC\\*, with ID="lzs")
+#### Gundam Battle Assault 2 (DATA\\\*.PAC\\\*, with ID="lzs")
 ```
   000h 4     ID ("lzs",00h)
   004h 4     Zerofilled
@@ -994,7 +994,7 @@ entries (so there's no good way for detecting compression in nested files).<br/>
 
 
 ##   CDROM File Compression TIM-RLE4/RLE8
-Ape Escape (Sony 1999) (MagDemo22: KIDZ\\*) has several compressed and
+Ape Escape (Sony 1999) (MagDemo22: KIDZ\\\*) has several compressed and
 uncompressed TIMs in headerless archives, the archives can contain:<br/>
 ```
   Compressed 4bpp RLE4-TIM with uncompressed CLUT ;\only 4bpp can be compressed
@@ -1033,7 +1033,7 @@ Method=0002h (RLE8):<br/>
   for i=1 to len, putpixel(color)       ;len=1..10h
   if numpixels<Width*Height*4 then goto @@decompress_lop
 ```
-The decompression functions in Ape Escape (MagDemo22: KIDZ\\*) are found at:<br/>
+The decompression functions in Ape Escape (MagDemo22: KIDZ\\\*) are found at:<br/>
 ```
   80078760h ape_escape_load_tim_archive
   8007894Ch ape_escape_decompress_with_4bit_lengths
@@ -1144,7 +1144,7 @@ heap is in 1Kbyte Scratchpad RAM at 1F800208h, so heap size should be max 1F8h
 bytes (assuming that the remaining Scratchpad isn't used for something else).
 The fileheader lacks info about the decompressed size.<br/>
 
-#### Legend of Dragoon (MagDemo34: LOD\OVL\\*.OV\_ and LOD\SECT\\*.BIN\\*)
+#### Legend of Dragoon (MagDemo34: LOD\OVL\\\*.OV\_ and LOD\SECT\\\*.BIN\\\*)
 ```
   000h 4     Decompressed size (little-endian)
   004h 4     ID "BPE",1Ah
@@ -1430,7 +1430,7 @@ Decompression function:<br/>
 
 
 ##   CDROM File Compression Z (Running Wild)
-#### Running Wild (MagDemo15: RUNWILD\\*.BIN\\*.Z and \*.z)
+#### Running Wild (MagDemo15: RUNWILD\\\*.BIN\\\*.Z and \*.z)
 ```
   decompress_z:
    src=src+4            ;skip 32bit decompressed size entry
@@ -1594,7 +1594,7 @@ The decompressor supports further methods (like 34FBh, 46FBh, 4AFBh), but there
 aren't any files or chunks known to actually use those compression formats.<br/>
 
 Note: Some compressed files are slightly larger than uncompressed files (eg.
-filesizes for PGA Tour 96, 97, 98 COURSES\\*\\*.VIV\\*.mis are compressed=58h,
+filesizes for PGA Tour 96, 97, 98 COURSES\\\*\\\*.VIV\\\*.mis are compressed=58h,
 uncompressed=50h).<br/>
 
 #### See also
@@ -3501,7 +3501,7 @@ as so:<br/>
   ...  2   CRC16 on uncompressed file, or what (?)
 ```
 The transfer uses stdin/stdout instead of source/dest filenames (although, the
-OS commandline interface may allow to assign filenames via "\>" and "\<").<br/>
+OS commandline interface may allow to assign filenames via "\>" and "&lt;").<br/>
 There is no compression method entry (so both sides must know whether they
 shall use LZW or LZH).<br/>
 Unknown if there are any transfer size entries, or LZW/LZH end codes, or maybe
@@ -3871,8 +3871,8 @@ because somebody had removed the binhex encoding without altering the filename
 extension).<br/>
 
 #### PackIt (.pit) (Macintosh) (1986) (big-endian)
-MAC File Type,Creator IDs = "PIT ","PIT " \<-- normal (=uncompressed?)<br/>
-MAC File Type,Creator IDs = "PIT ","UPIT" \<-- other (=compressed?)<br/>
+MAC File Type,Creator IDs = "PIT ","PIT " &lt;-- normal (=uncompressed?)<br/>
+MAC File Type,Creator IDs = "PIT ","UPIT" &lt;-- other (=compressed?)<br/>
 ```
  Bitstream for Uncompressed File Entries:
   32bits    Uncompressed Header[000h..003h] (Method/Crypto="PMag")
@@ -4408,6 +4408,7 @@ Of course, Sony could as well pad the discs with longer Lead-Out areas, but the
 dummy files may have been needed during development with CDRs (though burning
 such large files doesn't exactly speed up development).<br/>
 There are different ways to make sure that the file is at end of the disc:<br/>
+
 - Some CDROM burning tools may allow to specify which file is where<br/>
 - Some games have the file alphabetically sorted as last file in last folder<br/>
 - Some games have the file declared as audio track<br/>

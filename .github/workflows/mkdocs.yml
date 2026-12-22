@@ -7,18 +7,50 @@ on:
   push:
     branches:
       - master
+  pull_request:
+    branches:
+      - master
   workflow_dispatch:
 
 concurrency:
-  group: ${{ github.workflow }}-dev
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || 'dev' }}
   cancel-in-progress: true
 
 permissions:
   contents: write
 
 jobs:
+  check:
+    name: Check the rendered text
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    container: squidfunk/mkdocs-material:9.5.17
+    permissions:
+      contents: read
+    steps:
+      - name: Install dependencies
+        run: |
+          apk add --no-cache bash git build-base cairo cairo-gobject fontconfig gdk-pixbuf \
+            jpeg-dev libffi-dev linux-headers pango zlib-dev
+          pip install --no-cache-dir mkdocs-with-pdf
+
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Test the check
+        run: python tools/escapes/test/run.py
+
+      - name: Build and check
+        run: |
+          git config --global --add safe.directory '*'
+          mkdocs build --site-dir /tmp/site
+          python tools/escapes/check.py /tmp/site
+
   build:
     name: Deploy dev docs
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     container: squidfunk/mkdocs-material:9.5.17
     steps:

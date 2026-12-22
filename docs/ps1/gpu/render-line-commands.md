@@ -28,7 +28,7 @@ If the 2 vertices in a line overlap, then the GPU will draw a 1x1 rectangle in
 the location of the 2 vertices using the colour of the first vertex.<br/>
 
 #### Note
-Lines are displayed up to \<including\> their lower-right coordinates (ie.
+Lines are displayed up to &lt;including\> their lower-right coordinates (ie.
 unlike as for polygons, the lower-right coordinate is not excluded).<br/>
 If dithering is enabled (via texture page command), then both monochrome and
 shaded lines are drawn with dithering (this differs from monochrome polygons and

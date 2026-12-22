@@ -753,9 +753,9 @@ Notes:
 - Pin 119 is set up by the DDR bitstream as a logical AND of pins 61-64. It is
   currently unclear if it goes to any other part on the board.
 - Konami's bitstreams map the DRAM chips into a single address space as follows:
-  - `0x0000000-0x07fffff`: 22H
-  - `0x0800000-0x0ffffff`: 22J
-  - `0x1000000-0x17fffff`: 22G
+    - `0x0000000-0x07fffff`: 22H
+    - `0x0800000-0x0ffffff`: 22J
+    - `0x1000000-0x17fffff`: 22G
 
 ### Security cartridge pinouts
 

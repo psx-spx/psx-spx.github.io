@@ -115,7 +115,7 @@ writes are implemented; 32bit writes are also supported but can lose their low
 halfword (see above). However, 8bit writes are NOT implemented:
 8bit writes to ODD addresses are simply ignored (without causing any
 exceptions), 8bit writes to EVEN addresses are executed as 16bit writes (e.g.
-`li v0, 12345678h; sb v0, spu\_port` will write 5678h instead of 78h).<br/>
+`li v0, 12345678h; sb v0, spu_port` will write 5678h instead of 78h).<br/>
 
 ##   SPU ADPCM Samples
 The SPU supports only "bit rate reduction" (BRR) ADPCM compressed samples
@@ -136,7 +136,7 @@ The start address is copied to the current address upon Key On.<br/>
 If the hardware finds an ADPCM header with Loop-Start-Bit, then it copies the
 current address to the repeat addresss register.<br/>
 If the hardware finds an ADPCM header with Loop-Stop-Bit, then it copies the
-repeat addresss register setting to the current address; that, \<after\>
+repeat addresss register setting to the current address; that, &lt;after\>
 playing the current ADPCM block.<br/>
 ```
   15-0  Address sample loops to at end (in 8-byte units)
@@ -376,17 +376,17 @@ smaller as on SNES, the remaining values are bigger as on SNES, and the width
 of the PSX table entries is 4bit higher as on SNES.<br/>
 The PSX table is normalized to 255/256 rather than to unity: each four values
 (gauss[000h+i], gauss[0FFh-i], gauss[100h+i], gauss[1FFh-i]) sum up to 7F80h,
-which is exactly 8000h*255/256, and per-entry rounding spreads the actual sums
+which is exactly 8000h\*255/256, and per-entry rounding spreads the actual sums
 over 7F7Fh..7F81h. That 1/256 shortfall is headroom rather than an error: it
 guarantees the interpolation cannot exceed the 8000h limit, which is the
 hardware glitch the SNES suffers from.<br/>
 The table is a four-term cosine window of the Nuttall family, not a gaussian
 despite the name; it carries a small negative lobe (the first sixteen entries
 are -1) that no gaussian reproduces. Writing x = (511.5-n)/256, a least-squares
-fit of c0+c1*cos(pi*x/2)+c2*cos(pi*x)+c3*cos(3*pi*x/2) tracks the table to a
+fit of c0+c1\*cos(pi\*x/2)+c2\*cos(pi\*x)+c3\*cos(3\*pi\*x/2) tracks the table to a
 maximum error of 6 on a 59B3h peak. The four taps sit a quarter period apart,
 so every non-DC harmonic cancels between them and the sum above collapses to
-4*c0; the fitted c0 is 8160.0039, giving 4*c0 = 32640.0155 against 7F80h =
+4\*c0; the fitted c0 is 8160.0039, giving 4\*c0 = 32640.0155 against 7F80h =
 32640. The normalization is the window's DC term. No cosine series in that
 basis with fewer than fifteen coefficients reproduces all 512 entries exactly,
 so the table is best kept literal.<br/>
@@ -845,6 +845,7 @@ additional chip selects and address lines required for this modification.<br/>
 - Write 1..32 halfword(s) to the Fifo<br/>
 - Set ATTR to "Manual Write" (and wait until it is applied in STATX)<br/>
 - Wait until Transfer Busy in STATX goes off (that, AFTER above apply-wait)<br/>
+
 For multi-block transfers: Repeat the above last three steps (that is rarely
 done by any games, but it is done by the BIOS intro; observe that waiting for
 ATTR writes being applied in STATX won't work in that case (since ATTR was
@@ -876,9 +877,9 @@ As by now, there's no known method for reading SPU RAM without using DMA.<br/>
 Below describes some dirt effects and some trickery to get around those dirt
 effects.<br/>
 ```
-  Below problems (and workarounds) apply ONLY if DEV4\_CTRL.bit24-27 = zero.
-  Ie. below info describes what happens when DEV4\_CTRL is mis-initialized.
-  Normally one should set DEV4\_CTRL=220931E1h (and can ignore below info).
+  Below problems (and workarounds) apply ONLY if DEV4_CTRL.bit24-27 = zero.
+  Ie. below info describes what happens when DEV4_CTRL is mis-initialized.
+  Normally one should set DEV4_CTRL=220931E1h (and can ignore below info).
 ```
 With DEV4\_CTRL.bit24-27=zero, reading SPU RAM via DMA works glitchy:<br/>
 The first received halfword within each block is FFFFh. So with a DMA blocksize
@@ -899,7 +900,7 @@ then the following is received:<br/>
 ```
 this time, all data is received, but after the transfer one must still remove
 the FFFFh values, and the duplicated halfwords by software. Aside from the
-\<inserted\> FFFFh values there are occassionaly some unstable halfwords
+&lt;inserted\> FFFFh values there are occassionaly some unstable halfwords
 ORed by FFFFh (or ORed by other garbage values), this can be fixed by using
 "rep2" mode, which does then receive:<br/>
 ```
@@ -995,6 +996,7 @@ SPU interrupts are most frequently used for SPU-ADPCM streaming (overwriting
 chunks of an endlessly looping sample in-place) and somewhat less commonly to
 synchronize CD audio capture. Games that rely on SPU interrupts include (not
 exhaustive):<br/>
+
 - Metal Gear Solid (dialogue streaming)
 - Dance Dance Revolution from 3rdMIX onwards (music streaming during gameplay)
 - Um Jammer Lammy (CD capture + reverb buffer streaming, for audio effects)
@@ -1243,8 +1245,8 @@ each preset. The reverb unit itself needs only the largest address register
 (mLSAME..mRAPF2, dLSAME..dRDIFF, in 8-byte units) plus one unit: that is within
 a few bytes of the listed size for most presets, but Half Echo needs only
 1B90h bytes, and Chaos Echo and Delay only 10000h. The write pointer sweeps the
-whole area from 1F801DA2h*8 to 7FFFFh and wraps back to the start. Nothing below
-1F801DA2h*8 is written as long as every address register fits the area, so a
+whole area from 1F801DA2h\*8 to 7FFFFh and wraps back to the start. Nothing below
+1F801DA2h\*8 is written as long as every address register fits the area, so a
 smaller area computed this way is safe; with the listed sizes the extra space is
 written but never read back by these settings. When shrinking the area, change
 the address registers first: values left over from a larger preset write below
@@ -1372,10 +1374,11 @@ Now the full job to do within those 768 cycles:
 ### First look at the data from logic analyzer.
 
 By looking at the signal of the SPU RAM chip, it is possible to figure out what it is reading and writing.
+
 - A read or a write to the SPU Ram is happening in 8 clock cycles. (Did not check in detail, but probably allow refresh and everything)
 - Each channel is using 24 cycles. (3 operations of 8 cycles)
-  - Has TWO read for the current ADPCM block : one to the header of the currently played ADPCM block, one to the current 16 bit of the ADPCM.
-  - A unrelated READ (see later)
+    - Has TWO read for the current ADPCM block : one to the header of the currently played ADPCM block, one to the current 16 bit of the ADPCM.
+    - A unrelated READ (see later)
 - 8 Cycle for each operation : WRITE CD Left, WRITE CD Right, Voice 1 WRITE, Voice 3 WRITE.
 - Reverb operations : 14 memory operations of 8 cycles.
 
@@ -1437,12 +1440,12 @@ Read [UNRELATED ADR ? Not related to current block...]
 
 ### Notes
 - Remaining cycles.
-  - With 24x8 + 4x8 + 14x8 = 720 cycles out of 768 cycles.
-  - That would mean 6 READ/WRITE should still be possible.
+    - With 24x8 + 4x8 + 14x8 = 720 cycles out of 768 cycles.
+    - That would mean 6 READ/WRITE should still be possible.
 - UNRELATED READ in voices : probably used for transfer from [CPU->SPU RAM] or [SPU RAM->CPU]
-  - That would equate to a transfer performance of 24 x 2 byte x 44100 Khz = 2,116,800 bytes/sec
+    - That would equate to a transfer performance of 24 x 2 byte x 44100 Khz = 2,116,800 bytes/sec
 - The fixed READ timing would explain also why CPU can't read directly SPU RAM. As the SPU need to be the master to push the data.
-  - It only works with DMA waiting for the data to be sent.
+    - It only works with DMA waiting for the data to be sent.
 
 Everything is not fully clear yet, testing of SPU with proper tests to validate/invalidate various assumption.
 Our finding are based on a logic analyzer log using the PSX boot sounds, knowing the values of the registers thanks to emulators.

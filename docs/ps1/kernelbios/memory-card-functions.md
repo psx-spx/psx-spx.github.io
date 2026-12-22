@@ -123,9 +123,9 @@ Invokes asynchronous reading/writing of a single sector. The function returns
 1=okay, or 0=failed (on invalid sector numbers). The actual I/O is done on IRQ
 level, completion of the I/O command transmission can be checked, among others,
 via get/wait\_card\_status(slot) functions (with slot=port/10h).<br/>
-In case of the write function, completion of the \<transmission\> does NOT
-mean that the actual \<writing\> has completed, instead, write errors are
-indicated upon completion of the \<next sector\> read/write transmission
+In case of the write function, completion of the &lt;transmission\> does NOT
+mean that the actual &lt;writing\> has completed, instead, write errors are
+indicated upon completion of the &lt;next sector\> read/write transmission
 (or, if there are no further sectors to be accessed; one can use \_card\_info to
 verify completion of the last written sector).<br/>
 The sector number should be in range of 0..3FFh, for some strange reason,

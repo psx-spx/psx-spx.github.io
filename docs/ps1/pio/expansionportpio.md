@@ -338,7 +338,7 @@ Note: The Motorola 68681 should be the same as the Philips/Signetics 2681.<br/>
 
 #### Notes
 Unknown if the Interrupt signal is connected to the PSX... there seems to be no
-spare IRQ for it, though it \<might\> share an IRQ with whatever other
+spare IRQ for it, though it &lt;might\> share an IRQ with whatever other
 hardware...?<br/>
 The BIOS driver supports both channels (device "tty", minor 0=Channel A,
 1=Channel B), std\_io uses one of them:<br/>

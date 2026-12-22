@@ -71,7 +71,7 @@ each vertex to satisfy the GPU's state machine, without them being actually used
 the rendering.
 
 #### Notes
-Polygons are displayed up to \<excluding\> their lower-right coordinates.<br/>
+Polygons are displayed up to &lt;excluding\> their lower-right coordinates.<br/>
 Quads are internally processed as two triangles, the
 first consisting of vertices 1,2,3, and the second of vertices 2,3,4. This is an
 important detail, as splitting the quad into triangles affects the way colours

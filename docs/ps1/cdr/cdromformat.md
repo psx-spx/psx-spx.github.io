@@ -979,7 +979,7 @@ After the RIFF header, the normal sector data is appended, that, with the full
 subheader, and followed by the EDC value).<br/>
 The Channel Interleave doesn't seem to be resolved, ie. the Channels are kept
 arranged as how they are stored on the CDROM. However, File Interleave
-\<should\> be resolved, ie. other Files that "overlap" the file shouldn't
+&lt;should\> be resolved, ie. other Files that "overlap" the file shouldn't
 be included in the file.<br/>
 
 
@@ -1014,9 +1014,11 @@ the Logo contains a .TMD header, polygons, vertices and normals for the "PS"
 logo (which is displayed when booting from CDROM). Some BIOS versions are
 comparing these 3278h bytes against an identical copy in ROM, and refuse to
 boot if the data isn't 1:1 the same:<br/>
+
 - NTSC US/ASIA BIOS always accepts changed logos.<br/>
 - PAL  EU BIOS accepts changed logos up to v3.0E (and refuses in v4.0E and up).<br/>
 - NTSC JP BIOS never accepts changed logos (and/or changed license strings?).<br/>
+
 Note: A region-patch-modchip causes PAL BIOS to behave same as US/ASIA BIOS.<br/>
 
 #### Volume Descriptors (Sector 16 and up)

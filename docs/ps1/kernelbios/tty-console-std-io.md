@@ -46,7 +46,7 @@ decimal, and hex (but not binary).<br/>
 ```
 Like "printf", but doesn't resolve any "%" operands. Empty strings are handled
 in a special way: If R4 points to a 00h character then nothing is output (as
-one would expect it), but, if R4 is 00000000h then "\<NULL\>" is output
+one would expect it), but, if R4 is 00000000h then "&lt;NULL\>" is output
 (only that six letters; without appending any CR or LF).<br/>
 
 #### A(3Dh) or B(3Eh) - gets(dst) - Read string from TTY (keyboard input)

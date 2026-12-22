@@ -293,7 +293,7 @@ The end address of the last track is not stored in the .CUE, instead, it can be
 only calculated by converting the .BIN filesize to MM:SS:FF format and adding 2
 seconds (plus any PREGAP values) to it.<br/>
 
-#### FILE \<filename\> BINARY|MOTOTOLA..or..MOTOROLA?|AIFF|WAVE|MP3
+#### FILE &lt;filename\> BINARY|MOTOTOLA..or..MOTOROLA?|AIFF|WAVE|MP3
 ```
   (must appear before any other commands, except CATALOG)
   (uh, may also appear before further tracks)
@@ -473,7 +473,7 @@ Trackmode:<br/>
 ```
 Index blocks are usually/always 8 bytes in size (two indices per track, even
 when recording a CD with more than 2 indices per track).<br/>
-The MDS file does usually contain Index blocks for \<all\> Data Blocks (ie.
+The MDS file does usually contain Index blocks for &lt;all\> Data Blocks (ie.
 including unused dummy Index Blocks for Data Blocks with Point\>=A0h).<br/>
 
 #### Filename Blocks (10h bytes)
@@ -758,7 +758,7 @@ one can rename them to .BIN, and then compress them as CUE-less .BIN file).<br/>
 Note: v0 wasn't ever released (it's only noteworthy because later versions do
 have backwards compatibility for decompressing old v0 files). v1 didn't work
 with all operating systems (on Win98 it just says "Error: Couldn't create
-\<output\>" no matter what one is doing, however, v1 does work on later
+&lt;output\>" no matter what one is doing, however, v1 does work on later
 windows versions like WinXP or so?).<br/>
 
 
@@ -1287,7 +1287,7 @@ mean "always FLAC" for cdroms, and "not used" elsewhere).<br/>
     ofs=ofs+len, i=i+1                                     ;/
 ```
 
-##### Compressed V5 Map loading (when [filehdr+10h]\<\>00000000h)
+##### Compressed V5 Map loading (when [filehdr+10h]&lt;\>00000000h)
 ```
   readfile(hdr,10h)                                        ;\read map hdr and
   readfile(src,bigendian32bit[hdr+0])                      ; compressed map
@@ -1420,7 +1420,7 @@ If the sector's ECC flag is set:<br/>
   Fixing just means to overwrite those values (there's no XOR-filter or so).
   CHD doesn't filter EDC values, MM:SS:FF:Mode Sector headers, nor  Subheaders.
 ```
-The Size entry is 16bit (when N\*990h\<10000h) or 24bit (when
+The Size entry is 16bit (when N\*990h&lt;10000h) or 24bit (when
 N\*990h\>=10000h), the size entry has no real purpose, however, it may be
 useful for:<br/>
 ```
@@ -1641,7 +1641,7 @@ CHD format reverse-engineering thread:<br/>
 Contains raw sectors without any sub-channel information (and thus it's
 restricted to the ISO filesystem region only, and cannot contain extras like
 additional audio tracks or additional sessions). The image should start at
-00:02:00 (although I wouldn't be surprised if some \<might\> start at
+00:02:00 (although I wouldn't be surprised if some &lt;might\> start at
 00:00:00 or so). Obviously, all sectors must have the same size, either 800h or
 930h bytes (if the image contains only Mode1 or Mode2/Form1 sectors then 800h
 bytes would usually enough; if it contains one or more Mode2/Form2 sectors then
@@ -1752,9 +1752,9 @@ The header "definition" from the "Xe User's Manual" is as unclear as this:<br/>
 Unknown if MM:SS:FF values and/or First+Last Track numbers are BCD or non-BCD.<br/>
 Unknown if Last track is separately defined even if there is only ONE track.<br/>
 Unknown if Track 2 and up include ADR/Control (and if yes: where?).<br/>
-Unknown if ADR/Control is really meant to be \<before\> MM:SS:FF on Track
+Unknown if ADR/Control is really meant to be &lt;before\> MM:SS:FF on Track
 1.<br/>
-Unknown if ADR/Control is really meant to be \<after\> MM:SS:FF on
+Unknown if ADR/Control is really meant to be &lt;after\> MM:SS:FF on
 Last+Lead-Out.<br/>
 Unknown if this format does have a file extension (if yes: which?).<br/>
 Unknown if subchannel data is meant to be interleaved or not.<br/>

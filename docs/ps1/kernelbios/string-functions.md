@@ -127,6 +127,6 @@ address of that occurence (or 0 if it was unable to find an occurence).<br/>
 BUG: After rejecting incomplete matches, the function doesn't fallback to the
 old str address plus 1, but does rather continue at the current str address.
 Eg. it doesn't find substr="aab" in str="aaab" (in that example, it does merely
-realize that "aab"\<\>"aaa" and then that "aab"\<\>"b").<br/>
+realize that "aab"&lt;\>"aaa" and then that "aab"&lt;\>"b").<br/>
 An empty substr is never found (the return value is 0, unlike in the C standard,
 where it'd be str).<br/>

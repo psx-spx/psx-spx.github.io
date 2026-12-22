@@ -271,7 +271,7 @@ registers. Bit fields are listed LSB-first.<br/>
 | 06000004h | FLASHREMAPStatus | R | 0 | F_STAT | 0 MULTIPLE, 1 NOACTIVE, 2 DABORT, 3 FABORT (auto-clears on read) |
 | 06000008h | FLASHACTIVEBlocks | R/W | 0 | F_BANK_FLG | 0..15 IS0..IS15 (1=physical block mapped into virtual region) |
 | 06000010h | FLASHDataController | R/W | 14h | F_WAIT2 | 0 ENPRG, 1 LOCK, 2 BUSY (R), 3 STDBY, 4 WAIT, 5 LOADPAGE, 6 LOADSGN |
-| 06000100h-0600013Ch | FLASHVIRTUALAddr0..15 | R/W | 0 | F_BANK_VAL | 0..3 VIRTUALADDR (virtual base = 02000000h + VIRTUALADDR\<\<13) |
+| 06000100h-0600013Ch | FLASHVIRTUALAddr0..15 | R/W | 0 | F_BANK_VAL | 0..3 VIRTUALADDR (virtual base = 02000000h + VIRTUALADDR&lt;&lt;13) |
 
 The reverse-engineered F\_WAIT1 (0600000Ch) is not present in the official register
 list. FLASHDataController.BUSY (bit2) flags flash-write completion, and WAIT (bit4)
@@ -1105,7 +1105,7 @@ current status of the register, and that the bits in that register seem to be
 ```
 Unknown. Not used by the BIOS. Reportedly this register is 0010h if IR
 Connection...? This register is read by Rewrite ID, and by Harvest Moon. Maybe
-bit4 doesn't mean \<if\> IR connection exist, but rather \<contains\>
+bit4 doesn't mean &lt;if\> IR connection exist, but rather &lt;contains\>
 the received IR data level...?<br/>
 
 #### 0D800020h - BATT\_CTRL - Low-Voltage Detection Control (official: LVDControl)
@@ -1468,7 +1468,7 @@ SetCallbacks(index,proc), and BU Command 5Dh for details.<br/>
 #### SWI 08h - PrepareExecute(flag,dir\_index,param)
 dir\_index should be 0=GUI, or 1..15=First block of game. When calling
 DoExecute, param is passed to the entrypoint of the game or GUI in r0 register
-(see notes on GUI \<param\> values belows). For games, param may be
+(see notes on GUI &lt;param\> values belows). For games, param may be
 interpreted in whatever way.<br/>
 When flag=0, the function simply returns the old dir\_index value. When flag=1,
 the new dir\_index and param values are stored in Kernel RAM (for being used by
@@ -1477,9 +1477,9 @@ belongs to a file with "SC" and "MCX0" or "MCX1" IDs in it's title sector. If
 dir\_index was accepted, then the new dir\_index value is returned, otherwise the
 old dir\_index is returned.<br/>
 
-#### GUI \<param\> values - for PrepareExecute(1,0,param)
+#### GUI &lt;param\> values - for PrepareExecute(1,0,param)
 PrepareExecute(1,0,param) prepares to execute the GUI (rather than a file).
-When executing the GUI, \<param\> consists of the following destructive
+When executing the GUI, &lt;param\> consists of the following destructive
 bits:<br/>
 ```
   0-7  Command number (see below, MSBs=Primary command, LSBs=another dir_index)
@@ -1878,7 +1878,7 @@ ComFlags.11 is set, the GUI does handle that request, but the Kernel doesn't
 handle it (so it must be handled in the game; ie. check ComFlags.11 in your
 mainloop, and call DoExecute when that bit is set, there's no need to call
 PrepareExecute, since that was already done by the BU Command).<br/>
-Caution: When dir\_index=0000h, then \<param\> should be a value that does
+Caution: When dir\_index=0000h, then &lt;param\> should be a value that does
 NOT erase the RTC time/date (eg. 10h or 20h) (most other values do erase the
 RTC, see SWI 08h for details).<br/>
 Upon dir\_index=FFFEh, a similar request flag is set in ComFlags.30, and, the
@@ -2307,7 +2307,7 @@ The whole file (including the header and icons) gets mapped to 02000000h and
 up. The entrypoint can be anywhere in the file Body, and it gets called with a
 parameter value in r0 (when started by the GUI, that parameter is always zero,
 but it may be nonzero when the executable was started by a game, ie. the
-\<param\> from SWI 08h, PrepareExecute, or the \<param\> from BU
+&lt;param\> from SWI 08h, PrepareExecute, or the &lt;param\> from BU
 Command 59h).<br/>
 Caution: Games (and GUI) are started with the ARM CPU running in Non-privileged
 User Mode (however, there are several ways to hook IRQ/FIQ handlers, and from

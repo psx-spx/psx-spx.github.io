@@ -77,7 +77,7 @@ use them only during Vblank, too.<br/>
 
 #### IRQ10 Timer Reading
 To read the current timer values the IRQ10 handler would be required to be
-called \<immediately\> after receiving the IRQ10 signal, which is more or
+called &lt;immediately\> after receiving the IRQ10 signal, which is more or
 less impossible; if the main program is trying to read a mul/div/gte result
 while the mul/div/gte operation is still busy may stop the CPU for some dozens
 of clock cycles, and active DMA transfers or cache hits and misses in the IRQ
@@ -109,7 +109,7 @@ disable IRQ10, so it won't trigger on further scanlines within the current
 frame.<br/>
 
 #### IRQ10 Bugs
-BUG: The "libgun" library doesn't acknowledge the old IRQ10 \<immediately\>
+BUG: The "libgun" library doesn't acknowledge the old IRQ10 &lt;immediately\>
 before waiting for a new IRQ10, so the timer values after sensing the new IRQ10
 are somewhat random (especially for the first processed scanline) (the library
 allows to read further IRQ10's in further scanlines, which return more stable

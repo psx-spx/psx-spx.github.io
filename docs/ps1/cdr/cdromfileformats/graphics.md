@@ -46,9 +46,9 @@ Bust A Groove (MagDemo18: BUSTGR\_A\G\_COMMON.DFS\0005) has 0x0 pixel Bitmaps
 #### PXL/CLT Format
 PXL/CLT is very rare. And oddly, with swapped ID values (official specs say
 11h=PXL, 12h=CLT, but the existing games do use 11h=CLT, 12h=PXL).<br/>
-Used by Granstream Saga (MagDemo10 GS\\*)<br/>
-Used by Bloody Roar 1 (MagDemo06: BL\\*)<br/>
-Used by Bloody Roar 2 (MagDemo22: ASC,CMN,EFT,LON,SND,ST5,STU\\*)<br/>
+Used by Granstream Saga (MagDemo10 GS\\\*)<br/>
+Used by Bloody Roar 1 (MagDemo06: BL\\\*)<br/>
+Used by Bloody Roar 2 (MagDemo22: ASC,CMN,EFT,LON,SND,ST5,STU\\\*)<br/>
 
 #### CLT Format
 ```
@@ -175,7 +175,7 @@ texture/bitmap formats:<br/>
 [CDROM File Video Texture/Bitmap (TGA)](#cdrom-file-video-texturebitmap-tga)<br/>
 [CDROM File Video Texture/Bitmap (PCX)](#cdrom-file-video-texturebitmap-pcx)<br/>
 
-#### PSI bitmap - Power Spike (MagDemo43: POWER\GAME.IDX\\*.BIZ\\*.PSI)
+#### PSI bitmap - Power Spike (MagDemo43: POWER\GAME.IDX\\\*.BIZ\\\*.PSI)
 ```
   000h 10h   Name 1 ("FILENAME.BMP", zeropadded)
   010h 10h   Name 2 ("FILENAME.PSI", zeropadded)
@@ -218,8 +218,8 @@ To detect the "palette first" format, check for these conditions(s):<br/>
 Note: The bitmaps are vertically mirrored (starting with bottom-most scanline).<br/>
 
 #### WxH Bitmap (Width\*Height)
-Used by Alone in the Dark The New Nightmare (FAT.BIN\BOOK,DOC,INTRO,MENU\\*)<br/>
-Used by Rayman (RAY\JUN,MON,MUS\\*) (but seems to contain map data, not pixels)<br/>
+Used by Alone in the Dark The New Nightmare (FAT.BIN\BOOK,DOC,INTRO,MENU\\\*)<br/>
+Used by Rayman (RAY\JUN,MON,MUS\\\*) (but seems to contain map data, not pixels)<br/>
 ```
   000h 2   Width  (W)   ;\usually 320x240 (or 512x240 or 80x13)
   002h 2   Height (H)   ;/
@@ -236,13 +236,13 @@ Used by Championship Motocross (MagDemo25: SMX\RESHAD.BIN\\*) ("RAWP")<br/>
 ```
 
 #### XYWH Bitmap/Palette (X,Y,Width\*Height) (.BIT and .CLT)
-Used by CART World Series (MagDemo04: CART\\*.BIT and \*.BIN\\*)<br/>
-Used by NFL Gameday '98 (MagDemo04: GAMEDAY\BUILD\GRBA.FIL\\*)<br/>
-Used by NFL Gameday '99 (MagDemo17: GAMEDAY\\*.BIT and \*.FIL\\*)<br/>
-Used by NFL Gameday 2000 (MagDemo27: GAMEDAY\\*.BIT)<br/>
-Used by NCAA Gamebreaker '98 (MagDemo05: GBREAKER\\*.BIT and UFLA.BIN\\*)<br/>
-Used by NCAA Gamebreaker 2000 (MagDemo27: GBREAKER\\*.BIT and \*.FIL\\*)<br/>
-Used by Twisted Metal 4 (MagDemo30: TM4DATA\\*.MR,\*.IMG\\*.bit,\*.clt)<br/>
+Used by CART World Series (MagDemo04: CART\\\*.BIT and \*.BIN\\\*)<br/>
+Used by NFL Gameday '98 (MagDemo04: GAMEDAY\BUILD\GRBA.FIL\\\*)<br/>
+Used by NFL Gameday '99 (MagDemo17: GAMEDAY\\\*.BIT and \*.FIL\\\*)<br/>
+Used by NFL Gameday 2000 (MagDemo27: GAMEDAY\\\*.BIT)<br/>
+Used by NCAA Gamebreaker '98 (MagDemo05: GBREAKER\\\*.BIT and UFLA.BIN\\\*)<br/>
+Used by NCAA Gamebreaker 2000 (MagDemo27: GBREAKER\\\*.BIT and \*.FIL\\\*)<br/>
+Used by Twisted Metal 4 (MagDemo30: TM4DATA\\\*.MR,\*.IMG\\\*.bit,\*.clt)<br/>
 ```
   000h 2   VRAM.X             (X) (0..3FFh)
   002h 2   VRAM.X             (Y) (0..1FFh)
@@ -251,7 +251,7 @@ Used by Twisted Metal 4 (MagDemo30: TM4DATA\\*.MR,\*.IMG\\*.bit,\*.clt)<br/>
   008h ..  Bitmap or Palette data (W*H*2 bytes)
 ```
 
-#### Doom (PSXDOOM\ABIN\PSXDOOM.WAD\\*\\*)
+#### Doom (PSXDOOM\ABIN\PSXDOOM.WAD\\\*\\\*)
 ```
   000h 2     Hotspot X (signed) (usually 0)
   002h 2     Hotspot Y (signed) (usually 0)
@@ -264,7 +264,7 @@ has X=0..Width, Y=0..Height+1Ah (eg. S\BKEY\*, S\BFG\*, S\PISFA0 have large Y).<
 The files do not contain any palette info... maybe 2800h-byte PLAYPAL does
 contain the palette(s)?<br/>
 
-#### Lemmings &amp; Oh No! More Lemmings (FILES\GFX\\*.BOB, FILES\SMLMAPS\\*.BOB)
+#### Lemmings &amp; Oh No! More Lemmings (FILES\GFX\\\*.BOB, FILES\SMLMAPS\\\*.BOB)
 ```
   000h 2       Width
   002h 2       Height
@@ -323,7 +323,7 @@ File List entries:<br/>
 ```
 Note: VRAM.Slots are 20h\*40h halfwords.<br/>
 Bitmaps can either have newly defined palettes (when PaletteID=FileNo), or
-re-use previously defined "old" palettes (when PaletteID\<FileNo).<br/>
+re-use previously defined "old" palettes (when PaletteID&lt;FileNo).<br/>
 The Blank flag allows to define a blank region (for whatever purpose), the file
 doesn't contain any bitmap/palette data for such blank regions.<br/>
 
@@ -408,9 +408,9 @@ Palette is 00h-or-CCh-padded when 4bpp, or CCh-filled when 16bpp.<br/>
 Note: Some files contain two or more such bitmaps (of same or different sizes)
 badged together.<br/>
 
-#### EA Sports: Madden NFL '98 (MagDemo02: TIBURON\\*.DAT\\*)
-#### EA Sports: Madden NFL 2000 (MagDemo27: MADN00\\*.DAT\\*)
-#### EA Sports: Madden NFL 2001 (MagDemo39: MADN01\\*.DAT\\*)
+#### EA Sports: Madden NFL '98 (MagDemo02: TIBURON\\\*.DAT\\\*)
+#### EA Sports: Madden NFL 2000 (MagDemo27: MADN00\\\*.DAT\\\*)
+#### EA Sports: Madden NFL 2001 (MagDemo39: MADN01\\\*.DAT\\\*)
 This format is used in various EA Sports Madden .DAT archives, it contains
 standard TIMs with extra Headers/Footers.<br/>
 ```
@@ -442,7 +442,7 @@ The PORTRAITS.DAT archives are a special case:<br/>
 Those PORTRAITS.DAT don't have any archive header, instead they do contain
 several images in the above format, each one zeropadded to 2000h-byte size.<br/>
 
-#### 989 Sports: NHL Faceoff '99 (MagDemo17: FO99\\*.KGB\\*.TEX)
+#### 989 Sports: NHL Faceoff '99 (MagDemo17: FO99\\\*.KGB\\\*.TEX)
 #### 989 Sports: NHL Faceoff 2000 (MagDemo28: FO2000\\*.TEX)
 #### 989 Sports: NCAA Final Four 2000 (MagDemo30: FF00\\*.TEX)
 ```
@@ -467,11 +467,11 @@ but seem to have further files appended thereafter).<br/>
 
 #### Electronic Arts .PSH (SHPP)
 FIFA - Road to World Cup 98 (with chunk C0h/C1h = RefPack compression)<br/>
-NCAA March Madness 2000 (MagDemo32: MM2K\\*.PSH)<br/>
+NCAA March Madness 2000 (MagDemo32: MM2K\\\*.PSH)<br/>
 Need for Speed 3 Hot Pursuit (\*.PSH, ZLOAD\*.QPS\RefPack.PSH)<br/>
-ReBoot (DATA\\*.PSH) (with chunk 6Bh)<br/>
-Sled Storm (MagDemo24: DEBUG,ART,ART2,ART3,SOUND\\*.PSH) (with Comment, Mipmap)<br/>
-WCW Mayhem (MagDemo28: WCWDEMO\\*.BIG\\*.PSH) (with chunk C0h/C1h = RefPack)<br/>
+ReBoot (DATA\\\*.PSH) (with chunk 6Bh)<br/>
+Sled Storm (MagDemo24: DEBUG,ART,ART2,ART3,SOUND\\\*.PSH) (with Comment, Mipmap)<br/>
+WCW Mayhem (MagDemo28: WCWDEMO\\\*.BIG\\\*.PSH) (with chunk C0h/C1h = RefPack)<br/>
 ```
   000h 4    ID "SHPP"
   004h 4    Total Filesize (or Filesize-0Ch, eg. FIFA'98 ZLEG*.PSH)
@@ -764,7 +764,7 @@ numbers or RGB palette values that could qualify as dark green).<br/>
 This format was intended for 320x200pix 4-color CGA graphics, and the palette
 is closely bound to colors available in CGA graphics modes. Color0 is defined
 in [10h], and Color1-3 were originally defined in [13h], and later in
-[14h,15h]:<br/>
+\[14h,15h]:<br/>
 ```
   color0=[10h].bit7-4  ;(Color0 IRGB)  ;CGA Port 3D9h.bit3-0 (usually 0=black)
   bright=[13h].bit5                    ;CGA Port 3D9h.bit4    ;\
@@ -990,8 +990,8 @@ Used by R-Types (CG.1\file1Ch\file00h, size 00D8h\*000Fh with ? attr)<br/>
   ...  ..  BG Map Attr[W*H] (0bit/8bit/16bit user data? depending on Flag)
 ```
 Used by R-Types (CG.1\file07h\file00h, official BGD format)<br/>
-Used by Cardinal Syn (MagDemo03,09: SYN\SONY\KROLOGO.WAD\\*.BGD)<br/>
-Used by Tiny Tank (MagDemo23: TINYTANK\TMD05.DSK\\*.BGD, with 8bit entries).<br/>
+Used by Cardinal Syn (MagDemo03,09: SYN\SONY\KROLOGO.WAD\\\*.BGD)<br/>
+Used by Tiny Tank (MagDemo23: TINYTANK\TMD05.DSK\\\*.BGD, with 8bit entries).<br/>
 
 #### BGD16: Inofficial BGD hack with 16bit entries (R-Types)
 This is an inofficial hack used by R-Types, the game does use both the official
@@ -1204,27 +1204,27 @@ Note: Objects should usually contain Primitives and Vertices (and optionally
 Normals), however, N2O\SHIP.TMD does contain some dummy Objects with Number of
 Vertices/Normals/Primitives all set to zero.<br/>
 Used by Playstation Logo (in sector 5..11 on all PSX discs, 3278h bytes)<br/>
-Used by ...???model???... (MagDemo54: MODEL\\*.BIN\\*.TMD)<br/>
-Used by Alice in Cyberland (ALICE.PAC\xxx\_TM\*.FA\\*.TMD)<br/>
-Used by Armored Core (MagDemo02: AC10DEMP\MS\MENU\_TMD.T\\*)<br/>
+Used by ...???model???... (MagDemo54: MODEL\\\*.BIN\\\*.TMD)<br/>
+Used by Alice in Cyberland (ALICE.PAC\xxx\_TM\*.FA\\\*.TMD)<br/>
+Used by Armored Core (MagDemo02: AC10DEMP\MS\MENU\_TMD.T\\\*)<br/>
 Used by Bloody Roar 1 (MagDemo06: CMN\EFFECT.DAT\0005h)<br/>
-Used by Deception III Dark Delusion (MagDemo33: DECEPT3\K3\_DAT.BIN\056A,0725\\*)<br/>
-Used by Gundam Battle Assault 2 (DATA\\*.PAC\\*)<br/>
+Used by Deception III Dark Delusion (MagDemo33: DECEPT3\K3\_DAT.BIN\056A,0725\\\*)<br/>
+Used by Gundam Battle Assault 2 (DATA\\\*.PAC\\\*)<br/>
 Used by Hear It Now (Playstation Developer's Demo) (\*.TMD and FISH.DAT).<br/>
-Used by Jersey Devil (MagDemo10: JD\\*.BZZ\\*)<br/>
-Used by Klonoa (MagDemo08: KLONOA\FILE.IDX\\*)<br/>
+Used by Jersey Devil (MagDemo10: JD\\\*.BZZ\\\*)<br/>
+Used by Klonoa (MagDemo08: KLONOA\FILE.IDX\\\*)<br/>
 Used by Legend of Dragoon (MagDemo34: LOD\DRAGN0.BIN\16xxh)<br/>
-Used by Macross VF-X 2 (MagDemo23: VFX2\DATA01\\*.TMD)<br/>
-Used by Madden NFL '98 (MagDemo02: TIBURON\MODEL01.DAT\\*)<br/>
-Used by No One Can Stop Mr. Domino (MagDemo18: DATA\\*, .TMD and DOT1\TMD)<br/>
-Used by O.D.T. (MagDemo17: ODT\\*.LNK\\*)<br/>
-Used by Parappa (MagDemo01: PARAPPA\COMPO01.INT\3\\*.TMD)<br/>
-Used by Resident Evil 1 (PSX\ITEM\_M1\\*.DOR\0001)<br/>
-Used by Starblade Alpha (FLT\SB2.DAT\\* and TEX\SB2.DAT\\*)<br/>
-Used by Tiny Tank (MagDemo23: TINYTANK\TMD\*.DSK\\*.TMD)<br/>
-Used by WCW/nWo Thunder (MagDemo19: THUNDER\RING\\*.TMD)<br/>
-Used by Witch of Salzburg (the MODELS\\*.MDL\\*.TMD)<br/>
-Used by Scooby Doo and the Cyber Chase (MagDemo54: MODEL\\*\\*)<br/>
+Used by Macross VF-X 2 (MagDemo23: VFX2\DATA01\\\*.TMD)<br/>
+Used by Madden NFL '98 (MagDemo02: TIBURON\MODEL01.DAT\\\*)<br/>
+Used by No One Can Stop Mr. Domino (MagDemo18: DATA\\\*, .TMD and DOT1\TMD)<br/>
+Used by O.D.T. (MagDemo17: ODT\\\*.LNK\\\*)<br/>
+Used by Parappa (MagDemo01: PARAPPA\COMPO01.INT\3\\\*.TMD)<br/>
+Used by Resident Evil 1 (PSX\ITEM\_M1\\\*.DOR\0001)<br/>
+Used by Starblade Alpha (FLT\SB2.DAT\\\* and TEX\SB2.DAT\\\*)<br/>
+Used by Tiny Tank (MagDemo23: TINYTANK\TMD\*.DSK\\\*.TMD)<br/>
+Used by WCW/nWo Thunder (MagDemo19: THUNDER\RING\\\*.TMD)<br/>
+Used by Witch of Salzburg (the MODELS\\\*.MDL\\\*.TMD)<br/>
+Used by Scooby Doo and the Cyber Chase (MagDemo54: MODEL\\\*\\\*)<br/>
 
 #### PMD - High-Speed Modeling Data
 This is about same as TMD, with less features, intended to work faster.<br/>
@@ -1315,9 +1315,9 @@ Packet:<br/>
 ```
 XXX... in Sony's doc.<br/>
 Used by Witch of Salzburg (ANIM\ANM0\ANM0.TOD) (oddly with [02h]=0000h)<br/>
-Used by Parappa (MagDemo01: PARAPPA\COMPO01.INT\3\\*.TOD)<br/>
-Used by Macross VF-X 2 (MagDemo23: VFX2\DATA01\\*.TOD and \*.TOX)<br/>
-Used by Alice in Cyberland (ALICE.PAC\xxx\_T\*.FA\\*.TOD)<br/>
+Used by Parappa (MagDemo01: PARAPPA\COMPO01.INT\3\\\*.TOD)<br/>
+Used by Macross VF-X 2 (MagDemo23: VFX2\DATA01\\\*.TOD and \*.TOX)<br/>
+Used by Alice in Cyberland (ALICE.PAC\xxx\_T\*.FA\\\*.TOD)<br/>
 Unknown if/which other games are using the TOD format.<br/>
 
 #### HMD - Hierarchical 3D Model, Animation and Other Data
@@ -1333,9 +1333,9 @@ Unknown if/which other games are using the TOD format.<br/>
 ```
 This format is very complicated, see Sony's "File Formats" document for
 details.<br/>
-.HMD used by Brunswick Bowling (MagDemo13: THQBOWL\\*).<br/>
-.HMD used by Soul of the Samurai (MagDemo22: RASETSU\0\OPT01T.BIN\0\0\\*)<br/>
-.HMD used by Bloody Roar 2 (MagDemo22: LON\LON\*.DAT\\*, ST5\ST\*.DAT\02h..03h)<br/>
+.HMD used by Brunswick Bowling (MagDemo13: THQBOWL\\\*).<br/>
+.HMD used by Soul of the Samurai (MagDemo22: RASETSU\0\OPT01T.BIN\0\0\\\*)<br/>
+.HMD used by Bloody Roar 2 (MagDemo22: LON\LON\*.DAT\\\*, ST5\ST\*.DAT\02h..03h)<br/>
 .HMD used by Ultimate Fighting Championship (MagDemo38: UFC\CU00.RBB\6Bh..EFh)<br/>
 Unknown if/which games other are using the HMD format.<br/>
 

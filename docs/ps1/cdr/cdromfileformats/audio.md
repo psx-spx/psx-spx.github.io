@@ -2,9 +2,9 @@
 
 ##   CDROM File Audio Single Samples VAG (Sony)
 #### VAG audio samples
-PSX Lightspan Online Connection CD, cdrom:\CD.TOC:\UI\*\\*.VAG<br/>
-PSX Wipeout 2097, cdrom:\WIPEOUT2\SOUND\SAMPLES.WAD:\\*.vag (version=02h)<br/>
-PSX Perfect Assassin, DATA.JFS:\AUDIO\\*.VAG and DATA.JFS:\SND\\*.VAG<br/>
+PSX Lightspan Online Connection CD, cdrom:\CD.TOC:\UI\*\\\*.VAG<br/>
+PSX Wipeout 2097, cdrom:\WIPEOUT2\SOUND\SAMPLES.WAD:\\\*.vag (version=02h)<br/>
+PSX Perfect Assassin, DATA.JFS:\AUDIO\\\*.VAG and DATA.JFS:\SND\\\*.VAG<br/>
 ```
   000h 4    File ID (usually "VAGp")
   004h 4    Version (usually 02h, or 20h)                       (big-endian)
@@ -148,10 +148,10 @@ file).<br/>
   .VH   contains only the VAB header              ;\in two separate files
   .VB   contains only the ADPCM binaries          ;/
 ```
-PSX Perfect Assassin has some v7 .VH/.VB's (in \DATA.JFS:\SND\\*.\*)<br/>
-PSX Resident Evil 2, COMMON\DATA\\*.DIE (contains .TIM+.VAB badged together)<br/>
+PSX Perfect Assassin has some v7 .VH/.VB's (in \DATA.JFS:\SND\\\*.\*)<br/>
+PSX Resident Evil 2, COMMON\DATA\\\*.DIE (contains .TIM+.VAB badged together)<br/>
 PSX Spider-Man, CD.HED\l2a1.vab is VAB v5 (other VABs in that game are v7)<br/>
-PSX Tenchu 2 (MagDemo35: TENCHU2\VOLUME.DAT\5\\* has VAB v20h, maybe a typo)<br/>
+PSX Tenchu 2 (MagDemo35: TENCHU2\VOLUME.DAT\5\\\* has VAB v20h, maybe a typo)<br/>
 
 #### VAB Header (VH)
 ```
@@ -262,8 +262,8 @@ Sequences:<br/>
 Used by Hear It Now (Playstation Developer's Demo) (RCUBE\RCUBE.SEP)<br/>
 Used by Rayman (SND\BIGFIX.ALL\0002)<br/>
 Used by Monster Rancher (MagDemo06, MR\_DEMO\DATA\MF\_DATA.OBJ\025B)<br/>
-Used by Rugrats (MagDemo19: RUGRATS\DB02\\*.SEP and MENU\SOUND\SEPS\\*.SEP)<br/>
-Used by Rugrats Studio Tour (MagDemo32: RUGRATS\DATA\SEPS\\*.SEP)<br/>
+Used by Rugrats (MagDemo19: RUGRATS\DB02\\\*.SEP and MENU\SOUND\SEPS\\\*.SEP)<br/>
+Used by Rugrats Studio Tour (MagDemo32: RUGRATS\DATA\SEPS\\\*.SEP)<br/>
 Used by Monkey Hero (MagDemo17: MONKEY\BIGFILE.PSX}\*.SEP)<br/>
 Used by Pitfall 3D<br/>
 Used by Blue's Clues: Blue's Big Musical (SEPD chunks in \*.TXD)<br/>

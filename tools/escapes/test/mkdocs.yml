@@ -1,0 +1,7 @@
+# The site's own Markdown settings, on the pages in docs/ next to this file.
+INHERIT: ../../../mkdocs.yml
+theme:
+  custom_dir: ../../../overrides
+nav:
+hooks: []
+plugins: []

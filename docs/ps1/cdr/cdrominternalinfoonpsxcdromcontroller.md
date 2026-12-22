@@ -289,7 +289,7 @@ SPI-bus, or as Timer input/output).<br/>
   DDRX.0-7  DDRXn Port X Data Direction Bit0..7 (0=Input, 1=Output) (R/W)
 ```
 Officially, there are no DDRB and DDRF registers (Port B and F are always
-Inputs). Although, actually, Motorola's Bootstrap RAM \<does\> manipulate
+Inputs). Although, actually, Motorola's Bootstrap RAM &lt;does\> manipulate
 DDRF.<br/>
 
 #### HC05 Port OPTM=1:08h - RCR1 - Resistor Control Register 1 (R/W)

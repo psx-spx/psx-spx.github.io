@@ -67,7 +67,7 @@ function.<br/>
 If "button\_dest" is non-zero, then this function is automatically called by the
 PadCardIrq handler, and stores it's return value at [button\_dest] (where it may
 be read by the main program). If "button\_dest" is zero, then it isn't called
-automatically, and it \<can\> be called manually (with return value in R2),
+automatically, and it &lt;can\> be called manually (with return value in R2),
 however, it does additionally write the return value to [button\_dest], ie. to
 [00000000h] in this case, destroying that memory location.<br/>
 The return value itself is useless garbage: The lower 16bit contain the pad1

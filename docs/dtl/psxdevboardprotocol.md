@@ -587,7 +587,7 @@ PA32's waveform view shows five captured lines alongside a SYSCLK trace, which i
   Bit 18   DSR1
   Bit 95   CTS1
 ```
-PA32 marks GUNINT, RXD1, DSR1 and CTS1 with asterisks (GUNINT*, RXD1*, ...) as active-low.
+PA32 marks GUNINT, RXD1, DSR1 and CTS1 with asterisks (GUNINT\*, RXD1\*, ...) as active-low.
 
 #### PA Decoded Analysis Views
 The PA software (PA32.EXE + LIBPA.DLL) decodes the raw frames into several analysis views:
