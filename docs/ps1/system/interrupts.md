@@ -41,9 +41,9 @@ High-to-Low, or False-to-True edges). The correct acknowledge order is:<br/>
   Then, acknowledge corresponding I/O port (eg. SIO0_CR.bit4=1)
 ```
 When doing it vice-versa, the hardware may miss further IRQs (eg. when first
-setting SIO0\_CR.4=1, then a new IRQ may occur in SIO0\_SR.4 within a single
+setting SIO0\_CR.4=1, then a new IRQ may occur in SIO0\_SR.9 within a single
 clock cycle, thereafter, setting I\_STAT.7=0 would successfully reset I\_STAT.7,
-but, since SIO0\_SR.4 is already set, there'll be no further edge, so I\_STAT.7
+but, since SIO0\_SR.9 is already set, there'll be no further edge, so I\_STAT.7
 won't be ever set in future).<br/>
 
 #### COP0 Interrupt Handling

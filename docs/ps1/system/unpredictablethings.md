@@ -33,7 +33,7 @@ SPU's asymmetric `/WR0` vs `/WR1` strobe behavior), see
   1F801814h-1F801817h   GPU.GP1         ?       ?       OK
   1F801820h-1F801823h   MDEC.CMD/DTA    ?       ?       OK
   1F801824h-1F801827h   MDEC.CTRL       ?       ?       OK
-  1F801C00h-1F801E7Fh   SPU             (i16)   OK      OK
+  1F801C00h-1F801E7Fh   SPU             (i16)   OK      OK        (may lose lower 16bit)
   1F801E80h-1F801FFFh   SPU.UNUSED      IGNORE  IGNORE  IGNORE
   1F802020h-1F80202Fh   DUART           OK      ?       ?
   1F802041h             POST            OK      ?       ?
@@ -52,17 +52,19 @@ It's somewhat "legit" to use 16bit writes on 16bit registers like DRAM\_CTRL,
 I\_STAT, I\_MASK, and Timer 0-2.<br/>
 Non-4-byte aligned 8bit/16bit writes to DRAM\_CTRL do crash (probably because
 the "(w32)" effect is left-shifting the value, so lower 8bit become zero).<br/>
-Results on unaligned I/O port writes (via SWL/SWR opcodes) are unknown.<br/>
+For unaligned I/O port writes (via SWL/SWR opcodes), see
+[Partial-Word Writes to MMIO](partialwordwrites.md).<br/>
+The SPU can miss the lower halfword of a 32bit write, see
+[Unstable and Delayed I/O](../spu/soundprocessingunitspu.md#unstable-and-delayed-io).<br/>
 
 #### I/O Read Datasize
 In most cases, I/O ports can be read in 8bit, 16bit, or 32bit units, regardless
 of their size, among others allowing to read two 16bit ports at once with a
 single 32bit read. If there's only one 16bit port within a 32bit region, then
 32bit reads often return garbage in the unused 16bits. Also, 8bit or 16bit VRAM
-data reads via GPUREAD probably won't work? DEV8 Region can be accessed only via
-8bit reads, and 16bit/32bit reads seem to cause exceptions (or rather: no such
-exception!) (except, probably 16bit reads are allowed when the region is
-configured to 16bit databus width).<br/>
+data reads via GPUREAD probably won't work? The DEV8 region can be read in 8bit,
+16bit or 32bit units without an exception, whether it is configured to 8bit or
+16bit databus width (measured with nothing connected).<br/>
 There are at least some special cases:<br/>
 ```
   FFFE0130h-FFFE0133h  8bit and 16bit reads work ONLY from the word-aligned
@@ -86,8 +88,9 @@ controller addresses.
 
 
 #### Cache Problems
-The functionality of the Cache is still widely unknown. Not sure if DMA
-transfers are updating or invalidating cache. Cached Data within KSEG0 should
+For the size, tags and refills of the i-Cache, see
+[i-Cache](memorymap.md#i-cache). On an SCPH-7001, DMA2 and DMA6 transfers into RAM
+neither update nor invalidate it; the other channels are not tested. Cached Data within KSEG0 should
 be automatically also cached at the corresponding mirrored address in KUSEG and
 vice versa. Mirrors within KSEG1 (or within KUSEG) may be a different thing,
 eg. when using addresses spead across the first 8MB region to access the 2MB
@@ -104,11 +107,11 @@ it'd be don't care whether it is write-buffered or not.<br/>
 
 #### CPU Load/Store Problems
 XXcpuREG ---\> applies ONLY to LOAD (not to store)<br/>
-Memory read/write opcodes take a 1-cycle delay until the data arrives at the
-destination, ie. the next opcode should not use the destination register (or
-more unlikely, the destination memory location) as source operand. Usually,
+Memory read opcodes take a 1-cycle delay until the data arrives at the
+destination, ie. the next opcode should not use the destination register as
+source operand. Usually,
 when trying to do so, the second opcode would receive the OLD value - however,
-if an exception occurs between the two opcodes, then the read/write operation
+if an exception occurs between the two opcodes, then the read operation
 may finish, and the second opcode would probably receive the NEW value.<br/>
 
 #### CPU Register Problems - R1 (AT), R26 (K0), R29 (SP)
@@ -142,12 +145,16 @@ these words; at [SP+0..N\*4-1].<br/>
   1F801828h 3D8h      ;/
   1F802080h 3FDF80h   ;-when DEV8 configured to end at 7Fh
   1FC80000h 60380000h ;-when BIOS ROM configured to end at 7FFFFh
-  C0000000h 1FFE0000h ;\
+  C0000000h 3FFE0000h ;\
   FFFE0020h E0h       ; gaps in KSEG2 (cache control region)
   FFFE0140h 1FEC0h    ;/
 ```
 Trying to access these locations generates an exception. For KSEG0 and KSEG1,
-locked regions are same as for first 512MB of KUSEG.<br/>
+locked regions are same as for first 512MB of KUSEG, plus BF800000h-BF8003FFh
+(the scratchpad is not reachable through KSEG1). The region after DEV8 has a
+hole: the first word of DEV1 (1FA00000h) can be read, and returns FFFFFFFFh when
+nothing is connected; 1FA7FFFCh generates an exception with the default DEV1
+size.<br/>
 
 #### Mirrors in I/O Area
 ```
@@ -172,14 +179,15 @@ Read/writeable mirrors of DMA Control registers at 1F801088h+N\*10h.<br/>
   1F801820h (4 bytes)  ;-read MDEC Data-Out port (if there is no data)
   FFFE0000h (32 bytes) ;\
   FFFE0100h (48 bytes) ; unused addresses in Cache control area
-  FFFE0132h (2 bytes)  ; (including write-only upper 16bit of Port FFFE0130h)
+  FFFE0132h (2 bytes)  ; (8bit/16bit reads; a 32bit read of FFFE0130h is correct)
   FFFE0134h (12 bytes) ;/
 ```
 Unlike all other unused I/O addresses, these addresses are unlocked (ie. they
 do not trigger exceptions on access), however they do not seem to contain
 anything useful. The BIOS never seems to use them. Writing any values to them
 seems to have no effect. And reading acts somewhat unstable:<br/>
-Usually returns zeros in most cases. Except that, the first byte on a 10h-byte
+Usually returns zeros (eg. 1F801130h), except that the upper halfwords of 16bit
+registers can return leftover bus data, and the first byte on a 10h-byte
 boundary often returns the lower 8bit of the memory address (eg.
 [FFFE0010h]=10h). And, when [FFFE0130h].Bit11=0, then reading from these
 registers does return the 32bit opcode that is to be executed next (or at some

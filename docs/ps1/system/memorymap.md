@@ -192,8 +192,8 @@ load(0x002)
 store(0xaaa, 0x90)
 ```
 
-Therefore, using KSEG1 that disables the write queue is the only way to ensure that the
-operations are done in the proper way.
+Therefore, using KSEG1 that disables the write queue is the simplest way to ensure that the
+operations are done in the proper way (see below for flushing the queue when using KUSEG).
 
 The above is valid for most of the hardware connected to the main CPU, such as the CDROM
 controller, DEV0, DEV8, the SPU, or the GPU. Therefore, using BF80180xh to access the
