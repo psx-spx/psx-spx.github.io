@@ -1880,9 +1880,9 @@ For the human-written reference, see the <a href="/">stable version</a>.
 </li>
         
           <li class="md-nav__item">
-  <a href="#25-point-zigzag-interpolation" class="md-nav__link">
+  <a href="#xa-adpcm-resampling-zigzag-interpolation" class="md-nav__link">
     <span class="md-ellipsis">
-      25-point Zigzag Interpolation
+      XA-ADPCM Resampling (Zigzag Interpolation)
     </span>
   </a>
   
@@ -6034,9 +6034,9 @@ For the human-written reference, see the <a href="/">stable version</a>.
 </li>
         
           <li class="md-nav__item">
-  <a href="#25-point-zigzag-interpolation" class="md-nav__link">
+  <a href="#xa-adpcm-resampling-zigzag-interpolation" class="md-nav__link">
     <span class="md-ellipsis">
-      25-point Zigzag Interpolation
+      XA-ADPCM Resampling (Zigzag Interpolation)
     </span>
   </a>
   
@@ -7396,10 +7396,10 @@ The separate 128-byte portions consist of a 16-byte header,<br/>
   05h       Header for 2nd Block/Mono, or 1st Block/Right
   06h       Header for 3rd Block/Mono, or 2nd Block/Left
   07h       Header for 4th Block/Mono, or 2nd Block/Right
-  08h       Header for 5th Block/Mono, or 3rd Block/Left  ;\unknown/unused
-  09h       Header for 6th Block/Mono, or 3rd Block/Right ; for 8bit ADPCM
-  0Ah       Header for 7th Block/Mono, or 4th Block/Left  ; (maybe 0, or maybe
-  0Bh       Header for 8th Block/Mono, or 4th Block/Right ;/copy of above)
+  08h       Header for 5th Block/Mono, or 3rd Block/Left  ;\for 8bit ADPCM:
+  09h       Header for 6th Block/Mono, or 3rd Block/Right ; two more copies
+  0Ah       Header for 7th Block/Mono, or 4th Block/Left  ; of the bytes at
+  0Bh       Header for 8th Block/Mono, or 4th Block/Right ;/00h..03h
   0Ch..0Fh  Copy of above 4 bytes (at 08h..0Bh)
 </code></pre></div>
 followed by twentyeight data words (4x28-bytes),<br/>
@@ -7410,9 +7410,16 @@ followed by twentyeight data words (4x28-bytes),<br/>
   7Ch..7Fh  28th Data Word (packed 28th samples for 2-8 blocks)
 </code></pre></div>
 and then followed by the next 128-byte portion.<br/>
-The "Copy" bytes are allowing to repair faulty headers (ie. if the CDROM
-controller has sensed a read-error in the header then it can eventually replace
-it by the copy of the header).<br/></p>
+The "Copy" bytes allow the decoder to detect and repair faulty headers. On an
+SCPH-7001, a block uses its header only when copies of it agree:<br/>
+<div class="highlight"><pre><span></span><code>  4bit  Two copies, at N and N+4. If they differ: use the previous block&#39;s header
+  8bit  Four copies, at N, N+4, N+8, N+0Ch. Use a value that two or more copies have.
+        If there is none, or if they are two pairs: use the previous block&#39;s header
+</code></pre></div>
+The previous block's header is the one that was used for the block before, in the
+order that blocks are stored (so in a chain of faulty headers they all use the
+last good one). For 8bit, the pairs tried were N with N+4, and N+8 with N+0Ch.
+What stereo does with the previous block of the other channel is unknown.<br/></p>
 <h4 id="xa-adpcm-header-bytes">XA-ADPCM Header Bytes</h4>
 <!-- psx-figure --><div class="psx-figure">
 <svg xmlns="http://www.w3.org/2000/svg" width="769" height="106" viewBox="0 0 769 106" role="img" aria-label="register bit layout">
@@ -7430,15 +7437,17 @@ it by the copy of the header).<br/></p>
 <text x="192" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="end" class="pf-fill-fg">6</text>
 </svg>
 </div>
-<p><div class="highlight"><pre><span></span><code>  0-3   Shift  (0..12) (0=Loudest) (13..15=Reserved/Same as 9)
+<p><div class="highlight"><pre><span></span><code>  0-3   Shift  (0..12) (0=Loudest) (13..15=Reserved, see below)
   4-5   Filter (0..3) (only four filters, unlike SPU-ADPCM which has five)
-  6-7   Unused (should be 0)
+  6-7   Unused (should be 0) (ignored by the decoder)
 </code></pre></div>
 Note: The 4bit (or 8bit) samples are expanded to 16bit by left-shifting them by
 12 (or 8), that 16bit value is then right-shifted by the selected 'shift'
-amount. For 8bit ADPCM shift should be 0..8 (values 9..12 will cut-off the
-LSB(s) of the 8bit value, this works, but isn't useful). For both 4bit and 8bit
-ADPCM, reserved shift values 13..15 will act same as shift=9).<br/></p>
+amount. For 8bit ADPCM shift should be 0..8 (with 9..12 the LSB(s) of the 8bit
+value only survive in the old/older values, this isn't useful).<br/>
+Reserved shift values 13..15 replace the shifted sample by its sign: -40h for a
+negative nibble, 0 otherwise. The filter is still applied. SPU-ADPCM has the same
+effect with -80h instead of -40h.<br/></p>
 <h4 id="xa-adpcm-data-words-32bit-little-endian">XA-ADPCM Data Words (32bit, little endian)</h4>
 <p><div class="highlight"><pre><span></span><code>  0-3   Nibble for 1st Block/Mono, or 1st Block/Left  (-8h..+7h)
   4-7   Nibble for 2nd Block/Mono, or 1st Block/Right (-8h..+7h)
@@ -7472,17 +7481,24 @@ or, for 8bit ADPCM format:<br/>
   src=src+14h+4    ;skip padding,edc
 </code></pre></div>
 <h4 id="decode_28_nibblessrcblknibbledstoldolder">decode_28_nibbles(src,blk,nibble,dst,old,older)</h4>
-<div class="highlight"><pre><span></span><code>  shift  = 12 - (src[4+blk*2+nibble] AND 0Fh)
+<p><div class="highlight"><pre><span></span><code>  shift  =      (src[4+blk*2+nibble] AND 0Fh)
   filter =      (src[4+blk*2+nibble] AND 30h) SHR 4
   f0 = pos_xa_adpcm_table[filter]
   f1 = neg_xa_adpcm_table[filter]
   for j=0 to 27
-    t = signed4bit((src[16+blk+j*4] SHR (nibble*4)) AND 0Fh)
-    s = (t SHL shift) + ((old*f0 + older*f1+32)/64);
-    s = MinMax(s,-8000h,+7FFFh)
-    halfword[dst]=s, dst=dst+2, older=old, old=s
+    t = signed4bit((src[16+blk+j*4] SHR (nibble*4)) AND 0Fh) SHL 12
+    if shift&lt;=12 then t = (t SHL 6) SAR shift
+    else if t&lt;0 then t = -1000h else t = 0
+    s = t + ((old*f0) SAR 6) + ((older*f1) SAR 6)
+    s = MinMax(s,-200000h,+1FFFFFh)
+    halfword[dst]=(s SAR 6), dst=dst+2, older=old, old=s
   next j
 </code></pre></div>
+The old/older values have six fractional bits, which are dropped only when a
+sample leaves the decoder. All right shifts round towards minus infinity, the two
+products are shifted separately. Rounding old/older to 16bit instead drifts away from the
+hardware by up to tens of LSBs with filters 1..3.<br/>
+For 8bit ADPCM, the header is src[4+blk], and t is signed8bit(src[16+blk+j*4]) SHL 8.<br/></p>
 <h4 id="posneg-tables">Pos/neg Tables</h4>
 <p><div class="highlight"><pre><span></span><code>  pos_xa_adpcm_table[0..4] = (0, +60, +115, +98, +122)
   neg_xa_adpcm_table[0..4] = (0,   0,  -52, -55,  -60)
@@ -7495,11 +7511,11 @@ garbage (in case of decoding errors in the previous part), or whatever (in case
 there was no previous part) (ie. maybe zero on power-up?) (and maybe there's
 also a way to reset the values to zero at the begin of a new file, or *maybe*
 it's silently done automatically when issuing seek commands?).<br/></p>
-<h4 id="25-point-zigzag-interpolation">25-point Zigzag Interpolation</h4>
-<p>The CDROM decoder is applying some weird 25-point zigzag interpolation when
-resampling the 37800Hz XA-ADPCM output to 44100Hz. This part is different from
-SPU-ADPCM (which uses 4-point gaussian pitch interpolations). For example,
-XA-ADPCM interpolation applied to a square wave looks like this:<br/>
+<h4 id="xa-adpcm-resampling-zigzag-interpolation">XA-ADPCM Resampling (Zigzag Interpolation)</h4>
+<p>The CDROM decoder resamples the 37800Hz (or 18900Hz) XA-ADPCM output to 44100Hz.
+This part is different from SPU-ADPCM (which uses 4-point gaussian pitch
+interpolations). For example, XA-ADPCM interpolation applied to a square wave
+looks like this:<br/>
 <div class="highlight"><pre><span></span><code>                                                 .            .
            .--------------.                      | |        | |
            |              |                     .&#39;.&#39;.&#39;----&#39;.&#39;.&#39;.
@@ -7513,66 +7529,58 @@ XA-ADPCM interpolation applied to a square wave looks like this:<br/>
    --------&#39;              &#39;--------          | |                | |
                                                &#39;                &#39;
 </code></pre></div>
-The zigzagging does produce some (inaudible) 22050Hz noise, and does produce
-some low-pass (?) filtering ("sinc filter"). The effect can be reproduced
-somewhat like so:<br/>
-<div class="highlight"><pre><span></span><code>&lt;B&gt;  Output37800Hz(sample):&lt;/B&gt;
-    ringbuf[p AND 1Fh]=sample, p=p+1, sixstep=sixstep-1
-    if sixstep=0
-      sixstep=6
-      Ouput44100Hz(ZigZagInterpolate(p,Table1))
-      Ouput44100Hz(ZigZagInterpolate(p,Table2))
-      Ouput44100Hz(ZigZagInterpolate(p,Table3))
-      Ouput44100Hz(ZigZagInterpolate(p,Table4))
-      Ouput44100Hz(ZigZagInterpolate(p,Table5))
-      Ouput44100Hz(ZigZagInterpolate(p,Table6))
-      Ouput44100Hz(ZigZagInterpolate(p,Table7))
-    endif
-&lt;B&gt;  ZigZagInterpolate(p,TableX):&lt;/B&gt;
+The resampling is done in two steps, with an intermediate rate of 132300Hz, which
+is 44100Hz*3, 18900Hz*7, and 37800Hz*7/2. The first filter computes the signal at
+multiples of 1/7 sample. 18900Hz audio uses all of them, 37800Hz audio uses every
+second one. The second filter then outputs one sample for every three. Emphasis and
+the volume matrix (<code>ATV0</code>..<code>ATV3</code>, see <a href="../cdromdrive/">CDROM Drive</a>) are applied between the two filters.<br/>
+<div class="highlight"><pre><span></span><code>&lt;B&gt;  OutputXA(left,right):  ;for mono: left=right=sample&lt;/B&gt;
+    ringL[p AND 0Fh]=left, ringR[p AND 0Fh]=right, p=p+1
+    while phase&lt;7
+      l=Filter1(ringL,phase), r=Filter1(ringR,phase)
+      if emphasis then l=EmphasisL(l), r=EmphasisR(r)
+      stepL[q AND 3Fh]=MinMax(Wrap17(l*ATV0 + r*ATV3),-8000h,+7FFFh)
+      stepR[q AND 3Fh]=MinMax(Wrap17(r*ATV2 + l*ATV1),-8000h,+7FFFh)
+      q=q+1, phase=phase+(2 for 37800Hz, 1 for 18900Hz)
+      if (q MOD 3)=0 then Output44100Hz(Filter2(stepL),Filter2(stepR))
+    endwhile
+    phase=phase-7
+&lt;B&gt;  Wrap17(sum):&lt;/B&gt;
+    return sign_extend_17bit((sum SAR 7) AND 1FFFFh)   ;range -10000h..+0FFFFh
+&lt;B&gt;  Filter1(ring,phase):&lt;/B&gt;
     sum=0
-    for i=1 to 29, sum=sum+(ringbuf[(p-i) AND 1Fh]*TableX[i])/8000h, next i
-    return MinMax(sum,-8000h,+7FFFh)
-&lt;B&gt;  Table1, Table2, Table3, Table4, Table5, Table6, Table7  ;Index&lt;/B&gt;
-    0     , 0     , 0     , 0     , -0001h, +0002h, -0005h  ;1
-    0     , 0     , 0     , -0001h, +0003h, -0008h, +0011h  ;2
-    0     , 0     , -0001h, +0003h, -0008h, +0010h, -0023h  ;3
-    0     , -0002h, +0003h, -0008h, +0011h, -0023h, +0046h  ;4
-    0     , 0     , -0002h, +0006h, -0010h, +002Bh, -0017h  ;5
-    -0002h, +0003h, -0005h, +0005h, +000Ah, +001Ah, -0044h  ;6
-    +000Ah, -0013h, +001Fh, -001Bh, +006Bh, -00EBh, +015Bh  ;7
-    -0022h, +003Ch, -004Ah, +00A6h, -016Dh, +027Bh, -0347h  ;8
-    +0041h, -004Bh, +00B3h, -01A8h, +0350h, -0548h, +080Eh  ;9
-    -0054h, +00A2h, -0192h, +0372h, -0623h, +0AFAh, -1249h  ;10
-    +0034h, -00E3h, +02B1h, -05BFh, +0BCDh, -16FAh, +3C07h  ;11
-    +0009h, +0132h, -039Eh, +09B8h, -1780h, +53E0h, +53E0h  ;12
-    -010Ah, -0043h, +04F8h, -11B4h, +6794h, +3C07h, -16FAh  ;13
-    +0400h, -0267h, -05A6h, +74BBh, +234Ch, -1249h, +0AFAh  ;14
-    -0A78h, +0C9Dh, +7939h, +0C9Dh, -0A78h, +080Eh, -0548h  ;15
-    +234Ch, +74BBh, -05A6h, -0267h, +0400h, -0347h, +027Bh  ;16
-    +6794h, -11B4h, +04F8h, -0043h, -010Ah, +015Bh, -00EBh  ;17
-    -1780h, +09B8h, -039Eh, +0132h, +0009h, -0044h, +001Ah  ;18
-    +0BCDh, -05BFh, +02B1h, -00E3h, +0034h, -0017h, +002Bh  ;19
-    -0623h, +0372h, -0192h, +00A2h, -0054h, +0046h, -0023h  ;20
-    +0350h, -01A8h, +00B3h, -004Bh, +0041h, -0023h, +0010h  ;21
-    -016Dh, +00A6h, -004Ah, +003Ch, -0022h, +0011h, -0008h  ;22
-    +006Bh, -001Bh, +001Fh, -0013h, +000Ah, -0005h, +0002h  ;23
-    +000Ah, +0005h, -0005h, +0003h, -0001h, 0     , 0       ;24
-    -0010h, +0006h, -0002h, 0     , 0     , 0     , 0       ;25
-    +0011h, -0008h, +0003h, -0002h, +0001h, 0     , 0       ;26
-    -0008h, +0003h, -0001h, 0     , 0     , 0     , 0       ;27
-    +0003h, -0001h, 0     , 0     , 0     , 0     , 0       ;28
-    -0001h, 0     , 0     , 0     , 0     , 0     , 0       ;29
+    for i=0 to 13, sum=sum+((ring[(p-14+i) AND 0Fh]*Table1[phase][i]) SAR 3), next i
+    return MinMax(sum SAR 5,-8000h,+7FFFh)
+&lt;B&gt;  Filter2(step):&lt;/B&gt;
+    sum=8
+    for i=0 to 46, sum=sum+((step[(q-1-i) AND 3Fh]*Table2[i]) SAR 4), next i
+    return MinMax(sum SAR 4,-8000h,+7FFFh)
+&lt;B&gt;  Table1 (decimal):  ;oldest sample first&lt;/B&gt;
+        1,    -2,     4,    -7,    10,   -13,   252,   -13,    10,    -7,     4,    -2,     1,     0  ;phase 0/7
+        1,    -2,     5,   -11,    19,   -37,   242,    24,    -4,    -1,     2,    -1,     1,     0  ;phase 1/7
+        1,    -2,     5,   -11,    23,   -48,   214,    71,   -20,     7,    -2,     0,     0,     0  ;phase 2/7
+        0,    -1,     4,    -9,    21,   -46,   173,   123,   -36,    15,    -6,     2,     0,     0  ;phase 3/7
+        0,     0,     2,    -6,    15,   -36,   123,   173,   -46,    21,    -9,     4,    -1,     0  ;phase 4/7
+        0,     0,     0,    -2,     7,   -20,    71,   214,   -48,    23,   -11,     5,    -2,     1  ;phase 5/7
+        0,     1,    -1,     2,    -1,    -4,    24,   242,   -37,    19,   -11,     5,    -2,     1  ;phase 6/7
+&lt;B&gt;  Table2 (decimal):  ;47 entries, symmetric, Table2[46-i]=Table2[i]&lt;/B&gt;
+        1,   -1,   -1,    0,    1,    1,    0,   -2,   -2,    1,    4,    3
+       -3,   -6,   -3,    5,   10,    4,  -11,  -18,   -4,   32,   70,   87  ;&lt;-- center
 </code></pre></div>
-The above formula/table gives nearly correct results, but with small rounding
-errors in some cases - possibly due to actual rounding issues, or due to
-factors with bigger fractional portions, or due to a completely different
-formula...<br/>
-Probably, the hardware does actually do the above stuff in two steps: first,
-applying a zig-zag filter (with only around 21-points) to the 37800Hz output,
-and then doing 44100Hz interpolation (2-point linear or 4-point gaussian or
-whatever) in a second step.<br/>
-That two-step theory would also match well for 18900Hz resampling (which has
-lower-pitch zigzag, and gets spread across about fifty 44100Hz samples).<br/></p>
+The ATV values are the four volume registers (80h=100%). All "SAR" shifts round
+towards minus infinity, and each product is shifted before it is added. The ring
+sizes above are arbitrary, only the last 14 samples and the last 47 steps matter.<br/>
+The coefficients of both filters are 1/256 units, and add up to less than 100h, so the
+combined gain is about 0.906: with these formulas, a signal held at +7FFFh comes out as
+29670..29729 at 37800Hz and 100% volume. From volume 8Ah up it stays at 31870, because the
+second filter alone has a gain of 249/256.<br/>
+The values are saturated to 16bit three times: after the first filter, after the
+volume matrix, and after the second filter. Samples near full scale overshoot between the
+original samples, and volumes above 80h amplify the signal, so all three occur. The volume
+matrix has only one spare bit: with more than double volume (eg. mono with all four ATV registers
+above 80h), loud samples wrap around to the opposite sign before they are saturated.<br/>
+Combining both filters into one set of seven 29-point tables (for 37800Hz, one per 44100Hz output)
+gives the same result, apart from rounding, only as long as nothing is saturated in between.<br/></p>
 <h4 id="xa-adpcm-emphasis">XA-ADPCM Emphasis</h4>
 <p>With XA-Emphasis enabled in Sub-header, output will appear as so:<br/>
 <div class="highlight"><pre><span></span><code>           .------------.                           ....-----.
@@ -7582,9 +7590,13 @@ lower-pitch zigzag, and gets spread across about fifty 44100Hz samples).<br/></p
            |  Waveform  |                       |   Output    &#39;..
    --------&#39;            &#39;----------     --------&#39;                &#39;&#39;&#39;&#39;---
 </code></pre></div>
-The exact XA-Emphasis formula is unknown (maybe it's just same as for CD-DA's
-SUBQ emphasis). Additionally, zig-zag interpolation is applied (somewhere
-before or after applying the emphasis stuff).<br/>
+This is a first order filter with the 50us/15us time constants that are used for CD
+audio, applied to the 132300Hz steps, before the volume matrix:<br/>
+<div class="highlight"><pre><span></span><code>&lt;B&gt;  Emphasis(new):  ;separately for left and right&lt;/B&gt;
+    sum = ((new*90) SAR 3) + ((old_in*(-54)) SAR 3) + ((old_out*220) SAR 3)
+    old_in=new, old_out=MinMax(sum SAR 5,-8000h,+7FFFh), return old_out
+</code></pre></div>
+This was measured with mono sectors. Whether CD-DA tracks with pre-emphasis go through the same filter is unknown.<br/>
 Note: The Emphasis feature isn't used by any known PSX games.<br/></p>
 <h4 id="uninitialized-six-step-counter">Uninitialized Six-step Counter</h4>
 <p>The hardware does contain some six-step counter (for interpolating 37800Hz to
