@@ -19,10 +19,14 @@ to RAM, and the exact behavior depends on which bus the target
 register sits on:
 
 - **On-die MMIO** (IRQ control at `0x1F801070-77h`, DMA control
-  registers at `0x1F8010F0-F7h`, MDEC, etc.) sits on
+  registers at `0x1F801080-F7h`, timers, MDEC, etc.) sits on
   the 32-bit data fabric internal to the CPU package. Byte enables
   are ignored; partial-word stores latch a shifted source word in
-  full.
+  full. The one exception measured is the DMA2 block count register
+  BCR (`0x1F8010A4`), which honors the byte enables; the other
+  channels are expected to do the same.
+- **VBUS** (GPU GP0/GP1) is a separate 32-bit bus to the GPU chip.
+  Only `sb +3` was measured there, see below.
 - **SBUS** (SPU, CD-ROM, BIOS ROM, DEV0, DEV8) is an off-die
   system bus whose data path width is per-device, configured via
   bit 12 of each device's Delay/Size register (see
@@ -78,7 +82,7 @@ Targets:
 
 
 ##   On-die MMIO behavior
-For 32-bit on-die registers the CPU drives a shifted source word on
+For 32-bit on-die registers other than BCR the CPU drives a shifted source word on
 the 32-bit data bus and the decoder latches the entire word,
 regardless of which byte enables are asserted.
 
@@ -113,7 +117,7 @@ Example with `src = 0xAABBCCDD` against `DPCR`:
 | `swr`  | +2     | `0xCCDD0000`       |
 | `swr`  | +3     | `0xDD000000`       |
 
-In every case the register is fully overwritten with the bus
+In every DPCR case the register is fully overwritten with the bus
 value. The pre-write contents do not contribute - results are
 identical with baselines `0x00000000`, `0xFFFFFFFF`, and
 `0x11223344`. Byte enables do not gate the latch.
@@ -127,6 +131,23 @@ take the same shifted bus value, each latching its own 16 bits of it:
 `sb +1` writes `0x1F80105C` with `src << 8`, and `sw` at
 `0x1F80105C` leaves `0x1F80105E` untouched. See
 [the SIO page](../sio/serialinterfacessio.md).
+
+These registers ignore the byte enables too (`sb` and `sh`, except
+`sb` only for the CHCR mirror, `I_STAT`, GP0 and GP1):
+
+- DMA2 MADR and CHCR, including the CHCR mirror at `0x1F8010AC`.
+- DICR. A byte store to any of its lanes rewrites the enable bits 16-23.
+- Timer 2 target and mode.
+- `I_STAT`: `sb +1` acknowledges a pending timer 2 interrupt (bit 6),
+  because bits 0-7 of the bus value are 0.
+- GP0 and GP1: `sb +3` with the command byte sends the command with
+  parameter 0.
+- MDEC0, for command words. For example, `sb +3` with `0x40`, or
+  `sh +2` with `0x4000`, sends the command `0x40000000`.
+
+DMA2 BCR is different: it changes only the addressed bytes, and keeps the
+others. With `0x11223344` in it, `sb +1` of `0xAABBCCDD` gives
+`0x1122DD44`, and `sh +2` gives `0xCCDD3344`.
 
 Misaligned `sh` (`+1` and `+3`) traps with `cause=0x10000014`
 (ExcCode 5, AdES). The exception fires before the bus
@@ -252,7 +273,7 @@ means the register is unchanged. For 4-byte stores (seen with `sw`
 and `swl +3`), the SPU can miss the low halfword, see the SPU latch
 rule above.
 
-| op   | offset | on-die 32-bit MMIO          | SBUS 16-bit-configured (e.g. SPU)       |
+| op   | offset | on-die 32-bit MMIO (not BCR) | SBUS 16-bit-configured (e.g. SPU)       |
 |------|--------|-----------------------------|-----------------------------------------|
 | `sw` | +0     | full word latched           | both halfwords latched (incl. neighbor) |
 | `sh` | +0     | full word, hi half from bus | low halfword latched                    |
@@ -276,7 +297,8 @@ rule above.
 ##   Practical implications
 
 - Setting one byte of a 32-bit MMIO register via `sb` does not
-  work. The whole register is overwritten.
+  work (except for the DMA BCR registers). The whole register is
+  overwritten.
 - Read-modify-write idioms like `*reg |= mask` work as expected
   when `reg` is typed as `volatile uint32_t *` for an on-die
   32-bit register, or `volatile uint16_t *` for an SPU register:
@@ -285,7 +307,7 @@ rule above.
   aliasing an MMIO register through a different-width pointer
   (e.g., a `volatile uint8_t *` to a 32-bit register) - the load
   is harmless but the store becomes an `sb` and clobbers the
-  entire register per the rules above.
+  entire register per the rules above (except BCR).
 - `sw` to a 16-bit SPU register also writes the neighboring
   register, and can lose the low one. Use `sh` for SPU writes, two
   of them for a register pair.
@@ -304,8 +326,9 @@ rule above.
 
 ##   Caveats
 
-- Except for the SIO1 pair, all results come from a single retail
-  SCPH-5501. Only the dropped `sb +1` and the `sw` behavior on the
+- The results for IMASK, DPCR and the SPU come from a single retail
+  SCPH-5501, the ones for the other on-die registers from SCPH-1001,
+  SCPH-5501 and SCPH-7001 or more consoles. Only the dropped `sb +1` and the `sw` behavior on the
   SPU were also measured on SCPH-1001, on the reverb and voice 0
   ADSR registers. The on-die MMIO behavior
   is expected to be identical across revisions; the SBUS
@@ -313,15 +336,15 @@ rule above.
   the CPU die and should also be revision-stable, but the
   per-strobe SPU latch behavior may differ on SPU revisions
   shipped in other consoles.
-- Only IMASK, DPCR, SPU registers (MAINVOL_L, voice 0 volumes
-  and ADSR, reverb) and SIO1 `0x1F80105C`/`0x1F80105E` were tested
-  directly; the SIO1 pair on SCPH-1001, SCPH-5501 and SCPH-7001. The on-die behavior is
-  expected to apply uniformly to all on-die MMIO; the SBUS
+- Of the on-die registers, only the ones named above were tested; `swl`
+  and `swr` only on IMASK and DPCR. Not tested: CHCR `sb +3` (start
+  and trigger bits), DICR `sh +2`, timer 2 target `sb +3`, timer 2 mode
+  `sb +2`/`+3`. DICR was compared in bits 16-23 only. The other DMA
+  channels and timers are expected to behave like DMA2 and timer 2. On
+  the SPU, only MAINVOL_L, the voice 0 volumes and ADSR, and the reverb
+  registers were tested. The SBUS
   behavior is expected to apply to other 16-bit-configured
   SBUS devices but has not been verified there. CD-ROM and
   BIOS ROM are 8-bit-configured (Delay/Size bit 12 = 0) so the
   number of bus cycles per CPU access differs - their write
   semantics were not measured.
-- GPU GP0/GP1 (VBUS, 32-bit, single decoded address bit, no
-  byte masking) and timer mode registers (R/W with side
-  effects) were not tested.
