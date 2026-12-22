@@ -162,7 +162,7 @@ Add 0.5 to values shown for 0..7 if channel is programmed for 5 bits/char.<br/>
 ```
 The 2681 has some sets of predefined baud rates (set1/set2 selected via ACR.7),
 additionally, in BRG Test Mode, set3/set4 are used instead of set1/set2), the
-baud rates for selections 00h..0Dh are:<br/>
+baud rates for selections 00h..0Ch are:<br/>
 ```
   Rate 00h  01h 02h   03h   04h   05h   06h    07h  08h   09h  0Ah   0Bh  0Ch
   Set1 50   110 134.5 200   300   600   1200   1050 2400  4800 7200  9600 38400
@@ -179,9 +179,9 @@ IP3,IP4,IP5,IP6 pins; for TxA,RxA,TxB,RxB respectively).<br/>
   7    Not used    (should be 0)
   6-4  Miscellaneous Commands (0..7 = see below)
   3    Disable Tx  (0=No change, 1=Disable)
-  2    Enable Tx   (0=No change, 1=Enable) ;Don't use with Command 3 (Reset Rx)
+  2    Enable Tx   (0=No change, 1=Enable) ;Don't use with Command 3 (Reset Tx)
   1    Disable Rx  (0=No change, 1=Disable)
-  0    Enable Rx   (0=No change, 1=Enable) ;Don't use with Command 2 (Reset Tx)
+  0    Enable Rx   (0=No change, 1=Enable) ;Don't use with Command 2 (Reset Rx)
 ```
 The command values for CRA (or CRB) are:<br/>
 ```
@@ -417,14 +417,17 @@ channel at 1F802002h carries the connect byte and the single-byte result codes.
 
 #### 1F802030h - DTL-H2000: Secondary IRQ10 Controller (IRQ Flags)
 This register does expand IRQ10 (Lightgun) to more than one IRQ source. The
-register contains only Secondary IRQ Flags (there seem to be no Secondary IRQ
-Enable bits; at least not for Lightguns).<br/>
+enable bit for bit 0 is in 1F802032h (none is known for Lightguns). Bits 0 and 5
+were measured on a DTL-H2700, which has the same port.<br/>
 ```
-  0     ... used for something
+  0    Atcons RX IRQ (write: 0=No change, 1=Acknowledge) (read: 0=None, 1=IRQ)
+       (set by each byte received at 1F802002h, even if disabled in 1F802032h;
+       stays set until acknowledged, bit5 does not clear it)
   1    Lightgun IRQ (write: 0=No change, 1=Acknowledge) (read: 0=None, 1=IRQ)
   2-3  Unknown/unused (write: 0=Normal)
   4     ... acknowledged at 1FA00B04h, otherwise unused
-  5     ... TTY RX ?
+  5    Atcons RX consume (write: 1=Release the byte at 1F802002h, this clears
+       1F802000h bit4)
   6-7  Unknown/unused (write: 0=Normal)
   8-31 Not used by DTL-H2000 BIOS (but Lightgun games write 0 to these bits)
 ```
@@ -435,8 +438,9 @@ value in the BIOS ROM like so:<br/>
   IF [BFC00104h]=00002000h then Port 1F802030h does exist     (DTL-H2000)
   IF [BFC00104h]=00002500h then Port 1F802030h does NOT exist
   IF [BFC00104h]=00000003h then Port 1F802030h does NOT exist (default)
-  IF [BFC00104h]= <other>  then Port 1F802030h does NOT exist
+  IF [BFC00104h]= <other>  then the games assume it does NOT exist
 ```
+The DTL-H2700 has 00002702h there, although it does have the port.<br/>
 Normal consoles don't include Port 1F802030h, and IRQ10 is wired directly to
 the controller port, and the value at [BFC00104h] is always 00000003h.
 Accordingly, one cannot upgrade the console just by plugging a Secondary IRQ10
@@ -447,12 +451,15 @@ The DTL-H2000 BIOS accesses 1F802030h with 8bit load/store opcodes, however,
 the Lightgun games use 32bit load/store - which is theoretically overlapping
 port 1F802032h, though maybe the memory system does ignore the upper bits.<br/>
 
-#### 1F802032h - DTL-H2000: DEV8:  - maybe IRQ enable?
+#### 1F802032h - DTL-H2000: DEV8:  - IRQ enable
+Measured on a DTL-H2700:<br/>
 ```
-  0    Used for something (CLEARED on some occasions)
-  1-3  Unknown/unused
-  4    Used for something (SET on some occasions)
-  5-7  Unknown/unused
+  0    Enable IRQ10 for 1F802030h bit0 (0=Disable, 1=Enable)
+  1    Unknown (reads as 0 after writing 1)
+  2    Unknown (reads back as written)
+  3    Unknown (reads as 0 after writing 1)
+  4    Written by the BIOS after TTY bytes, reads as 0, no effect found
+  5-7  Unknown (reads as 0 after writing 1)
 ```
 
 #### 1F802040h - DTL-H2000: DEV8: 1-byte - DIP Switch?
