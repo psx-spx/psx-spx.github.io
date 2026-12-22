@@ -395,6 +395,8 @@ to SPSR1.6, and maybe also to the SPI IRQ signal, whichever that is.<br/>
   6    TBIE  Time Base Interrupt Enable (0=Disable, 1=Enable)
   7    TBIF  Time Base Interrupt Flag   (0=No, 1=IRQ)        (R)
 ```
+The PSX CDROM BIOS (vC0 to vC3) writes TBCR1=82h and TBCR2=08h once at reset. So
+Timer 2 runs at SysClk/32, and the COP watchdog is never enabled.<br/>
 
 #### HC05 Port OPTM=1:0Fh - MOSR - Mask Option Status Register (R)
 ```
@@ -501,7 +503,8 @@ That is possibly the prefetched next opcode value from the RAM test command.
 Other HC05 variants contain some extra features in these ports:<br/>
 [CDROM Internal HC05 On-Chip I/O Ports - Extras](#cdrom-internal-hc05-on-chip-io-ports-extras)<br/>
 The PSX CDROM BIOS doesn't use any of these ports, except that it writes
-[20h]=2Eh. This is possibly done to disable unused LCD hardware, which might
+[20h]=2Eh. In chips with LCD hardware, that value of LCDCR turns the LCD output
+off and selects the port D and E pins instead of LCD segments. Such hardware might
 actually be present in the 80pin HC05 chips on old PU-7 mainboards.<br/>
 
 #### HC05 Openbus
@@ -621,14 +624,27 @@ uses the lower 3bits of Port G (instead of Port C) for the SPI signals.<br/>
 
 #### Port B - Inputs
 ```
-  portb.0   in   F-BIAS  ;unused
+  portb.0   in   F-BIAS  ;unused in vC0/vC1, used in vC2/vC3 (see below)
   portb.1   in   SCEx input (serial 250 baud, received via 1000Hz timer2 irq)
   portb.2   in   LMTSW  aka /POS0        ;\pos0 and door switches
   portb.3   in   DOOR   aka SHELL_OPEN   ;/
   portb.4   in   TEST2
   portb.5   in   TEST1 (CL316) enter test mode (instead of mainloop)
-  portb.6   in   COUT   ;<-- unused, extra pin, not "SENSE=COUT"
+  portb.6   in   COUT   ;<-- extra pin, not "SENSE=COUT" (see below)
   portb.7   in   CXD2510Q.SENSE ;-from CXD2510Q (and forwarded from CXA1782BR)
+```
+The firmware uses the option and test pins as follows. The use differs between
+versions, and the pin levels on retail boards were not checked:<br/>
+```
+  portb.0  vC2: selects the compensation bits of CX(38xxxx), together with portb.6
+           vC3: 1=change the focus bias while reading New SCEx
+  portb.4  vC1: 0=stop with an error if reading data stalls
+  portb.5  vC1: 0=test mode instead of mainloop
+           vC2: 0=output adjustment results (CX(399C), CX(399D)) on port A
+           vC3 (1 Feb 1999): 0=run a sled and spindle test, then halt
+  portb.6  vC0: watched for level changes, vC1: unused
+           vC2: also skips the focus bias reset when 1
+           vC3: read by Test command 19h,04h
 ```
 
 #### Port C - Inputs/Outputs
@@ -636,9 +652,13 @@ uses the lower 3bits of Port G (instead of Port C) for the SPI signals.<br/>
   portc.0   in   CXD2510Q.SUBQ  ;\
   portc.1   in?  NC (SPI.OUT)   ; used via SPDR1 to receive SPI bus SUBQ data
   portc.2   out  CXD2510Q.SQCK  ;/
-  portc.3   out  SPEED
-  portc.4   out    ="SPEED XOR 1"  ... AL/TE ... or CG ... or MIRR ?
-  portc.5   out  ROMSEL: debug.select   (or "SCLK" on later boards???)
+  portc.3   out  SPEED (1=double speed, but 0 during seeks)
+  portc.4   out  vC0: 1=short track jump, 0=long jump or sled move
+                 vC1/vC2: 1=single speed, 0=double speed
+                          (not in the vC2 version of 14 Aug 1997)
+                 vC3: changes only while reading New SCEx
+  portc.5   out  ROMSEL: debug.select in vC0/vC1, "SCLK" in vC2/vC3 (clock for
+                 reading 8bit values via SENSE)
   portc.6   in   CXD1815Q.XINT/IRQ2 ;unused (instead INTSTS bits are polled)
   portc.7   in   CXD2510Q.SCOR/IRQ1 ;used via polling INTSR.7 (not as irq)
 ```
@@ -658,9 +678,10 @@ uses the lower 3bits of Port G (instead of Port C) for the SPI signals.<br/>
 #### Port E - Index (for data on Port A)
 ```
   porte.0-4 out  CXD1815Q.Index (for data on Port A)
-  porte.5   out  NC, not used
-  porte.6   out  NC, see "idx_4xh" maybe test signal ???
-  porte.7   out? NC, TEST? configured as OUTPUT... but used as INPUT?
+  porte.5   out  NC, vC2: short pulse after reading the RF level
+  porte.6   out  NC, vC1: set to 1 after the error of portb.4
+  porte.7   out  NC, vC1: configured as output, but read once as input
+                     vC2: strobe for the values output on port A (portb.5)
 ```
 
 #### Port F - Motorola Bootstrap Serial I/O (not used in cdrom bios)
@@ -682,12 +703,15 @@ uses the lower 3bits of Port G (instead of Port C) for the SPI signals.<br/>
   IRQ 1   - used for latching/polling SUBQ's "SCOR" (not used as interrupt)
   IRQ 2   - connects to CXD1815Q.XINT, but isn't actually used at all
   Timer 1 - unused
-  Timer 2 - generates 1000Hz interrupts (for 250 baud "SCEx" string transfers)
+  Timer 2 - generates 1000Hz interrupts (for 250 baud "SCEx" string transfers
+            up to vC2, and as time base for the mainloop in all versions)
   DDRx    - data directions for Port A-F (as listed above)
 ```
 Note: The HC05 is clocked via a 4.00MHz oscillator on older boards, or via a
 4.2336MHz signal from the SPU on newer boards. Internally, the HC05 is clocked at
-half of those frequencies (ie. around 2 MHz).<br/>
+half of those frequencies (ie. around 2 MHz). The firmware sets the Timer 2
+compare value to match: 3Eh in vC0 and vC1 (1008 Hz), 42h in vC2 (1002 Hz), and
+41h in vC3 (1018 Hz). The SCPH-5903 firmware uses 3Eh, too.<br/>
 
 
 
@@ -1055,8 +1079,10 @@ The offset is usually one of these:<br/>
 - 0Ch, to skip the 12-byte MODE2 header
 
 The length is usually 800h (normal data sector), or 924h (entire sector,
-excluding the leading 12 sync-bytes). Length bit14 is undocumented/reserved,
-but the PSX CDROM BIOS does set that bit. The reason is unknown.<br/>
+excluding the leading 12 sync-bytes), or 918h (Form 2 sector without header and
+subheader). Length bit14 is undocumented/reserved, but the PSX CDROM BIOS (vC0 to
+vC3) sets that bit for every sector. The reason is unknown. It also sets bit15
+(DISHXFRC) when it passes on a sector with errors.<br/>
 Alternately, the sector can be forwarded to the Real-time ADPCM decoder:<br/>
 ```
   ADPMNT = (CMADR AND 7Fh) OR 80h
@@ -1206,11 +1232,20 @@ BFWR. This is not certain.<br/>
   0   HCRISD   Host Chip Reset Issued
   1   HSTCMND  Host Command                ...
   2   DECINT   Decoder Interrupt           ..
-  3   HDMACMP  Host DMA Complete           .   <-- PSX: used for retry ?!?!!!
+  3   HDMACMP  Host DMA Complete
   4   RTADPEND Real-time ADPCM end
   5   RSLTEMPT Result Empty
   6   DECTOUT  Decoder Time Out
   7   DRVOVRN  Drive Overrun
+```
+The PSX CDROM BIOS (vC0 to vC3) polls INTSTS once per mainloop pass:<br/>
+```
+  HCRISD   stop the spindle and restart the firmware
+  DECINT   read header and status of the new sector
+  HDMACMP  try again to deliver a sector that is waiting for the host
+  DECTOUT  switch to CD-DA mode, if the current track isn't a data track
+  DRVOVRN  set the Drive Last Address to 5D23h
+  RTADPEND and RSLTEMPT are ignored
 ```
 
 #### 12h - HSTPRM - Host Parameter (R)
@@ -1299,11 +1334,13 @@ waveform, and SENS will indicate when reaching a good focus voltage.<br/>
   23-20 4bit  Command (01h)
   19    1bit  TG1,TG2 ON/OFF Tracking Servo Gain Up/Normal (hmmm?)
   18    1bit  Brake Circuit ON/OFF
-  17-16 2bit  PS Sled Kick Height (0=+/-1, 1=+/-2, 2=Undoc, 3="Don't use"?)
+  17-16 2bit  PS Sled Kick Height (0=+/-1, 1=+/-2, 2/3="Don't use", see below)
   15-0  16bit Unused (don't care)
 ```
-Note: The PSX CDROM BIOS does use the "Undoc" setting (ie. bit17=1). The effect
-is undocumented, and seems to be unknown.<br/>
+Note: Settings 2 and 3 are marked "Don't use" in the CXA1782BQ/BR datasheet. In the
+CXA1782CQ/CR datasheet, they are +/-3 and +/-4. The PSX CDROM BIOS (vC0 and
+vC1) does use setting 2, eg. CX(12) and CX(1E). It is not known if it gives +/-3 on
+the CXA1782BR, too.<br/>
 Note: CX(1x) works differently on CXD2545Q. Some bits are moved around. The
 "SledKickHeight" bits are renamed to "SledKickLevel" and moved to different/new
 CX(3X) commands.<br/>
@@ -1607,16 +1644,16 @@ Allows to change the default preset coefficient values,<br/>
 #### CXD2545Q - CX(37xxxx) - FZSL/SLED MOVE/Voltage/AUTO GAIN
 ```
   23-16 8bit  Command (37h)
-  15-14 2bit  FZS              XXX pg. 84
-  13-8  6bit  SM    Sled Move Voltage
-  7     1bit  AGS
-  6     1bit  AGJ
-  5     1bit  AGGF
-  4     1bit  AGGT
-  3     1bit  AGV1
-  2     1bit  AGV2
-  1     1bit  AGHS
-  0     1bit  AGHT
+  15-14 2bit  FZS   Focus Zero Cross slice level (0=500mV, 1=250, 2=125, 3=62.5)
+  13-8  6bit  SM    Sled Move Voltage (default 010000b) (+/-1.25V)
+  7     1bit  AGS   Automatic gain: Self-stop (0=Off, 1=On)
+  6     1bit  AGJ   Automatic gain: Convergence judgment time (0=63ms, 1=31ms)
+  5     1bit  AGGF  Automatic gain: Focus sine wave (0=63mV, 1=125mV)
+  4     1bit  AGGT  Automatic gain: Tracking sine wave (0=125mV, 1=250mV)
+  3     1bit  AGV1  Automatic gain: Sensitivity in high stage (0=Low, 1=High)
+  2     1bit  AGV2  Automatic gain: Sensitivity in low stage (0=Low, 1=High)
+  1     1bit  AGHS  Automatic gain: High sensitivity stage (0=Off, 1=On)
+  0     1bit  AGHT  Automatic gain: Time of that stage (0=256ms, 1=128ms)
 ```
 
 #### CXD2545Q - CX(38xxxx) - Level/Auto Gain/DFSW (Initialize)
@@ -1716,16 +1753,18 @@ Serial Readout Addresses:<br/>
 
 #### CXD2545Q - CX(3Fxxxx) - Others
 ```
-  23-16 8bit  Command (3Fh)          ... XXX pg. 89
+  23-16 8bit  Command (3Fh)
   15-14 2bit  Unused (0)
-  13-12 2bit  XTD
+  13-12 2bit  XTD   Servo master clock divider (0=By XTSL pin, 1=1/2, 2=1/4)
   11    1bit  Unused (0)
-  10-8  3bit  DRR
+  10    1bit  DRR2  Clear Data RAM M08,M09,M0A
+  9     1bit  DRR1  Clear Data RAM M00,M01,M02
+  8     1bit  DRR0  Clear Data RAM M00,M01,M02 only when LOCK=low
   7     1bit  Unused (0)
-  6     1bit  ASFG
+  6     1bit  ASFG  Tracking gain up, focus gain normal, upon vibration (1=On)
   5     1bit  Unused (0)
-  4     1bit  LPAS
-  3-2   2bit  SRO
+  4     1bit  LPAS  Low-current mode for the analog input buffers (1=On)
+  3-2   2bit  SRO   Output the data selected via CX(39xx) on pins (1=On, 2 sets)
   1-0   2bit  Unused (0)
 ```
 
@@ -1918,10 +1957,10 @@ commands:<br/>
   CX(0C)     CX(0C)     CX(0C)     FocusServoOnAndDefectOn ;diff.usage vC# ?
   -----
   CX(11)     -          -          SledKickHeight2
-  CX(12)     -          -          SledKickHeightInvalid
+  CX(12)     -          -          SledKickHeight3 (?)
   CX(19)     -          -          TrackingGainAndSledKickHeight2
   CX(1D)     -          -          TrackingGainBrakeAndSledKickHeight2
-  CX(1E)     -          -          TrackingGainBrakeAndSledKickHeightInvalid
+  CX(1E)     -          -          TrackingGainBrakeAndSledKickHeight3 (?)
   -----
   -          CX(11)     CX(11)     AntiShockOff            ;\
   -          CX(13)     CX(13)     AntiShockOffGainUp      ;
@@ -2038,8 +2077,10 @@ commands:<br/>
   -          -          CX(Xxxxxxxx) ;/
   -          CX(Xxxxxx) CX(Xxxxxx) SerialSense, CX(Xxxx) with extra 8bit junk
 ```
-Note: for vC2, some CX(38xxxx) values may differ depending on
-"set\_mid\_lsb\_to\_140Eh".<br/>
+Note: for vC2, some CX(38xxxx) values differ depending on the HC05 pins PortB.0
+and PortB.6. The base value is CX(38140E) when both are 1, CX(385406) when only
+PortB.0 is 1, CX(381409) when only PortB.6 is 1, and CX(385401) when both are
+0.<br/>
 For vC2, CX(Dx) and CX(Ex) should officially be zero-padded to CX(Dx00) and
 CX(Ex00), but the vC2 BIOS doesn't do that. It still uses the short 8bit
 form.<br/>
