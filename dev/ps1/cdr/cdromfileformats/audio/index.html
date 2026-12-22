@@ -5203,11 +5203,11 @@ For the human-written reference, see the <a href="/">stable version</a>.
 PSX Wipeout 2097, cdrom:\WIPEOUT2\SOUND\SAMPLES.WAD:\*.vag (version=02h)<br/>
 PSX Perfect Assassin, DATA.JFS:\AUDIO\*.VAG and DATA.JFS:\SND\*.VAG<br/>
 <div class="highlight"><pre><span></span><code>  000h 4    File ID (usually &quot;VAGp&quot;)
-  004h 4    Version (usually 02h, or 20h)                       (big-endian)
+  004h 4    Version (usually 00h, 02h, 03h, or 20h on PSX)      (big-endian)
   008h 4    Reserved (0) (except when ID=&quot;VAGi&quot;)                (big-endian)
-  00Ch 4    Channel Size (data size... per channel?)            (big-endian)
+  00Ch 4    Channel Size (data per channel, excluding header)   (big-endian)
   010h 4    Sample Rate (in Hertz) (eg. 5622h=22050Hz)          (big-endian)
-  014h 0Ch  Reserved (0) (except when version=2)
+  014h 0Ch  Reserved (0) (except when version=2 or 3)
   020h 10h  Name (ASCII, zeropadded)
   ... (..)  Optional ID string (eg. &quot;STEREO&quot; in upper/lowercase)
   ... (..)  Optional Padding to Data start
@@ -5248,7 +5248,9 @@ interleaved 2-channel stereo data.<br/></p>
 <div class="highlight"><pre><span></span><code>  008h 4  Interleave (little endian) (the other header entries are big endian)
 </code></pre></div>
 <h4 id="reserved-header-entries-for-version00000002h-eg-psx-wipeout-2097">Reserved Header entries for Version=00000002h (eg. PSX Wipeout 2097)</h4>
-<p>This does reportedly contain some default "base" settings for the PSX SPU:<br/>
+<p>This does reportedly contain some default "base" settings for the PSX SPU. The
+values do not match the sample (eg. same "pitch" for 11kHz, 22kHz, 44kHz files
+in Wipeout 2097), so it is perhaps just uninitialized garbage:<br/>
 <div class="highlight"><pre><span></span><code>  014h 2  Volume left                    4Eh,82h  ;-Port 1F801C00h
   016h 2  Volume right                   4Eh,82h  ;-Port 1F801C02h
   018h 2  Pitch (includes fs modulation) A8h,88h  ;-Port 1F801C04h +extra bit?
@@ -5257,7 +5259,7 @@ interleaved 2-channel stereo data.<br/></p>
   01Eh 2  ?                              A0h,23h  ;-Port 1F801C0xh maybe?
 </code></pre></div></p>
 <h4 id="reserved-header-entries-for-version00000003h-according-to-wikixentaxcom">Reserved Header entries for Version=00000003h (according to wiki.xentax.com)</h4>
-<div class="highlight"><pre><span></span><code>  01Eh 1  Number of channels (0 or 1=Mono, 2=Stereo)
+<div class="highlight"><pre><span></span><code>  01Eh 1  Number of channels (0 or 1=Mono, 2=Stereo) (or garbage in some PSX files)
 </code></pre></div>
 <h4 id="reserved-header-entries-for-version00020001h-and-version00030000h">Reserved Header entries for Version=00020001h and Version=00030000h</h4>
 <p><div class="highlight"><pre><span></span><code>  01Ch 2  Zero                                      ;if non-zero: force Mono
@@ -5282,6 +5284,7 @@ SPU).<br/>
 <p>The file header entries are almost always big-endian (even so when used on
 little endian consoles). There are a few exceptions:<br/>
 ID="VAG1" has little endian [008h]=Interleave (remaining header is big-endian).<br/>
+Version=00000000h has little endian [00Ch]=Size (sample rate is big-endian).<br/>
 ID="pGAV" has header entries in little endian, maybe only some of them.<br/>
 Version=40000000h has most or all header entries in little endian. That perhaps
 includes the version, which would then be meant to be 00000040h.<br/></p>
@@ -5327,29 +5330,29 @@ to detect the number of channels. It can be implied in one of these places:<br/>
 </code></pre></div>
 PSX Perfect Assassin has some v7 .VH/.VB's (in \DATA.JFS:\SND\*.*)<br/>
 PSX Resident Evil 2, COMMON\DATA\*.DIE (contains .TIM+.VAB bundled together)<br/>
-PSX Spider-Man, CD.HED\l2a1.vab is VAB v5 (other VABs in that game are v7)<br/>
-PSX Tenchu 2 (MagDemo35: TENCHU2\VOLUME.DAT\5\* has VAB v20h, maybe a typo)<br/></p>
+PSX Spider-Man, CD.HED\l2a1.vab and a few others are VAB v5 (most are v7)<br/>
+PSX Tenchu 2 (MagDemo35: TENCHU2\VOLUME.DAT\5\* has VAB v20h, same in retail)<br/></p>
 <h4 id="vab-header-vh">VAB Header (VH)</h4>
 <p><div class="highlight"><pre><span></span><code>  0000h 4       File ID (&quot;pBAV&quot;)
-  0004h 4       Version (usually 7) (reportedly 6 exists, too) (5, 20h exists)
+  0004h 4       Version (usually 7) (or 5, 6, 20h)
   0008h 4       VAB ID (usually 0)
   000Ch 4       Total .VAB filesize in bytes (or sum of .VH and .VB filesizes)
-  0010h 2       Reserved (EEEEh)
+  0010h 2       Reserved (EEEEh, or 0 in v5/v20h)
   0012h 2       Number of Programs (0001h..0080h = 1..128 programs)
-  0014h 2       Number of Tones, minus? (max 0800h?) (aka max 10h per program)
-  0016h 2       Number of VAGs, minus? (max 00FEh)
+  0014h 2       Number of Tones (in all programs) (max 0800h) (max 10h/program)
+  0016h 2       Number of VAGs (max 00FEh)
   0018h 1       Master Volume (usually 7Fh)
   0019h 1       Master Pan    (usually 40h)
   001Ah 1       Bank Attribute 1 (user defined) (usually 00h)
   001Bh 1       Bank Attribute 2 (user defined) (usually 00h)
-  001Ch 4       Reserved (FFFFFFFFh)
+  001Ch 4       Reserved (FFFFFFFFh, or 0 in v5/v20h)
   0020h 800h    Program Attributes 10h-byte per Program 00h..7Fh   (fixed size)
-  0820h P*200h  Tone Attributes 200h-byte per Program 00h..P-1  (variable size)
-  xx20h 200h    16bit VAG Sizes (div8) for VAG 00h..FFh            (fixed size)
+  0820h P*200h  Tone Attributes 200h-byte per used Program      (variable size)
+  xx20h 200h    16bit VAG Sizes (div8) for VAG 00h..FFh (00h=None) (fixed size)
   xx20h (...)   ADPCM data (only in .VAB files, otherwise in separate .VB file)
 </code></pre></div>
 Program Attributes (10h-byte per Program, max 80h programs)<br/>
-<div class="highlight"><pre><span></span><code>  000h 1      tones        Number of Tones in the Program (Yaroze: 4) (uh?)
+<div class="highlight"><pre><span></span><code>  000h 1      tones        Number of Tones in the Program (0=Unused) (Yaroze: 4)
   001h 1      mvol         Master Volume   (Yaroze: 0..127)
   002h 1      prior                        (Yaroze: N/A)
   003h 1      mode                         (Yaroze: N/A)
@@ -5372,7 +5375,7 @@ Tone Attributes (20h-byte per Tone, max 10h tones per Program)<br/>
   009h 1      vibT                                      (Yaroze: N/A)
   00Ah 1      porW                                      (Yaroze: N/A)
   00Bh 1      porT                                      (Yaroze: N/A)
-  00Ch 1      pbmin        Max? value for downwards pitchbend  (Yaroze: 0..127)
+  00Ch 1      pbmin        Max value for downwards pitchbend   (Yaroze: 0..127)
   00Dh 1      pbmax        Max value for upwards pitchbend     (Yaroze: 0..127)
   00Eh 1      reserved1
   00Fh 1      reserved2
@@ -5383,8 +5386,8 @@ Tone Attributes (20h-byte per Tone, max 10h tones per Program)<br/>
   018h 8      reserved
 </code></pre></div></p>
 <h4 id="vab-binary-vb-adpcm-data-to-be-loaded-to-spu-ram">VAB Binary (VB) (ADPCM data) (to be loaded to SPU RAM)</h4>
-<p>This can contain max 254 "VAG files". Maybe this is because some 8bit numbers
-are reserved, possibly two of them.<br/>
+<p>This can contain max 254 "VAG files". They are numbered 01h..FEh (00h means
+none, and FFh is maybe reserved, too).<br/>
 Sony wants the total size of the ADPCM data to be max 7E000h bytes. That would
 occupy most of the 512Kbyte SPU RAM, leaving little space for the echo buffer
 or additional effects.<br/>
@@ -5395,18 +5398,20 @@ any VAG file header. The first 10h-byte ADPCM block is usually zerofilled.<br/><
 <p>.SEQ contains MIDI-style sequences, the samples for the instruments can be
 stored in a separate .VAB file (or .VH and .VB files).<br/>
 Used by Perfect Assassin, DATA.JFS:\SND\*.SEQ (bundled with *.VH and *.VB)<br/>
-Used by Croc (MagDemo02: CROC\CROCFILE.DIR\AMBI*.BIN, MAP*.BIN, JRHYTHM.BIN)<br/>
+Used by Croc (MagDemo02: CROC\CROCFILE.DIR\AMBI*.BIN)<br/>
+Used by Croc (retail: CROCFILE.DIR\AMBI*.BIN, MAP*.BIN, JRHYTHM.BIN)<br/>
 Used by many other games.<br/>
 <div class="highlight"><pre><span></span><code>  000h 4   File ID &quot;pQES&quot;
-  004h 4   Version (1)                    (big endian?)
+  004h 4   Version (1)                    (big endian)
   008h 2   Resolution per quarter note      (01h,80h)
-  00Ah 3   Tempo 24bit (8bit:16bit maybe?)  (07h,27h,0Eh)
+  00Ah 3   Tempo 24bit (us/quarter, big endian) (07h,27h,0Eh)
   00Dh 2   Rhythm (NN/NN)                   (04h,02h)
-  00Fh ... Score data, uh?    (with many MIDI KeyOn&#39;s: xx,9x,xx,xx)
+  00Fh ... Score data (MIDI delta times and events, see below)
   ...  3   End of SEQ (2Fh=End of Track)    (FFh,2Fh,00h)
 </code></pre></div>
-The "Score data" seems to be more or less the same as in Standard Midi Format (.smf
-files), ie. containing timing values and MIDI commands/parameters.<br/></p>
+The "Score data" is the same as in Standard Midi Format (.smf files), ie.
+containing timing values and MIDI commands/parameters (with running status). The
+only difference is that the Tempo event has no length byte (FFh,51h,tt,tt,tt).<br/></p>
 <h4 id="sep-multi-track-sequences">SEP - Multi-Track Sequences</h4>
 <p>This is a simple "archive" with several SEQ-like sequences.<br/>
 <div class="highlight"><pre><span></span><code>  000h 4   File ID &quot;pQES&quot;  ;same ID as in .SEQ files (!)
@@ -5421,13 +5426,14 @@ Sequences:<br/>
   004h 3   Tempo 24bit                      (07h,27h,0Eh)     ; as in SEQ files
   007h 2   Rhythm (NN/NN)                   (04h,02h)         ;/
   009h 4   Data size (big endian, from 00Dh up to and including End of SEQ)
-  00Dh ... Score data, uh?                  (...)             ;\as in SEQ files
+  00Dh ... Score data                       (...)             ;\as in SEQ files
   ...  3   End of SEQ (2Fh=End of Track)    (FFh,2Fh,00h)     ;/
+  ...  (4) Same again, in some files        (00h,FFh,2Fh,00h) ;-Rugrats, Pitfall
 </code></pre></div>
 Used by Hear It Now (Playstation Developer's Demo) (RCUBE\RCUBE.SEP)<br/>
 Used by Rayman (SND\BIGFIX.ALL\0002)<br/>
 Used by Monster Rancher (MagDemo06, MR_DEMO\DATA\MF_DATA.OBJ\025B)<br/>
-Used by Rugrats (MagDemo19: RUGRATS\DB02\*.SEP and MENU\SOUND\SEPS\*.SEP)<br/>
+Used by Rugrats (MagDemo19: RUGRATS\DATA\DB02\*.SEP and DATA\SOUND\SEPS\*.SEP)<br/>
 Used by Rugrats Studio Tour (MagDemo32: RUGRATS\DATA\SEPS\*.SEP)<br/>
 Used by Monkey Hero (MagDemo17: MONKEY\BIGFILE.PSX}*.SEP)<br/>
 Used by Pitfall 3D<br/>
@@ -5445,7 +5451,7 @@ March, Omega Boost, PoPoLoCrois Monogatari II, The Legend of Dragoon, Wild Arms
   .BD Voice Binary  (raw SPU-ADPCM, same as .VB)
 </code></pre></div></p>
 <h5 id="sequence-data-sq">Sequence Data (*.SQ)</h5>
-<div class="highlight"><pre><span></span><code>  000h 2       Sequence Volume (0 .. 127, Always 64??)
+<div class="highlight"><pre><span></span><code>  000h 2       Sequence Volume (0 .. 127, usually 64h)
   002h 2       Ticks per Quarter Note (always 1E0h)
   004h 2       Tempo
   006h 6       Zerofilled
@@ -5454,24 +5460,24 @@ March, Omega Boost, PoPoLoCrois Monogatari II, The Legend of Dragoon, Wild Arms
   110h ..      Sequence
 </code></pre></div>
 <h6 id="channel">Channel</h6>
-<div class="highlight"><pre><span></span><code>  000h 1       UNKNOWN
+<div class="highlight"><pre><span></span><code>  000h 1       UNKNOWN (always 0 in .SQ files)
   001h 1       Channel Index
-  002h 1       Program Index
+  002h 1       Program Index (FFh=None)
   003h 1       Volume
   004h 1       Pan (0 .. 127, 64 is center)
-  005h 4       UNKNOWN
+  005h 4       UNKNOWN (always 0 in .SQ files)
   009h 1       Modulation (Multiplier for &quot;breath&quot; control)
   00Ah 1       Pitch Bend (0 .. 127, 64 is center)
   00Bh 1       Priority
   00Ch 1       Breath (0 .. 127 how quickly to loop over the breath wave)
-  00Dh 1       UNKNOWN
+  00Dh 1       UNKNOWN (always 0 in .SQ files)
   00Eh 1       Adjusted volume (combination of sequence volume and channel volume)
-  00Fh 1       UNKNOWN
+  00Fh 1       UNKNOWN (always 0 in .SQ files)
 </code></pre></div>
 <h5 id="voice-header-hd">Voice Header (*.HD)</h5>
 <div class="highlight"><pre><span></span><code>  000h 4     Size of the .HD file itself
   004h 4     Size of the corresponding .BD file
-  008h 4     Zero
+  008h 4     Zero (rarely FFFFFFFFh)
   00Ch 4     ID &quot;SShd&quot;
   010h 1Ch*4 Offsets to data (or FFFFFFFFh=None)
   080h ..    Data
@@ -5489,14 +5495,14 @@ March, Omega Boost, PoPoLoCrois Monogatari II, The Legend of Dragoon, Wild Arms
   003h 1     UNUSED
   004h 1     Pitch Bend multiplier
   005h 1     Breath wave index (7Fh=None)
-  006h 1     SFX - Starting note
-  007h 1     SFX - Tone count
+  006h 1     SFX - First note
+  007h 1     SFX - Last note (tone count is Last-First+1)
 </code></pre></div>
 <div class="highlight"><pre><span></span><code>Tone
-  000h 1     Minimum note
-  001h 1     Maximum note
+  000h 1     Minimum note  ;\not used as note range in SFX programs
+  001h 1     Maximum note  ;/(has other values there)
   002h 1     Root key
-  003h 1     Fine pitch adjustment (in 1/16 of a semitone)
+  003h 1     Fine pitch adjustment (in 1/16 of a semitone) (signed, -15..+15)
   004h 2     ADPCM offset (*8)
   006h 4     ADSR
   00Ah 1     Volume override
@@ -5512,7 +5518,7 @@ March, Omega Boost, PoPoLoCrois Monogatari II, The Legend of Dragoon, Wild Arms
 </code></pre></div>
 <h6 id="data-2-breath-waves">Data 2 - Breath waves</h6>
 <div class="highlight"><pre><span></span><code>  000h 2     Breath wave upper bound
-  002h 2*n   Breath wave offsets
+  002h 2*n   Breath wave offsets (FFFFh=None)
   ...  40h*n Breath waves (Only 60 out of the 64 values are used. And each represents 1 step in a 1 sec cycle at the lowest breath speed)
 </code></pre></div>
 <h6 id="data-3-sequence-set-used-for-sfx-uses-a-slightly-altered-subset-of-commands">Data 3 - Sequence set (Used for SFX, uses a slightly altered subset of commands)</h6>
@@ -5536,7 +5542,7 @@ March, Omega Boost, PoPoLoCrois Monogatari II, The Legend of Dragoon, Wild Arms
 <div class="highlight"><pre><span></span><code>  &quot;DNSa&quot;  (aka SouND backwards)         ;sequence data
   &quot;PMSa&quot;  (aka SaMPles backwards)       ;samples with small header
   &quot;FMSa&quot;  (aka SaMples-F... backwards)  ;samples with bigger header   ;\Legacy
-  &quot;FNSa&quot;  (aka SouNd-F... backwards)    ;whatever tiny file           ;/of Kain
+  &quot;FNSa&quot;  (aka SouNd-F... backwards)    ;list of sound IDs in FMSa    ;/of Kain
 </code></pre></div>
 Used by several games (usually inside of BIGFILE.DAT):<br/>
 <div class="highlight"><pre><span></span><code>  Akuji (MagDemo18: AKUJI\BIGFILE.DAT\*) (DNSa,PMSa)
@@ -5550,36 +5556,90 @@ Note: The exact file format does reportedly differ in each game.<br/></p>
 <p><a id="pmsa-aka-samples-backwaords"></a></p>
 <h5 id="pmsa-aka-samples-backwards">"PMSa"  (aka SaMPles backwards)</h5>
 <div class="highlight"><pre><span></span><code>  000h 4     ID &quot;PMSa&quot;
-  004h 4     Total Filesize
-  008h 8     Zerofilled
-  010h ..    SPU-ADPCM data (usually starting with zerofilled 10h-byte block)
+  004h 4     Size of ADPCM data (Filesize-8)
+  008h ..    SPU-ADPCM data (starting with zerofilled 10h-byte block)
 </code></pre></div>
 <h5 id="dnsa-aka-sound-backwards">"DNSa"  (aka SouND backwards)</h5>
-<div class="highlight"><pre><span></span><code>  000h 4      ID &quot;DNSa&quot;   ;aka SND backwards
-  004h 2      Offset from DNSa+4 to 8-byte entries (can be odd)
-  006h 1      Unknown (3)
-  007h 1      Number of 8-byte entries   (N1)
-  008h 1?     Number of 10h-byte entries (N2)
-  ...  ..     Unknown (..)
-  ...  N1*8   Whatever 8-byte entries
-  ...  N2*10h Whatever 10h-byte entries
-  ...  ..     ... circa 40h 4-byte entries...?
-  ...  ..     Unknown (..)
-  ...  ..     Several blocks with ID &quot;QESa&quot; or &quot;QSMa&quot;  ;supposedly MIDI-style?
+<p><div class="highlight"><pre><span></span><code>  000h 4      ID &quot;DNSa&quot;   ;aka SND backwards
+  Gex 2, Akuji, and Legacy of Kain 2 (MagDemo13):
+   004h 2     Version (0043h, or 0045h=Akuji)
+   006h 1     Number of Banks     (3 or 4)
+   007h 1     Number of Programs  (N1)
+   008h 2     Number of Tones     (N2)
+   00Ah 2     Number of Samples   (N3)
+   00Ch 2     Number of Sequences (N4)
+   00Eh 2     Number of whatever 4-byte entries (N5)
+   010h ..    Whatever (till 044h for Version 0043h, or 048h for Version 0045h)
+  Gex 3:
+   004h 4     Header Size (80h)
+   008h 2     Version (0106h)
+   00Ah 1+1   Number of Banks (3), Number of Programs (N1)
+   00Ch 2*4   Number of Tones, Samples, Sequences, whatever (N2,N3,N4,N5)
+   014h ..    Whatever
+  Legacy of Kain 2 (MagDemo26, retail) and Walt Disney World Racing Tour:
+   004h 4     Header Size (28h=Kain, B0h=Disney)
+   008h 4     Version     (0106h=Kain, 0107h=Disney)
+   00Ch 4*5   Number of Programs, Tones, Samples, Sequences, whatever (N1..N5)
+   020h ..    Whatever
+  ...  N1*8   Programs (NumTones:2, FirstTone:2, Volume?:1, Pan?:1, Zero:2)
+  ...  N2*10h Tones (see below)
+  ...  N3*4   Sample Offsets (from PMSa+8) (or SPU address in Version 0043h/0045h)
+  ...  N4*4   Sequence Offsets (from end of N5 list)
+  ...  N5*4   Whatever
+  ...  ..     Sequences with ID &quot;QESa&quot; or &quot;QSMa&quot; (4-byte aligned)
 </code></pre></div>
+Tones (resembles VAB Tone Attributes):<br/>
+<div class="highlight"><pre><span></span><code>  000h 1      Priority?
+  001h 1      Program Number (counted from 1st program of the bank)
+  002h 4      Volume?, Pan?, Centre note?, Fine tuning?
+  006h 1+1    Minimum Note, Maximum Note
+  008h 6      Mode?, Pitchbend?, ADSR?
+  00Eh 2      Sample Number (0..N3-1) (or FFFFh=None)
+</code></pre></div>
+Sequences:<br/>
+<div class="highlight"><pre><span></span><code>  000h 4      ID (&quot;QESa&quot;=Single Track, &quot;QSMa&quot;=Multiple Tracks)
+  004h 4      Tempo (in microseconds per quarter note)
+  008h 2      Resolution per quarter note (1E0h)
+  00Ah 2      Version (same as in DNSa header)
+  00Ch 2+2    Number of Tracks (N), Garbage  ;\only in
+  010h N*4    Offsets to Tracks (from QSMa)  ;/&quot;QSMa&quot;
+  ...  ..     Track(s), similar to Standard Midi Format, but with custom Meta
+              events (eg. FFh,05h,03h,tt,tt,tt=Tempo, FFh,44h,00h=End of Track)
+              (some files have the End event twice: FFh,44h,00h,00h,FFh,44h,00h)
+</code></pre></div></p>
 <h5 id="fnsa-aka-sound-f-backwards">"FNSa"  (aka SouNd-F... backwards)</h5>
-<p>These are tiny files with unknown content (with filesize 1Ch or 2Ch).<br/>
+<p>These are tiny files (eg. with filesize 1Ch or 2Ch).<br/>
 <div class="highlight"><pre><span></span><code>  000h 4     ID &quot;FNSa&quot;
-  ...  ..    Unknown
+  004h 2     Version (0100h)
+  006h 2     File ID (same as in corresponding FMSa file)
+  008h 2     Zero
+  00Ah 2     Number of Sounds (N)
+  00Ch 8     Zero
+  014h N*2   Sound IDs (same as in corresponding FMSa file)
+  ...  ..    Zeropadding to 4-byte boundary
 </code></pre></div></p>
 <h5 id="fmsa-aka-samples-f-backwards">"FMSa"  (aka SaMples-F... backwards)</h5>
 <div class="highlight"><pre><span></span><code>  000h 4     ID &quot;FMSa&quot;
-  008h ..    Unknown..
-  ...  ..    SPU-ADPCM data (usually starting with zerofilled 10h-byte block)
+  004h 2     Version (0100h)
+  006h 2     File ID
+  008h 2     Number of Sounds
+  00Ah 6     Zero
+  010h ..    Sounds
+ Sound entries:
+  000h 2     Sound ID
+  002h 2     Sample ID
+  004h 0Eh   Whatever (Volume, Notes, ADSR?) (resembles VAB Tone Attributes)
+  012h 2     Zero
+  014h 4     Size of ADPCM data
+  018h ..    SPU-ADPCM data (starting with zerofilled 10h-byte block)
 </code></pre></div>
 <h4 id="akao">AKAO</h4>
 <p>There are several games that have sound files with ID "AKAO".<br/>
-<div class="highlight"><pre><span></span><code>  XXX does that include different AKAO formats... for Samples and Midi?
+<div class="highlight"><pre><span></span><code>  AKAO is used for different formats: Samples, Sequences (and maybe more)
+  Samples:   [010h]=SPU Address, [014h]=Size of ADPCM data, [01Ch]=Number of
+             entries (N), [040h..]=N*10h byte entries, followed by ADPCM data
+             (as so in FF8, FF9, Vagrant Story, older games are different)
+  Sequences: [004h]=16bit ID, [006h]=16bit Size (plus 10h in older games)
 </code></pre></div>
 AKAO is also used in several streaming movies:<br/>
 <a href="../streaming/#cdrom-file-video-streaming-audio">CDROM File Video Streaming Audio</a><br/></p>
@@ -5597,8 +5657,8 @@ audio info, because XA-ADPCM sectors are automatically decoded by the CDROM
 controller.<br/>
 Raw XA-ADPCM files (without video) usually have .XA file extension.<br/></p>
 <h2 id="cdrom-file-audio-cd-da-tracks">CDROM File Audio CD-DA Tracks</h2>
-<p>The eleven .SWP files in Wipeout 2097 seem to be CD-DA audio tracks.<br/>
-The one TRACK01.WAV in Alone in the Dark is maybe a CD-DA audio track, too.<br/>
+<p>The eleven .SWP files in Wipeout 2097 are CD-DA audio tracks (Track 2..12).<br/>
+The one TRACK01.WAV in Alone in the Dark is a CD-DA audio track (Track 2), too.<br/>
 Other than that, tracks can be accessed via TOC instead of filenames.<br/></p>
 
 
