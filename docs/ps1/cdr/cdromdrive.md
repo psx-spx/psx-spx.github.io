@@ -206,7 +206,9 @@ the error cause, which may also be triggered at any time by opening the lid.<br/
 ```
 The CD-ROM drive fires an interrupt whenever (HINTMSK & HINTSTS) is non-zero.
 This register is typically set to 1Fh, which allows any of the flags to trigger
-an IRQ. BFEMPT and BFWRDY are never used, though.<br/>
+an IRQ. BFEMPT and BFWRDY belong to the sound map function (CPU-uploaded
+XA-ADPCM), so they don't occur in normal use. Setting HCHPCTL.SMEN is enough to
+raise BFWRDY, even when nothing is played.<br/>
 
 #### `0x1f801803` (write, bank 1): `HCLRCTL`
 ```
@@ -248,7 +250,8 @@ As a workaround, do something like:<br/>
 The problem applies only when manually polling the IRQ flags. An actual IRQ
 handler is triggered when the flags get nonzero, and the flags have stabilized
 by the time the handler reads them. There is one exception: a combination of
-IRQ10h followed by IRQ3 can also have unstable LSBs within the IRQ handler.<br/>
+cause 10h (BFWRDY) followed by cause 3 (INT3, acknowledge) can also have unstable
+LSBs within the IRQ handler.<br/>
 The problem occurs only on older consoles (like LATE-PU-8), not on newer
 consoles (like PSone).<br/>
 
@@ -981,7 +984,7 @@ waiting for READ to get set, rather than waiting for SEEK to get cleared.<br/>
 Returns stat, like many other commands. It also resets the shell open flag for
 the following commands, unless the shell is still opened. Most or all other
 commands may return stat too, but do not reset the shell open flag.<br/>
-In official docs, the command is eventually referred to as "Nop", in the belief
+In Sony's libcd, the command is named "CdlNop", in the belief
 that it does nothing other than returning stat. That ignores its special shell
 open reset feature.<br/>
 

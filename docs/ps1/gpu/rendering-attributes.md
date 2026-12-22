@@ -30,8 +30,11 @@ triangle and are not compared, so a quad may legally span more than 1023
 horizontally between those two.<br/>
 If portions of the polygon/line/rectangle are located outside of the drawing
 area, then the hardware renders only the portion that is inside of the drawing
-area. It is not certain whether the hardware skips all clipped pixels at once
-(within a single clock cycle), or processes them (slowly) pixel by pixel.<br/>
+area. Measured on rectangles, triangles and quads, clipped pixels are not
+processed one by one: pixels cut off the right of a row cost nothing, and pixels
+cut off the left cost 0.004 to 0.016 cycles each. A row cut off the top of a
+rectangle or triangle costs about 1 cycle (see
+[Drawing Timings](drawing-timings.md)). Lines were not measured.<br/>
 
 #### Color Attribute (Parameter for all Rendering commands, except Raw Texture)
 ```

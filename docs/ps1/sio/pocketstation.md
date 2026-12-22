@@ -456,18 +456,22 @@ Kernel functions can be accessed via SWI Opcodes, and, from the PSX-side, via
 BU Commands.<br/>
 
 #### Bus-Width Restrictions
-FLASH and BIOS ROM can apparently be read only in 16bit and 32bit units, not in
-8bit units, but this is unsure. Similar restrictions might apply for some I/O
-ports, which is also unsure. RAM can be freely read/written in 8bit, 16bit, and
-32bit units.<br/>
+FLASH and BIOS ROM can be read only in 16bit and 32bit units. 8bit reads return a
+garbage byte (see Unsupported 8bit Reads). The official Sony hardware
+specification says that I/O ports must be accessed in 32bit units, except
+FLASHWriteSgn0 and FLASHWriteSgn1, which are accessed in 16bit units. RAM can be
+freely read/written in 8bit, 16bit, and 32bit units.<br/>
 
 #### Waitstates
-It is unknown if and how many waitstates are applied to the different memory
-regions. The F\_WAIT1 and F\_WAIT2 registers seem to be somehow waitstate
-related.<br/>
-FLASH memory probably has a 16bit bus, so 32bit data/opcode fetches might be
-slower than 16bit reads. Similar delays might happen for other memory and I/O
-regions. Both are unsure.<br/>
+The cycle counts under Memory Access Time above say that the width of a data
+access makes no difference. The official Sony hardware specification disagrees
+for BIOS ROM and FLASH. It says that both are 16bit devices: 16bit reads need no
+wait cycles at 4MHz or less, and one wait cycle at 8MHz, and 32bit reads take
+twice as many cycles as 16bit reads. RAM is a 32bit device, read and written in
+8bit, 16bit and 32bit units without wait cycles.<br/>
+The wait cycles are set by software. The specification describes F\_WAIT2.bit4 as
+the wait cycle bit for FLASH, and doesn't mention F\_WAIT1. SWI 04h writes
+00000010h to both registers for the 8MHz setting, and 00000000h otherwise.<br/>
 
 
 
@@ -596,12 +600,13 @@ The locations of the separate bits are the same as in INT\_INPUT (see there).<br
   INT_ACK   Clear Interrupt Requests     (0=No change, 1=Acknowledge)    (W)
 ```
 The locations of the separate bits are the same as in INT\_INPUT (see there).<br/>
-The interrupts seem to be edge-triggered, ie. triggered when the corresponding
-bits in INT\_INPUT change from 0-to-1, but this is unsure. It is unknown if the
-request bits get set when the corresponding interrupt is disabled in
-INT\_MASK.<br/>
+The official Sony hardware specification gives the trigger type of each source.
+The buttons (bit0-4) and the unused bit5 are level-triggered: buttons request an interrupt for as long
+as the button is held. Bit6-10 and bit13 are triggered on the rising edge. Bit11
+(Docked) and bit12 (IR) are triggered on both edges. It is unknown if the request
+bits get set when the corresponding interrupt is disabled in INT\_MASK.<br/>
 
-It is unsure if button interrupts are latched:<br/>
+It is unsure if INT\_LATCH keeps a button bit after the button is released:<br/>
 
 - The GUI doesn't acknowledge Fire Button interrupts on wakeup. This suggests
   that they are not latched, and that the button bits in INT\_LATCH are just an
@@ -1117,9 +1122,9 @@ used. However, one piece of code in the BIOS disables sound by setting
 IOP\_STOP=IOP\_STAT OR 00000020h. That is probably nonsense. It was probably
 intended to keep bits stopped if they are already stopped, which would happen
 anyway.<br/>
-Still, that code implies that reading from 0D800004h returns the current status
-of the register, and that the bits in that register seem to be 0=Started, and
-1=Stopped, but this is unsure.<br/>
+That code reads as if 0D800004h returned the current status of the register.
+However, the official Sony hardware specification lists 0D800004h
+(PIOSetOutputData) as write-only, which fits reads returning zero.<br/>
 
 #### 0D80000Ch - IOP\_DATA (R)
 ```
@@ -1127,14 +1132,14 @@ of the register, and that the bits in that register seem to be 0=Started, and
   1    Red LED (0=On, 1=Off)
   2    ?
   3    ?
-  4    Seems to be always 1 (maybe Infrared input?)
+  4    Official: PIO4, 1=Docked to a powered PSX (observed: seems to be always 1)
   5-31 Unknown/Unused (seems to be always zero)
 ```
 Unknown. Not used by the BIOS. This register is read by Rewrite ID, and by
 Harvest Moon.<br/>
-Reportedly this register is 0010h if there is an IR Connection, but this is
-unsure. Maybe bit4 doesn't mean that an IR connection exists, but rather contains
-the received IR data level. This is unsure, too.<br/>
+Bit4 was once reported as an IR connection flag. The official Sony hardware
+specification says that PIO4 is the power line from the PSX, so the bit is 1
+while the Pocketstation is docked in a powered PSX.<br/>
 
 #### 0D800020h - BATT\_CTRL - Low-Voltage Detection Control (official: LVDControl)
 The official Sony devref names this LVDControl (reset value 00000003h):<br/>
@@ -1213,7 +1218,7 @@ PMFrequency.FREQ = 0 directly instead.<br/>
 
 This is the official layout of the status word whose address swi 6 returns. It
 differs from the reverse-engineered "ComFlags" layout documented under
-[SWI 06h](#pocketstation-swi-misc-functions) below. The two likely reflect
+[SWI 06h](#pocketstation-swi-communication-functions) below. The two likely reflect
 different BIOS versions: this one is from kernel spec 1.5, and the
 reverse-engineered view is from retail C061/C110. So neither supersedes the
 other.<br/>
@@ -1392,7 +1397,7 @@ but this is unsure.<br/>
 Before setting the new speed, the function sets F\_WAIT1 and F\_WAIT2 to
 00000000h (or to 00000010h if speed.bit3=1). After changing the speed (by
 writing the parameter to CLK\_MODE) it does wait until the new speed is applied
-(by waiting for CLK\_MODE.bit4 to become zero). The function returns the old
+(by waiting for CLK\_MODE.bit4 to become one, Ready). The function returns the old
 value of CLK\_MODE, anded with 0Fh.<br/>
 
 
@@ -1628,7 +1633,7 @@ Returns the current time and day of week, read from RTC\_TIME.<br/>
 
 #### SWI 13h - GetPtrToAlarmSetting()
 Returns a pointer to a 64bit value in Kernel RAM. The upper word (Bit32-63)
-isn't actually used by the BIOS, except that the bu\_cmd FUNC3 does transfer
+isn't actually used by the BIOS, except that the bu\_cmd FUNC2 does transfer
 the whole 64bits. The meaning of the separate bits is:<br/>
 ```
   0-7   Alarm Minute    (00h..59h, BCD)

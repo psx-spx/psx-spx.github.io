@@ -1795,7 +1795,7 @@ Compression codes are:<br/>
   80h..BFh  Use old fillbyte and fill 0..3Fh bytes (initial fillbyte=00h)
   C0h..FFh  Copy 0..3Fh bytes with constant value in upper 4bit
 ```
-decompress\_bpe:<br/>
+decompress\_rle:<br/>
 ```
   method=BigEndian16bit[src], src=src+2
   if (method AND 00FFh)=31h then dst_size=BigEndian16bit[src], src=src+2
@@ -3661,8 +3661,9 @@ Ascii/hex CPIO Chunk format:<br/>
   ...  ..  binary File data (Filesize bytes)
   ...  ..  binary Zeropadding to 4-byte boundary
 ```
-CPIO numeric values are octal ASCII strings (eg. 6-byte "000123"), but, unlike
-TAR, without extra oddities like spaces or end-bytes.<br/>
+In the Ascii/octal variant, numeric values are octal ASCII strings (eg. 6-byte
+"000123"), and in the Ascii/hex variant they are hexadecimal ASCII
+strings (8 digits, or 6 digits for the ID). Unlike TAR, both have no extra oddities like spaces or end-bytes.<br/>
 <https://www.systutorials.com/docs/linux/man/5-cpio/>
 
 
