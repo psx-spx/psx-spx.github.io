@@ -1,11 +1,11 @@
 #   Patches
 The original PSX Kernel mainly consists of messy and unstable compiler
-generated code, and, to the worst, the \<same\> author seems to have
+generated code, and, to the worst, the &lt;same\> author seems to have
 attempted to use assembler code in some places. In result, most commercial
 games are causing a greater mess by inserting patches in the kernel code...<br/>
 Which has been a nasty surprise when making the nocash PSX bios; which
 obviously wasn't compatible with these patches. The only solutions would have
-been to insert hundreds of NOPs to make my bios \<exactly\> as bloated as
+been to insert hundreds of NOPs to make my bios &lt;exactly\> as bloated as
 the original bios (which I really didn't want to do), or to create
 anti-patch-patches.<br/>
 

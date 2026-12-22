@@ -162,7 +162,7 @@ itself via A(3Ah) _exit.<br/>
 #### A(A0h) - \_boot()
 `void _boot(void);`<br/>
 Performs a warmboot (resets the kernel and reboots from CDROM). Unlike the
-normal coldboot procedure, it doesn't display the "\<S\>" and "PS" intro
+normal coldboot procedure, it doesn't display the "&lt;S\>" and "PS" intro
 screens (and doesn't verify the "PS" logo in the ISO System Area), and, doesn't
 enter the bootmenu (even if the disk drive is empty, or if it contains an Audio
 disk). And, it doesn't reload the SYSTEM.CNF file, so the function works only

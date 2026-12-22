@@ -33,8 +33,8 @@ function accidently returns garbage (rather than -1).<br/>
 
 #### A(A5h) - CdReadSector(count,sector,buffer)
 `int CdReadSector(int count, int sector, void *buffer);`<br/>
-Reads \<count\> sectors, starting at \<sector\>, and writes data to
-\<buffer\>. The read is done in mode=80h (double speed, 800h-bytes per
+Reads &lt;count\> sectors, starting at &lt;sector\>, and writes data to
+&lt;buffer\>. The read is done in mode=80h (double speed, 800h-bytes per
 sector). The function waits until all sectors are transferred, and does then
 return the number of sectors (ie. count), or -1 in case of error.<br/>
 

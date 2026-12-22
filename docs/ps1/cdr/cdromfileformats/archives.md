@@ -175,8 +175,8 @@ contains Filesizes that aren's multiples of 4).<br/>
 Note: There can be more than one folder with same ID (ie. when having more than
 198h TIM files, which won't fit into a single 2000h-byte folder).<br/>
 
-##### Gran Turismo 1 (MagDemo10: GT\BG.DAT\\*, GT\COURSE.DAT\\*)
-##### Gran Turismo 1 (MagDemo15: GT\BG.DAT\\*, GT\COURSE.DAT\\*)
+##### Gran Turismo 1 (MagDemo10: GT\BG.DAT\\\*, GT\COURSE.DAT\\\*)
+##### Gran Turismo 1 (MagDemo15: GT\BG.DAT\\\*, GT\COURSE.DAT\\\*)
 ##### JumpStart Wildlife Safari Field Trip (MagDemo52: DEMO\DATA.DAT\\*.DAT)
 These are child archives found inside of the main GT-ARC and DATA.DAT archives.<br/>
 ```
@@ -242,8 +242,8 @@ File List entries:<br/>
   010h 4     Offset in bytes (increasing, 1-byte or 4-byte aligned)
   014h 4     Filesize in bytes (can be odd)
 ```
-Note: Alignment is optional: Files in IFB\HANGAR\\*.CC and IFB\MAPS\\*.CC use
-4-byte aligned offsets (but may have odd filesizes). Files in IFB\INCBINS\\*.CC
+Note: Alignment is optional: Files in IFB\HANGAR\\\*.CC and IFB\MAPS\\\*.CC use
+4-byte aligned offsets (but may have odd filesizes). Files in IFB\INCBINS\\\*.CC
 don't use any alignment/padding.<br/>
 
 ##### Ghost in the Shell (MagDemo03: GITSDEMO\S01\\*.FAC)
@@ -510,9 +510,9 @@ File List entries:<br/>
 #### Entrysize=19h
 
 ##### WAD Format (Wipeout 2097)
-PSX Wipeout 2097, cdrom:\WIPEOUT2\SOUND\SAMPLES.WAD:\\*.vag<br/>
-PSX Wipeout 2097, cdrom:\WIPEOUT2\TRACK\*\TRACK.WAD:\\*.\*<br/>
-PSX Wipeout 3 (MagDemo25: WIPEOUT3\\*)<br/>
+PSX Wipeout 2097, cdrom:\WIPEOUT2\SOUND\SAMPLES.WAD:\\\*.vag<br/>
+PSX Wipeout 2097, cdrom:\WIPEOUT2\TRACK\*\TRACK.WAD:\\\*.\*<br/>
+PSX Wipeout 3 (MagDemo25: WIPEOUT3\\\*)<br/>
 ```
   000h 2     Number of files
   002h N*19h Directory Entries for all files
@@ -869,7 +869,7 @@ The used Type.Subtype values are:<br/>
 
 #### Entrysize=40h
 
-##### Ninja (MagDemo13: NINJA\CUTSEQ\\*.WAD and NINJA\WADS\\*.WAD)
+##### Ninja (MagDemo13: NINJA\CUTSEQ\\\*.WAD and NINJA\WADS\\\*.WAD)
 ```
   000h 4     Number of Files (N)
   004h 4     Size of File Data area (SIZ) (total filesize-8-N*40h)
@@ -881,7 +881,7 @@ The used Type.Subtype values are:<br/>
   008h 38h   Filename, zeropadded
 ```
 ##### You Don't Know Jack (MagDemo23: YDKJ\RES\\*.GLU)
-##### You Don't Know Jack 2 (MagDemo41: YDKJV2\\*\\*.GLU)
+##### You Don't Know Jack 2 (MagDemo41: YDKJV2\\\*\\\*.GLU)
 ```
   000h 4     ID ("GLUE")
   004h 4     Unknown (always 400h)
@@ -900,14 +900,14 @@ The used Type.Subtype values are:<br/>
   02Ch 4     File ID Number 2 (eg. increasing: 1, 2, 3)
   030h 10h   Zerofilled
 ```
-Most .GLU files are 800h-byte aligned (except SHORTY\\*.GLU and THREEWAY\\*GLU
+Most .GLU files are 800h-byte aligned (except SHORTY\\\*.GLU and THREEWAY\\\*GLU
 which use 4-byte alignment).<br/>
 The files do start on alignment boundaries, but there is no alignment padding
 after end of last file.<br/>
 
 #### Entrysize=60h
 
-##### Army Men Air Attack 2 (MagDemo40: AMAA2\\*.PCK\\*.PAK)
+##### Army Men Air Attack 2 (MagDemo40: AMAA2\\\*.PCK\\\*.PAK)
 ```
   000h 4     Number of entries (N)
   010h N*60h File List
@@ -1008,7 +1008,7 @@ PADBUG: Apocalypse does append 1..800h bytes alignment padding (instead of
 ```
 [CDROM File Compression ZIP/GZIP/ZLIB (Inflate/Deflate)](compression.md#cdrom-file-compression-zipgzipzlib-inflatedeflate)<br/>
 
-##### Largo Winch - Commando SAR (NTEXTURE\\*.GRP and LEVELS\\*.DCF\\*.CAT and \*.GRP)
+##### Largo Winch - Commando SAR (NTEXTURE\\\*.GRP and LEVELS\\\*.DCF\\\*.CAT and \*.GRP)
 ```
   000h 4     ID (12h,34h,56h,78h) (aka 12345678h in big endian)
   004h 4     Header Size (offset to File Data area)
@@ -1033,8 +1033,8 @@ PADBUG: Apocalypse does append 1..800h bytes alignment padding (instead of
   010h ..    Extra Data (if any) (32bit number, or "TEXTURES")
 ```
 
-##### Syphon Filter 1 (MagDemo18: SYPHON\\*.HOG, SYPHON\SUBWAY.FOG\\*.HOG,SLF.RFF)
-##### Syphon Filter 2 (MagDemo30: SYPHON\\*.HOG, SYPHON\TRAIN.FOG\\*.HOG,SLF.RFF)
+##### Syphon Filter 1 (MagDemo18: SYPHON\\\*.HOG, SYPHON\SUBWAY.FOG\\\*.HOG,SLF.RFF)
+##### Syphon Filter 2 (MagDemo30: SYPHON\\\*.HOG, SYPHON\TRAIN.FOG\\\*.HOG,SLF.RFF)
 ```
   000h 4     Timestamp? (36xxxxxxh=v1?, 38xxxxxxh=v2?, other=SLF.RFF)
   004h 4     Number of Files          (N)
@@ -1093,10 +1093,10 @@ File List entries (with variable length names, entries aren't 4-byte aligned):<b
   Note: Filenames can be empty ("",00h) (eg. in WCWDEMO\ZSOUND.BIG)
 ```
 Used by PGA Tour 96, 97, 98 (\*.VIV)<br/>
-Used by FIFA - Road to World Cup 98 (MOP\*.BK\*, Z4TBLS.BIG\\*.t, ZMO\*.BIG\\*.viv)<br/>
-Used by Fifa 2000 (Best Sports demo: FIFADEMO\\*.BIG, \*.SBK, and nested .viv)<br/>
+Used by FIFA - Road to World Cup 98 (MOP\*.BK\*, Z4TBLS.BIG\\\*.t, ZMO\*.BIG\\\*.viv)<br/>
+Used by Fifa 2000 (Best Sports demo: FIFADEMO\\\*.BIG, \*.SBK, and nested .viv)<br/>
 Used by Need for Speed 3 Hot Pursuit (\*.VIV)<br/>
-Used by WCW Mayhem (MagDemo28: WCWDEMO\\*.BIG) (odd filesizes &amp; nameless
+Used by WCW Mayhem (MagDemo28: WCWDEMO\\\*.BIG) (odd filesizes &amp; nameless
 files)<br/>
 This is reportedly also used for various other Electronic Arts games for PC,
 PSX, and PS2 (often with extension \*.BIG, \*.VIV).<br/>
@@ -1337,7 +1337,7 @@ number of characters are are zeropadded to N\*4 bytes).<br/>
 Note: The PADBUG archives in Final Fantasy VIII (FF8) are very similar (but
 have a different alignment quirk).<br/>
 
-#### Bust A Groove (MagDemo18: BUSTGR\_A\\*.DFS and BUSTGR\_B\\*.DFS) (DFS)
+#### Bust A Groove (MagDemo18: BUSTGR\_A\\\*.DFS and BUSTGR\_B\\\*.DFS) (DFS)
 #### Bust-A-Groove 2 (MagDemo37: BUSTAGR2\BUST2.BIN\\*) (main=DF2 and child=DFS)
 Same as in O.D.T. with extra "DFS\_" ID at start of file.<br/>
 ```
@@ -1355,7 +1355,7 @@ archives (in .BPE files):<br/>
 The game does also use .DBI files (which contain filenames and other strings,
 whatever what for).<br/>
 
-#### Monaco Grand Prix Racing Simulation 2 (MagDemo24: EXE\\*\\*.SUN)
+#### Monaco Grand Prix Racing Simulation 2 (MagDemo24: EXE\\\*\\\*.SUN)
 Same as DFS, but with Total Filesize instead of "DFS\_".<br/>
 ```
   000h 4     Total used filesize (excluding zeropadding to 2EE000h)
@@ -1519,7 +1519,7 @@ The demo version uses "Virtual Sectors" in HED+EXE+IMG files. Apart from that,
 the format is same as for the "Hidden Sectors" in retail version:<br/>
 [CDROM File Archives in Hidden Sectors](#cdrom-file-archives-in-hidden-sectors)<br/>
 
-#### WWF Smackdown (MagDemo33: TAI\\*.PAC\\*, and nested therein)
+#### WWF Smackdown (MagDemo33: TAI\\\*.PAC\\\*, and nested therein)
 These "PAC " files are found in the main archives (which use a separate archive
 format, with ID "DPAC").<br/>
 ```
@@ -1667,7 +1667,7 @@ File List entries:<br/>
   008h 4     Filesize in bytes
 ```
 
-#### Driver 2 The Wheelman is Back (MagDemo40: DRIVER2\SOUND\\*\\*)
+#### Driver 2 The Wheelman is Back (MagDemo40: DRIVER2\SOUND\\\*\\\*)
 ```
   000h 4     Number of entries (1 or more)
   004h N*10h File List
@@ -1744,7 +1744,7 @@ For decompression, see:<br/>
   for demo version, which has archives that start with ZERO offsets).
 ```
 
-#### RC Revenge (MagDemo37: RV2\BB\3.BBK and Retail: BB\\*\\*.BBK)
+#### RC Revenge (MagDemo37: RV2\BB\3.BBK and Retail: BB\\\*\\\*.BBK)
 This does basically contain four large files (and four info blocks with info on
 the content of those files).<br/>
 ```
@@ -1885,7 +1885,7 @@ FIL/32bit (with [02h]=FFFFh):<br/>
   004h N*4  File List (offsets to each file, increasing, 4-byte aligned)
   ...  ..   File Data
 ```
-FIL/16bit (with [02h]\<\>FFFFh, eg. FLAG\*.FIL and VARS\STARTUP2.FIL\0\\*):<br/>
+FIL/16bit (with [02h]&lt;\>FFFFh, eg. FLAG\*.FIL and VARS\STARTUP2.FIL\0\\*):<br/>
 ```
   000h 2    Number of Files (N)
   002h N*2  File List (offsets to each file, increasing, 4-byte aligned)
@@ -1917,9 +1917,9 @@ This can contain many empty 0-byte files (aka unused file numbers; though maybe
 those files exist in the retail version, but not in the demo version).<br/>
 
 #### DOTLESS Archive
-Hot Shots Golf (MagDemo07: HSG\\*.DAT)<br/>
-Hot Shots Golf 2 (retail: DATA\F0000.BIN\\*, MagDemo31/42: HSG2\MINGOL2.BIN\\*)<br/>
-Starblade Alpha (FLT\\*.DAT, TEX\\*.DAT)<br/>
+Hot Shots Golf (MagDemo07: HSG\\\*.DAT)<br/>
+Hot Shots Golf 2 (retail: DATA\F0000.BIN\\\*, MagDemo31/42: HSG2\MINGOL2.BIN\\\*)<br/>
+Starblade Alpha (FLT\\\*.DAT, TEX\\\*.DAT)<br/>
 Incredible Crisis (MagDemo38: IC\TAN\_DAT.CDB\\<DOTLESS\>)<br/>
 ```
   000h N*4  Offsets to File data (increasing, usually 4-byte aligned)
@@ -2314,15 +2314,15 @@ The files are starting with a Group Header, followed by Chunks:<br/>
   00Ch SIZ   Data (eg. .TIM, .VB, .VH or custom data)
   ...  ..    Zeropadding to 2-byte boundary
 ```
-Used by Forsaken (MagDemo09: FORSAKEN\\*\\*.BND,MP,PCO)<br/>
+Used by Forsaken (MagDemo09: FORSAKEN\\\*\\\*.BND,MP,PCO)<br/>
 Used by Perfect Assassin (DATA.JFS\DATA\SCREEN1.LBM)<br/>
-Used by Star Wars Demolition (MagDemo39,41: STARWARS\\*.EXP)<br/>
-Used by Turbo Prop Racing (MagDemo11: RRACER\\*.IFF, except COURSE.IFF)<br/>
-Used by Viewpoint (VIEW.DIR\\*.VCF,\*.VCS,\*.ST\*) - some have wrong Size entry?<br/>
-Used by Vigilante 8 (MagDemo09: EXAMPLE\\*.EXP)<br/>
-Used by Wing Commander III (\*.LIB\\*.IFF)<br/>
-Bugs in Viewpoint: fonts\\*.vcf have correct Groupsize=Filesize-8, but
-screens\\*.vcf have incorrect Groupsize=Filesize-4, and streams\\*.vcf have
+Used by Star Wars Demolition (MagDemo39,41: STARWARS\\\*.EXP)<br/>
+Used by Turbo Prop Racing (MagDemo11: RRACER\\\*.IFF, except COURSE.IFF)<br/>
+Used by Viewpoint (VIEW.DIR\\\*.VCF,\*.VCS,\*.ST\*) - some have wrong Size entry?<br/>
+Used by Vigilante 8 (MagDemo09: EXAMPLE\\\*.EXP)<br/>
+Used by Wing Commander III (\*.LIB\\\*.IFF)<br/>
+Bugs in Viewpoint: fonts\\\*.vcf have correct Groupsize=Filesize-8, but
+screens\\\*.vcf have incorrect Groupsize=Filesize-4, and streams\\\*.vcf have
 weirdest random Groupsize=Filesize+(-04h,+08h,+14h,+5A0h).<br/>
 
 #### Z-Axis little-endian IFF variant
@@ -2339,10 +2339,10 @@ entry. There seem to be no nested FORMs. Alignment is kept as 2-byte.<br/>
   00Ch SIZ   Data
   ...  ..    Zeropadding to 2-byte boundary
 ```
-ID "FORM" used by Thrasher: Skate and Destroy (MagDemo27: SKATE\ASSETS\\*.ZAL\\*)<br/>
-ID "FORM" used by Dave Mirra Freestyle BMX (MagDemo36,46: BMX\ASSETS\\*.ZAL\\*)<br/>
-ID "BODY" used by Colony Wars (MagDemo02: CWARS\GAME.RSC\\*.BND)<br/>
-ID "BODY" used by Colony Wars Venegance (MagDemo14: CWV\GAME.RSC\\*.BND)<br/>
+ID "FORM" used by Thrasher: Skate and Destroy (MagDemo27: SKATE\ASSETS\\\*.ZAL\\\*)<br/>
+ID "FORM" used by Dave Mirra Freestyle BMX (MagDemo36,46: BMX\ASSETS\\\*.ZAL\\\*)<br/>
+ID "BODY" used by Colony Wars (MagDemo02: CWARS\GAME.RSC\\\*.BND)<br/>
+ID "BODY" used by Colony Wars Venegance (MagDemo14: CWV\GAME.RSC\\\*.BND)<br/>
 
 #### Alice in Cyberland little-endian IFF variant (.TPK)
 Same as Z-Axis IFF variant, except Group IDs are different, and the Header
@@ -2361,11 +2361,11 @@ sizes are included in the Group/Chunk sizes.<br/>
 ```
 ID "hTIX" used by Alice in Cyberland (ALICE.PAC\alice.tpk, csel.tpk, etc.)<br/>
 ID "hFNT" used by Alice in Cyberland (ALICE.PAC\alice.tpk, juri.tpk, etc.)<br/>
-ID "hMBD" used by Alice in Cyberland (ALICE.PAC\\*.FA2\\*.MBD)<br/>
+ID "hMBD" used by Alice in Cyberland (ALICE.PAC\\\*.FA2\\\*.MBD)<br/>
 ID "hHBS" used by Alice in Cyberland (ALICE.PAC\0x\_xx.HBS)<br/>
 
-#### Touring Car Championship (MagDemo09: TCAR\GAME\\*\\*.BFX)
-#### Jarret &amp; LaBonte Stock Car Racing (MagDemo38: WTC\\*\\*.BFX)
+#### Touring Car Championship (MagDemo09: TCAR\GAME\\\*\\\*.BFX)
+#### Jarret &amp; LaBonte Stock Car Racing (MagDemo38: WTC\\\*\\\*.BFX)
 Contains several simple chunks:<br/>
 ```
   000h 4     Chunksize in bytes (SIZ) (usually a multiple of 4)
@@ -2407,7 +2407,7 @@ Note: STILLS.BIN exists in newer BMX demo in MagDemo48 only (not in MagDemo39).<
 
 #### Ridge Racer (TEX\*.TMS)
 #### Ridge Racer Revolution (BIG\*.TMS)
-#### Ridge Racer Type 4 (MagDemo19+21: R4DEMO\R4.BIN\\*\\*)
+#### Ridge Racer Type 4 (MagDemo19+21: R4DEMO\R4.BIN\\\*\\\*)
 ```
   000h 4     ID (100h)
   004h ..    Chunk(s)
@@ -2519,7 +2519,7 @@ TIMs are compressed via HornedLZ (Type=05h,0Fh) or Deflate (Type=10h).<br/>
 The game's Inflate function does ignore the 2bit blocktype: All blocks must
 have dynamic trees (fixed trees and uncompressed blocks aren't supported).<br/>
 
-#### Blaster Master (DATA\\*.IDX, DATA\\*.DAT)
+#### Blaster Master (DATA\\\*.IDX, DATA\\\*.DAT)
 DATA\GRP.IDX, DATA\MAP.IDX, DATA\SEQ.IDX DATA\VAB.IDX:<br/>
 ```
   000h N*2  Chunk List (16bit Offset/800h to Part-1-Chunks in .DAT files)
@@ -2662,7 +2662,7 @@ File Entries (10h bytes):<br/>
   08h 4    Offset/800h to DATA.BIN
   0Ch 4    Size in bytes (when compressed: decompressed size+02000000h)
 ```
-Compressed files (in LEVELS\\*\\* with Size.bit25=1) can be decompressed as so:<br/>
+Compressed files (in LEVELS\\\*\\\* with Size.bit25=1) can be decompressed as so:<br/>
 [CDROM File Compression Darkworks](compression.md#cdrom-file-compression-darkworks)<br/>
 The files include some TIM images, WxH images, binary files, and chunks:<br/>
 [CDROM File Archive Darkworks Chunks (Alone in the Dark)](#cdrom-file-archive-darkworks-chunks-alone-in-the-dark)<br/>
@@ -2794,7 +2794,7 @@ Filetypes:<br/>
   25h 8     Whatever 8-byte (in GAME.MR\dualShock)
   26h N*8   Array CollideArray (in GAME.MR\dualShock) (with Arraysize=4 or 6)
 ```
-Compressed Data (when [008h]\<\>0):<br/>
+Compressed Data (when [008h]&lt;\>0):<br/>
 ```
   000h ..    ZLIB compressed data (usually starting with big-endian 789Ch)
   (compression is used for almost all files, except VERY small ones)
@@ -2901,7 +2901,7 @@ final entry which does point to parent directory.<br/>
 
 
 ##   CDROM File Archive WAD (Doom)
-#### Doom, PSXDOOM\ABIN\\*.WAD and PSXDOOM\MAPDIR\*\\*.WAD)
+#### Doom, PSXDOOM\ABIN\\\*.WAD and PSXDOOM\MAPDIR\*\\\*.WAD)
 The .WAD format is used by Doom (for DOS, Jaguar, PSX, etc), various homebrew
 Doom hacks, and some other developers have adopted the format and used .WAD in
 other game engines.<br/>
@@ -3147,7 +3147,7 @@ Note: Some files contain two VRAM chunks (eg. LEVELS\\*\VIEW\*).<br/>
   ...  N*4 List
 ```
 
-#### WEAP Chunks (Weapons) (in WEAPON\\*\\*)
+#### WEAP Chunks (Weapons) (in WEAPON\\\*\\\*)
 ```
   000h 4   ID "WEAP"
   004h 4   Size-10h?
@@ -3165,7 +3165,7 @@ Followed by VRAM and DSND chunks.<br/>
 ```
 Followed by VRAM and G3DB chunks.<br/>
 
-#### MIDB Chunks (Music) (in MIDI\\*\\*)
+#### MIDB Chunks (Music) (in MIDI\\\*\\\*)
 ```
   000h 4      ID "MIDB"
   004h 1      Unknown (0 or 1)
@@ -4175,10 +4175,10 @@ List entries, for all three lists (32bit values):<br/>
 ```
 The sector numbers in DAT and BNS are basically counted from begin of the .DAT
 file (which has 7000h sectors in retail version, and the .BNS file does follow
-right thereafter on the next sector) (the demo version (MagDemo22: KIDZ\\*) has
+right thereafter on the next sector) (the demo version (MagDemo22: KIDZ\\\*) has
 only 105Ah sectors in .DAT, and the BNS entries at offset 600h start with 105Ah
 accordingly).<br/>
-There are 29 STR files in DEMO\\*.STR and STR\\*.STR, and 20 of them (?) are
+There are 29 STR files in DEMO\\\*.STR and STR\\\*.STR, and 20 of them (?) are
 referenced in HED ? There are also several .ALL files in above folders.<br/>
 Note: Most of the STR files in Ape Escape contain polygon animation streams
 rather than BS compressed bitmaps. Ape Escape is (c)1999 by Sony.<br/>
@@ -4211,11 +4211,11 @@ Used by Madden NFL'98 (MagDemo02: TIBURON\.DAT except PORTRAIT,SPRITES,XA.DAT)<b
 Used by N2O (MagDemo09, N2O\PSXMAP.TRM and N2O\PSXSND.SND)<br/>
 Used by Speed Racer (MagDemo10: SPDRACER\ALL1.BIN, with 0-byte, unpadded eof)<br/>
 Used by Gran Turismo 2 (MagDemo27: GT2\GT2.OVL = 128Kbyte WAD.WAD with GZIP's)<br/>
-Used by Jonah Lomu Rugby (LOMUDEMO\SFX\\*.VBS, ENGLISH\\*.VBS)<br/>
+Used by Jonah Lomu Rugby (LOMUDEMO\SFX\\\*.VBS, ENGLISH\\\*.VBS)<br/>
 Used by Judge Dredd (\*.CAP and \*.MAD)<br/>
 Used by Spyro 2 Ripto's Rage (SPYRO2\WAD.WAD, and nested WAD's therein)<br/>
 Used by Spyro 3 Year of the Dragon (SPYRO3\WAD.WAD, and nested WAD's therein)<br/>
-Used by Men: Mutant Academy (MagDemo33: PSXDATA\WAD.WAD\\*, childs in PWF)<br/>
+Used by Men: Mutant Academy (MagDemo33: PSXDATA\WAD.WAD\\\*, childs in PWF)<br/>
 ```
   000h N*8  File List
   ...  ..   Zeropadding to 4-byte or 800h-byte boundary (or garbage padding)
@@ -4810,10 +4810,10 @@ Is there a yet unknown 16-byte DMA alignment requirement on real hardware?<br/>
 
 
 ##   CDROM File Archive STAGE.DIR and \*.DAT (Metal Gear Solid)
-Metal Gear Solid (MagDemo13: MGS\\*)<br/>
-Metal Gear Solid (MagDemo25: MGS\\*)<br/>
-Metal Gear Solid (MagDemo44: MGS\\*) (looks same as in MagDemo13)<br/>
-Metal Gear Solid (Retail: MGS\\*)<br/>
+Metal Gear Solid (MagDemo13: MGS\\\*)<br/>
+Metal Gear Solid (MagDemo25: MGS\\\*)<br/>
+Metal Gear Solid (MagDemo44: MGS\\\*) (looks same as in MagDemo13)<br/>
+Metal Gear Solid (Retail: MGS\\\*)<br/>
 
 #### Summary of ISO files in MGS folder (with filesizes for different releases)
 ```
@@ -5000,7 +5000,7 @@ guess/find them by looking for 0A,05,01,01/08 on 800h-byte boundaries).<br/>
 #### ZMOVIE.STR (movie archive with several STR files with subtitles)
 [CDROM File Video Streaming STR Variants](streaming.md#cdrom-file-video-streaming-str-variants)<br/>
 
-#### STAGE.DIR\\*\\*.sb - stage binary/header
+#### STAGE.DIR\\\*\\\*.sb - stage binary/header
 This is the first file in most folders (except "init\*" folders).<br/>
 The file contains MIPS binary program code. And, there are ascii strings near
 end of .sb files, which include filenames, alike:<br/>
@@ -5011,15 +5011,15 @@ end of .sb files, which include filenames, alike:<br/>
 Those filenames do cover some (not all) of the name checksums in the STAGE.DIR
 folder.<br/>
 
-#### STAGE.DIR\\*\\*.cp, STAGE.DIR\\*\\*.nd\.p, BRF.DAT\\* - PCX bitmap files
+#### STAGE.DIR\\\*\\\*.cp, STAGE.DIR\\\*\\\*.nd\.p, BRF.DAT\\\* - PCX bitmap files
 MGS is using customized/corrupted PCX files as standard texture format (in
-STAGE.DIR\\*\\*.cp, STAGE.DIR\\*\\*.nd\\*.p, and BRF.DAT\\*).<br/>
+STAGE.DIR\\\*\\\*.cp, STAGE.DIR\\\*\\\*.nd\\\*.p, and BRF.DAT\\\*).<br/>
 For details on PCX format (and MGS-specific customizations), see:<br/>
 [CDROM File Video Texture/Bitmap (PCX)](graphics.md#cdrom-file-video-texturebitmap-pcx)<br/>
 Apart from PCX, there's also custom texture format for animated bitmaps (in
-FACE.DAT), and a few TIM images (in STAGE.DIR\init\*\\*.rd\\*.r)<br/>
+FACE.DAT), and a few TIM images (in STAGE.DIR\init\*\\\*.rd\\\*.r)<br/>
 
-#### STAGE.DIR\\*\\*.nd - texture archive (with .PCX files)
+#### STAGE.DIR\\\*\\\*.nd - texture archive (with .PCX files)
 #### STAGE.DIR\init\*\\*.rd - misc archive (with misc files)
 These archives contain several chunks in following format:<br/>
 ```
@@ -5042,7 +5042,7 @@ ID=0000h) (probably due to a memory size limit: the game does probably load one
 archive with max 300Kbytes, relocate its contents to VRAM, then load the next
 archive, if any).<br/>
 
-#### STAGE.DIR\\*\\*.sw - wave archive
+#### STAGE.DIR\\\*\\\*.sw - wave archive
 There can be one or more .sw files per stage folder (eg. two sw's in
 "vr\*\\*.sw").<br/>
 ```
@@ -5064,7 +5064,7 @@ There can be one or more .sw files per stage folder (eg. two sw's in
 ```
 The unknown fields might contain volume, ADSR, pitch or the like?<br/>
 
-#### STAGE.DIR\\*\\*.se - sound effects? maybe short midi-like sequences or so?
+#### STAGE.DIR\\\*\\\*.se - sound effects? maybe short midi-like sequences or so?
 ```
   000h 80h*10h List (unused entries are 1x00000000h,3xFFFFFFFFh)
   800h ..      Data (whatever, usually 14h or more bytes per list entry)
@@ -5080,7 +5080,7 @@ The unknown fields might contain volume, ADSR, pitch or the like?<br/>
   Seems to contain 4-byte entries (last entry being 00,00,FE,FF).
 ```
 
-#### STAGE.DIR\\*\\*.sm - whatever nested archives - sound music? mide-like?
+#### STAGE.DIR\\\*\\\*.sm - whatever nested archives - sound music? mide-like?
 This does resemble a DOT1 Parent archive with 1-4 DOTLESS Child archives.
 Except, the offsets in Child archives are counted from begin of Parent archive.<br/>
 ```
@@ -5273,7 +5273,7 @@ CROCFILE.DIR\MP\*.MAP (and MAP files inside of MAP\*.WAD and MP090-100\_\*.WAD):
   ...  ..   Unknown
   ...  (4)  Checksum of whole file (sum of all bytes) (not in MP*.WAD)
 ```
-CROCFILE.DIR\\*.WAD:<br/>
+CROCFILE.DIR\\\*.WAD:<br/>
 ```
  MAP*.WAD:
   000h 4    Size-8 of whole file
@@ -5294,7 +5294,7 @@ CROCFILE.DIR\\*.WAD:<br/>
   Note: The STRAT.DIR file contains a list of filenames used in .WAD files
   (but lacks info on offset/size, so it isn't really useful).
 ```
-CROCFILE.DIR\\*.BIN:<br/>
+CROCFILE.DIR\\\*.BIN:<br/>
 ```
  Sound.BIN Files (CROCFILE.DIR\AMBI*.BIN, MAP*.BIN, JRHYTHM.BIN, REVERB.BIN):
   000h 4    Size of .SEQ file                   ;\if any (not in REVERB.BIN)
@@ -5376,7 +5376,7 @@ CROCFILE.DIR\\*.BIN:<br/>
   0A,00,00,00,00,00,00,00,00,00,64,00,00,00,EB,FF,...  ;demo+retail
   4E,00,00,00,00,00,64,00,00,00,50,00,00,00,64,00,...  ;demo
 ```
-CROCFILE.DIR\\*.MOD<br/>
+CROCFILE.DIR\\\*.MOD<br/>
 ```
  Demo version has one .MOD file in CROCFILE.DIR (retail has more such files):
   000h 2     Number of Models (N) (1 or more) (up to ECh exists)     ;\header
@@ -5540,7 +5540,7 @@ COPYRIGHT.IMG, WARNING.IMG<br/>
 ```
   Raw bitmaps (25800h bytes, uncompressed, 320x240x16bpp)
 ```
-CUTS\\*.AN2 (looks like cut-scenes with polygon-streaming):<br/>
+CUTS\\\*.AN2 (looks like cut-scenes with polygon-streaming):<br/>
 [CDROM File Video Polygon Streaming](streaming.md#cdrom-file-video-polygon-streaming)<br/>
 Note: MOD/ANI files contain many Reserved/Garbage/Pointer entries which are
 replaced by pointers after loading (the initial values seem to have no purpose;

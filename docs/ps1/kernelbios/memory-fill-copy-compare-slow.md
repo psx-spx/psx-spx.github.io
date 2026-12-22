@@ -24,7 +24,7 @@ incoming "dst" value (or zero, when len=0 or len\>7FFFFFFFh).<br/>
 #### A(2Ch) - memmove(dst, src, len) - bugged
 `void *memmove(void *dst, const void *src, size_t len);`<br/>
 Same as memcpy, but (attempts) to support overlapping src/dst regions, by using
-a backwards transfer when src\<dst\<src+len. In all other cases, it uses the same
+a backwards transfer when src&lt;dst&lt;src+len. In all other cases, it uses the same
 forwards transfer as memcpy.<br/>
 BUG: The backwards variant accidently transfers len+1 bytes from [src+len..src]
 down to [dst+len..dst].<br/>

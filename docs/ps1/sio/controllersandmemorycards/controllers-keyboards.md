@@ -14,6 +14,7 @@ Unknown ^how to access those adaptors, and unknown if the two versions differ
 at software side. There seem to be not much more than a handful of people
 owning that adaptors, and none of them seems to know how to use it, or even how
 to test if it's working with existing software...<br/>
+
 - Keyboard reading might work with the Online Connection CD.<br/>
 - Mouse reading might work with normal mouse compatible PSX games.<br/>
 
@@ -124,8 +125,10 @@ keyboard flags/scancodes via unused mouse button bits.<br/>
 Runix is a homebrew linux kernel for PSX, it can be considered being the holy
 grail of the open source scene because nobody has successfully compiled it in
 the past 16 years.<br/>
+
 - USB host controller SL811H driver with keyboard and mouse support;<br/>
 - RTC support.<br/>
+
 file: drivers/usb/sl811h.c<br/>
 
 #### TTY Console

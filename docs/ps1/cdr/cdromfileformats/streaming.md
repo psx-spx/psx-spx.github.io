@@ -245,7 +245,7 @@ The text strings are ASCII, with special 2-byte codes (80h,7Bh=Linebreak,
 ```
 
 ##### Capcom games
-Resident Evil 2 (ZMOVIE\\*.STR, PL0\ZMOVIE\\*.STR)<br/>
+Resident Evil 2 (ZMOVIE\\\*.STR, PL0\ZMOVIE\\\*.STR)<br/>
 Super Puzzle Fighter II Turbo (STR/CAPCOM15.STR)<br/>
 ```
   01Ch 4    Sector number of 1st sector of current frame  ;<-- instead of zero
@@ -263,8 +263,8 @@ on Chrono Cross Disc 2, which is quite huge (90Mbyte), and has lower resolution
 (160x112), and might have whatever "additional properties"?<br/>
 
 ##### Need for Speed 3
-Need for Speed 3 Hot Pursuit (MOVIES\\*.XA, contains videos, not raw XA-ADPCM)<br/>
-Jackie Chan Stuntmaster (FE\MOVIES\\*.STR)<br/>
+Need for Speed 3 Hot Pursuit (MOVIES\\\*.XA, contains videos, not raw XA-ADPCM)<br/>
+Jackie Chan Stuntmaster (FE\MOVIES\\\*.STR)<br/>
 With slightly modified STR headers:<br/>
 ```
   014h 4    Number of Frames (..excluding last some frames?) ;-instead BS[0..3]
@@ -295,7 +295,7 @@ Caution: The STR header values aren't constant throughout the frame:<br/>
   and of course [04h] does also increase per sector.
 ```
 
-##### PGA Tour 96, 97, 98 (VIDEO\..\\*.XA and ZZBUFFER\\*.STR)
+##### PGA Tour 96, 97, 98 (VIDEO\..\\\*.XA and ZZBUFFER\\\*.STR)
 Used by all movies in PGA Tour 96, 97 (and for the ZZBUFFER\BIGSPY.STR dummy
 padding movie in PGA Tour 98).<br/>
 The videos have normal BS v2 data, but the Frame Size entry is 8 smaller than
@@ -399,8 +399,8 @@ frame, but it's accidentally leaving the last sector unused:<br/>
   For 9 sectors:  Only 1..7 are used, sector 8 is same as in previous frame
   For 10 sectors: Only 1..8 are used, sector 9 is zerofilled
 ```
-Apart from the odd format in FILMS\1..3\\*.STR, the game does also have normal
-videos in FILMS\\*.STR.<br/>
+Apart from the odd format in FILMS\1..3\\\*.STR, the game does also have normal
+videos in FILMS\\\*.STR.<br/>
 
 ##### Chiisana Kyojin Microman (DAT\STAGE\*\\*.MV)
 The .MV files have 5 sectors/frame: Either 5 video sectors without audio, or
@@ -425,13 +425,13 @@ Caution: The STR header values aren't constant throughout the frame:<br/>
 The Junk values can be zero, or increase/decrease during the movie, some or all
 of them seem to be sign-expanded from 12bit (eg. increasing values can wrap
 from 07xxh to F8xxh).<br/>
-Apart from the odd DAT\STAGE\*\\*.MV files, the game does also have .STR files
-with normal STR headers and more sectors per frame (DAT\STAGE16,21,27\\*.STR,
-DAT\OTHER\\*.STR, DAT\OTHER\CM\\*.STR, and MAT\DAT\\*.STR).<br/>
+Apart from the odd DAT\STAGE\*\\\*.MV files, the game does also have .STR files
+with normal STR headers and more sectors per frame (DAT\STAGE16,21,27\\\*.STR,
+DAT\OTHER\\\*.STR, DAT\OTHER\CM\\\*.STR, and MAT\DAT\\\*.STR).<br/>
 
 ##### Black Silence padding
-Used by Bugriders: The Race of Kings (MOVIE\\*XB.STR)<br/>
-Used by Rugrats Studio Tour (MagDemo32: RUGRATS\DATA\OPEN\\*B.STR)<br/>
+Used by Bugriders: The Race of Kings (MOVIE\\\*XB.STR)<br/>
+Used by Rugrats Studio Tour (MagDemo32: RUGRATS\DATA\OPEN\\\*B.STR)<br/>
 ```
   Each movie file is followed by dummy padding file. For example, in Bugriders:
   MOVIE\*XA.STR  Movie clip             (with correct size, 320x192)
@@ -532,7 +532,7 @@ Last 96h Sectors:<br/>
   014h 7ECh Zerofilled
 ```
 
-##### Final Fantasy VII (FF7) (MOVIE\\*.MOV and MOVIE\\*.STR)
+##### Final Fantasy VII (FF7) (MOVIE\\\*.MOV and MOVIE\\\*.STR)
 These movies have Extra stuff in the data section. The STR header is quite
 normal (apart from reflecting the Extra stuff):<br/>
 ```
@@ -644,7 +644,7 @@ The Japanese version may be the only game that has two streaming videos running
 in parallel on different channels.<br/>
 That means, non-japanese version is different...?<br/>
 
-##### Judge Dredd (1998, Gremlin) (CUTS\\*.IXA and LEVELS\\*\\*.IXA)
+##### Judge Dredd (1998, Gremlin) (CUTS\\\*.IXA and LEVELS\\\*\\\*.IXA)
 This is a lightgun-game with "interactive movies". The gameplay consists of
 running on a fixed path through a scene with pre-recorded background graphics,
 the only player interaction is aiming the gun at other people that show up in
@@ -1048,7 +1048,7 @@ to be mono).<br/>
 Apart from the .MOV files, there's also one standard .STR file for the Knnami
 Intro (with normal STR headers and BS v2 data).<br/>
 
-#### Best Sports Games Ever (DD\\*.VLC and MOVIES\\*.VLC) (Powerline Demo Disc menu)
+#### Best Sports Games Ever (DD\\\*.VLC and MOVIES\\\*.VLC) (Powerline Demo Disc menu)
 This format is used for still images with only frame, and for looping short
 animation sequences in the Demo Disc Menu. There's no audio.<br/>
 ```
@@ -1866,8 +1866,8 @@ Witch of Salzburg has many small .BS files with various uncommon resolutions
 (most of them are bundled with 16-byte .TXT files with resolution info).<br/>
 
 #### Extended BS with Width/Height
-Starwars Demolition (MagDemo39: STARWARS\SHELL\DEMOLOGO.BS+RESOURCE.TBL\\*)<br/>
-Starwars Demolition (MagDemo41: STARWARS\SHELL\DEMOLOGO.BS+RESOURCE.TBL\\*)<br/>
+Starwars Demolition (MagDemo39: STARWARS\SHELL\DEMOLOGO.BS+RESOURCE.TBL\\\*)<br/>
+Starwars Demolition (MagDemo41: STARWARS\SHELL\DEMOLOGO.BS+RESOURCE.TBL\\\*)<br/>
 ```
   000h 2    Width  (280h)       ;\extra header
   002h 2    Height (1E0h)       ;/
@@ -2021,7 +2021,7 @@ special MDEC values like FC00h+35h for run=3bit, level=signed5bit).<br/>
 
 ##   CDROM File Video Polygon Streaming
 #### Ape Escape - Polygon Streaming
-Used by Ape Escape (Sony 1999) (DEMO\\*.STR and some STR\\*.STR files and
+Used by Ape Escape (Sony 1999) (DEMO\\\*.STR and some STR\\\*.STR files and
 KKIIDDZZ.HED\STR\0006h and up).<br/>
 The files start with zerofilled sectors (without STR headers), followed by
 sectors with STR headers with [00h]=0160h, [02h]=8001h (same values as for

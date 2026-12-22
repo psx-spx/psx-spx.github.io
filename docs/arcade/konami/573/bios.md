@@ -198,11 +198,11 @@ pointers to the following strings:
 
 - `boot.rom=700B01`
 - `boot.from=<device>`, where `<device>` is one of the following:
-  - `flash.0` (internal flash memory)
-  - `flash.1` (PCMCIA flash card in slot 1)
-  - `flash.2` (PCMCIA flash card in slot 2)
-  - `ata.2` (CF card in slot 2)
-  - `cdrom`
+    - `flash.0` (internal flash memory)
+    - `flash.1` (PCMCIA flash card in slot 1)
+    - `flash.2` (PCMCIA flash card in slot 2)
+    - `ata.2` (CF card in slot 2)
+    - `cdrom`
 
 The launchers used by later Bemani games use these arguments if present to
 determine where to load the main game executable from, and fall back to

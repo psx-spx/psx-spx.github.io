@@ -51,7 +51,7 @@ Part3: If the exefile returns, or if it couldn't be loaded, then the boot file
 is (unsuccessfully) attempted to be reloaded: Enables IRQs via
 ExitCriticalSection, loads the boot file via LoadTest, replaces the stack
 base/offset values in its headerbuf by the values memorized in Part2 (which
-\<should\> be the boot executable's values from SYSTEM.CNF, unless the
+&lt;should\> be the boot executable's values from SYSTEM.CNF, unless the
 nesting stuff occurred), and does then execute the boot file via
 Exec(headerbuf,1,0).<br/>
 Part4: If the boot file returns, or if it couldn't be loaded, then the function

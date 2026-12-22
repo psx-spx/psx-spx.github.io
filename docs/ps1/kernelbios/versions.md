@@ -29,7 +29,7 @@ BFC003E0h (both related to Port 1F801060h).<br/>
 #### Bootmenu/Intro Versions
 This portion was updated more often. It's customized for PAL/NTSC displays,
 japanese/english language, and (maybe?) region/licence string checks. The
-SCPH1000 uses uncompressed Bootmenu/Intro code with "\<S\>" intro, but
+SCPH1000 uses uncompressed Bootmenu/Intro code with "&lt;S\>" intro, but
 without "PS" intro (or, "PS" is shown only on region matches?), newer versions
 are using selfdecompressing code, with both intro screens. The GUI in older PSX
 models looks like a drawing program for children, the GUI in newer PSX models

@@ -3,7 +3,7 @@
 `int abs(int val);`<br/>
 #### A(0Fh) - labs(val)  ;exactly same as "abs"
 `long labs(long val);`<br/>
-Returns the absolute value (if val\<0 then R2=-val, else R2=val).<br/>
+Returns the absolute value (if val&lt;0 then R2=-val, else R2=val).<br/>
 
 #### A(0Ah) - todigit(char)
 `int todigit(int c);`<br/>

@@ -70,6 +70,7 @@ the "fast" memory at 1F800000h..1F8003FFh.<br/>
 Changes the effective RAM size by manipulating bits 8-10 of DRAM\_CTRL
 (1F801060h), and additionally stores the size in megabytes in RAM at 00000060h.
 There are two known variants of this function:<br/>
+
 - the one found in retail and devkit kernels, which only supports setting the
   size to 2 or 8MB (single bank);
 - the one used in arcade kernels, which additionally supports 4 and 16MB (as

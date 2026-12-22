@@ -478,6 +478,7 @@ from main RAM into scratchpad with a sequence of `lw` instructions, saving
 the explicit `sw` to scratchpad that a manual copy would require.<br/>
 The mechanism has several specific characteristics, all hardware-verified on
 SCPH-5501:<br/>
+
 - The cache **never produces a true hit**. Every load is a miss-fill, even
 immediately after a previous load filled the same slot. If main RAM is
 modified between two loads of the same address (e.g. via the uncached KSEG1

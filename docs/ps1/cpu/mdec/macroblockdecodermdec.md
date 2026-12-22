@@ -479,9 +479,9 @@ AC to DC conversion, and YUV to RGB conversion (ie. the MDEC hardware can be
 also used to decompress JPEGs, when handling the file header and huffman
 decompression by software).<br/>
 Some other differences are that MDEC has only 2 fixed-purpose quant tables,
-whilst JPEGs \<can\> use up to 4 general-purpose quant tables. Also, JPEGs
-\<can\> use other color resolutions than the 8x8 color info for 16x16
-pixels. Whereas, JPEGs \<can\> do that stuff, but most standard JPEG files
+whilst JPEGs &lt;can\> use up to 4 general-purpose quant tables. Also, JPEGs
+&lt;can\> use other color resolutions than the 8x8 color info for 16x16
+pixels. Whereas, JPEGs &lt;can\> do that stuff, but most standard JPEG files
 aren't actually using 4 quant tables, nor higher color resolution.<br/>
 
 #### Run-Length compressed Blocks

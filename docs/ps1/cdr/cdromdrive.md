@@ -331,14 +331,14 @@ This behavior is unpredictable, so one should instead just wait for the interrup
 status bits in HINTSTS to be 0 first before sending a new command.<br/>
 
 ```
-Pause -> Wait for acknowledge IRQ -> clear IRQ (write 0x1f to HCLRCTL) -> SetMode/Pause/Stop/SetMode/SeekL/... <br/>
-ReadN/ReadS -> Wait for acknowledge IRQ -> clear IRQ (write 0x1f to HCLRCTL) -> SetMode/SetLoc/... <br/>
+Pause -> Wait for acknowledge IRQ -> clear IRQ (write 0x1f to HCLRCTL) -> SetMode/Pause/Stop/SetMode/SeekL/...
+ReadN/ReadS -> Wait for acknowledge IRQ -> clear IRQ (write 0x1f to HCLRCTL) -> SetMode/SetLoc/...
 ```
 Will not drop any of the two commands, thus execute sequentially.<br/>
 <br/>
 
 ```
-Stop -> Wait for acknowledge IRQ -> clear IRQ (write 0x1f to HCLRCTL) -> SetMode/Pause/...<br/>
+Stop -> Wait for acknowledge IRQ -> clear IRQ (write 0x1f to HCLRCTL) -> SetMode/Pause/...
 ```
 Will drop the second response of Stop(), and then execute the next command.<br/>
 
@@ -585,7 +585,7 @@ The "Ignore Bit" does reportedly force a sector size of 2328 bytes (918h),
 however, that doesn't seem to be true. Instead, Bit4 seems to cause the
 controller to ignore the sector size in Bit5 (instead, the size is kept from
 the most recent Setmode command which didn't have Bit4 set). Also, Bit4 seems
-to cause the controller to ignore the \<exact\> Setloc position (instead,
+to cause the controller to ignore the &lt;exact\> Setloc position (instead,
 data is randomly returned from the "Setloc position minus 0..3 sectors"). And,
 Bit4 causes the data ready cause to return status.Bit3=set (IdError). Purpose of Bit4 is
 unknown?<br/>
@@ -862,7 +862,7 @@ waiting, the next interrupt follows the acknowledge only after a short delay
 (0.4 to 1.4 ms), and Data Requests during that period seem to be still treated
 as belonging to the old interrupt). A Data Request issued after that next
 interrupt has arrived reads the newer sector.<br/>
-If a buffer overrun has occurred \<before\> issuing the Data Request, then
+If a buffer overrun has occurred &lt;before\> issuing the Data Request, then
 wrong data will be received, ie. some sectors will be skipped (the hardware
 doesn't seem to support a buffer-overrun error flag? Anyways, see GetlocL
 description for a possible way to detect buffer-overruns).<br/>
@@ -1179,7 +1179,7 @@ The last two response bytes (peaklo,peakhi) contain the Peak value, as received
 from the CXD2510Q Signal Processor. That is: An unsigned absolute peak level in
 lower 15bit, and an L/R flag in upper bit. The L/R bit is toggled after each
 SUBQ read, however the PSX Report mode does usually forward SUBQ only every 10
-frames (but does read SUBQ in \<every\> frame), so L/R will stay stuck in
+frames (but does read SUBQ in &lt;every\> frame), so L/R will stay stuck in
 one setting (but may toggle after one second; ie. after 75 frames). And, peak
 is reset after each read, so 9 of the 10 frames are lost.<br/>
 Note: Report mode affects only CD Audio (not Data, nor XA-ADPCM sectors).<br/>
@@ -1191,13 +1191,13 @@ Autopause can be enabled/disabled via Setmode.bit1:<br/>
   Setmode.bit1=0: AutoPause=Off --> Issue end(stat) and STOP at end of DISC
 ```
 End of Track is determined by sensing a track number transition in SubQ
-position info. After autopause, the disc stays at the \<end\> of the old
-track, NOT at the \<begin\> of the next track (so trying to resume playing
+position info. After autopause, the disc stays at the &lt;end\> of the old
+track, NOT at the &lt;begin\> of the next track (so trying to resume playing
 by sending a new Play command without new Seek/Setloc command will instantly
 pause again).<br/>
 Caution: SubQ track transitions may pause instantly when accidentally starting to
 play at the end of the previous track rather than at begin of desired track
-(this \<might\> happen due to seek inaccuracies, for example, GetTD does
+(this &lt;might\> happen due to seek inaccuracies, for example, GetTD does
 round down TOC entries from MM:SS:FF to MM:SS:00, which may be off by 0.99
 seconds, although this error should be usually compensated by the leading
 2-second pregap/index0 region at the begin of each track, unfortunately there
@@ -1528,7 +1528,7 @@ After acknowledge, data can be read (same way as sector data after data ready).<
 Reads one byte from the controller's RAM or I/O area, see the memory map below
 for more info. Among others, the command allows to read Subchannel Q data, eg.
 at \[200h..209h\], including ADR=2/UPC/EAN and ADR=3/ISRC values (which are
-suppressed by GetlocP). Eg. wait for ADR\<\>2, then for ADR=2, then read
+suppressed by GetlocP). Eg. wait for ADR&lt;\>2, then for ADR=2, then read
 the remaining 9 bytes (because of the delayed IRQs, this works only at single
 speed) (at double speed one can read only 5 bytes before the values get
 overwritten by new data). Unknown if older boards (with 4.00MHz oscillators)
@@ -1702,7 +1702,7 @@ Lead-In, bytes 7..9 are overwritten by the position value from bytes 3..5. The
 #### SecretUnlockPart3 - Command 52h,"Sony" --\> error(11h,40h)
 #### SecretUnlockPart4 - Command 53h,"Computer" --\> error(11h,40h)
 #### SecretUnlockPart5 - Command 54h,"Entertainment" --\> error(11h,40h)
-#### SecretUnlockPart6 - Command 55h,\<region\> --\> error(11h,40h)
+#### SecretUnlockPart6 - Command 55h,&lt;region\> --\> error(11h,40h)
 #### SecretUnlockPart7 - Command 56h --\> error(11h,40h)
 ```
   Caution: Supported only in BIOS version vC1 and up. Not supported in vC0.
@@ -1711,7 +1711,7 @@ Lead-In, bytes 7..9 are overwritten by the position value from bytes 3..5. The
 ```
 Sending these commands with the correct strings (in order 50h through 56h) does
 disable the "SCEx" protection. The region can be detected via test command
-19h,22h, and must be translated to the following \<region\> string:<br/>
+19h,22h, and must be translated to the following &lt;region\> string:<br/>
 ```
   "of America"    ;for NTSC/US          ;\
   "(Europe)"      ;for PAL/Europe       ; handled, and actually working
@@ -1823,10 +1823,12 @@ Compared to the original C1h version, there are only a few changes: A
 initialization function for initializing port F on power-up. And new command
 (command 1Fh, inserted in the various command tables), with two subfunctions
 (01h and 02h):<br/>
+
 - Command 1Fh,01h,a,b,c,d,e --\> acknowledge(stat,a,b,c,d,e) Serial 5-byte
 read-write<br/>
 - Command 1Fh,02h,v,x,x,x,x --\> acknowledge(stat,0,0,x,x,x) Toggle 1bit (port
 F.bit3)<br/>
+
 Whereas,<br/>
 ```
   x = don't care/garbage

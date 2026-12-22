@@ -137,7 +137,7 @@ Can contain japanese or english text, english characters are encoded like so:<br
   82h,81h..9Ah --> "a..z"
 ```
 Titles shorter than 32 characters are padded with 00h-bytes.<br/>
-Note: The titles are \<usually\> in 16bit format (even if they consist of
+Note: The titles are &lt;usually\> in 16bit format (even if they consist of
 raw english text), however, the BIOS memory card manager does also accept 8bit
 characters 20h..7Fh (so, in the 8bit form, the title could be theoretically up
 to 64 characters long, but, nethertheless, the BIOS displays only max 32

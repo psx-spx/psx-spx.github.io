@@ -93,7 +93,7 @@ FFh). When not using the pedals, the I/II buttons on the wheel can be used
        |___________________________|
 ```
 
-Unlike the neGon, the controller has Select, \>\< and [] buttons, and a
+Unlike the neGon, the controller has Select, \>&lt; and [] buttons, and a
 second set of L/R buttons (at the rear-side of the wheel) (no idea if L1/R1 or
 L2/R2 are at front?). Aside from the neGcon mode, the controller can be also
 switched to Digital mode (see below for button chart).<br/>
