@@ -259,13 +259,11 @@ consoles (like PSone).<br/>
 Allows to configure the CD for mono/stereo output. For example, the values
 "80h,0,80h,0" produce normal stereo volume, and "40h,40h,40h,40h" produce mono
 output of equivalent volume.<br/>
-For bigger values, the hardware has incomplete saturation support:<br/>
-
-- Up to double volume, saturation works. For example, overflows that occur on
-  "FFh,0,FFh,0" or "80h,80h,80h,80h" are clipped to min/max levels.
-- Above double volume, saturation does not work properly. An example is mono with
-  quad-volume, "FFh,FFh,FFh,FFh". The sum is cut to 17bit before it is saturated,
-  so loud samples wrap around to the opposite sign (tested with XA-ADPCM).
+For bigger values, the hardware has incomplete saturation support. Up to double
+volume it works: overflows that occur on "FFh,0,FFh,0" or "80h,80h,80h,80h" are
+clipped to min/max levels. Above double volume it does not work properly: with
+mono quad-volume "FFh,FFh,FFh,FFh" the sum is cut to 17bit before it is saturated,
+so loud samples wrap around to the opposite sign (tested with XA-ADPCM).<br/>
 
 ```
   0-7  Volume Level (00h..FFh) (00h=Off, FFh=Max/Double, 80h=Default/Normal)
