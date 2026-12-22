@@ -53,11 +53,12 @@ one for CPU/DMA/rendering access, and one for output to the video DAC). The New
 GPU uses a normal DRAM chip (with a single 32bit databus).<br/>
 Measured drawing and transfer times for both are in
 [Drawing Timings](drawing-timings.md).<br/>
-The v0 GPU performs better on some non-32bit aligned accesses (narrow copies from
-an odd X), and on memory accesses performed simultaneously with DAC output.<br/>
-On the other hand, the v2 GPU's DRAM is faster in some cases (for
-example, during Vblank, it's fast enough to perform DMA's with blksiz\>10h,
-which exceeds the GPU's FIFO size). DMA uploads in blocks of 20h or 40h words
+The v0 GPU does not slow down on memory accesses performed simultaneously with DAC
+output, nor on VRAM copies 17 to 32 pixels wide from source X=1 (3 to 4% slower than
+from X=0 on the v2 GPU; other odd X are not measured).<br/>
+On the other hand, the v2 GPU's DRAM is faster in some cases, such as
+semi-transparent rectangles. It also seems to be fast enough during Vblank to
+perform DMA's with blksiz\>10h, which exceeds the GPU's FIFO size. DMA uploads in blocks of 20h or 40h words
 lose halfwords on both the v0 and the v2 GPU when the transfer starts at certain
 points of a scanline, mostly within the first 200 or so CPU cycles after the
 start of a line: about 3.5% of start points for 20h-word blocks and 6-7% for

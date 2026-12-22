@@ -36,7 +36,8 @@ for other renamed registers.<br/>
   31    ODE   LSB of the VRAM row being displayed (see below)
 ```
 Bits 0-8 are also changed by the texpage attribute of a textured polygon, bits 9-10
-are not.<br/>
+are not. Bit 11 of that attribute is the second texture page Y bit, so on v2 GPUs with
+GP1(09h).0=1 it should change bit 15 here (measured only for GP0(E1h)).<br/>
 Bit 31 is the lowest bit of the VRAM row being scanned out, counting the row
 of scanline Y1 as GP1(05h)'s Y. In 240-lines mode that is Y+(scanline-Y1), so
 the bit changes per scanline; in 480-lines mode it is Y plus the field, so it
