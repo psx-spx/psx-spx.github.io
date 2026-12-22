@@ -490,7 +490,8 @@ interprete it by software; by examing the opcode bits at [epc-4]).<br/>
   rfe              ;return from exception (COP0)
   tlb<xx>          ;virtual memory related (COP0), unused in the PS1
 ```
-Unknown if any tlb-opcodes (tlbr,tlbwi,tlbwr,tlbp) are implemented in the psx hardware?<br/>
+The tlb-opcodes (tlbr,tlbwi,tlbwr,tlbp) are not implemented, they cause a
+Reserved Instruction Exception (excode=0Ah).<br/>
 
 #### Coprocessor Branches
 None of the four coprocessors drives the condition input, so it always reads
@@ -516,14 +517,15 @@ reads after ONE opcode).<br/>
 In some cases, a similar delay occurs when writing to a coprocessor register.
 COP0 is more or less free of store delays (eg. one can read from a cop0
 register immediately after writing to it), the only known exception is the cop2
-enable bit in cop0r12.bit30 (setting that cop0 bit acts delayed, and cop2 isn't
-actually enabled until after 2 clock cycles or so).<br/>
+enable bit in cop0r12.bit30: the first two opcodes after the MTC0 still see the
+old setting, both when setting and when clearing that bit. This is counted in
+opcodes, not in clock cycles.<br/>
 Writing to cop2 registers has a delay of 2 clock cycles, see
 [GTE Load Delay Slots](gte/geometrytransformationenginegte.md#gte-load-delay-slots)
 for how many opcodes each command needs after each write. Special cases like
 writing to IRGB (which does additionally affect IR1,IR2,IR3) take 3 cycles until
 the result arrives in all registers (?).<br/>
-Note that Store Delays are counted in numbers of clock cycles (not in numbers
+Note that the cop2 register delays are counted in numbers of clock cycles (not in numbers
 of opcodes). For 3 cycle delay, one must usually insert 3 cached opcodes (or
 one uncached opcode).<br/>
 
@@ -629,9 +631,13 @@ Describes the most recently recognised exception.
   corresponding bit is set in IM. On the PSX only bit 10 is connected, to the
   interrupt controller, see [Interrupt lines](#interrupt-lines).
 - CE: contains the coprocessor number if the exception occurred because of a
-  coprocessor instuction for a coprocessor which wasn't enabled in SR. After a
-  bus error it is not left unchanged: it holds bits 27-26 of the opcode that
-  follows the one EPC points to (1 for ORI, 2 for XORI, 0 for NOP).
+  coprocessor instuction for a coprocessor which wasn't enabled in SR. Other
+  exceptions overwrite it, too: syscall, address error, overflow, reserved
+  instruction and software interrupts leave bits 27-26 of the opcode that has
+  caused the exception (not of the branch at EPC, when BD is set). A data bus
+  error leaves bits 27-26 of the opcode that follows the one EPC points to (1 for
+  ORI, 2 for XORI, 0 for NOP), or, when BD is set, of the opcode executed after
+  the delay slot.
 - BT: when BD is set, BT determines whether the branch is taken. The Target
   Address Register holds the return address.
 - BD: is set when EPC points to the branch instuction instead of the
@@ -912,15 +918,20 @@ and in their LR33300/LR33310 datasheet, chapter 4.
 | 25    | DAE | Data Address Breakpoint Enable | 0=Disabled, 1=Enabled (see BDA, BDAM) | R/W
 | 26    | DR  | Data Read Enable | 0=No, 1=Break/when Bit25=1 | R/W
 | 27    | DW  | Data Write Enable | 0=No, 1=Break/when Bit25=1 | R/W
-| 28    | TE  | Trace Enable | 0=No, 1=Break on branch/jump/call/etc. | R/W
-| 29    | KD  | Kernel Debug Enable | 0=Disabled, 1=Break in kernel mode | R/W
-| 30    | UD  | User Debug Enable | 0=Disabled, 1=Break in user mode | R/W
+| 28    | TE  | Trace Enable | 0=No, 1=Break on branch/jump/call/etc., taken or not | R/W
+| 29    | KD  | Kernel Debug Enable | 0=Disabled, 1=Break if PC is in KSEG0/KSEG1 (see note) | R/W
+| 30    | UD  | User Debug Enable | 0=Disabled, 1=Break if PC is in KUSEG (see note) | R/W
 | 31    | TR  | Trap Enable | 0=Only set status bits, 1=Jump to debug vector | R/W
 
 When a breakpoint address match occurs the PSX jumps to 80000040h (i.e. unlike
 normal exceptions, not to 80000080h). The Excode value in the CAUSE register is
 set to 09h (same as BREAK opcode), and EPC contains the return address, as
-usual. One of the first things to be done in the exception handler is to
+usual. For program counter and trace breaks, that is the opcode that has caused
+the break, which has not been executed yet (for a program counter break in a
+delay slot: the branch opcode, with BD set).<br/>
+Note: Bits 29-30 were tested with program counter breaks in kernel mode only. It is
+unknown if they do also depend on the CPU mode, and how they affect data breaks.<br/>
+One of the first things to be done in the exception handler is to
 disable breakpoints (e.g. if "trace" break is enabled, then it must be
 disabled BEFORE jumping from 80000040h to the actual exception handler).
 

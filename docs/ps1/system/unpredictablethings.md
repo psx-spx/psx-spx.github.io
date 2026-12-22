@@ -113,7 +113,9 @@ destination, ie. the next opcode should not use the destination register as
 source operand. Usually,
 when trying to do so, the second opcode would receive the OLD value - however,
 if an exception occurs between the two opcodes, then the read operation
-may finish, and the second opcode would probably receive the NEW value.<br/>
+does finish: the exception handler already sees the NEW value (tested with LW,
+MFC0, MFC2 and CFC2), and so does the second opcode when it is executed after
+returning from an interrupt (tested with LW).<br/>
 
 #### CPU Register Problems - R1 (AT), R26 (K0), R29 (SP)
 Exception handlers cannot preserve all registers, before returning, they must
