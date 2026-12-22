@@ -10,9 +10,9 @@ value from the gpu\_sync() call.<br/>
 
 #### A(4Ah) - GPU\_cwp(src,num) ;send GP0 command word and parameter words
 `void GPU_cwp(const uint32_t *src, int num);`<br/>
-Calls gpu\_sync(), and does then copy "num" words from [src and up] to
-[1F801810h], src should usually point to a command word, followed by num-1
-parameter words. Transfer is done by software (without DMA). Always returns 0.<br/>
+Calls gpu\_sync(), and then copies "num" words from [src and up] to [1F801810h].
+src should usually point to a command word, followed by num-1 parameter words.
+Transfer is done by software (without DMA). Always returns 0.<br/>
 
 #### A(4Bh) - send\_gpu\_linked\_list(src)
 `void send_gpu_linked_list(const uint32_t *src);`<br/>
@@ -37,9 +37,9 @@ Reads [1F801814h] and returns that value.<br/>
 Waits until GP1.R.IDLE is set (unlike gpu\_sync, which waits for WFEP), and
 does then [1F801810h]=A0000000h, [1F801810h]=YdstXdst, [1F801810h]=YsizXsiz,
 and finally transfers "N" words from [src and up] to [1F801810h], where "N" is
-"Xsiz\*Ysiz/2". The data is transferred by software (without DMA) (by code
+"Xsiz\*Ysiz/2". The data is transferred by software (without DMA). The code is
 executed in the uncached BIOS region with high waitstates, so the data transfer
-is very SLOW).<br/>
+is very slow.<br/>
 Caution: If "Xsiz\*Ysiz" is odd, then the last halfword is NOT transferred, so
 the GPU stays waiting for the last data value.<br/>
 Returns [SP+04h]=Ydst, [SP+08h]=Xsiz, [SP+0Ch]=Ysiz, [SP+10h]=src+N\*4, and
@@ -58,8 +58,8 @@ Returns R2=1F801810h, and [SP+04h]=Ydst, [SP+08h]=Xsiz, [SP+0Ch]=Ysiz.<br/>
 `int gpu_sync(void);`<br/>
 If DMA is off (when GP1.R.DMD is zero): Waits until GP1.R.WFEP=1 (or
 until timeout).<br/>
-If DMA is on: Waits until D2\_CHCR.Bit24=0 (or until timeout), and does then
-wait until GP1.R.WFEP=1 (without timeout, ie. may hang forever), and does
-then turn off DMA via GP1(04h).<br/>
-Returns 0 (or -1 in case of timeout, however, the timeout values are very big,
-so it may take a LOT of seconds before it returns).<br/>
+If DMA is on: Waits until D2\_CHCR.Bit24=0 (or until timeout), and then waits
+until GP1.R.WFEP=1. The second wait has no timeout, ie. it may hang forever. The
+function then turns off DMA via GP1(04h).<br/>
+Returns 0, or -1 in case of timeout. The timeout values are very big, so it may
+take many seconds before it returns.<br/>

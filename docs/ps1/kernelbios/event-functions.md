@@ -13,11 +13,11 @@ used to identify the event to the other event functions. A list of event
 classes, specs and modes is at the end of this section. Initially, the event is
 disabled.<br/>
 Note: The desired max number of events can be specified in the SYSTEM.CNF boot
-file (the default is "EVENT = 10" (which is a HEX number, ie. 16 decimal; of
-which 5 events are internally used by the BIOS for CDROM functions, so, of the
-16 events, only 11 events are available to the game)). A bigger amount of events
-will slow down the DeliverEvent function (which always scans all EvCBs, even if
-all events are disabled).<br/>
+file. The default is "EVENT = 10", which is a HEX number, ie. 16 decimal. Of
+these 16 events, 5 are internally used by the BIOS for CDROM functions, so only
+11 events are available to the game.<br/>
+A bigger amount of events will slow down the DeliverEvent function, which always
+scans all EvCBs, even if all events are disabled.<br/>
 
 #### B(09h) - CloseEvent(event) - releases event from the event table
 `int CloseEvent(uint32_t event);`<br/>
@@ -34,15 +34,15 @@ Always returns 1 (even if the event handle is unused or invalid).<br/>
 #### B(0Ah) - WaitEvent(event)
 `int WaitEvent(uint32_t event);`<br/>
 Returns 0 if the event is disabled. Otherwise hangs in a loop until the event
-becomes ready, and returns 1 once when it is ready (and automatically switches
-the event back to busy status). Callback events (mode=1000h) do never set the
-ready flag (and thus WaitEvent would hang forever).<br/>
-The main program simply hangs during the wait, so when using multiple threads,
-it may be more recommended to create your own waitloop that checks TestEvent, and
-to call ChangeTh when the event is busy.<br/>
-BUG: The return value is unstable (sometimes accidentally returns 0=disabled if
+becomes ready, then automatically switches the event back to busy status and
+returns 1. Callback events (mode=1000h) never set the ready flag, so WaitEvent
+would hang forever.<br/>
+The main program simply hangs during the wait. When using multiple threads, it
+may be better to create your own waitloop that checks TestEvent, and to call
+ChangeTh when the event is busy.<br/>
+BUG: The return value is unstable. It is sometimes accidentally 0=disabled if
 the event status changes from not-ready to ready shortly after the function
-call).<br/>
+call.<br/>
 
 #### B(0Bh) - TestEvent(event)
 `int TestEvent(uint32_t event);`<br/>
@@ -52,14 +52,14 @@ events (mode=1000h) do never set the ready flag.<br/>
 
 #### B(07h) - DeliverEvent(class, spec)
 `void DeliverEvent(uint32_t class, uint32_t spec);`<br/>
-This function is usually called by the kernel, it triggers all events that are
+This function is usually called by the kernel. It triggers all events that are
 enabled/busy, and that have the specified class and spec values. Depending on
 the mode, either the callback function is called (mode=1000h), or the event is
 marked as enabled/ready (mode=2000h).<br/>
 
 #### B(20h) - UnDeliverEvent(class, spec)
 `void UnDeliverEvent(uint32_t class, uint32_t spec);`<br/>
-This function is usually called by the kernel, undelivers all events that are
+This function is usually called by the kernel. It undelivers all events that are
 enabled/ready, and that have mode=2000h, and that have the specified class and
 spec values. Undeliver means that the events are marked as enabled/busy.<br/>
 

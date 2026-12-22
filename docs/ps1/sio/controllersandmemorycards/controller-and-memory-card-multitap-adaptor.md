@@ -15,19 +15,19 @@ pads:<br/>
   01 42 01 00 ..   ;method 1: receive special ID and data from ALL four pads
   0n 42 00 00 ..   ;method 2: receive data from pad number "n" (1..4)
 ```
-The first method seems to be the more commonly used one (and its special ID is
-also good for detecting the multitap); see below for details.<br/>
-The second method works more like "normal" reads, among other things it's allowing to
-transfer more than 4 halfwords per slot (unknown if any existing games are
-using that feature).<br/>
+The first method seems to be the more commonly used one. Its special ID is also
+good for detecting the multitap. See below for details.<br/>
+The second method works more like "normal" reads. Among other things, it allows
+transferring more than 4 halfwords per slot. It is unknown if any existing
+games use that feature.<br/>
 The IRQ10 signal (for Konami Lightguns) is simply wired to all four slots via
-small resistors (without special logic for activating/deactivating the IRQ on
-certain slots).<br/>
+small resistors. There is no special logic for activating/deactivating the IRQ
+on certain slots.<br/>
 
 #### Multitap Controller Access, Method 1 Details
-Below LONG response is activated by sending "01h" as third command byte;
-observe that sending that byte does NOT affect the current response. Instead,
-it does request that the NEXT command shall return special data, as so:<br/>
+The LONG response below is activated by sending "01h" as third command byte.
+That byte does NOT affect the current response. Instead, it requests that the
+NEXT command returns special data, as so:<br/>
 ```
   Halfword 0      --> Controller ID for MultiTap (5A80h=Multitap)
   Halfword 1..4   --> Player A (Controller ID, Buttons, Analog Inputs, if any)
@@ -35,12 +35,12 @@ it does request that the NEXT command shall return special data, as so:<br/>
   Halfword 9..12  --> Player C (Controller ID, Buttons, Analog Inputs, if any)
   Halfword 13..16 --> Player D (Controller ID, Buttons, Analog Inputs, if any)
 ```
-With this method, the Multitap is always sending 4 halfwords per slot (padded
-with FFFFh values for devices like Digital Joypads and Mice; which do use less
-than 4 halfwords); for empty slots it's padding all 4 halfwords with FFFFh.<br/>
-Sending the request is possible ONLY if there is a controller in Slot A (if
-controller Slot A is empty then the Slot A access aborts after the FIRST byte,
-and it's thus impossible to send the request in the THIRD byte).<br/>
+With this method, the Multitap always sends 4 halfwords per slot. Devices that
+use less than 4 halfwords, like Digital Joypads and Mice, are padded with FFFFh
+values. For empty slots, all 4 halfwords are padded with FFFFh.<br/>
+Sending the request is possible ONLY if there is a controller in Slot A. If
+controller Slot A is empty, then the Slot A access aborts after the FIRST byte,
+and it's thus impossible to send the request in the THIRD byte.<br/>
 The request can also be sent in the THIRD byte of a LONG access, and again
 takes effect on the next access. Whether a LONG response that follows another
 LONG response is valid depends on the byte sent at the start of each slot's
@@ -62,11 +62,11 @@ long Slot A+B+C+D data every time (after the first access).<br/>
 Sending REQ=1 in ALL commands, with 00h at the start of each slot block: Returns
 long Slot A+B+C+D data once, then garbage on every access; an access with
 REQ=0 still returns garbage, and the one after it returns Slot A data.<br/>
-Garbage response means that the multitap returns only four useful bytes, like so:
-Hiz,80h,5Ah,LSB (ie. the leading HighZ byte, the 5A80h Multitap ID, and the LSB
-of the Slot A controller ID), and does not acknowledge the fourth one. If the
-console keeps sending anyway, the remaining bytes read FFh and are acknowledged
-again.<br/>
+Garbage response means that the multitap returns only four useful bytes:
+Hiz,80h,5Ah,LSB. These are the leading HighZ byte, the 5A80h Multitap ID, and
+the LSB of the Slot A controller ID. The multitap does not acknowledge the
+fourth byte. If the console keeps sending anyway, the remaining bytes read FFh
+and are acknowledged again.<br/>
 These rules were checked with a controller in Slot A only; the effect of the
 bytes sent at the start of the Slot B-D blocks is unknown.<br/>
 
@@ -79,10 +79,9 @@ And with the multitap, memory cards can be accessed as so:<br/>
 ```
   8n xx .. ..      ;access memory card in slot "n" (1..4)
 ```
-That's the way it's done in Silent Hill. Although for the best of confusion,
-it doesn't actually work in that game (probably the developer has just linked
-in the multitap library, without actually supporting the multitap at higher
-program levels).<br/>
+Silent Hill does it this way. However, it doesn't actually work in that game.
+Probably the developer has just linked in the multitap library, without
+actually supporting the multitap at higher program levels.<br/>
 
 #### Multitap Games
 ```
@@ -103,7 +102,9 @@ program levels).<br/>
   S.C.A.R.S. (requires Multitap on Port 2 instead of 1)
   Zen Nippon Pro Wrestling: Ouja no Tamashii (requires Multitap on Port 2 instead of 1)
 ```
-Most Multitap games supporting up to 4 or 5 controllers require the device to be plugged into Port 1, but a small number of games strangely require the device to be plugged into Port 2 instead.<br/>
+Most Multitap games supporting up to 4 or 5 controllers require the device to
+be plugged into Port 1. A small number of games require it to be plugged into
+Port 2 instead.<br/>
 
 #### Multitap Versions
 ```
@@ -127,20 +128,22 @@ by a small edge on the Multitap's plug).<br/>
 
 #### MultiTap Parsed Controller IDs
 Halfword 0 is parsed (by the BIOS) as usual, ie. the LSB is moved to MSB, and
-LSB is replaced by status byte (so ID 5A80h becomes 8000h=Multitap/okay, or
-xxFFh=bad). Halfwords 1,5,9,13 are NOT parsed (neither by the BIOS nor by the
-Multitap hardware), however, some info on the internet is hinting that Sony's
-libraries might be parsing these IDs too (so for example 5A41h would become
-4100h=DigitalPad/okay, or xxFFh=bad).<br/>
+LSB is replaced by status byte. So ID 5A80h becomes 8000h=Multitap/okay, or
+xxFFh=bad.<br/>
+Halfwords 1,5,9,13 are NOT parsed, neither by the BIOS nor by the Multitap
+hardware. However, some info on the internet hints that Sony's libraries might
+be parsing these IDs too. For example, 5A41h would then become
+4100h=DigitalPad/okay, or xxFFh=bad.<br/>
 
 #### Power Supply
 The Multitap is powered by the PSX controller port. Sony's libpad limits the
 rumble motors of all controllers together, see
 [Vibration/Rumble Control](controllers-vibration-rumble-control.md#vibrationrumble-control).
-Unknown if there are any other power supply restrictions (up to eight controllers
-and eight cards may scratch some limits). However, the Multitap hardware itself doesn't do much on supply
-restrictions (+3.5V is passed through something; maybe some fuse, loop, or 1
-ohm resistor or so) (and +7.5V is passed without any restrictions).<br/>
+It is unknown if there are any other power supply restrictions. Up to eight
+controllers and eight cards may come close to some limits. However, the
+Multitap hardware itself doesn't do much to restrict the supply. +3.5V is
+passed through something, maybe some fuse, loop, or 1 ohm resistor or so. +7.5V
+is passed without any restrictions.<br/>
 
 #### PS2 multitap
 Sony made a multitap adapter for the PS2, however it is not compatible with the

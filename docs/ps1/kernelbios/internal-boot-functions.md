@@ -7,21 +7,22 @@ functions to A00000A0h..A00000CFh.<br/>
 #### C(07h) - InstallExceptionHandlers()  ;destroys/uses k0/k1
 `void InstallExceptionHandlers(void);`<br/>
 Copies the default four-opcode exception handler to the exception vector at
-80000080h..8000008Fh, and, for whatever reason, also copies the same opcodes to
-80000000h..8000000Fh.<br/>
+80000080h..8000008Fh. It also copies the same opcodes to 80000000h..8000000Fh,
+for an unknown reason.<br/>
 
 #### C(08h) - SysInitMemory(addr,size)
 `void SysInitMemory(void *addr, size_t size);`<br/>
-Initializes the address (A000E000h) and size (2000h) of the allocate-able
-Kernel Memory region, and, seems to deallocate any memory handles which may
-have been allocated via B(00h).<br/>
+Initializes the address (A000E000h) and size (2000h) of the allocate-able Kernel
+Memory region. It also seems to deallocate any memory handles which may have
+been allocated via B(00h).<br/>
 
 #### C(09h) - SysInitKernelVariables()
 `void SysInitKernelVariables(void);`<br/>
-Zerofills all Kernel variables; which are usually at [00007460h..0000891Fh].<br/>
+Zerofills all Kernel variables, which are usually at
+[00007460h..0000891Fh].<br/>
 Note: During the boot process, the BIOS accidentally overwrites the first opcode
-of this function (by the last word of the A0h table), so, thereafter, this
-function won't work anymore (nor would it be of any use).<br/>
+of this function (by the last word of the A0h table). Thereafter, this function
+won't work anymore, nor would it be of any use.<br/>
 
 #### C(12h) - InstallDevices(ttyflag)
 `void InstallDevices(int ttyflag);`<br/>

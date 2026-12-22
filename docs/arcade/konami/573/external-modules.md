@@ -41,8 +41,8 @@ documented properly.
 
 ### PS1 controller and memory card adapter (`GE885-PWB(A)`)
 
-A ridiculously overengineered JVS board providing support for accessing PS1
-controllers and memory cards plugged into ports on the front of the cabinet.
+An overengineered JVS board providing support for accessing PS1 controllers and
+memory cards plugged into ports on the front of the cabinet.
 Contains a Toshiba TMPR3904 CPU, a Xilinx XCS10XL Spartan-XL FPGA, 512 KB of RAM
 and a 512 KB boot ROM; the ROM is only a small bootloader and the actual
 firmware is downloaded from the 573 into RAM. There are also two connectors for
@@ -80,7 +80,7 @@ PunchMania PCMCIA splitter.
 ### Multisession unit (`GXA25-PWB(A)`)
 
 A fairly large box containing a Toshiba TMPR3927 CPU, a Xilinx XC2S200 Spartan-2
-FPGA and four (!) hardware MP3 decoders. It comes with up to four daughterboards
+FPGA and four hardware MP3 decoders. It comes with up to four daughterboards
 installed, each of which hosts a stereo DAC and has RCA jacks for audio input
 and output plus a mini-DIN connector for RS-232 communication with a cabinet.
 The box also has its own ATAPI CD-ROM drive and power supply.

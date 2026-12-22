@@ -1,7 +1,5 @@
 #   Fishing Controllers
-The fishing rods are (next to lightguns) some of the more openly martial
-playstation controllers - using the credo that "as long as you aren't using
-dynamite: it's okay to kill them cause they don't have any feelings."<br/>
+Fishing controllers are playstation controllers for fishing games.<br/>
 
 #### PSX Fishing Controller Games
 ```
@@ -43,15 +41,15 @@ released/supported in Europe.<br/>
 Japanese Fishing games can have a bunch of logos: Usually BANC-0001 or
 SLPH-00100 (or both).<br/>
 Moreover, some japanese games have a yellow/green fishing logo with japanese
-text (found on Perfect Fishing: Bass Fishing, Perfect Fishing: Rock Fishing,
-Simple 1500 Series Vol. 29: The Tsuri, Super Bass Fishing) (unknown if that
-logo refers to other special hardware, or if it means the "normal" BANC-0001 or
-SLPH-00100 controllers).<br/>
-And Moreover, some japanese games have some sort of "headset" logos with
-japanese text, these seem to have the same meaning as SLPH-00100; as indicated by
-photos on the CD cover of Tsuwadou Keiryuu Mizuumihen (Best Edition) (2000); that
-CD cover also has a "headset 2" logo, which seems to mean a newer PS2 variant
-of the SLPH-00100.<br/>
+text. It is found on Perfect Fishing: Bass Fishing, Perfect Fishing: Rock
+Fishing, Simple 1500 Series Vol. 29: The Tsuri, and Super Bass Fishing. It is
+unknown if that logo refers to other special hardware, or if it means the
+"normal" BANC-0001 or SLPH-00100 controllers.<br/>
+Some japanese games also have some sort of "headset" logos with japanese text.
+These seem to have the same meaning as SLPH-00100, as indicated by photos on
+the CD cover of Tsuwadou Keiryuu Mizuumihen (Best Edition) (2000). That CD
+cover also has a "headset 2" logo, which seems to mean a newer PS2 variant of
+the SLPH-00100.<br/>
 
 #### PSX Fishing Controllers
 ```
@@ -65,19 +63,19 @@ of the SLPH-00100.<br/>
   Naki (transparent blue) (looks like a clone of the ASCII/agetec controllers)
   Hori HPS-97/HPS-98 (black/gray) (a fishing rod attached to a plastic fish)
 ```
-Of these, the ASCII/agetec controllers seem to be most popular (and most
-commonly supported). The Bandai controller is also supported by a couple of
-games (though the Bandai controller itself seems to be quite rare). The
-Interact/Naki controllers are probably just clones of the ASCII/agetec ones.
-The Hori controller is quite rare (and with its string and plastic fish, it's
-apparently working completely differently than the other fishing controllers).<br/>
+Of these, the ASCII/agetec controllers seem to be most popular and most
+commonly supported. The Bandai controller is also supported by a couple of
+games, though the controller itself seems to be quite rare. The Interact/Naki
+controllers are probably just clones of the ASCII/agetec ones. The Hori
+controller is quite rare. With its string and plastic fish, it apparently works
+completely differently than the other fishing controllers.<br/>
 
 #### Tech Info (all unknown)
 Unknown how to detect fishing controllers.<br/>
 Unknown how to read buttons, joystick, crank, motion sensors.<br/>
 Unknown how to control rumble/vibration.<br/>
 Unknown if/how Bandai differs from ASCII/agetec (aside from fewer buttons).<br/>
-Unknown how the Hori thing works.<br/>
+Unknown how the Hori controller works.<br/>
 
 #### ASCII SLPH-00100 / agetec SLUH-00063 (silver)
 ```

@@ -1,6 +1,6 @@
 #   Memory Card Images
 There are a lot of different ways to get a save from a memory card onto your
-PC's hard disk, and these ways sometimes involve sticking some additional
+PC's hard disk. These ways sometimes involve putting some additional
 information into a header at the beginning of the file.<br/>
 
 #### Raw Memory Card Images (without header) (ie. usually 128K in size)
@@ -22,8 +22,8 @@ formats and their signatures are:<br/>
      PlayStation Magazine format (.PSX): "PSV", 256 bytes
 ```
 
-some programs will OMIT any blank or unallocated blocks from the end of the
-memory card -- if only three save blocks on the card are in use, for example,
+Some programs will OMIT any blank or unallocated blocks from the end of the
+memory card. For example, if only three save blocks on the card are in use,
 saving the other twelve is pointless.<br/>
 
 #### Xploder and Action Replay Files (54 byte header)
@@ -38,7 +38,13 @@ less don't care; it may be the SHIFT-JIS title from the Title Sector converted
 to ASCII.<br/>
 
 #### .MCS Files (Single Save Format)
-MCS files consist of the 128 byte directory frame for the savefile's first block followed by all of that savefile's blocks in linked list order. When importing this format, the directory frame should be parsed for the save filename and the filesize while other fields should be ignored. The rest of the directory frame fields and any extra directory frames, in the case of multi-block saves, should be reconstructed based on the destination memory card.
+MCS files consist of the 128 byte directory frame for the savefile's first
+block, followed by all of that savefile's blocks in linked list order. When
+importing this format, the directory frame should be parsed for the save
+filename and the filesize, while other fields should be ignored. The rest of
+the directory frame fields should be reconstructed based on the destination
+memory card. The same applies to any extra directory frames, in the case of
+multi-block saves.
 
 #### .GME Files (usually 20F40h bytes)
 InterAct GME format, produced by the DexDrive.<br/>
@@ -52,7 +58,6 @@ InterAct GME format, produced by the DexDrive.<br/>
   040h F00h Fifteen Description Strings (each one 100h bytes, padded with 00h)
   F40h 128K Memory Card Image (128K) (unused sectors 00h or FFh filled)
 ```
-This is a very strange file format, no idea where it comes from. It contains an
-F40h-byte header (mainly zerofilled), followed by the whole 128K of FLASH
-memory (mainly zerofilled, too, since it usually contains only a small single
-executable file).<br/>
+The file contains an F40h-byte header (mainly zerofilled), followed by the
+whole 128K of FLASH memory. The memory is mainly zerofilled, too, since it
+usually contains only a small single executable file.<br/>

@@ -16,10 +16,10 @@ SDK.
   0-15  Current Counter value (incrementing)
   16-31 Garbage
 ```
-This register is automatically incrementing. It is write-able (allowing to set
-it to any value). It gets forcefully reset to 0000h on any write to the Counter
-Mode register and when reaching counter overflow condition (either when reaching
-FFFFh, or when reaching the selected target value).
+This register increments automatically. It can be written, to set it to any
+value. It gets reset to 0000h on any write to the Counter Mode register, and when
+reaching the counter overflow condition (either when reaching FFFFh, or when
+reaching the selected target value).
 
 Writing a Current value larger than the Target value will not trigger the
 condition of Mode CMP, but make the counter run until FFFFh and wrap around to
@@ -55,16 +55,18 @@ condition of Mode CMP, but make the counter run until FFFFh and wrap around to
   13-15       Unused/zero               ("NTPS" on PS2 IOP)
   16-31       Garbage (next opcode)
 ```
-In one-shot mode, the IRQ is pulsed/toggled only once (one-shot mode doesn't
-stop the counter, it just suppresses any further IRQs until a new write to the
-Mode register or to the Current value occurs; if both IRQ conditions are enabled in Bit4-5, then
-one-shot mode triggers only one of those conditions; whichever occurs first).
+In one-shot mode, the IRQ is pulsed/toggled only once. One-shot mode doesn't stop
+the counter, it just suppresses any further IRQs until a new write to the Mode
+register or to the Current value occurs. If both IRQ conditions are enabled in
+Bit4-5, then one-shot mode triggers only one of those conditions, whichever
+occurs first.
 
-Normally, Pulse mode should be used (INTF is permanently set, except for a few
-clock cycles when an IRQ occurs). In Toggle mode, INTF is set after writing to
-the Mode register, and becomes inverted on each IRQ (in one-shot mode, it
-remains zero after the IRQ) (in repeat mode it inverts INTF on each IRQ, so
-IRQ4/5/6 are triggered only each 2nd time, ie. when INTF changes from 1 to 0).
+Normally, Pulse mode should be used. There, INTF is permanently set, except for a
+few clock cycles when an IRQ occurs. In Toggle mode, INTF is set after writing to
+the Mode register, and becomes inverted on each IRQ. If Toggle mode is combined
+with one-shot mode, INTF remains zero after the IRQ. If it is combined with
+repeat mode, INTF is inverted on each IRQ, so IRQ4/5/6 are triggered only each
+2nd time, ie. when INTF changes from 1 to 0.
 
 The "free run" mode is simply saying that the counter will not reset at a given
 threshold value.
@@ -83,11 +85,11 @@ For more info on dotclock and hblank timings, see:
 
 [Timings](../gpu/timings.md#timings)
 
-Caution: Reading the Current Counter Value can be a little unstable (when using
-dotclk or hblank as clock source); the GPU clock isn't in sync with the CPU
-clock, so the timer may get changed during the CPU read cycle. As a workaround:
-repeat reading the timer until the received value is the same as (or slightly
-bigger than) the previous value.
+Caution: Reading the Current Counter Value can be a little unstable when using
+dotclk or hblank as clock source. The GPU clock isn't in sync with the CPU clock,
+so the timer may get changed during the CPU read cycle. As a workaround, repeat
+reading the timer until the received value is the same as (or slightly bigger
+than) the previous value.
 
 #### Reset and Wrap
 When resetting the Counter by writing the Mode register, it will stay at 0000h

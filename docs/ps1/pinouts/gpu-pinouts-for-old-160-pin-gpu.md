@@ -2,11 +2,11 @@
 Old 160-pin GPU is used on PU-7 boards and EARLY-PU-8 boards.<br/>
 
 #### IC203 - Sony CXD8514Q - Old 160pin GPU for use with Dual-ported VRAM
-Unlike the later 208pin GPU's, the old 160pin GPU has less supply pins, and, it
-doesn't have a 24bit RGB output (nor any other video output at all), instead,
-it's used with an RGB D/A converter that reads the video data directly from the
-Dual-ported VRAM chips (ie. from special RAM chips with two data busses, one
-bus for GPU read/write access, and one for the RGB video output).<br/>
+Unlike the later 208pin GPUs, the old 160pin GPU has fewer supply pins, and it
+doesn't have a 24bit RGB output, nor any other video output at all. Instead, it's
+used with an RGB D/A converter that reads the video data directly from the
+Dual-ported VRAM chips. These are special RAM chips with two data busses, one bus
+for GPU read/write access, and one for the RGB video output.<br/>
 ```
   1-VCC     21-GND  41-D16  61-D2     81-D12'a  101-GND     121-D7'b 141-GND
   2-GND     22-D31  42-D15  62-D1     82-D11'a  102-DT/OE'b 122-D6'b 142-53MHz
@@ -47,10 +47,10 @@ This chip is used with the old 160pin GPU and two Dual-ported VRAM chips. The
 2x16bit databus is capable of reading up to 32bits of VRAM data, and the chip
 does then extract the 15bit or 24bit RGB values from that data (depending on
 the GPU's current color depth).<br/>
-The RGB outputs (pin 5,7,9) seem to be passed through transistors and
-capacitors... not sure how the capacitors could output constant voltage
-levels... unless the RGB signals are actually some kind of edge-triggering PWM
-pulses rather than real analog levels(?)<br/>
+The RGB outputs (pin 5,7,9) seem to be passed through transistors and capacitors.
+It is not clear how the capacitors could output constant voltage levels, unless
+perhaps the RGB signals are actually some kind of edge-triggering PWM pulses
+rather than real analog levels.<br/>
 ```
   1-test?  9-BLUE    17-GND     25-D0'a  33-D8'a   41-D15'a  49-D7'b   57-D13'b
   2-test?  10-Vxx    18-MEMCK1  26-D1'a  34-D9'a   42-D0'b   50-D8'b   58-D14'b
@@ -66,9 +66,9 @@ Pin 5,7,9 = RGB outputs (via transistors and capacitors?), Pin 18-22 = GPU, Pin
 
 #### IC201 - 64pin NEC uPD482445LGW-A70-S or SEC KM4216Y256G-60 (VRAM 256Kx16)
 #### IC202 - 64pin NEC uPD482445LGW-A70-S or SEC KM4216Y256G-60 (VRAM 256Kx16)
-These are special Dual-ported VRAM chips (with two data busses), the D0-D15
-pins are wired to the GPU (for read/write access), the Q0-Q15 pins are wired to
-the RGB D/A converter (for sequential video output).<br/>
+These are special Dual-ported VRAM chips with two data busses. The D0-D15 pins
+are wired to the GPU for read/write access. The Q0-Q15 pins are wired to the RGB
+D/A converter for sequential video output.<br/>
 ```
   1-VCC     9-Q2    17-D5    25-/UWE  33-GND   41-DSF  49-Q10   57-VCC
   2-/DT/OE  10-D2   18-VCC   26-/RAS  34-A3    42-GND  50-D11   58-D14
@@ -97,6 +97,6 @@ color clock, which can be derived from three different sources:<br/>
   GPU pin 153 (new 208-pin GPU)
   IC204 (on later boards, eg. PSone)
 ```
-for the color clocks from GPU pins, the GPU does try to automatically generate
-PAL or NTSC clock depending on current frame rate, which is resulting in
-"wrong" color clock when changing between 50Hz/60Hz modes.<br/>
+For the color clocks from GPU pins, the GPU tries to automatically generate the
+PAL or NTSC clock depending on the current frame rate. This results in a "wrong"
+color clock when changing between 50Hz/60Hz modes.<br/>

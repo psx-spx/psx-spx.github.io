@@ -1,37 +1,38 @@
 #   Keyboards
-There isn't any official retail keyboard for PSX, however, there is a shitload
-of obscure ways to connect keyboards...<br/>
+There isn't any official retail keyboard for PSX. However, there are many
+obscure ways to connect keyboards.<br/>
 
 #### Sony SCPH-2000 PS/2 Keyboard/Mouse Adaptor (prototype/with cable) (undated)
 #### Sony SCPH-2000 PS/2 Keyboard/Mouse Adaptor (without cable) (undated)
-A PS/2 to PSX controller port adaptor. Maybe for educational Lightspan titles?<br/>
+A PS/2 to PSX controller port adaptor, maybe for educational Lightspan
+titles.<br/>
 There are two hardware variants of the adaptor:<br/>
 ```
   Adaptor with short cable to PSX-controller port (and prototype marking)
   Adaptor without cable, directly plugged into controller port (final version?)
 ```
-Unknown how to access those adaptors, and unknown if the two versions differ
-at the software side. There seem to be not much more than a handful of people
-owning those adaptors, and none of them seems to know how to use it, or even how
-to test if it's working with existing software...<br/>
+It is unknown how to access those adaptors, and if the two versions differ at
+the software side. Not much more than a handful of people seem to own those
+adaptors. None of them seems to know how to use it, or even how to test if it's
+working with existing software.<br/>
 
 - Keyboard reading might work with the Online Connection CD.<br/>
 - Mouse reading might work with normal mouse compatible PSX games.<br/>
 
 #### Lightspan Online Connection CD Keyboard (1997)
 The Online Connection CD is a web browser from the educational Lightspan
-series, the CD is extremely rare (there's only one known copy of the disc).<br/>
-The thing requires a dial-up modem connected to the serial port (maybe simply
-using the same RS232 adaptor as used by Yaroze). User input can be done via
-joypad, or optionally, via some external keyboard (or keyboard adaptor)
-hardware:<br/>
+series. The CD is extremely rare: there's only one known copy of the disc.<br/>
+It requires a dial-up modem connected to the serial port, maybe simply using
+the same RS232 adaptor as used by Yaroze. User input can be done via joypad, or
+optionally, via some external keyboard (or keyboard adaptor) hardware:<br/>
 ```
   Send  01h 42h 00h 00h 00h 00h 00h 00h 00h 00h 00h 00h 00h 00h 06h
   Reply HiZ 96h 5Ah num dat dat dat dat dat dat dat dat dat dat dat
 ```
-The num byte indicates number of following scancodes (can be num=FFh, maybe
-when no keyboard is connected?, or num=00h..0Bh for max 11 bytes, unless the last
-few bytes should have other meaning, like status/mouse data or so).<br/>
+The num byte indicates the number of following scancodes. It can be num=FFh,
+maybe when no keyboard is connected. Or it can be num=00h..0Bh for max 11
+bytes, unless the last few bytes have some other meaning, like status/mouse
+data or so.<br/>
 The keyboard scancodes are in "PS/2 Keyboard Scan Code Set 2" format.<br/>
 The binary contains some (unused) code for sending data to the keyboard by
 changing the 4th-11th byte, and resuming normal operation by setting 4th and
@@ -40,19 +41,19 @@ changing the 4th-11th byte, and resuming normal operation by setting 4th and
   Send  ..  ..  ..  01h xxh FFh FFh FFh FFh FFh 00h ..  ..  ..  ..
   Send  ..  ..  ..  00h ..  ..  ..  ..  ..  ..  00h ..  ..  ..  ..
 ```
-Maybe 4th and 11th byte are number of following bytes, with xxh being some
-command, and FFh's just being bogus padding; the xxh looks more like an
-incrementing value though.<br/>
-Despite the mouse-based GUI, the browser software doesn't seem to support
-mouse hardware (neither via PS/2 mice, nor PSX mice). Instead, the mouse arrow
-can be merely moved via joypad's DPAD, or (in a very clumsy fashion) via
-keyboard cursor keys.<br/>
-Note: The browser uses SysEnqIntRP to install some weird IRQ handler that
-forcefully aborts all controller (or memory card) transfers upon Vblank.
-Unknown if that's somehow required to bypass bugs in the keyboard hardware. The
-feature is kinda dangerous for memory card access (especially with fast memcard
-access in nocash kernel, which allows to transfer more than one sector per
-frame).<br/>
+Maybe the 4th and 11th byte are the number of following bytes, with xxh being
+some command, and the FFh's just being bogus padding. However, the xxh looks
+more like an incrementing value.<br/>
+Despite the mouse-based GUI, the browser software doesn't seem to support mouse
+hardware (neither via PS/2 mice, nor PSX mice). Instead, the mouse arrow can
+only be moved via joypad's DPAD, or (in a very clumsy fashion) via keyboard
+cursor keys.<br/>
+Note: The browser uses SysEnqIntRP to install an unusual IRQ handler that
+forcefully aborts all controller (or memory card) transfers upon Vblank. It is
+unknown if that's somehow required to bypass bugs in the keyboard hardware. The
+feature is somewhat dangerous for memory card access. This applies especially
+to the fast memcard access in the nocash kernel, which allows transferring more
+than one sector per frame.<br/>
 
 #### Spectrum Emulator Keyboard Adaptor (v1/serial port) (undated)
 Made by Anthony Ball. [http://www.sinistersoft.com/psxkeyboard]
@@ -90,8 +91,8 @@ that do have such keys).<br/>
   4  EMUA            ; emulation mode a
   5  EMUB            ; emulation mode b
 ```
-For whatever reason, the PS/2 scancodes are translated to ASCII-style scancode
-values (with bit7=KeyUp flag):<br/>
+For an unknown reason, the PS/2 scancodes are translated to ASCII-style
+scancode values (with bit7=KeyUp flag):<br/>
 ```
   01   11 12 13 14  15 16 17 18  19 1A 1B 1C  1D 69 1F
   60 21 22 68 24 25 5E 26 2A 28 29 5F 3D  2D  0B 0E 0F  67 2F 1E 2D
@@ -100,8 +101,8 @@ values (with bit7=KeyUp flag):<br/>
   02 5C 5A 58 43 56 42 4E 4D 3C 3E 3F     03     63     31 32 33
   04 05 06           20          07 08 09 0A  65 64 66  30    2E 6A
 ```
-BUG: The thing conflicts with memory cards: It responds to ANY byte with value
-01h (it should do so only if the FIRST byte is 01h).<br/>
+BUG: The adaptor conflicts with memory cards. It responds to ANY byte with
+value 01h. It should do so only if the FIRST byte is 01h.<br/>
 
 #### Homebrew PS/2 Keyboard/Mouse Adaptor (undated/from PSone era)
 ```
@@ -117,14 +118,13 @@ flg:<br/>
   bit6 = Key Release  (aka F0h prefix) (0=Yes)
   bit7 = Key Extended (aka E0h prefix) (0=Yes)
 ```
-Made by Simon Armstrong. This thing emulates a standard PSX Mouse (and should
-thus work with most or all mouse compatible games). Additionally, it's sending
+Made by Simon Armstrong. This adaptor emulates a standard PSX Mouse, and should
+thus work with most or all mouse compatible games. Additionally, it sends
 keyboard flags/scancodes via unused mouse button bits.<br/>
 
 #### Runix hardware add-on USB Keyboard/Mouse Adaptor (2001) (PIO extension port)
-Runix is a homebrew linux kernel for PSX, it can be considered to be the holy
-grail of the open source scene because nobody has successfully compiled it in
-the past 16 years.<br/>
+Runix is a homebrew linux kernel for PSX. Nobody has successfully compiled it
+in the past 16 years.<br/>
 
 - USB host controller SL811H driver with keyboard and mouse support;<br/>
 - RTC support.<br/>
@@ -132,7 +132,7 @@ the past 16 years.<br/>
 file: drivers/usb/sl811h.c<br/>
 
 #### TTY Console
-The PSX kernel allows to output "printf" debug messages via stdout. In the
-opposite direction, it supports receiving ASCII user input via
-"std\_in\_gets" (there isn't any software actually using that feature though,
-except maybe debug consoles like DTL-H2000).<br/>
+The PSX kernel allows outputting "printf" debug messages via stdout. In the
+opposite direction, it supports receiving ASCII user input via "std\_in\_gets".
+There isn't any software actually using that feature though, except maybe debug
+consoles like DTL-H2000.<br/>

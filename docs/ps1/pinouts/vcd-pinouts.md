@@ -3,10 +3,10 @@ SCPH-5903 Video CD PlayStation<br/>
 
 #### VCD Mainboard "PU-16, 1-655-191-11" Component List
 The overall design is very close to LATE-PU-8 boards (1-658-467-2x). Changed
-components are IC102/IC304 (different kernel and cdrom firmware),
+components are IC102/IC304 (different kernel and cdrom firmware) and
 C318/C325/C327 (height reduced capacitors for mounting the daughterboard above
-them). Plus some extra components: Three triple multiplexors (for switching
-between PSX and VCD audio/video), and the daughterboard connector.<br/>
+them). There are also some extra components: three triple multiplexors (for
+switching between PSX and VCD audio/video), and the daughterboard connector.<br/>
 ```
   IC102 44pin SONY, M538032E-02, JAPAN 6465401 (uncommonly big BIOS, 1Mx8)
   IC304 52pin C 4021 SC430924PB (HC05 sub-cpu, with extra Video CD command 1Fh)
@@ -77,9 +77,9 @@ between PSX and VCD audio/video), and the daughterboard connector.<br/>
   15-GND   30-VST   45-GND   60-VDD   75-GND   90-VDD   105-GND      120-HA1
 ```
 The Hxxx pins are for the Host (the 8bit CXP CPU), the Mxxx for the RAM chips,
-the R/G/B pins are 24bit RGB video. Pin36 can be /CAS2 or MA9 (and, the VCD
+the R/G/B pins are 24bit RGB video. Pin36 can be /CAS2 or MA9. The VCD
 daughterboard has alternate solderpads for one large RAM instead of two small
-RAMs).<br/>
+RAMs.<br/>
 
 #### IC107 "6230FV" (OSD chip, similar to BU6257AFV-E2) (20 pin)
 ```
@@ -91,9 +91,9 @@ RAMs).<br/>
 SIO pin1/2/3 are wired to CXP pin38/37/36. OSCIN is the RGB DAC CLK divided by
 two (from H74 chip pin5). OSD/SYNC on pin15-20 connect to the MPEG1 decoder
 chip.<br/>
-No datasheet (but pinouts are same/similar as for BU6257AFV, documented in
-several service manuals for tape decks with vcd player: HCD-V5500,
-HCD-V8900/V8900AV, HCD-V909AV).<br/>
+There is no datasheet, but the pinouts are same/similar as for BU6257AFV. That
+chip is documented in several service manuals for tape decks with vcd player:
+HCD-V5500, HCD-V8900/V8900AV, HCD-V909AV.<br/>
 
 #### IC111 "Sony CXP10224-603R" (8bit SPC700 CPU) (64pin LQFP)
 ```
@@ -117,8 +117,8 @@ HCD-V8900/V8900AV, HCD-V909AV).<br/>
 Pin 3-15,45,46,50 connect to MPEG1 decoder. Pin 36-38 to OSD. Pin 47-49 to
 HC05.PortF. Pin 27 is /RESET from PSU. Pin 29,31 are SUBQ from CXD2510Q. The
 "TP" pins connect to test points (but seem to be NC otherwise).<br/>
-Pinouts are the same as in CXP811P24 datasheet (which uses SPC700 instruction set;
-that instruction set is also used by SNES sound CPU).<br/>
+Pinouts are the same as in the CXP811P24 datasheet. That chip uses the SPC700
+instruction set, which is also used by the SNES sound CPU.<br/>
 
 #### IC109 "TLC2932" (PLL) (14pin)
 ```
@@ -127,8 +127,9 @@ that instruction set is also used by SNES sound CPU).<br/>
   3-VCO_OUT=RGB.DAC.CLK.PLL 7-LOGIC_GND=GND   11-VCO_GND=GND
   4-FIN-A=FID/FHREF.PLL     8-NC              12-VCO_IN
 ```
-Used to generate the CLK for the TDA chip (that is, the dotclk, paused during
-VSYNC, or so?). The same CLK, divided by two, is also used as OSD.OSCIN.<br/>
+Used to generate the CLK for the TDA chip. That is the dotclk, paused during
+VSYNC, or something similar (unsure). The same CLK, divided by two, is also used
+as OSD.OSCIN.<br/>
 
 #### IC112 "74HCT32" (Quad OR gate) (14pin)
 ```

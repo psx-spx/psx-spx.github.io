@@ -964,7 +964,7 @@ response byte, with the following values:<br/>
 ```
 80h appears on some commands when the disk is missing, or when the drive unit is
 disconnected from the mainboard. These commands are 02h..09h, 0Bh..0Dh,
-10h..16h, 1Ah, and 1Dh. Whether 1Bh is one of them is unsure.<br/>
+10h..16h, 1Ah, and 1Dh. Whether 1Bh is one of them is uncertain.<br/>
 
 When the shell is opened, the error cause is triggered regardless of whether a command was
 executing or not. When this happens, all bits except shell open and error are cleared
@@ -1138,7 +1138,7 @@ Mute is used by Dino Crisis 1 to mute noise during modchip detection.<br/>
 Turn on audio streaming to SPU (affects both CD-DA and XA-ADPCM). The Demute
 command is needed only if one has formerly used the Mute command. By default,
 the PSX is demuted after power-up, and is demuted after cdrom-booting. It is
-unsure whether the Init command demutes as well, or instead of power-up.<br/>
+uncertain whether the Init command demutes as well, or instead of power-up.<br/>
 
 #### Play - Command 03h (,track) --\> acknowledge(stat) --\> optional data ready(report bytes)
 Starts CD Audio Playback. The track parameter is optional. For a disk with N
@@ -1435,7 +1435,7 @@ with too large values (like minute=99h).<br/>
 #### 19h,16h --\> acknowledge(stat) ;Unknown / makes some noise if motor is on
 #### 19h,19h --\> acknowledge(stat) ;Unknown / no effect
 #### 19h,1Ah --\> acknowledge(stat) ;Unknown / makes some noise if motor is on
-These commands seem to have no effect, but this is unsure.<br/>
+These commands seem to have no effect, but this is uncertain.<br/>
 19h,16h seems to Move Lens Inwards, too.<br/>
 
 #### 19h,06h,new --\> acknowledge(old) ;Adjust balance in RAM, and apply it via CX(30+n)

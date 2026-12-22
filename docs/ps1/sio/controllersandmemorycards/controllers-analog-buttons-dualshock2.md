@@ -4,8 +4,8 @@ Additionally, Command 45h does return a different type byte for Dualshock2.<br/>
 Dualshock2 is a PS2 controller. However, it can be also used with PSX games
 (either by connecting the controller to a PSX console, or by playing a PSX game
 on a PS2 console).<br/>
-The analog button feature is reportedly rarely used by PS2 games (and there
-aren't any PSX games known to use it).<br/>
+The analog button feature is reportedly rarely used by PS2 games. No PSX games
+are known to use it.<br/>
 Commands 40h, 41h and 4Fh only work in analog mode (LED on, after Command 44h
 with Led=01h). In digital mode all three reply with 00h bytes only (the last
 byte included), and a Command 4Fh sent in digital mode does not change the
@@ -22,7 +22,7 @@ reply byte are FFh. Default is Val=02h. The PS2 IOP controller driver (padman)
 sends this command for all twelve indices whenever it enables the analog
 buttons, with values set by the game (padSetVrefParam). The name suggests a
 reference level for each pressure sensor, but there is no noticeable difference
-between Val=0,1,2,3. It might have subtle effects on things like...<br/>
+between Val=0,1,2,3. It might have subtle effects on things like:<br/>
 ```
   Digital button sensitivity, or Analog button sensitivity, or
   Analog button bit-depth/conversion speed, or something else?
@@ -77,15 +77,16 @@ Usually, one would use one of the following commands/values:<br/>
   Send  01h 4Fh 00h 3Fh 00h 00h 00h 00h 00h  Digital buttons + analog sticks
   Send  01h 4Fh 00h FFh FFh 03h 00h 00h 00h  Enable all 18 input bytes
 ```
-The transfer order is 1st..21st byte as shown above (unless some bits are
-cleared, eg. if bit0-5=0 and bit6=1 then DPAD Right would appear as 4th byte
-instead of 10th byte). The command length increases/decreases depending on the
-number of enabled bits. The transfer length is always 3+N bytes (including a
-00h padding byte when the number of enabled bits is odd). The analog mode ID
-byte changes depending on the number of halfwords.<br/>
-CAUTION: Sending Command 44h does RESET the Command 4Fh setting (either to
-DigitalMode=000003h or AnalogMode=00003Fh; same happens when toggling mode via
-Analog button).<br/>
+The transfer order is 1st..21st byte as shown above, unless some bits are
+cleared. For example, if bit0-5=0 and bit6=1 then DPAD Right would appear as
+4th byte instead of 10th byte.<br/>
+The command length increases/decreases depending on the number of enabled bits.
+The transfer length is always 3+N bytes. This includes a 00h padding byte when
+the number of enabled bits is odd. The analog mode ID byte changes depending on
+the number of halfwords.<br/>
+CAUTION: Sending Command 44h does RESET the Command 4Fh setting, either to
+DigitalMode=000003h or AnalogMode=00003Fh. The same happens when toggling mode
+via Analog button.<br/>
 
 Note: In analog mode, the last (9th) reply byte of Commands 40h, 41h and 4Fh is 5Ah (or FFh
 for Command 40h with Idx>0Bh). The other Config Mode commands return 00h there.<br/>
@@ -100,14 +101,14 @@ factors, including the pressure angle.<br/>
   FFh       Hard pressure
 ```
 Software can safely distinguish between soft and hard pressure.<br/>
-Medium pressure is less predictable: The values do not increase linearly, it's
-difficult to apply a specific amount of medium pressure (such as 80h..9Fh),
-increasing pressure may sometimes jump from 24h to FFh, completely skipping the
-medium range.<br/>
-Relying on the medium range might work for acceleration buttons (where the
-user could still adjust the pressure when the acceleration is too high or too
-low); but it would be very bad practice to assign irreversible actions to
-medium pressure (such as Soft=Load, Medium=Save, Hard=Quit).<br/>
+Medium pressure is less predictable. The values do not increase linearly, and
+it's difficult to apply a specific amount of medium pressure (such as
+80h..9Fh). Increasing pressure may sometimes jump from 24h to FFh, completely
+skipping the medium range.<br/>
+Relying on the medium range might work for acceleration buttons, where the user
+could still adjust the pressure when the acceleration is too high or too low.
+But it would be very bad practice to assign irreversible actions to medium
+pressure (such as Soft=Load, Medium=Save, Hard=Quit).<br/>
 
 #### Digital Button Sensitivity
 Digital inputs are converting the analog inputs as so:<br/>

@@ -29,9 +29,10 @@ Notes:
   on the first byte of a command, and only about 1.4 µs (46 cycles) on the
   following ones.
 - The kernel's controller driver will time out if /ACK is not pulled low by the
-  device within 100 µs (?) from the last SCK pulse. It also clears any pending
-  IRQ7 shortly after writing each byte, while that byte is still being shifted
-  out, so an /ACK pulse sent before that point is lost.
+  device within 100 µs from the last SCK pulse. The value of 100 µs is not
+  certain. The driver also clears any pending IRQ7 shortly after writing each
+  byte, while that byte is still being shifted out, so an /ACK pulse sent
+  before that point is lost.
 - Devices should not respond immediately when /CS is asserted, but should wait
   for the address byte to be sent and only send an /ACK pulse back and start
   replying with data if the address matches.

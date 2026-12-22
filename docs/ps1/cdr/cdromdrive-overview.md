@@ -1,8 +1,12 @@
 #   CDROM Drive Overview
-The CD-ROM subsystem has four parts: a decoder, which is the only one the CPU
-can reach, an HC05 microcontroller that runs the drive's commands, a DSP that
-reads the disc, and the SPU, which plays the disc's audio. Later boards combine
-some of them into one chip. Every register,
+The CD-ROM subsystem has four parts:
+
+- a decoder, which is the only one the CPU can reach
+- an HC05 microcontroller that runs the drive's commands
+- a DSP that reads the disc
+- the SPU, which plays the disc's audio
+
+Later boards combine some of them into one chip. Every register,
 command, response and timing is on the [CDROM Drive](cdromdrive.md) page.
 
 ![CD subsystem with separate chips](diagrams/cdrom-separate.svg)

@@ -17,11 +17,12 @@
   --- transfer stops here for nonstandard devices (steering/twist/paddle) ---
 ```
 The TAP byte should be usually zero, unless one wants to activate Multitap
-(multi-player mode), for details, see<br/>
+(multi-player mode). For details, see<br/>
 [Controller and Memory Card Multitap Adaptor](controller-and-memory-card-multitap-adaptor.md#controller-and-memory-card-multitap-adaptor)<br/>
-The two MOT bytes are meant to control the rumble motors (for normal non-rumble
-controllers, those bytes should be 00h). The SCPH-1150 takes them directly, newer
-pads can map them to two motors via config commands, for details, see<br/>
+The two MOT bytes are meant to control the rumble motors. For normal non-rumble
+controllers, those bytes should be 00h. The SCPH-1150 takes them directly.
+Newer pads can map them to two motors via config commands. For details,
+see<br/>
 [Configuration Commands](controllers-configuration-commands.md#configuration-commands)<br/>
 [Vibration/Rumble Control](controllers-vibration-rumble-control.md#vibrationrumble-control)<br/>
 

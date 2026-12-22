@@ -9,8 +9,8 @@
 ```
 
 #### Fuses
-There are a lot of SMD elements marked FBnnn, these are NOT fuses (at least
-they don't seem to blow up whatever you do). The actual fuses are marked PSnnn,
+There are a lot of SMD elements marked FBnnn. These are NOT fuses, at least they
+don't seem to blow up whatever you do. The actual fuses are marked PSnnn, and are
 found near the power switch and near the power socket.<br/>
 
 #### IC601 3pin   +5.0V   "78M05, RZ125, (ON)"
@@ -84,9 +84,9 @@ M51957B).<br/>
   7 Magenta /RES Reset input (from power-on logic and reset button)
 ```
 The SCPH-1002 power supply schematic names pin 5 "3.5V EVER" and takes it from
-the 3.5V line ahead of the power switch; the two-pole power switch only cuts
-pin 1 (8V) and pin 3 (3.5V). What pin 5 feeds on the mainboard is unknown...
-maybe the expansion port?<br/>
+the 3.5V line ahead of the power switch. The two-pole power switch only cuts
+pin 1 (8V) and pin 3 (3.5V). What pin 5 feeds on the mainboard is unknown, maybe
+the expansion port.<br/>
 
 #### CN602 - PU-18, PU-20, PU-23 board Power Socket (to internal power supply board)
 ```

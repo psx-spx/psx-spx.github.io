@@ -2,13 +2,13 @@
 Normally, I/O ports should be accessed only at their corresponding size (ie.
 16bit read/write for 16bit ports), and of course, only existing memory and I/O
 addresses should be used. When not respecting these rules, some more or less
-(un-)predictable things may happen...<br/>
+(un-)predictable things may happen.<br/>
 
 For the exact bus-level semantics behind the `(w16)`/`(w32)` and `CROP` /
-`IGNORE` notations in the table below (what actually lands in the
-register when you do an `sb` or `sh` to a wider port, including the
-SPU's asymmetric `/WR0` vs `/WR1` strobe behavior), see
-[Partial-Word Writes to MMIO](partialwordwrites.md).<br/>
+`IGNORE` notations in the table below, see
+[Partial-Word Writes to MMIO](partialwordwrites.md). That page shows what actually
+lands in the register when you do an `sb` or `sh` to a wider port, including the
+SPU's asymmetric `/WR0` vs `/WR1` strobe behavior.<br/>
 
 #### I/O Write Datasize
 ```
@@ -60,12 +60,13 @@ The SPU can miss the lower halfword of a 32bit write, see
 
 #### I/O Read Datasize
 In most cases, I/O ports can be read in 8bit, 16bit, or 32bit units, regardless
-of their size, among other things allowing to read two 16bit ports at once with a
-single 32bit read. If there's only one 16bit port within a 32bit region, then
-32bit reads often return garbage in the unused 16bits. Also, 8bit or 16bit VRAM
-data reads via GPUREAD probably won't work? The DEV8 region can be read in 8bit,
-16bit or 32bit units without an exception, whether it is configured to 8bit or
-16bit databus width (measured with nothing connected).<br/>
+of their size. Among other things, this allows reading two 16bit ports at once
+with a single 32bit read. If there's only one 16bit port within a 32bit region,
+then 32bit reads often return garbage in the unused 16bits. Also, 8bit or 16bit
+VRAM data reads via GPUREAD probably won't work, but that is uncertain. The DEV8
+region can be read in 8bit, 16bit or 32bit units without an exception, whether it
+is configured to 8bit or 16bit databus width (measured with nothing
+connected).<br/>
 There are at least some special cases:<br/>
 ```
   FFFE0130h-FFFE0133h  8bit and 16bit reads work ONLY from the word-aligned
@@ -101,36 +102,34 @@ Code in the BIOS ROM is cached too when it runs through 9FCxxxxxh; whether
 Expansion regions are cached is not tested.<br/>
 
 #### Writebuffer Problems
-The writebuffer seems to be disabled for the normal I/O area at 1F801000h,
-however, it appears to be enabled for the Expansion I/O region at 1F802000h
-(after writing to 1F802041h, the BIOS issues 4 dummy writes to RAM, apparently
-(?) in order to flush the writebuffer). The same might apply for Expansion
-Memory region at 1F000000h, although usually that region would contain ROM, so
-it'd be don't care whether it is write-buffered or not.<br/>
+The writebuffer seems to be disabled for the normal I/O area at 1F801000h.
+However, it appears to be enabled for the Expansion I/O region at 1F802000h:
+after writing to 1F802041h, the BIOS issues 4 dummy writes to RAM, apparently in
+order to flush the writebuffer (unsure). The same might apply for the Expansion
+Memory region at 1F000000h. Usually that region would contain ROM though, so it
+wouldn't matter whether it is write-buffered or not.<br/>
 
 #### CPU Load/Store Problems
 XXcpuREG ---\> applies ONLY to LOAD (not to store)<br/>
 Memory read opcodes take a 1-cycle delay until the data arrives at the
 destination, ie. the next opcode should not use the destination register as
-source operand. Usually,
-when trying to do so, the second opcode would receive the OLD value - however,
-if an exception occurs between the two opcodes, then the read operation
-does finish: the exception handler already sees the NEW value (tested with LW,
-MFC0, MFC2 and CFC2), and so does the second opcode when it is executed after
-returning from an interrupt (tested with LW).<br/>
+source operand. Usually, when trying to do so, the second opcode would receive
+the OLD value. However, if an exception occurs between the two opcodes, then the
+read operation does finish. The exception handler already sees the NEW value
+(tested with LW, MFC0, MFC2 and CFC2). So does the second opcode when it is
+executed after returning from an interrupt (tested with LW).<br/>
 
 #### CPU Register Problems - R1 (AT), R26 (K0), R29 (SP)
-Exception handlers cannot preserve all registers, before returning, they must
+Exception handlers cannot preserve all registers. Before returning, they must
 load the return address into a general purpose register (conventionally R26 aka
-K0), so be careful not to use that register, unless you are 100% sure that no
+K0). So be careful not to use that register, unless you are 100% sure that no
 interrupts and no other exceptions can occur. Some exception handlers might
-also destroy R27 aka K1 (though the exception handler in the PSX Kernel leaves that
-register unchanged).<br/>
-Some assemblers are internally using R1 aka AT
-as a scratch register for some pseudo opcodes, including for a "sw rx,imm32"
-pseudo opcode (which is nearly impossible to separate from the normal "sw
-rx,imm16" opcode), be careful not to use R1, unless you can trust your
-assembler not to destroy that register behind your back.<br/>
+also destroy R27 aka K1, though the exception handler in the PSX Kernel leaves
+that register unchanged.<br/>
+Some assemblers internally use R1 aka AT as a scratch register for some pseudo
+opcodes. This includes a "sw rx,imm32" pseudo opcode, which is nearly impossible
+to separate from the normal "sw rx,imm16" opcode. So be careful not to use R1,
+unless you can trust your assembler not to destroy that register.<br/>
 The PSX Kernel uses "Full-Decrementing-Wasted-Stack", where "Wasted" means that
 when calling a sub-function with N parameters, then the caller must
 pre-allocate N words on stack, and the sub-function may freely use and destroy
@@ -202,25 +201,24 @@ locations, the opcode thereafter).<br/>
 #### PSX as Abbreviation for Playstation 1
 In the gaming and programming scene, "PSX" is most commonly used as an abbreviation
 for the original Playstation series (occasionally including PSone). Sony has
-never officially used that abbreviation, however, the Playstation BIOS contains
+never officially used that abbreviation. However, the Playstation BIOS contains
 the ASCII strings "PSX" and "PS-X" here and there. The letters "PS" are widely
-believed to stand for PlayStation, and the meaning of the "X" is totally
-unknown (although, actually it may stand for POSIX.1, see below).<br/>
+believed to stand for PlayStation. The meaning of the "X" is unknown, although it
+may stand for POSIX.1, see below.<br/>
 
 #### PSX as Abbreviation for POSIX.1
 According to JMI Software Systems, "PSX" is a trademark of theirs, and
-stands for "single-user, single-group, subset of POSIX.1" (POSIX stands for
-something commonly used by HLL programmers under UNIX or so). That "PSX" kernel
-from JMI is available for various processors, including MIPS processors, and
-like the playstation, it does include functions like "atoi", and does support
-TTY access via Signetics 2681 DUART chips. The DTL-H2000 does also have
-a POSIX-style "PSX\>" prompt. So, altogether, it's quite possible that Sony has
-licensed the kernel from JMI.<br/>
+stands for "single-user, single-group, subset of POSIX.1". POSIX is something
+commonly used by HLL programmers under UNIX or similar. That "PSX" kernel from
+JMI is available for various processors, including MIPS processors. Like the
+playstation, it includes functions like "atoi", and supports TTY access via
+Signetics 2681 DUART chips. The DTL-H2000 also has a POSIX-style "PSX\>" prompt.
+So, altogether, it's quite possible that Sony has licensed the kernel from
+JMI.<br/>
 
 #### PSX as Abbreviation for an Extended Playstation 2
 As everybody agrees, PSX should be used only as an abbreviation for Playstation 1,
-and nobody should ever use it for the Playstation 2. Well, nobody, except
-Sony... despite the common use as an abbreviation for Playstation 1 (and
-despite the JMI trademark)... in 2003, Sony has released a "Playstation
-2 with built-in HDD/DVD Videorecorder" and called that thing "PSX" for the best
-of confusion.<br/>
+and never for the Playstation 2. Sony itself is the exception. In 2003, despite
+the common use as an abbreviation for Playstation 1, and despite the JMI
+trademark, Sony released a "Playstation 2 with built-in HDD/DVD Videorecorder"
+and called it "PSX".<br/>

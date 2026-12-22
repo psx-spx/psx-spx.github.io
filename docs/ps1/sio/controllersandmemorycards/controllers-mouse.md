@@ -15,13 +15,13 @@
 ```
 
 #### Sony Mouse Hardware Bug on Power-On
-On Power-on (or when newly connecting it), the Sony mouse does draw /ACK to LOW
-on power-on, and does then hold /ACK stuck in the LOW position.<br/>
+On power-on (or when newly connecting it), the Sony mouse draws /ACK to LOW,
+and then holds /ACK stuck in the LOW position.<br/>
 For reference: Normal controllers and memory cards set /ACK=LOW only for around
 100 clk cycles, and only after having received a byte from the console.<br/>
 The /ACK pin is shared for both controllers and both memory cards, so the stuck
-/ACK is also "blocking" all other connected controllers/cards. To release the
-stuck /ACK signal: Send a command (at least one 01h byte) to both controller
+/ACK also "blocks" all other connected controllers/cards. To release the stuck
+/ACK signal, send a command (at least one 01h byte) to both controller
 slots.<br/>
 
 #### Sony Mouse Compatible Games
@@ -77,8 +77,10 @@ slots.<br/>
   Z
 ```
 Note: There are probably many more mouse compatible games.<br/>
-Certain games, mostly FPS games such as Quake II and Doom, have players plug a standard digital/analog pad in port 1
-and a mouse in port 2. This way, players can use the mouse for aiming and shooting, while the pad can be used for moving, reloading, and so on.<br/>
+Certain games, mostly FPS games such as Quake II and Doom, have players plug a
+standard digital/analog pad in port 1 and a mouse in port 2. This way, players
+can use the mouse for aiming and shooting, and the pad for moving, reloading,
+and so on.<br/>
 
 #### Sony Mouse Component List
 PCB "TD-T41V/\, MITSUMI"<br/>
@@ -121,18 +123,17 @@ using the PSX expansion port).<br/>
 [Keyboards](controllers-keyboards.md#keyboards)<br/>
 
 #### RS232 Mice
-Below is some info on RS232 serial mice. That info isn't directly PSX related
+Below is some info on RS232 serial mice. That info isn't directly PSX related,
 as the PSX normally doesn't support those mice.<br/>
-With some effort, one can upgrade the PSX SIO port to support RS232 voltages,
-and with such a modded console one could use RS232 mice (in case one wants to
-do that).<br/>
-The nocash PSX bios can map an RS232 mouse to a spare controller slot (thereby
-simulating a Sony mouse), that trick may work with various PSX games.<br/>
+With some effort, one can upgrade the PSX SIO port to support RS232 voltages.
+With such a modded console one could use RS232 mice.<br/>
+The nocash PSX bios can map an RS232 mouse to a spare controller slot, thereby
+simulating a Sony mouse. That trick may work with various PSX games.<br/>
 
 #### Standard Serial Mouse
 A serial mouse should be read at 1200 baud, 7 data bits, no parity, 1 stop bit
 (7N1) with DTR and RTS on. For best compatibility, the mouse should output 2
-stop bits (so it could be alternately also read as 7N2 or 8N1). When the mouse
+stop bits, so it could be alternately also read as 7N2 or 8N1. When the mouse
 gets moved, or when a button gets pressed/released, the mouse sends 3 or 4
 characters:<br/>
 ```
@@ -154,18 +155,18 @@ characters:<br/>
   4    Unused ???
   3-0  Wheel  ???
 ```
-Additionally, the mouse outputs a detection character (when switching RTS (or
-DTR?) off and on):<br/>
+Additionally, the mouse outputs a detection character when switching RTS (or
+maybe DTR) off and on:<br/>
 ```
   "M" = Two-Button Mouse (aka "Microsoft" mouse)
   "3" = Three-Button Mouse (aka "Logitech" mouse)
   "Z" = Mouse-Wheel
 ```
-Normally, the detection response consists of a single character (usually "M"),
-though some mice have the "M" followed by 11 additional characters of garbage
-or version information (these extra characters have bit6=0, so after detection,
+Normally, the detection response consists of a single character (usually "M").
+Some mice have the "M" followed by 11 additional characters of garbage or
+version information. These extra characters have bit6=0. So after detection,
 one should ignore all characters until receiving the first data character with
-bit6=1).<br/>
+bit6=1.<br/>
 
 #### Mouse Systems Serial Mouse (rarely used)
 Accessed at 1200 baud, just like standard serial mouse, but with 8N1 instead of
@@ -185,18 +186,18 @@ Accessed at 1200 baud, just like standard serial mouse, but with 8N1 instead of
   __Fifth Byte_________________________
   7-0  Vertical Motion   (Y2)
 ```
-The strange duplicated 8bit motion values are usually simply added together,
-ie. X=X1+X2 and Y=Y1+Y2, producing 9bit motion values.<br/>
+The duplicated 8bit motion values are usually simply added together, ie.
+X=X1+X2 and Y=Y1+Y2, producing 9bit motion values.<br/>
 
 #### Notes
-The Sony Mouse connects directly to the PSX controller port. Alternately serial
-RS232 mice can be connected to the SIO port (with voltage conversion adaptor)
-(most or all commercial games don't support SIO mice, nor does the original
-BIOS do so, however, the nocash BIOS maps SIO mice to unused controller slots,
-so they can be used even with commercial games; if the game uses BIOS functions
-to read controller data).<br/>
-Serial Mice (and maybe also the Sony mouse) do return raw mickeys, so effects
-like double speed threshold must (should) be implemented by software. Mice are
-rather rarely used by PSX games. The game "Perfect Assassin" includes
-ultra-crude mouse support, apparently without threshold, and without properly
+The Sony Mouse connects directly to the PSX controller port. Alternately,
+serial RS232 mice can be connected to the SIO port with a voltage conversion
+adaptor. Most or all commercial games don't support SIO mice, nor does the
+original BIOS. However, the nocash BIOS maps SIO mice to unused controller
+slots. So they can be used even with commercial games, if the game uses BIOS
+functions to read controller data.<br/>
+Serial Mice (and maybe also the Sony mouse) return raw mickeys, so effects like
+double speed threshold must (or at least should) be implemented by software.
+Mice are rather rarely used by PSX games. The game "Perfect Assassin" includes
+very crude mouse support, apparently without threshold, and without properly
 matching the cursor range to the screen resolution.<br/>

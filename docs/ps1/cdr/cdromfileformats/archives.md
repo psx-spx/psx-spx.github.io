@@ -1218,7 +1218,7 @@ File List entries:<br/>
   000h 2    Offset/800h (increasing)
   002h 2    Size/800h (can be zero)
 ```
-It is unsure what the "files" are. They might contain small child folders, or
+It is uncertain what the "files" are. They might contain small child folders, or
 the whole thing might be just some kind of data structure, not an actual file
 system archive.<br/>
 
@@ -1476,7 +1476,7 @@ Filetypes in the archive include...<br/>
   MDEC v2 STR's       (file 95h-96h)
   XA-ADPCM's          (inside of nested CAT, in file94h\file*)
 ```
-There are "strings" in some files, eg. Icon\_xxx etc. It is unsure if those are
+There are "strings" in some files, eg. Icon\_xxx etc. It is uncertain if those are
 filenames.<br/>
 
 #### Hot Shots Golf 2 (retail: DATA\F0000.BIN, MagDemo31/42: HSG2\MINGOL2.BIN)
@@ -3476,7 +3476,7 @@ The data consists of standard .STR files, with 20h-byte headers on each
 800h-byte sector. The MDEC data is in huffman .BS format with a .BS header,
 maybe one header per frame.<br/>
 The data is supposedly interleaved with XA-ADPCM audio sectors, but this is
-unsure.<br/>
+uncertain.<br/>
 
 #### PE\_DISK.01 and PE\_DISK.02
 The presence of these files is probably used to detect which disc is inserted.
@@ -3622,7 +3622,7 @@ File List entries:<br/>
 Encryption:<br/>
 The file header and the first several Folder headers (those in first quarter or
 so) are unencrypted (aka XORed with 0000h). File Data is unencrypted, too, but
-it is unsure if that applies to all File Data.<br/>
+it is uncertain if that applies to all File Data.<br/>
 The Folder headers at higher offsets are encrypted with a 16bit XOR value. That
 XOR value is derived from Subchannel Q via LibCrypt:<br/>
 [CDROM Protection - LibCrypt](../cdromformat.md#cdrom-protection-libcrypt)<br/>
@@ -4208,7 +4208,7 @@ does follow right thereafter on the next sector. In the demo version
 (MagDemo22: KIDZ\\\*), the .DAT file has only 105Ah sectors, and the BNS entries
 at offset 600h start with 105Ah accordingly.<br/>
 There are 29 STR files in DEMO\\\*.STR and STR\\\*.STR. 20 of them are
-referenced in HED, but this is unsure. There are also several .ALL files in
+referenced in HED, but this is uncertain. There are also several .ALL files in
 above folders.<br/>
 Note: Most of the STR files in Ape Escape contain polygon animation streams
 rather than BS compressed bitmaps. Ape Escape is (c)1999 by Sony.<br/>

@@ -183,9 +183,9 @@ respective game disc (or sometimes a separate install disc) and a new security
 cartridge, there are a few that require more complex installation
 procedures:
 
-- **Games without a CD-ROM**: for what should be obvious reasons, such games
-  cannot be installed without either using homebrew flashing tools or injecting
-  a flash image into another game's CD-ROM installer. Konami's "official"
+- **Games without a CD-ROM**: such games cannot be installed without either
+  using homebrew flashing tools or injecting a flash image into another game's
+  CD-ROM installer. Konami's "official"
   installation method was to boot the flash image from a PCMCIA card, which the
   game will detect and copy over to the internal flash.
 - **Hyper Bishi Bashi Champ**, **Handle/Steering Champ**: RTC RAM is employed as
@@ -193,11 +193,11 @@ procedures:
   at the factory. If any of the data is corrupted or missing, the game will
   display "HARDWARE UNMATCHED" and refuse to boot any further.
 - **Dance Dance Revolution (`JAB` version)**: also checks RTC RAM and will not
-  boot if its header is missing from the first 32 bytes (subsequent data can be
-  uninitialized and will be rebuilt automatically if needed). Additionally, even
+  boot if its header is missing from the first 32 bytes. Subsequent data can be
+  uninitialized and will be rebuilt automatically if needed. Additionally, even
   though the game requires a CD-ROM, its disc only contains CD-DA tracks and
-  lacks an installer or flash image, requiring the same workarounds as
-  CD-ROM-less games in order to install it.
+  lacks an installer or flash image. Installing it requires the same workarounds
+  as CD-ROM-less games.
 - **Dance Dance Revolution 4thMIX PLUS** and **PLUS Solo**: as this game is an
   upgrade to DDR 4thMIX, the installer will refuse to proceed unless 4thMIX's
   header is present in the first 32 bytes of RTC RAM. This check is only
@@ -250,8 +250,8 @@ guidelines:
 
 ### Missing support for PAL mode
 
-The 573 only supports 60 Hz mode (i.e. "NTSC", even though the video DAC has no
-composite or S-video output so no color modulation is involved). Attempting to
+The 573 only supports 60 Hz mode, i.e. "NTSC". No color modulation is actually
+involved, as the video DAC has no composite or S-video output. Attempting to
 switch the GPU into 50 Hz PAL mode using the `GP1(0x08)` command will result in
 a crash, as only the NTSC clock input pin is wired up.
 
@@ -332,9 +332,9 @@ though some of them are known to use parts compatible with Konami's driver.
 The installers and launchers used by Bemani titles that require the digital I/O
 board have an extensive error and status reporting system. Launcher messages are
 easily recognizable as they are always displayed in a blue window and have a
-3-digit status code, however Japanese versions of the games will show them in
-Japanese with no way to switch language (short of patching the launcher; all
-launcher variants contain both English and Japanese strings).
+3-digit status code. However, Japanese versions of the games will show them in
+Japanese, with no way to switch language short of patching the launcher. All
+launcher variants contain both English and Japanese strings.
 
 Below is a list of all messages from launcher version 1.95 in both English and
 Japanese, along with the respective status codes and indices in the launcher's

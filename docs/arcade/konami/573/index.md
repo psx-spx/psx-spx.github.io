@@ -50,33 +50,32 @@ things the authors believe need more research:
   RAM is still 512 KB.
 - **The CD-ROM drive is completely different**. While the PS1's drive is fully
   integrated into the motherboard and uses a custom protocol, the 573 employs a
-  standard ATAPI drive. It can thus boot from burned CD-Rs or even CD-RWs just
-  fine (as long as the drive itself is capable of reading them in the first
-  place), with no modifications needed to the stock hardware. There is no
-  provision for playing XA-ADPCM, however CD-DA playback through the drive's own
-  audio output (fed into the 573 motherboard via a 4-pin audio cable) is
-  supported and used by some games.
+  standard ATAPI drive. It can thus boot from burned CD-Rs or even CD-RWs with
+  no modifications needed to the stock hardware, as long as the drive itself is
+  capable of reading them. There is no provision for playing XA-ADPCM. CD-DA
+  playback through the drive's own audio output is supported and used by some
+  games. That output is fed into the 573 motherboard via a 4-pin audio cable.
 - **The SIO0 bus for controllers and memory cards is unused**. It is broken out
   to a connector, however no known I/O board uses it. Some games supported PS1
   controllers and memory cards through an adapter connected over JVS (see the
   external modules section).
 - **The "parallel I/O" expansion port is replaced by 2 PCMCIA slots**. These
   slots are wired in parallel and mapped at the same address as the internal
-  flash through bank switching. They are fairly limited though as they only
-  support 16-bit bus accesses (i.e. `/CE1` and `/CE2` are tied together, even
-  though the CPU actually exposes them as separate signals!), have no DMA and
-  don't expose the PCMCIA I/O and configuration space (`/IORD` and `/IOWR` are
-  not connected at all). This makes them incompatible with CF cards and most
-  PCMCIA devices.
+  flash through bank switching. They are fairly limited though. They only
+  support 16-bit bus accesses, i.e. `/CE1` and `/CE2` are tied together, even
+  though the CPU actually exposes them as separate signals. They have no DMA.
+  They also don't expose the PCMCIA I/O and configuration space (`/IORD` and
+  `/IOWR` are not connected at all). These limits make them incompatible with CF
+  cards and most PCMCIA devices.
 
 ### Additional hardware
 
 - **Audio and video outputs**: unlike the PS1, which outputs composite, S-video
   and RGB, the 573 only outputs RGB with C-sync through the JAMMA connector and
-  a DB15 port compliant with the JVS specification (same pinout as VGA but not
-  directly compatible, as VGA normally runs at higher resolutions and uses
-  separate H/V sync pins). A built-in 15 watt stereo speaker amplifier is also
-  provided for cabinets that lack their own sound system.
+  a DB15 port compliant with the JVS specification. The DB15 port has the same
+  pinout as VGA but is not directly compatible, as VGA normally runs at higher
+  resolutions and uses separate H/V sync pins. A built-in 15 watt stereo speaker
+  amplifier is also provided for cabinets that lack their own sound system.
 - **JAMMA interface and built-in I/O ports**: the 573 provides multiple digital
   and analog ports for interfacing with arcade cabinet controls. Depending on
   the I/O board the system came with, these signals might be broken out through
@@ -95,9 +94,8 @@ things the authors believe need more research:
   ATA-compatible cards. See the BIOS section for more details on why CF cards
   are not supported.
 - **RTC and battery-backed 8 KB RAM**: used by games to store settings, save
-  data and installation info (possibly including serial numbers). Unfortunately
-  the RTC chip is one of those all-in-one things with a battery sealed inside,
-  soldered directly to the motherboard.
+  data and installation info (possibly including serial numbers). The RTC chip
+  has its battery sealed inside and is soldered directly to the motherboard.
 - **JVS host**: allows connection of multiple daisy chained peripherals using
   the standardized JVS protocol, based on a serial (RS-485) bus. The JVS port on
   the 573 was only ever "officially" used for the PS1 memory card reader module,

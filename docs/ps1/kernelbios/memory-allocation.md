@@ -6,8 +6,8 @@ address of the allocated memory block). The address of the block is guaranteed
 to be aligned to 4-byte memory boundaries. Size is rounded up to a multiple of
 4 bytes. The address may be in KUSEG, KSEG0, or KSEG1, depending on the address
 passed to InitHeap.<br/>
-Caution: The BIOS (tries to) initialize the heap size to 0 bytes (actually it
-accidentally overwrites that initial setting by garbage during relocation), so
+Caution: The BIOS tries to initialize the heap size to 0 bytes. Actually, it
+accidentally overwrites that initial setting by garbage during relocation. So
 any call to malloc will fail, unless InitHeap has been used to initialize the
 address/size of the heap.<br/>
 If there is no room left, malloc returns 0 (last block of the heap is free, or
@@ -46,20 +46,21 @@ about it: the next malloc that needs more of the heap writes into the grown
 block, and may run off the end of the heap and crash.<br/>
 BUG: malloc may return FFFFFFFFh when it fails (see there), and realloc takes that
 for a valid address.<br/>
-Caution: The bcopy function is SLOW, and when realloc moves the block, it does
-accidentally copy "new\_size" bytes from old\_buf, so, if the old\_size was smaller
-than new\_size then it'll copy whatever garbage data - in worst case, if it exceeds
-the top of the 2MB RAM region, it may crash with a locked memory exception,
-although that'd happen only if SetMem(2) was used to restrict RAM to 2MBs.<br/>
+Caution: The bcopy function is SLOW. When realloc moves the block, it
+accidentally copies "new\_size" bytes from old\_buf. So, if the old\_size was
+smaller than new\_size, then it copies garbage data, too. In worst case, if the
+copy exceeds the top of the 2MB RAM region, it may crash with a locked memory
+exception. That would happen only if SetMem(2) was used to restrict RAM to
+2MBs.<br/>
 
 #### A(39h) - InitHeap(addr, size)
 `void InitHeap(void *addr, size_t size);`<br/>
-Initializes the address and size of the heap - the BIOS does not automatically
-do this, so, before using the heap, InitHeap must be called by software.
-Usually, the heap would be the memory region between the end of the boot
-executable, and the bottom of the executable's stack. InitHeap can be also used
-to deallocate all memory handles (eg. when a new exe file has been loaded, it
-may use it to deallocate all old memory).<br/>
+Initializes the address and size of the heap. The BIOS does not automatically do
+this, so, before using the heap, InitHeap must be called by software. Usually,
+the heap would be the memory region between the end of the boot executable, and
+the bottom of the executable's stack. InitHeap can be also used to deallocate
+all memory handles. For example, when a new exe file has been loaded, it may use
+InitHeap to deallocate all old memory.<br/>
 The heap is used only by malloc/realloc/calloc/free, and by the "qsort"
 function.<br/>
 

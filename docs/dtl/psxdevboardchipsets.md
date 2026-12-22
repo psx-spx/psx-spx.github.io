@@ -109,9 +109,9 @@
   ?      -    rear hole for cdrom-cable to Blue 40pin connector?
   J70x  98pin ISA Bus Cart-edge (2x31 basic pins, plus 2x18 extended pins)
 ```
-JP715 must be either connected to an external CDROM drive, or to some sort of
-"terminator" plug (which shorts Pin23 and Pin26 with each other; software
-may hang upon certain I/O operations without that terminator).<br/>
+JP715 must be connected either to an external CDROM drive, or to some sort of
+"terminator" plug, which shorts Pin23 and Pin26 with each other. Without that
+terminator, software may hang upon certain I/O operations.<br/>
 
 #### Sony DTL-H2500 Dev board (PCI bus)
 Newer revision of the DTL-H2000 board. Consists of a single PCI card (plus tiny
@@ -259,12 +259,12 @@ For the DECI protocol, PCDRV, and Performance Analyzer interface details, see
   PL2  50pin? Connector to EXTERNAL SCSI hardware ? (25pin plug/50pin cable?)
   Jx    98pin ISA Bus Cart-edge (2x31 basic pins, plus 2x18 extended pins)
 ```
-Note: There's also a similar ISA cart (DTL-S510B) with less chips and less
+Note: There's also a similar ISA cart (DTL-S510B) with fewer chips and fewer
 connectors.<br/>
 Note: The SN Systems carts seem to have been distributed by Sony (with
-"DTL-Sxxxx" numbers), and also distributed by Psygnosis. The external SCSI
-connectors can be possibly also used with Psy-Q Development Systems for SNES
-and Sega Saturn?<br/>
+"DTL-Sxxxx" numbers), and also distributed by Psygnosis. Possibly the external
+SCSI connectors can also be used with Psy-Q Development Systems for SNES and
+Sega Saturn.<br/>
 
 #### PSY-Q Development System (Psygnosis 1994)
 Blue plastic box plugged into the 68pin "Parallel I/O" expansion port, linking
@@ -415,14 +415,14 @@ External front loading CDROM drive with Eject button. Connects to the blue
 ```
 The required cable consists of a Yamaichi NFS-40a female connector (blue
 connector on DTL-H2000 side), 0.635mm pitch ribbon cable, and 3M Sub-D MDR40
-connector (silver connector on DTL-H2010 side). But caution: the odd/even pins
-on the cable are somewhat swapped, on DTL-H2000 side the wires should be
-ordered 1,2,3,4,..,39,40, but on DTL-H2010 side they should be ordered
+connector (silver connector on DTL-H2010 side). Caution: the odd/even pins on
+the cable are somewhat swapped. On the DTL-H2000 side, the wires should be
+ordered 1,2,3,4,..,39,40. On the DTL-H2010 side, they should be ordered
 2,1,4,3,..,40,39.<br/>
 
 #### Sony DTL-H2510 (Gray Internal CDROM Drive)
-This is some sort of a mimicked front loading PC CDROM drive (consisting of a
-tray that contains a normal (top-loading) PSX cdrom drive unit).<br/>
+This is some sort of imitation of a front loading PC CDROM drive. It consists of
+a tray that contains a normal (top-loading) PSX cdrom drive unit.<br/>
 ```
   IC309 80pin Sony CXD2510Q (CDROM Signal Processor)
   ICxx   ?pin Unknown if there are further ICs (eg. CXA1782BR should exist?)
@@ -430,7 +430,7 @@ tray that contains a normal (top-loading) PSX cdrom drive unit).<br/>
   CN2    4pin Connector to PC power supply (12V/5V and 2xGND)
   CN3   50pin Connector to DTL-H2500 or DTL-H2700 (need "PCS-E50FC" plug?)
 ```
-There is no eject button, unknown if there's some eject motor, or if one
+There is no eject button. It is unknown if there's some eject motor, or if one
 needs to push/pull the drive tray manually.<br/>
 
 #### Sony SCPH-9903 (Gray SCEx-free PlayStation)

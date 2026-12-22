@@ -1,5 +1,5 @@
 #   Texture Caching
-The GPU has 2 Kbyte Texture Cache<br/>
+The GPU has a 2 Kbyte Texture Cache.<br/>
 There is also a CLUT cache that is preserved between GPU drawing commands. The
 CLUT cache is invalidated when different CLUT index values are used or when
 GP0(01h) is issued.<br/>
@@ -47,6 +47,6 @@ sequentially, and are 8 bytes wide. So a cache entry holds 16 4bit clut pixels,
   +----+--                  +----+--
   |  ..                     |  ..
 ```
-The cache can hold only one cache entry by the same number, so if f.e. a piece
-of texture spans multiple cache blocks and it has data on entry 9 of block 1,
-but also on entry 9 of block 2, these cannot be in the cache at once.<br/>
+The cache can hold only one cache entry by the same number. For example, if a
+piece of texture spans multiple cache blocks and it has data on entry 9 of block
+1, but also on entry 9 of block 2, these cannot be in the cache at once.<br/>

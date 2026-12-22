@@ -6,12 +6,12 @@
   3-A15  7-A5  11-A1  15-D2   19-D5  23-A10  27-A8   31-A18
   4-A12  8-A4  12-A0  16-GND  20-D6  24-/OE  28-A13  32-3.5V    ;/OE=/RD
 ```
-Uses standard EPROM pinouts, VCC is 3.5V though, when replacing the ROM by an
-EPROM, it may be required to replace the supply by 5V. Note that, on PM-41
-boards at least, Pin 1 is connected to A19 (allowing to install a 1MB BIOS chip
-on that board, however, normally, a 512KB BIOS chip is installed, and, the CPU
-is generating an exception when trying to access more than 512KB, but that 512K
-limit can be disabled via memory control registers).<br/>
+Uses standard EPROM pinouts. VCC is 3.5V though. When replacing the ROM by an
+EPROM, it may be required to replace the supply by 5V.<br/>
+Note that, on PM-41 boards at least, Pin 1 is connected to A19, which allows
+installing a 1MB BIOS chip on that board. Normally, however, a 512KB BIOS chip is
+installed. The CPU generates an exception when trying to access more than 512KB,
+but that 512K limit can be disabled via memory control registers.<br/>
 Datasheet for (MS-)M534031E does exist.<br/>
 
 #### IC102 - BIOS ROM (40pin, 512Kx8, used on PU-7 boards, and EARLY-PU-8 boards)
@@ -22,7 +22,7 @@ Datasheet for (MS-)M534031E does exist.<br/>
   4-A6   9-A1   14-D8    19-D3   24-D5   29-A0(D15) 34-A15        39-A10
   5-A5   10-/CS 15-D1    20-D11  25-D13  30-GND     35-A14        40-A9
 ```
-The chip supports 8bit/16bit mode, on the PSX D0-D14 are actually wired, but
+The chip supports 8bit/16bit mode. On the PSX, D0-D14 are actually wired, but
 A0/D15 is wired to A0, and /BYTE is wired to GND, so 16bit mode doesn't work.<br/>
 Datasheet for MX23L4100 does exist.<br/>
 
@@ -88,9 +88,9 @@ once).<br/>
 Note: The TSOP-II package (18mm length, super-flat and with spacing between pin
 10/11 and 30/31) is used on PU-23 boards. The pinouts and connections are
 identical for SOJ and TSOP-II.<br/>
-Note: Nippon Steel's NN514256-series is normally 256Kx4bit, nevertheless, for
-some bizarre reason, their 256Kx16bit chip is marked "NN514256ALTT"... maybe
-that happened accidentally in the manufacturing process.<br/>
+Note: Nippon Steel's NN514256-series is normally 256Kx4bit. Nevertheless, their
+256Kx16bit chip is marked "NN514256ALTT". The reason is unknown, maybe that
+happened accidentally in the manufacturing process.<br/>
 Note: The PM-41(2) board has on-chip RAM in the SPU (no external memory chip).<br/>
 
 #### IC303 - CDROM Buffer (32Kbyte)
@@ -121,11 +121,12 @@ Samsung K4G163222A-PC70 (256K x 32bit x 2 Banks, Synchronous Graphic RAM) 2MB<br
   11-VSSQ 23-DQM0  35-VDD     47-A4  59-VDDQ  71-DQ14  83-DQ30  95-N.C
   12-DQ18 24-DQM2  36-N.C     48-A5  60-DQ8   72-DQ15  84-DQ31  96-VDD
 ```
-Newer boards often have 2MB VRAM installed (of which only 1MB is used,
-apparently the 2MB chips became cheaper than the 1MB chips). At the chip side,
-the only difference is that Pin30 became an additional address line (that,
-called A8, and, accordingly, the old A8,A9 pins were renamed to A9,A10). At the
-mainboard side, the connection is exactly the same for both 1MB and 2MB chips;
-Pin30 is grounded on both PU-23 boards (which typically have 1MB) and PM-41
-boards (which typically have 2MB).<br/>
+Newer boards often have 2MB VRAM installed, of which only 1MB is used. Apparently
+the 2MB chips became cheaper than the 1MB chips.<br/>
+At the chip side, the only difference is that Pin30 became an additional address
+line. That line is called A8, and the old A8,A9 pins were accordingly renamed to
+A9,A10.<br/>
+At the mainboard side, the connection is exactly the same for both 1MB and 2MB
+chips. Pin30 is grounded on both PU-23 boards (which typically have 1MB) and
+PM-41 boards (which typically have 2MB).<br/>
 Note: The PM-41(2) board has on-chip RAM in the GPU (no external memory chip).<br/>

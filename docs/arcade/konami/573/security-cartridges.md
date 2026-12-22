@@ -627,7 +627,7 @@ uint16_t trace_id_hash(const uint8_t *data, size_t length) {
 
 #### MID (medium ID?)
 
-Seems to be some kind of cartridge type flag, possibly indicating whether the
+Seems to be some kind of cartridge type flag. It possibly indicates whether the
 cartridge shall be used during or after game installation, or if it was used
 when performing a game upgrade and shall no longer be usable to run the game it
 initially shipped with.

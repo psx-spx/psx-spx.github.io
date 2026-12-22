@@ -1,8 +1,8 @@
 #   Versions
 #### Kernel Versions
 For the actual kernel, there seem to be only a few different versions. Most
-PSX/PSones are containing the version from 1995 (which is kept 1:1 the same in
-all consoles; without any PAL/NTSC related customizations).<br/>
+PSX/PSones contain the version from 1995. It is kept 1:1 the same in all
+consoles, without any PAL/NTSC related customizations.<br/>
 ```
   28-Jul-1994  "DTL-H2000"                   ;v0.x (pre-retail devboard)
   22-Sep-1994  "CEX-1000 KT-3  by S.O."      ;v1.0 through v2.0
@@ -14,31 +14,34 @@ all consoles; without any PAL/NTSC related customizations).<br/>
   17-Jan-2000  "PS compatible mode by M.T."  ;v5.0 (Playstation 2)
 ```
 The date and version string can be retrieved via GetSystemInfo(index).<br/>
-The "CEX-7000/-7001" version was only "temporarily" used (when the kernel/gui
-grew too large they changed the ROM size from 512K to 1024K; but did then
-figure out that they could use a self-decompressing GUI to squeeze everything
-into 512K; but they did accidentally still use the 1024K setting) (newer
-consoles fixed that and switched back to the old version from 1995) (aside from
-the different date/version string, the only changed thing is the opcode at
-BFC00000h, which initializes port 1F801010h to BIOS ROM size of 1MB, instead of
-512KB; no idea if that BIOS does actually contain additional data?).<br/>
-The "CEX-3000 KT-3" version is already almost the same as "CEX-3000/1001/1002",
-aside from version/date, the only differences are at offset BFC00014h..1Fh, and
+The "CEX-7000/-7001" version was only "temporarily" used. When the kernel/gui
+grew too large, they changed the ROM size from 512K to 1024K. They then figured
+out that they could use a self-decompressing GUI to squeeze everything into
+512K, but accidentally still used the 1024K setting. Newer consoles fixed that
+and switched back to the old version from 1995.<br/>
+Aside from the different date/version string, the only changed thing in the
+"CEX-7000/-7001" version is the opcode at BFC00000h. It initializes port
+1F801010h to BIOS ROM size of 1MB, instead of 512KB. It is
+unknown if that BIOS actually contains additional
+data.<br/>
+The "CEX-3000 KT-3" version is already almost the same as "CEX-3000/1001/1002".
+Aside from version/date, the only differences are at offset BFC00014h..1Fh, and
 BFC003E0h (both related to Port 1F801060h).<br/>
 
 #### Bootmenu/Intro Versions
 This portion was updated more often. It's customized for PAL/NTSC displays,
-japanese/english language, and (maybe?) region/licence string checks. The
-SCPH1000 uses uncompressed Bootmenu/Intro code with "&lt;S\>" intro, but
-without "PS" intro (or, "PS" is shown only on region matches?), newer versions
-are using selfdecompressing code, with both intro screens. The GUI in older PSX
-models looks like a drawing program for children, the GUI in newer PSX models
-and in PSones looks more like modernized bathroom furniture, unknown what the
-PS2 GUI looks like?<br/>
-Games are communicating only with the Kernel, so the differences in the
-Bootmenu/Intro part should have little or no effect on compatibility (although
-some I/O ports might be initialized differently, and although some games might
-(accidentally) read different (garbage) values from the ROM).<br/>
+japanese/english language, and maybe region/licence string checks.<br/>
+The SCPH1000 uses uncompressed Bootmenu/Intro code with "&lt;S\>" intro, but
+without "PS" intro. It is not certain if "PS" is instead shown only on region
+matches. Newer versions use selfdecompressing code, with both intro
+screens.<br/>
+The GUI in older PSX models looks like a drawing program for children. The GUI
+in newer PSX models and in PSones looks more like modernized bathroom furniture.
+It is unknown what the PS2 GUI looks like.<br/>
+Games communicate only with the Kernel, so the differences in the Bootmenu/Intro
+part should have little or no effect on compatibility. However, some I/O ports
+might be initialized differently, and some games might accidentally read
+different garbage values from the ROM.<br/>
 ```
   Ver  CRC32    Used in                      System ROM Version  Kernel
   0.xj 18D0F7D8 DTL-H2000                    (no version string) dtlh2000
@@ -72,20 +75,20 @@ The System ROM Version string can be found at BFC7FF32h (except in v1.0).<br/>
 
 v2.2j/a/e use exactly the same GUI as v2.1 (only the kernel was changed). v2.2d
 is almost the same as v2.2j (but with some GUI patches or so).<br/>
-v4.1 and v4.5 use exactly the same GUI code for "A" and "E" regions (the only
-difference is the last byte of the version string; which does specify whether
-the GUI shall use PAL or NTSC).<br/>
+v4.1 and v4.5 use exactly the same GUI code for "A" and "E" regions. The only
+difference is the last byte of the version string, which specifies whether the
+GUI shall use PAL or NTSC.<br/>
 v5.0 is playstation 2 bios (4MB) with more or less backwards compatible kernel.<br/>
 
 #### Character Set Versions
-The 16x15 pixel charsets at BFC66000h and BFC69D68h are included in all BIOSes,
-however, the 16x15 portion for letters with accent marks at BFC64000h is
-included only in non-japanese BIOSes, and in some newer japanese BIOSes (not
-included in v4.0j, but they are included in v4.3j).<br/>
+The 16x15 pixel charsets at BFC66000h and BFC69D68h are included in all BIOSes.
+The 16x15 portion for letters with accent marks at BFC64000h is included only in
+non-japanese BIOSes, and in some newer japanese BIOSes (not included in v4.0j,
+but included in v4.3j).<br/>
 The 8x15 pixel charset with characters 21h..7Fh is included in all BIOSes. In
 the SCPH1000, this region is followed by additional 8x15 punctuation marks at
-char 80h and up, however, this region is missing in PS2 BIOS. Moreover, some
-BIOSes include an incomplete 8x15 japanese character set (which ends abruptly
-at BFC7FFFFh), in newer BIOSes, some of these chars are replaced by the
-version string at BFC7FF32h, and, the remaining 8x15 japanese chars were
+char 80h and up. However, this region is missing in PS2 BIOS.<br/>
+Moreover, some BIOSes include an incomplete 8x15 japanese character set (which
+ends abruptly at BFC7FFFFh). In newer BIOSes, some of these chars are replaced
+by the version string at BFC7FF32h. The remaining 8x15 japanese chars were
 removed in the PS2 BIOS version.<br/>

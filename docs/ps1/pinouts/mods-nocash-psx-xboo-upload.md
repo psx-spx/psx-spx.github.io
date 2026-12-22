@@ -51,9 +51,10 @@ wires to unlock the CDROM. For more variants, see:<br/>
 ```
 
 #### PSX-XBOO Upload BIOS
-The required BIOS is contained in no$psx (built into the no$psx.exe file), the
-Utility menu contains a function for creating a standalone ROM-image (file
-PSX-XBOO.ROM in no$psx folder; which can be then burned to FLASH or EPROM).<br/>
+The required BIOS is contained in no$psx (built into the no$psx.exe file). The
+Utility menu contains a function for creating a standalone ROM-image, the file
+PSX-XBOO.ROM in the no$psx folder. That file can then be burned to FLASH or
+EPROM.<br/>
 
 #### Pinouts
 ```
@@ -79,9 +80,9 @@ PSX-XBOO.ROM in no$psx folder; which can be then burned to FLASH or EPROM).<br/>
 ```
 
 #### Note
-Instead of the above internal mod, the nocash kernel clone can be also
-installed on cheat devices, which do also include DB25 connectors for parallel
-port uploads, too.<br/>
+Instead of the above internal mod, the nocash kernel clone can also be installed
+on cheat devices. Those also include DB25 connectors for parallel port
+uploads.<br/>
 For DB25 parallel port uploads, do the following mods to the cheat device:<br/>
 ```
  - Datel: use the FiveWire mod to get it parallel port compatible

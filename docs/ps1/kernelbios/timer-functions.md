@@ -5,16 +5,16 @@ can be freely used by the game, either via below functions, or via direct I/O
 access.<br/>
 
 #### Vblank
-Some of the below functions are allowing to use Vblank IRQs as a fourth
-"timer". However, Vblank IRQs are internally used by the BIOS for handling
-joypad and memory card accesses. One could theoretically use two separate
-Vblank IRQ handlers, one for joypad, and one as "timer", but the BIOS is much
-too unstable for such "shared" IRQ handling (it may occasionally miss one of
-the two handlers).<br/>
+Some of the below functions allow to use Vblank IRQs as a fourth "timer".
+However, Vblank IRQs are internally used by the BIOS for handling joypad and
+memory card accesses. One could theoretically use two separate Vblank IRQ
+handlers, one for joypad, and one as "timer". But the BIOS is much too unstable
+for such "shared" IRQ handling: It may occasionally miss one of the two
+handlers.<br/>
 So, although Vblank IRQs are most important for games, the PSX BIOS doesn't
 actually allow to use them for purposes other than joypad access. A possible
-workaround is to examine the status byte in one of the joypad buffers (ie. the
-InitPAD2(buf1,22h,buf2,22h) buffers). Eg. a wait\_for\_vblank function could look
+workaround is to examine the status byte in one of the joypad buffers, ie. the
+InitPAD2(buf1,22h,buf2,22h) buffers. Eg. a wait\_for\_vblank function could look
 like so: set buf1[0]=55h, then wait until buf1[0]=00h or buf1[0]=FFh.<br/>
 
 #### B(02h) - init\_timer(t,reload,flags)
@@ -51,6 +51,7 @@ for t=0..2. Does nothing and returns zero for t\>2.<br/>
 #### C(0Ah) - ChangeClearRCnt(t,flag) ;root counter (aka timer)
 `int ChangeClearRCnt(uint32_t t, int flag);`<br/>
 Selects what the kernel's timer/vblank IRQ handlers shall do after they have
-processed an IRQ (t=0..2: timer 0..2, or t=3: vblank) (flag=0: do nothing; or
-flag=1: automatically acknowledge the IRQ and immediately return from
-exception). The function returns the old (previous) flag value.<br/>
+processed an IRQ. t=0..2 selects timer 0..2, and t=3 selects vblank. With flag=0
+they do nothing further. With flag=1 they automatically acknowledge the IRQ and
+immediately return from exception. The function returns the old (previous) flag
+value.<br/>

@@ -82,16 +82,17 @@ This does reportedly contain some default "base" settings for the PSX SPU:<br/>
   01Eh 1  Number of channels (0/1=Mono, 2=Stereo)   ;if 10h..FFh: force Mono
   01Fh 1  Zero                                      ;if non-zero: force Mono
 ```
-Unknown if the above "force Mono" stuff is really needed (maybe it was intended
-to avoid problems with Version=00000002h, and maybe never happens in
-Version=00000003h and up)?<br/>
+It is unknown if the above "force Mono" checks are really needed. Maybe they
+were intended to avoid problems with Version=00000002h, and maybe forcing mono
+never happens in Version=00000003h and up.<br/>
 
 #### VAG ADPCM Data
-The ADPCM data uses PSX SPU-ADPCM encoding (even on PS2 and up, except PS4 with
-Version=00020001h or Version=00030000h, which do use HEVAG encoding).<br/>
+The ADPCM data uses PSX SPU-ADPCM encoding, even on PS2 and up. The exception
+is PS4 with Version=00020001h or Version=00030000h, which do use HEVAG
+encoding.<br/>
 [SPU ADPCM Samples](../../spu/soundprocessingunitspu.md#spu-adpcm-samples)<br/>
-The data does usually start at offset 0030h (except, some files have extra
-header data or padding at that location).<br/>
+The data usually starts at offset 0030h, but some files have extra header data
+or padding at that location.<br/>
 The first 10h-byte ADPCM block is usually all zero (used to initialize the
 SPU).<br/>
 2-channel (stereo) files are usually interleaved in some way.<br/>
@@ -102,16 +103,20 @@ SPU).<br/>
 The file header entries are almost always big-endian (even so when used on
 little endian consoles). There are a few exceptions:<br/>
 ID="VAG1" has little endian [008h]=Interleave (remaining header is big-endian).<br/>
-ID="pGAV" has (some?) header entries in little endian.<br/>
-Version=40000000h has most or all header entries in little endian (perhaps
-including the version being meant to be 00000040h).<br/>
+ID="pGAV" has header entries in little endian, maybe only some of them.<br/>
+Version=40000000h has most or all header entries in little endian. That perhaps
+includes the version, which would then be meant to be 00000040h.<br/>
 
 #### VAG Channels
 VAGs can be 1-channel (mono) or 2-channel (stereo). There is no standardized way
-to detect the number of channels (it can be implied in the Filename Extension,
-Header ID, in Reserved Header entries, in the Name string at [020h..02Fh], in
-optional stuff at [030h], or in a separate VAG Header in the middle of the
-file).<br/>
+to detect the number of channels. It can be implied in one of these places:<br/>
+
+- the Filename Extension
+- the Header ID
+- Reserved Header entries
+- the Name string at [020h..02Fh]
+- optional data at [030h]
+- a separate VAG Header in the middle of the file
 
 #### VAG Interleave
 ```
@@ -151,7 +156,7 @@ file).<br/>
   .VB   contains only the ADPCM binaries          ;/
 ```
 PSX Perfect Assassin has some v7 .VH/.VB's (in \DATA.JFS:\SND\\\*.\*)<br/>
-PSX Resident Evil 2, COMMON\DATA\\\*.DIE (contains .TIM+.VAB badged together)<br/>
+PSX Resident Evil 2, COMMON\DATA\\\*.DIE (contains .TIM+.VAB bundled together)<br/>
 PSX Spider-Man, CD.HED\l2a1.vab is VAB v5 (other VABs in that game are v7)<br/>
 PSX Tenchu 2 (MagDemo35: TENCHU2\VOLUME.DAT\5\\\* has VAB v20h, maybe a typo)<br/>
 
@@ -213,11 +218,11 @@ Tone Attributes (20h-byte per Tone, max 10h tones per Program)<br/>
 ```
 
 #### VAB Binary (VB) (ADPCM data) (to be loaded to SPU RAM)
-This can contain max 254 "VAG files" (maybe because of having two (?) reserved
-8bit numbers?).<br/>
-Sony wants the total size of the ADPCM data to be max 7E000h bytes (which would
+This can contain max 254 "VAG files". Maybe this is because some 8bit numbers
+are reserved, possibly two of them.<br/>
+Sony wants the total size of the ADPCM data to be max 7E000h bytes. That would
 occupy most of the 512Kbyte SPU RAM, leaving little space for the echo buffer
-or additional effects).<br/>
+or additional effects.<br/>
 Note: The "VAG files" inside of VAB/VB are actually raw SPU-ADPCM data, without
 any VAG file header. The first 10h-byte ADPCM block is usually zerofilled.<br/>
 
@@ -441,7 +446,7 @@ Note: The exact file format does reportedly differ in each game.<br/>
 ```
 
 ##### "FNSa"  (aka SouNd-F... backwards)
-These are whatever tiny files (with filesize 1Ch or 2Ch).<br/>
+These are tiny files with unknown content (with filesize 1Ch or 2Ch).<br/>
 ```
   000h 4     ID "FNSa"
   ...  ..    Unknown
@@ -475,14 +480,14 @@ The page below does mention several PSX sound formats, plus some open source
 ##   CDROM File Audio Streaming XA-ADPCM
 #### Audio Streaming (XA-ADPCM)
 Audio streaming is usually done by interleaving the .STR or .BS file's Data
-sectors with XA-ADPCM audio sectors (the .STR/.BS headers don't contain any
-audio info; because XA-ADPCM sectors are automatically decoded by the CDROM
-controller).<br/>
+sectors with XA-ADPCM audio sectors. The .STR/.BS headers don't contain any
+audio info, because XA-ADPCM sectors are automatically decoded by the CDROM
+controller.<br/>
 Raw XA-ADPCM files (without video) usually have .XA file extension.<br/>
 
 
 
 ##   CDROM File Audio CD-DA Tracks
 The eleven .SWP files in Wipeout 2097 seem to be CD-DA audio tracks.<br/>
-The one TRACK01.WAV in Alone in the Dark, too?<br/>
+The one TRACK01.WAV in Alone in the Dark is maybe a CD-DA audio track, too.<br/>
 Other than that, tracks can be accessed via TOC instead of filenames.<br/>

@@ -21,14 +21,15 @@ There are at least two revisions of the "PM-41" board:<br/>
   PM-41, 1-679-335-51  PSone with complete RGB signals on multiout port
 ```
 The "incomplete" board reportedly requires soldering one wire to the multiout
-port to make it fully functional... though no idea which wire... looks like the
-+5V supply? Also, the capacitors near multiout are arranged slightly
-differently.<br/>
-The PM-41 board absorbed its external RAM across sub-revisions: -11..-51 use an
-external VRAM chip + external SPU-RAM chip (CXD8561 GPU + CXD2938Q SPU/CDROM);
--61 switches to the CXD9500Q GPU with on-chip VRAM (but keeps the external
-SPU-RAM + CXD2938Q); only -71 ("PM-41(2)") adds the CXD2941R with on-chip
-SPU-RAM. So GPU-RAM was integrated one sub-revision before SPU-RAM.<br/>
+port to make it fully functional. It is not known which wire. It looks like the
++5V supply, but that is uncertain. Also, the capacitors near multiout are arranged
+slightly differently.<br/>
+On the PM-41 board, the external RAM moved on-chip across sub-revisions.
+Sub-revisions -11..-51 use an external VRAM chip and an external SPU-RAM chip
+(CXD8561 GPU and CXD2938Q SPU/CDROM). Sub-revision -61 switches to the CXD9500Q
+GPU with on-chip VRAM, but keeps the external SPU-RAM and the CXD2938Q. Only -71
+("PM-41(2)") adds the CXD2941R with on-chip SPU-RAM. So GPU-RAM was integrated
+one sub-revision before SPU-RAM.<br/>
 
 #### CPU chips
 ```
@@ -129,9 +130,9 @@ Note: The PM-41(2) board has on-chip RAM in the SPU (no external memory chip)<br
   IC607 16pin/5mm  "T594"    (alternately to IC606) ;seen on PM-41 board, too
   IC606/607/608 - PM-41 rev-dependent: "BA00AS" (-11), "TL594CD-R2" (-21), "TL594CPWR" (-31..-71), "MM1562FFBE" (-61/-71)
 ```
-The PM-41 board has locations for both IC606 and IC607, some boards have the
-bigger IC606 (10mm) installed, others the smaller IC607 (5mm), both chips have
-exactly the same pinouts, the only difference is the size.<br/>
+The PM-41 board has locations for both IC606 and IC607. Some boards have the
+bigger IC606 (10mm) installed, others the smaller IC607 (5mm). Both chips have
+exactly the same pinouts. The only difference is the size.<br/>
 
 #### Reset Generator
 ```

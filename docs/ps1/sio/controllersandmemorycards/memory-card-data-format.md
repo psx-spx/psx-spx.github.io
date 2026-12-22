@@ -6,8 +6,8 @@
   1 Frame 128 bytes = 80h bytes
 ```
 The memory is split into 16 blocks (of 8 Kbytes each), and each block is split
-into 64 sectors (of 128 bytes each). The first block is used as Directory, the
-remaining 15 blocks are containing Files, each file can occupy one or more
+into 64 sectors (of 128 bytes each). The first block is used as Directory. The
+remaining 15 blocks contain Files. Each file can occupy one or more
 blocks.<br/>
 
 #### Header Frame (Block 0, Frame 0)
@@ -41,8 +41,8 @@ have those bytes zero-filled.<br/>
 
 #### Filename Notes
 The first few letters of the filename should indicate the game to which the
-file belongs, in case of commercial games this is conventionally done like so:
-Two character region code:<br/>
+file belongs. For commercial games this is conventionally done like so: Two
+character region code:<br/>
 ```
   "BI"=Japan, "BE"=Europe, "BA"=America
 ```
@@ -50,15 +50,15 @@ followed by 10 character game code,<br/>
 ```
   in "AAAA-NNNNN" form     ;for Pocketstation executables replace "-" by "P"
 ```
-where the "AAAA" part does imply the region too; (SLPS/SCPS=Japan,
-SLUS/SCUS=America, SLES/SCES=Europe) (SCxS=Made by Sony, SLxS=Licensed by
-Sony), followed by up to 8 characters,<br/>
+The "AAAA" part implies the region too: SLPS/SCPS=Japan, SLUS/SCUS=America,
+SLES/SCES=Europe. SCxS means Made by Sony, SLxS means Licensed by Sony. The
+game code is followed by up to 8 characters,<br/>
 ```
   "abcdefgh"
 ```
-(which may identify the file if the game uses multiple files; this part often
+This part may identify the file if the game uses multiple files. It often
 contains a random string which seems to be allowed to contain any chars in
-range of 20h..7Fh, of course it shouldn't contain "?" and "\*" wildcards).<br/>
+range of 20h..7Fh. Of course it shouldn't contain "?" and "\*" wildcards.<br/>
 
 #### Broken Sector List (Block 0, Frame 16..35)
 ```
@@ -113,22 +113,23 @@ For more info on entries [50h..5Fh], see<br/>
 ```
 Note: The icons are shown in the BIOS bootmenu (which appears when starting the
 PlayStation without a CDROM inserted). The icons are drawn via GP0(2Ch)
-command, ie. as Textured four-point polygon, opaque, with texture-blending,
-whereas the 24bit blending color is 808080h (so it's quite the same as raw
-texture without blending). As semi-transparency is disabled, Palette/CLUT
-values can be 0000h=FullyTransparent, or 8000h=SolidBlack (the icons are
-usually shown on a black background, so it doesn't make much of a difference).<br/>
+command, ie. as Textured four-point polygon, opaque, with texture-blending. The
+24bit blending color is 808080h, so it's quite the same as raw texture without
+blending. As semi-transparency is disabled, Palette/CLUT values can be
+0000h=FullyTransparent, or 8000h=SolidBlack. The icons are usually shown on a
+black background, so it doesn't make much of a difference.<br/>
 
 #### Data Frame(s) (Block 1..15, Frame N..63; N=excluding any Title/Icon Frames)
 ```
   00h-7Fh  Data
 ```
-Note: Files that occupy more than one block are having only ONE Title area, and
-only one Icon area (in the first sector(s) of their first block), the
-additional blocks are using sectors 0..63 for plain data.<br/>
+Note: Files that occupy more than one block have only ONE Title area, and only
+one Icon area (in the first sector(s) of their first block). The additional
+blocks use sectors 0..63 for plain data.<br/>
 
 #### Shift-JIS Character Set (16bit) (used in Title Frames)
-Can contain japanese or english text, english characters are encoded like so:<br/>
+Can contain japanese or english text. English characters are encoded like
+so:<br/>
 ```
   81h,40h      --> SPC
   81h,43h..97h --> punctuation marks
@@ -137,11 +138,10 @@ Can contain japanese or english text, english characters are encoded like so:<br
   82h,81h..9Ah --> "a..z"
 ```
 Titles shorter than 32 characters are padded with 00h-bytes.<br/>
-Note: The titles are &lt;usually\> in 16bit format (even if they consist of
-raw english text), however, the BIOS memory card manager does also accept 8bit
-characters 20h..7Fh (so, in the 8bit form, the title could be theoretically up
-to 64 characters long, but, nevertheless, the BIOS displays only max 32
-chars).<br/>
+Note: The titles are usually in 16bit format, even if they consist of raw
+english text. However, the BIOS memory card manager also accepts 8bit
+characters 20h..7Fh. In the 8bit form, the title could theoretically be up to
+64 characters long, but the BIOS displays only max 32 chars.<br/>
 For displaying Titles, the BIOS includes a complete Shift-JIS character set,<br/>
 [Character Sets](../../kernelbios/character-sets.md#character-sets)<br/>
 Shift-JIS is focused on asian languages, and does NOT include european letters

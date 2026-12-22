@@ -26,8 +26,8 @@
 
 Note: There's also a different SCPH-1200 revision, which has a smaller
 mainboard with analog joysticks onboard, plus a single sided PCB for the digital
-buttons (that is, similar to SCPH-110, but with the single sided PCB instead of
-membrane foil).<br/>
+buttons. That is similar to SCPH-110, but with the single sided PCB instead of
+membrane foil.<br/>
 
 #### Analog Joypad Connection Cables (SCPH-1200)
 CN1 (cable to PSX controller port) (same for SCPH-1150 and SCPH-1200)<br/>

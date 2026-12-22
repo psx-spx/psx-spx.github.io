@@ -148,8 +148,8 @@ SPU.Pin42 via capacitor to SPU.Pin41, and via resistor?/diode? to IC723.10<br/>
 ```
 Used only on older boards (eg. PU-8), newer boards seem to have the DAC in the
 208pin SPU.<br/>
-No 24pin AK4309VM datasheet exists (however it seems to be same as 20pin
-AK4309B's, with four extra NC pins at pin10-14).<br/>
+No 24pin AK4309VM datasheet exists. However, it seems to be the same as the 20pin
+AK4309B's, with four extra NC pins at pin10-14.<br/>
 
 #### IC405 - "2174, 1047C, JRC" or "3527, 0A68" (on newer boards)
 Called "NJM2174" in service manual. Audio Amplifier with Mute.<br/>
