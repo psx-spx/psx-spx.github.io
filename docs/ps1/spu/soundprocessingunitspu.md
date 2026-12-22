@@ -597,15 +597,31 @@ playback of a sample and is idle.<br/>
   0-15  Current Volume  (-8000h..+7FFFh)
 ```
 These are internal registers, normally not used by software (the Volume
-settings are usually set via Ports 1F801D80h and 1F801C00h+N\*10h). The final
-volume applied to each voice is given by:<br/>
-```
-  Lvol = (ENVX * VOLXL) >> 15  ;-8000h..+7FFFh
-  Rvol = (ENVX * VOLXR) >> 15  ;-8000h..+7FFFh
-```
+settings are usually set via Ports 1F801D80h and 1F801C00h+N\*10h). Each voice is
+multiplied by ENVX, and then by VOLXL and VOLXR, see SPU Mixer below.<br/>
 
 #### Note
 Negative volumes are phase inverted, otherwise same as positive.<br/>
+
+#### SPU Mixer
+All voices, CD audio, and the reverb output are one sum, which is saturated once, and main
+volume is applied after that. So, voices that are too loud together stay
+distorted when the main volume is lowered. VOLXL and MVOLXL are twice the value of
+the volume registers, EVOLL and AVOLL are the registers as they are.<br/>
+```
+  Voice = Sample*ENVX SAR 15
+  Sum   = SUM(Voice(0..23)*VOLXL(0..23) SAR 14)
+        + (CD*AVOLL SAR 14) + (Wet*EVOLL SAR 14)
+  Out   = MinMax(Sum SAR 1, -8000h, +7FFFh)
+  Left  = Out*MVOLXL SAR 15          ;to the DAC (+8000h becomes +7FFFh)
+  Mix   = (SUM(Voice(x)*VOLXL(x) SAR 14) + (CD*AVOLL SAR 14)) SAR 1  ;to reverb
+```
+The sum has enough bits for all 24 voices at full volume, and the order of the
+voices doesn't matter. "Mix" contains only voices that have their EON bit set, and
+CD audio only if SPUCNT.bit2 is set. It is saturated separately. Main volume affects the reverb output, but not the
+reverb input. Measured on the digital output of a SCPH-1001 (Mix: also on
+SCPH-1000, SCPH-5501, SCPH-7001; with CD audio on the last two). CD audio in the
+dry sum is assumed to work the same way as in "Mix".<br/>
 
 
 
@@ -802,6 +818,8 @@ increment).<br/>
   15-0  Data (max 32 halfwords)
 ```
 Used for manual-write. Not sure if it can be also used for manual read?<br/>
+When the Fifo already holds 32 halfwords, further writes are ignored (measured on
+SCPH-1001, SCPH-5501, SCPH-7001).<br/>
 
 #### `0x1f801dac`: `RAM_CTRL?` (SPU RAM size control)
 ```
@@ -956,16 +974,15 @@ See also: ATTR (IRQ enable/disable/acknowledge) and STATX (IRQ flag).<br/>
 
 #### Voice Interrupt
 Triggers an IRQ when a voice reads ADPCM data from the IRQ address.<br/>
-Mind that ADPCM cannot be stopped (uh, except, probably they CAN be stopped, by
-setting the sample rate to zero?), all voices are permanently reading data from
+Mind that Key Off doesn't stop ADPCM, all voices are permanently reading data from
 SPU RAM - even in Noise mode, even if the Voice Volume is zero, and even if the
 ADSR pattern has finished the Release period - so even inaudible voices can
-trigger IRQs. To prevent unwanted IRQs, best set all unused voices to an
-endlessly looped dummy ADPCM block.<br/>
-For stable IRQs, the IRQ address should be aligned to the 16-byte ADPCM blocks.
-If the IRQ address is in the middle of a 16-byte ADPCM block, then the IRQ
-doesn't seem to trigger always (unknown why, but it seems to occasionally miss
-IRQs, even if the block gets repeated several times).<br/>
+trigger IRQs. To prevent unwanted IRQs, set VxPitch to zero for all unused voices
+(which does stop them), or set them to an endlessly looped dummy ADPCM block. New
+VxPitch values, and pitch modulation, are also applied to inaudible voices (as
+measured on SCPH-1000, SCPH-1001, SCPH-5501, SCPH-7001).<br/>
+The IRQ address can select the first or the second half of a 16-byte ADPCM block.
+Both work, with one IRQ each time the voice plays the block.<br/>
 
 #### Capture Interrupt
 Setting the IRQ address to 0000h..01FFh (aka byte address 00000h..00FFFh) will
@@ -1057,6 +1074,9 @@ src/dst are relative to the current buffer address, the disp registers are
 relative to src registers, the base register defines the start address of the
 reverb buffer (the end address is fixed, at 7FFFEh). Writing a value to ESA
 does additionally set the current buffer address to that value.<br/>
+There is no ESA value that disables the reverb unit. It also runs with
+ESA=0000h..0200h (from the capture buffers on), and with ESA=FFFFh (a work area
+of 8 bytes), as measured on SCPH-1001, SCPH-5501, SCPH-7001.<br/>
 ESA is the register other documents call mBASE. The work area is ESA\*8 to
 7FFFFh, whatever the other reverb registers need: the buffer address steps
 through all of it and wraps back to ESA\*8, so every cell in the area gets
@@ -1162,50 +1182,48 @@ data from APF1, if vAPF1 and vAPF2 are both nonzero then it's also using data
 from COMB. However, the SAME/DIFF stages aren't used when reverb is disabled.<br/>
 
 #### Bug
-vIIR works only in range -7FFFh..+7FFFh. When set to -8000h, the multiplication
-by -8000h is still done correctly, but, the final result (the value written to
-memory) gets negated (this is a pretty strange feature, it is NOT a simple
-overflow bug, it does affect the "+[mLSAME-2]" addition; although that part
-normally shouldn't be affected by the "\*vIIR" multiplication). Similar effects
-might (?) occur on some other volume registers when they are set to -8000h.<br/>
-Measured on a SCPH-1001: vLIN/vRIN=-8000h (as used by the standard Room preset)
-behaves as an ordinary multiply by -1.0, without the negation effect that
-vIIR=-8000h exhibits.<br/>
+vIIR works only in range -7FFFh..+7FFFh. When set to -8000h, the input is still
+multiplied by -1.0, but the old value [mLSAME-2] is multiplied by -2.0 instead of
++2.0. If the old value is -8000h as well, then it counts as zero.<br/>
+The other registers have no such effect. vLIN/vRIN=-8000h (as used by the
+standard Room preset), vWALL and vCOMBn multiply by -1.0. vAPF1/vAPF2 are used
+with both signs, and "-vAPFn" for -8000h is +7FFFh.<br/>
 
 #### Reverb Precision
-The formula above is algebraically correct, but the exact bit-level evaluation
-order of the hardware datapath is unknown, and the factored form matters:
-computing "(X-[mLSAME-2])\*vIIR+[mLSAME-2]" versus
-"X\*vIIR+[mLSAME-2]\*(8000h-vIIR)" rounds in different places. Constraints
-measured against a SCPH-1001 (digital I2S tap between SPU and DAC,
-logic-analyzer capture, free-running single-keyon tone through the Room preset,
-exact per-sample comparison; the wet component isolated by complex subtraction
-of a reverb-disabled capture):<br/>
-
-- All feedback state passes through the 16bit reverb buffer once per 22050Hz
-  tick; no wider accumulator survives across ticks. Emulating a whole tick in
-  exact-width arithmetic, quantizing only at buffer writes, changes the output
-  by less than 1 LSB versus quantizing every product to 16bit - so internal
-  accumulator width is not observable from outside.
-- Intermediate values DO saturate to the -8000h..+7FFFh range inside the
-  datapath, not only at buffer writes: without intermediate saturation,
-  emulated output diverges by up to ~200 LSBs at signal peaks once the
-  accumulator leaves that range; with it, worst-case deviation more than
-  halves.
-- The alternate left/right cycle processing (see above) is measurable in the
-  output at the 1-2 LSB level.
-- The combined input+output resampler delay equals 38 samples at 44100Hz,
-  consistent with 19+19 from the two centred 39-tap filters, verified by phase
-  measurement to within 0.01 samples on both channels. Getting the output
-  interpolator's polyphase alignment wrong by one sample shifts the whole wet
-  signal relative to dry, and is by far the largest error mode: the wet output
-  sits near anti-phase with the dry signal on a reverb-heavy channel, so one
-  sample of offset produced a ~15% amplitude error against hardware.
-- After matching all of the above, residual deviation from silicon is ~24 LSB
-  mean on a wet-dominated channel and ~2 LSB on a dry-dominated one (Room
-  preset). The remainder presumably encodes the exact per-stage rounding and
-  saturation positions, which remain unknown.
-
+This is what the hardware computes, bit for bit. Each product keeps one bit more
+than the result, the products of a stage are added up without any limit, and the
+sum is divided by two and saturated once, at the end of the stage. SAR rounds
+towards minus infinity.<br/>
+```
+  Sat(x) = MinMax(x SAR 1, -8000h, +7FFFh)
+  ___Input (Lin is the output of the 44100Hz to 22050Hz filter)________________
+  Same = Sat((Lin*vLIN SAR 14) + ([dLSAME]*vWALL SAR 14))
+  Diff = Sat((Lin*vLIN SAR 14) + ([dRDIFF]*vWALL SAR 14))
+  ___Same Side and Different Side Reflection___________________________________
+  k = (8000h-vIIR) AND NOT 1
+  [mLSAME] = Sat((Same*vIIR SAR 14) + ([mLSAME-2]*k SAR 14))
+  [mLDIFF] = Sat((Diff*vIIR SAR 14) + ([mLDIFF-2]*k SAR 14))
+  ___Comb Filter and APF1, one sum_____________________________________________
+  a = [mLAPF1-dAPF1]
+  Lout = Sat(([mLCOMB1]*vCOMB1 SAR 14) + ([mLCOMB2]*vCOMB2 SAR 14)
+           + ([mLCOMB3]*vCOMB3 SAR 14) + ([mLCOMB4]*vCOMB4 SAR 14)
+           + (a*(-vAPF1) SAR 14))
+  [mLAPF1] = Lout
+  ___Second half of APF1, and APF2, one sum____________________________________
+  b = [mLAPF2-dAPF2]
+  Lout = Sat((Lout*vAPF1 SAR 14) + a*2 + (b*(-vAPF2) SAR 14))
+  [mLAPF2] = Lout
+  ___Second half of APF2_______________________________________________________
+  Lout = Sat((Lout*vAPF2 SAR 14) + b*2)      ;to the 22050Hz to 44100Hz filter
+```
+The right side is the same with the right side's registers (and with dLDIFF in
+mRDIFF). For vIIR=-8000h see above. EVOL is applied after the filter to 44100Hz,
+see SPU Mixer.<br/>
+Measured on SCPH-1000, SCPH-1001, SCPH-5501 and SCPH-7001, by filling the work
+area with random numbers, and reading back what the reverb unit wrote to
+it.<br/>
+The filters for input and output delay the signal by 19 samples each, 38 samples
+at 44100Hz altogether.<br/>
 
 #### Speed of Sound
 The speed of sound is circa 340 meters per second (in dry air, at room
@@ -1223,6 +1241,18 @@ with the following coefficients. <br/>
   0534h,  0000h, -0268h,  0000h,  010Ah,  0000h, -0067h,  0000h,
   0023h,  0000h, -000Ah,  0000h,  0002h,  0000h, -0001h,
 ```
+
+With c(0..38) being the coefficients, and Sat(x) as in Reverb Precision:<br/>
+```
+  ___Input, at 44100Hz (Mix is the sum of all voices with reverb enabled)______
+  In(n) = Mix(n) saturated to -8000h..+7FFFh
+  Lin   = Sat(SUM(In(n-i)*c(i) SAR 14))       ;i=0..38
+  ___Output, Lout(m) is the 22050Hz result, two samples for each_______________
+  Wet   = Lout(m-9)                           ;center coefficient, 4000h
+  Wet   = Sat(SUM(Lout(m-i)*c(i*2) SAR 13))   ;i=0..19, other coefficients
+```
+Left and right take turns, one of them gets a new Lin and Lout while the other
+one is at the center coefficient.<br/>
 
 ##   SPU Reverb Examples
 #### Reverb Examples
