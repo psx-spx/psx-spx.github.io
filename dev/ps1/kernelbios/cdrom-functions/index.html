@@ -4744,8 +4744,8 @@ successful completion, so the values are quite useless.<br/></p>
 <a id="a56h-or-a72h-_96_remove-does-not-work-due-to-sysdeqintrp-bug"></a></p>
 <h4 id="a56h-or-a72h-_96_remove">A(56h) or A(72h) - _96_remove()</h4>
 <p><code>void _96_remove(void);</code><br/>
-Removes the CDROM IRQ handlers (the opposite of _96_init). Read from the ROM,
-not run on hardware here.<br/></p>
+Closes the five CDROM events that _96_init has opened, and removes the CDROM IRQ
+handlers with DequeueCdIntr (taken from the BIOS code, not tested).<br/></p>
 <h4 id="a90h-cdromioirqfunc1">A(90h) - CdromIoIrqFunc1()</h4>
 <p><code>int CdromIoIrqFunc1(void);</code><br/></p>
 <h4 id="a91h-cdromdmairqfunc1">A(91h) - CdromDmaIrqFunc1()</h4>
