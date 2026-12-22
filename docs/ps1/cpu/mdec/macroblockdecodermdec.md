@@ -16,19 +16,19 @@ series of pictures, for being displayed as a movie).<br/>
 ```
   31-0  Command or Parameters
 ```
-Used to send command word, followed by parameter words to the MDEC (usually,
+Used to send command word, followed by parameter words to the MDEC. Usually,
 only the command word is written to this register, and the parameter words are
-transferred via DMA0).<br/>
+transferred via DMA0.<br/>
 
 #### 1F801820h.Read - MDEC Data/Response Register (R)
 ```
   31-0  Macroblock Data (or Garbage if there's no data available)
 ```
-The data is always output as an 8x8 pixel bitmap, so, when manually reading from
+The data is always output as an 8x8 pixel bitmap. So, when manually reading from
 this register and using colored 16x16 pixel macroblocks, the data from four 8x8
-blocks must be re-ordered accordingly (usually, the data is received via DMA1,
-which is doing the re-ordering automatically). For monochrome 8x8 macroblocks,
-no re-ordering is needed (that works with DMA1 too).<br/>
+blocks must be re-ordered accordingly. Usually, the data is received via DMA1,
+which is doing the re-ordering automatically. For monochrome 8x8 macroblocks, no
+re-ordering is needed. That works with DMA1 too.<br/>
 
 #### 1F801824h - MDEC1 - MDEC Status Register (R)
 ```
@@ -55,9 +55,9 @@ output, bit 30 sets on the 32nd word written, and a 33rd word written then is
 lost: it is not counted in bits 0-15, and the command stays busy waiting for
 one more word.<br/>
 An error message in older versions of Sony's MDEC library refers to bit 25 as
-"RGB24", which is only correct because the library always keeps bit 26 set and
-does not support grayscale mode (and even then, the bit is *cleared* in 24bpp
-mode).<br/>
+"RGB24". This is only correct because the library always keeps bit 26 set and
+does not support grayscale mode. Even then, the bit is *cleared* in 24bpp
+mode.<br/>
 
 #### 1F801824h - MDEC1 - MDEC Control/Reset Register (W)
 ```
@@ -169,8 +169,8 @@ one for one.<br/>
   24-16 Not used (should be zero)
   15-0  Number of Parameter Words (size of compressed data)
 ```
-This command is followed by one or more Macroblock parameters (usually, all
-macroblocks for the whole image are sent at once).<br/>
+This command is followed by one or more Macroblock parameters. Usually, all
+macroblocks for the whole image are sent at once.<br/>
 
 #### MDEC(2) - Set Quant Table(s)
 ```
@@ -189,21 +189,21 @@ data.<br/>
   31-29 Command (3=set_scale)
   28-0  Not used (should be zero)  ;Bit25-28 are copied to STAT.23-26 though
 ```
-The command is followed by 64 signed halfwords with 14bit fractional part, the
+The command is followed by 64 signed halfwords with 14bit fractional part. The
 values are normally the standard ones listed under set\_scale\_table (based on
 the standard JPEG constants). Other values work too: the IDCT is a plain matrix
 multiply by whatever table was uploaded, so a modified or even non-orthogonal
 matrix changes the output accordingly.<br/>
 Always send MDEC(3) before decoding. Without it, the output was flat mid-grey in
 some runs and not in others; what the matrix holds at power-up is not known. On
-the other hand, the Reset bit does NOT clear the scale matrix nor
-the quant tables, so they only need uploading once, not after every reset.<br/>
+the other hand, the Reset bit does not clear the scale matrix nor the quant
+tables, so they only need uploading once, not after every reset.<br/>
 
 #### MDEC(0) - No function
 This command has no function. Command bits 25-28 are reflected to Status bits
-23-26 as usual. Command bits 0-15 are reflected to Status bits 0-15 (similar
-to the "number of parameter words" for MDEC(1), but without the "minus 1"
-effect, and without actually expecting any parameters).<br/>
+23-26 as usual. Command bits 0-15 are reflected to Status bits 0-15. This is
+similar to the "number of parameter words" for MDEC(1), but without the "minus
+1" effect, and without actually expecting any parameters.<br/>
 
 #### MDEC(4..7) - Invalid
 These commands act identically to MDEC(0).<br/>
@@ -251,9 +251,9 @@ These commands act identically to MDEC(0).<br/>
 ```
 
 #### fast\_idct\_core(blk) ;fast "idct\_core" version
-Fast code with only 80 multiplications, works only if the scaletable from
-MDEC(3) command contains standard values (which is the case for all known PSX
-games).<br/>
+Fast code with only 80 multiplications. It works only if the scaletable from
+MDEC(3) command contains standard values, which is the case for all known PSX
+games.<br/>
 ```
   src=blk, dst=temp_buffer
   for pass=0 to 1
@@ -284,9 +284,9 @@ games).<br/>
 
 #### real\_idct\_core(blk) ;low level "idct\_core" version
 Low level code with 1024 multiplications, using the scaletable from the MDEC(3)
-command. Computes dst=src\*scaletable (using normal matrix maths, but with "src"
-being diagonally mirrored, ie. the matrices are processed column by column,
-instead of row by column), repeated with src/dst exchanged.<br/>
+command. Computes dst=src\*scaletable, repeated with src/dst exchanged. This
+uses normal matrix maths, but with "src" being diagonally mirrored, ie. the
+matrices are processed column by column, instead of row by column.<br/>
 ```
   src=blk, dst=temp_buffer
   for pass=0 to 1
@@ -303,12 +303,12 @@ instead of row by column), repeated with src/dst exchanged.<br/>
   next pass
 ```
 The "(sum+0fffh)/2000h" part is meant to strip fractional bits, and to round-up
-the result if the fraction was BIGGER than 0.5. The hardware appears to be
-working roughly like that, still the results aren't perfect.<br/>
-Maybe the real hardware is doing further roundings in other places, possibly
-stripping some fractional bits before summing up "sum", possibly stripping
-different amounts of bits in the two "pass" cycles, and possibly keeping a
-final fraction passed on to the y\_to\_mono stage.<br/>
+the result if the fraction was bigger than 0.5. The hardware appears to be
+working roughly like that, but the results aren't perfect.<br/>
+Maybe the real hardware is doing further roundings in other places. It is
+possibly stripping some fractional bits before summing up "sum", possibly
+stripping different amounts of bits in the two "pass" cycles, and possibly
+keeping a final fraction passed on to the y\_to\_mono stage.<br/>
 
 #### yuv\_to\_rgb(xx,yy)
 ```
@@ -362,8 +362,8 @@ the same way, min(1Fh,(c+4)/8) (tested on grey).<br/>
   for i=0 to 63, iq[i]=src[i], next i
 ```
 Note: For "fast\_idct\_core" one could precalc "iq[i]=src[i]\*scalezag[i]", but
-that would conflict with the RLE saturation/rounding steps (though those steps
-aren't actually required, so a very-fast decoder could omit them).<br/>
+that would conflict with the RLE saturation/rounding steps. Those steps aren't
+actually required, though, so a very-fast decoder could omit them.<br/>
 
 #### scalefactor[0..7] = cos((0..7)\*90'/8)  ;for [1..7]: multiplied by sqrt(2)
 ```
@@ -423,7 +423,7 @@ values. The values are chosen like so,<br/>
   +s6  -s2  +s2  -s6  -s6  +s2  -s2  +s6
   +s7  -s5  +s3  -s1  +s1  -s3  +s5  -s7
 ```
-whereas, s0..s7 = scalefactor[0..7], multiplied by sqrt(2) (ie. by 1.414), and
+Here, s0..s7 = scalefactor[0..7], multiplied by sqrt(2) (ie. by 1.414), and
 multiplied by 4000h (ie. with 14bit fractional part).<br/>
 
 
@@ -442,51 +442,51 @@ format.<br/>
    |     |       |     |       |Y3|Y4|         |     |
    '-----'       '-----'       '-----'         '-----'
 ```
-Native PSX files usually contain vertically arranged Macroblocks (eg.
-allowing to send them to the GPU as 16x240 portion) (JPEG-style horizontally
+Native PSX files usually contain vertically arranged Macroblocks. This allows,
+for example, to send them to the GPU as 16x240 portion. JPEG-style horizontally
 arranged Macroblocks would require to send the data in 16x16 pixel portions to
-the GPU) (something like 320x16 won't work, since that'd require to wrap from
-the bottom of the first macroblock to the top of the next macroblock).<br/>
+the GPU. Something like 320x16 won't work, since that'd require to wrap from the
+bottom of the first macroblock to the top of the next macroblock.<br/>
 
 #### Monochrome Macroblocks (8x8 pixel) (in 4bpp or 8bpp depth mode)
-Each macroblock consists of only one block: with luminance (grayscale)
-information (Y), the data comes out as such (it isn't converted to RGB).<br/>
+Each macroblock consists of only one block, with luminance (grayscale)
+information (Y). The data comes out as such (it isn't converted to RGB).<br/>
 ```
    .--.         .--.
    |Y |  ---->  |Y |
    '--'         '--'
 ```
-The output is an 8x8 bitmap (not 16x16), so it'd be sent to the GPU as 8x8
-pixel rectangle, or multiple blocks at once as 8x240 pixel rectangle. Since the
-data isn't RGB, it should be written to Texture memory (and then it can be
-forwarded to the frame buffer in the form of a texture with monochrome 15bit
-palette with 32 grayscales). Alternately, one could convert the 8bpp image to
-24bpp by software (this would allow to use 256 grayscales).<br/>
+The output is an 8x8 bitmap (not 16x16), so it'd be sent to the GPU as 8x8 pixel
+rectangle, or multiple blocks at once as 8x240 pixel rectangle. Since the data
+isn't RGB, it should be written to Texture memory. Then it can be forwarded to
+the frame buffer in the form of a texture with monochrome 15bit palette with 32
+grayscales. Alternately, one could convert the 8bpp image to 24bpp by software.
+This would allow to use 256 grayscales.<br/>
 
 #### Blocks (8x8 pixels)
 An (uncompressed) block consists of 64 values, representing 8x8 pixels. The
-first (upper-left) value is an absolute value (called "DC" value), the
-remaining 63 values are relative to the DC value (called "AC" values). After
-decompression and zig-zag reordering, the data is unfiltered horizontally and
-vertically (IDCT conversion, ie. the relative "AC" values are converted to
-absolute "DC" values).<br/>
+first (upper-left) value is an absolute value (called "DC" value). The remaining
+63 values are relative to the DC value (called "AC" values). After decompression
+and zig-zag reordering, the data is unfiltered horizontally and vertically. This
+is the IDCT conversion: the relative "AC" values are converted to absolute "DC"
+values.<br/>
 
 #### .STR Files
 PSX Video files usually have the file extension .STR (for "Streaming").<br/>
 
 #### MDEC vs JPEG
-The MDEC data format is very similar to the JPEG file format, the main
+The MDEC data format is very similar to the JPEG file format. The main
 difference is that JPEG uses Huffman compressed blocks, whilst MDEC uses
 Run-Length (RL) compressed blocks.<br/>
-The (uncompressed) blocks are the same as in JPEGs, using the same zigzag ordering,
-AC to DC conversion, and YUV to RGB conversion (ie. the MDEC hardware can be
-also used to decompress JPEGs, when handling the file header and huffman
-decompression by software).<br/>
+The (uncompressed) blocks are the same as in JPEGs, using the same zigzag
+ordering, AC to DC conversion, and YUV to RGB conversion. So the MDEC hardware
+can be also used to decompress JPEGs, when handling the file header and huffman
+decompression by software.<br/>
 Some other differences are that MDEC has only 2 fixed-purpose quant tables,
-whilst JPEGs &lt;can\> use up to 4 general-purpose quant tables. Also, JPEGs
-&lt;can\> use other color resolutions than the 8x8 color info for 16x16
-pixels. Whereas, JPEGs &lt;can\> do that stuff, but most standard JPEG files
-aren't actually using 4 quant tables, nor higher color resolution.<br/>
+whilst JPEGs can use up to 4 general-purpose quant tables. Also, JPEGs can use
+other color resolutions than the 8x8 color info for 16x16 pixels. However, most
+standard JPEG files aren't actually using 4 quant tables, nor higher color
+resolution.<br/>
 
 #### Run-Length compressed Blocks
 Within each block the DCT information and RLE compressed data is stored:<br/>
@@ -518,13 +518,13 @@ padded with zero AC values.<br/>
   15-0  End-code (Fixed, FE00h)
 ```
 EOB isn't required if the block was already fully defined (up to and including
-blk[63]), however, most games seem to append EOB to all blocks (although it's
-just acting as dummy/padding value in case of fully defined blocks).<br/>
+blk[63]). However, most games seem to append EOB to all blocks. In case of fully
+defined blocks, it's just acting as dummy/padding value.<br/>
 
 #### Dummy halfwords
-Data is sent in units of words (or, when using DMA, even in units of 32-words),
-which is making it necessary to send some dummy halfwords (unless the
-compressed data size should match up the transfer unit). The value FE00h can be
-used as dummy value: When FE00h appears at the beginning of a new block, or after
-the end of block, then it is simply ignored by the hardware (if it occurs
-elsewhere, then it acts as EOB end code, as described above).<br/>
+Data is sent in units of words, or, when using DMA, even in units of 32 words.
+This makes it necessary to send some dummy halfwords, unless the compressed data
+size happens to match up the transfer unit. The value FE00h can be used as dummy
+value: When FE00h appears at the beginning of a new block, or after the end of
+block, then it is simply ignored by the hardware. If it occurs elsewhere, then
+it acts as EOB end code, as described above.<br/>
