@@ -900,12 +900,14 @@ the volume matrix (`ATV0`..`ATV3`, see [CDROM Drive](cdromdrive.md)) are applied
     while phase<7
       l=Filter1(ringL,phase), r=Filter1(ringR,phase)
       if emphasis then l=EmphasisL(l), r=EmphasisR(r)
-      stepL[q AND 3Fh]=MinMax((l*ATV0 + r*ATV3) SAR 7,-8000h,+7FFFh)
-      stepR[q AND 3Fh]=MinMax((r*ATV2 + l*ATV1) SAR 7,-8000h,+7FFFh)
+      stepL[q AND 3Fh]=MinMax(Wrap17(l*ATV0 + r*ATV3),-8000h,+7FFFh)
+      stepR[q AND 3Fh]=MinMax(Wrap17(r*ATV2 + l*ATV1),-8000h,+7FFFh)
       q=q+1, phase=phase+(2 for 37800Hz, 1 for 18900Hz)
       if (q MOD 3)=0 then Output44100Hz(Filter2(stepL),Filter2(stepR))
     endwhile
     phase=phase-7
+<B>  Wrap17(sum):</B>
+    return sign_extend_17bit((sum SAR 7) AND 1FFFFh)   ;range -10000h..+0FFFFh
 <B>  Filter1(ring,phase):</B>
     sum=0
     for i=0 to 13, sum=sum+((ring[(p-14+i) AND 0Fh]*Table1[phase][i]) SAR 3), next i
@@ -935,8 +937,9 @@ combined gain is about 0.906: with these formulas, a signal held at +7FFFh comes
 second filter alone has a gain of 249/256.<br/>
 The values are saturated to 16bit three times: after the first filter, after the
 volume matrix, and after the second filter. Samples near full scale overshoot between the
-original samples, and volumes above 80h amplify the signal, so all three occur. Sums of more
-than double volume are untested here, see the notes on ATV0..ATV3.<br/>
+original samples, and volumes above 80h amplify the signal, so all three occur. The volume
+matrix has only one spare bit: with more than double volume (eg. mono with all four ATV registers
+above 80h), loud samples wrap around to the opposite sign before they are saturated.<br/>
 Combining both filters into one set of seven 29-point tables (for 37800Hz, one per 44100Hz output)
 gives the same result, apart from rounding, only as long as nothing is saturated in between.<br/>
 
