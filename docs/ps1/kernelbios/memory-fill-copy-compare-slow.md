@@ -6,7 +6,8 @@ byte-by-byte. So they are very slow, and should not be used.<br/>
 That applies also for most other BIOS functions, but it is most obvious for
 these small functions. memcpy takes circa 160 cycles per byte (reasonable would
 be less than 4 cycles), and bzero takes circa 105 cycles per byte (reasonable
-would be less than 1 cycle).<br/>
+would be less than 1 cycle). That is with COM\_DELAY (Port 1F801020h) set to
+00031125h. With 0000132Ch or 00001325h, it's circa 200 and 132 cycles.<br/>
 
 #### A(2Ah) - memcpy(dst, src, len)
 `void *memcpy(void *dst, const void *src, size_t len);`<br/>
