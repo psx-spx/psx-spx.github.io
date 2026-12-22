@@ -247,7 +247,7 @@ registers' values being copied back to the clock counters.
 | ---: | :- | :------- | :---------------------------------------------- |
 |  0-3 | RW | Yes      | Second units (0-9)                              |
 |  4-6 | RW | Yes      | Second tens (0-5)                               |
-|    7 | RW | Unknown  | Stop flag (0 = clock paused, 1 = clock running) |
+|    7 | RW | Unknown  | Stop flag (1 = clock paused, 0 = clock running) |
 | 8-15 |    |          | _Unused_                                        |
 
 #### `0x1f623ff4` (M48T58 register `0x1ffa`): **Minute**
