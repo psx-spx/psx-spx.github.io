@@ -10,6 +10,8 @@ Caution: The BIOS (tries to) initialize the heap size to 0 bytes (actually it
 accidently overwrites that initial setting by garbage during relocation), so
 any call to malloc will fail, unless InitHeap has been used to initialize the
 address/size of the heap.<br/>
+If there is no room left, malloc returns 0 if the last block of the heap is free,
+and FFFFFFFFh if it is in use, so check for both.<br/>
 
 #### A(34h) - free(buf)
 `void free(void *buf);`<br/>
@@ -28,11 +30,18 @@ address of the memory block (or zero if failed).<br/>
 `void *realloc(void *old_buf, size_t new_size);`<br/>
 If "old\_buf" is zero, executes malloc(new\_size), and returns r2=new\_buf (or
 0=failed). Else, if "new\_size" is zero, executes free(old\_buf), and returns
-r2=garbage. Else, if the block is already big enough, or if there is enough free
-memory right behind it, resizes the block in place, and returns r2=old\_buf. Else,
-executes malloc(new\_size), bcopy(old\_buf,new\_buf,new\_size), and
-free(old\_buf), and returns r2=new\_buf (or 0=failed, with old\_buf still
-allocated).<br/>
+r2=garbage. Else, if the block is already big enough, shrinks it in place, and
+returns r2=old\_buf. Else, tries to grow it in place (see below), and returns
+r2=old\_buf. If that fails, executes malloc(new\_size),
+bcopy(old\_buf,new\_buf,new\_size), and free(old\_buf), and returns
+r2=new\_buf (or 0=failed, with old\_buf still allocated).<br/>
+BUG: If the block behind old\_buf is free, growing in place adds the sizes of the
+two blocks, but not the 4 bytes of the header between them. The kernel then looks
+for the next header 4 bytes too low, inside of the grown block, and the heap is
+broken. Memory at the end of the heap that was never allocated is safe to grow
+into, but that is done only if about four times the added size is left there.<br/>
+BUG: malloc may return FFFFFFFFh when it fails (see there), and realloc takes that
+for a valid address.<br/>
 Caution: The bcopy function is SLOW, and when realloc moves the block, it does
 accidently copy "new\_size" bytes from old\_buf, so, if the old\_size was smaller than new\_size
 then it'll copy whatever garbage data - in worst case, if it exceeds the top of
