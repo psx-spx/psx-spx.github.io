@@ -4686,18 +4686,24 @@ daughterboard with Controller ports).<br/>
   X302     3pin 4.000MHz (for sub-cpu)
 </code></pre></div></p>
 <h4 id="sony-dtl-h2700-dev-board-isa-bus-cpu-performance-analyzer">Sony DTL-H2700 Dev board (ISA bus) (CPU + Performance Analyzer)</h4>
-<p>An ISA-bus development board identical to the DTL-H2000 but with an additional
-Performance Analyzer (bus logic analyzer) on two daughterboards. Consists of a
+<p>An ISA-bus development board with the same host interface as the DTL-H2000, plus
+a Performance Analyzer (bus logic analyzer) on two daughterboards. The
+PlayStation side differs: the BIOS is in flash memory that the host can rewrite,
+the debug stub runs from that flash, and the DTL-H2000's RAM at 1FA00000h is not
+usable. Consists of a
 main ISA card stacked with two large daughterboards (the PA hardware) and a
 small connector daughterboard. Occupies the equivalent of three ISA slots.
 Exact chipset is mostly unknown due to PCB stacking making components
 inaccessible.<br/>
 Known chips: EPROM (MX 27C1000DC-90, sticker "Title=DTL-H2700, Ver=1.00,
-Date=96.12.4, Sum=046B No."). ISA card markings: "SONY HCD MWB-7? MADE IN
+Date=96.12.4, Sum=046B No."), BIOS flash Fujitsu MBM29F040 (512Kx8), old 160pin
+type GPU with dual-ported VRAM. ISA card markings: "SONY HCD MWB-7? MADE IN
 JAPAN, PA47 1-589-003-01 1642E03A0".<br/>
 Uses ISA I/O ports at a DIP-switch configurable base address (factory default
 0x1340). The DECI debugger uses 8 ports at base+0 through base+7 (shared with
-DTL-H2000). The Performance Analyzer uses 2 additional ports at base+0xC and
+DTL-H2000). Sony's PSXCONS also uses base+0xA on the DTL-H2700: bit 4 selects PAL
+(1) or NTSC (0), bit 3 selects booting from ROM (1) or flash (0).
+The Performance Analyzer uses 2 additional ports at base+0xC and
 base+0xE. No DMA is required. IRQ is optional (valid: 10, 11, 12, 15).<br/>
 An extra connector provides input for a "trigger switch" (foot pedal) used to
 activate performance analyzer capture.<br/>
@@ -4823,7 +4829,8 @@ the boot status to the <a href="../../ps1/pio/expansionportpio/#1f802041h-post-e
 at 1F802041h, and of the DUART's parallel pins it only sets output bit OP0 (see
 <a href="../../ps1/pio/expansionportpio/#bios-duart-driver">BIOS DUART driver</a>). Whether
 either of these reaches LED1-LED4 is unknown, as it depends on the GAL decode.
-The DIP=00h..02h boot mode register at 1F802040h belongs to the DTL-H2000 BIOS.<br/>
+The DIP=00h..02h boot mode register at 1F802040h belongs to the DTL-H2000 and
+DTL-H2700 BIOSes.<br/>
 Unknown:<br/>
 <div class="highlight"><pre><span></span><code>  EPROM contents (not dumped; an uncovered window, so possibly degraded)
   DS1646 contents
@@ -4874,8 +4881,9 @@ Note: There's also a similar board (DTL-H700) for MAC/NuBus instead of PCI bus.<
   Jx    98pin ISA Bus Cart-edge (2x31 basic pins, plus 2x18 extended pins)
   J5    68pin Connector on rear side (unknown purpose)
 </code></pre></div>
-Unknown what COH-2000 was used for. One theory was that it's related to
-PSX-based arcade cabinets. The 68pin connector might be also related to the
+Sony's PSXCONS tool lists the COH-2000K as a third target card next to the
+DTL-H2000 and DTL-H2700, so it is probably a host interface card for a PSX-type
+board. One theory was that it's related to PSX-based arcade cabinets. The 68pin connector might be also related to the
 68pin PSX "Parallel I/O" expansion port.<br/></p>
 <h4 id="sony-dtl-h2010-black-external-cdrom-drive-for-dtl-h2000-cd-r-compatible">Sony DTL-H2010 (Black External CDROM Drive for DTL-H2000, CD-R compatible)</h4>
 <p>External front loading CDROM drive with Eject button. Connects to the blue
@@ -4914,7 +4922,7 @@ tray that contains a normal (top-loading) PSX cdrom drive unit).<br/>
   ICxx   ?pin Unknown if there are further ICs (eg. CXA1782BR should exist?)
   CN1   10pin Connector to daughterboard (with drive unit)
   CN2    4pin Connector to PC power supply (12V/5V and 2xGND)
-  CN3   50pin Connector to DTL-H2500 or so? (need &quot;PCS-E50FC&quot; plug?)
+  CN3   50pin Connector to DTL-H2500 or DTL-H2700 (need &quot;PCS-E50FC&quot; plug?)
 </code></pre></div>
 There is no eject button, unknown if there's some eject motor, or if one
 needs to push/pull the drive tray manually.<br/></p>
