@@ -91,12 +91,14 @@ controller addresses.
 #### Cache Problems
 For the size, tags and refills of the i-Cache, see
 [i-Cache](memorymap.md#i-cache). On an SCPH-7001, DMA2 and DMA6 transfers into RAM
-neither update nor invalidate it; the other channels are not tested. Cached Data within KSEG0 should
-be automatically also cached at the corresponding mirrored address in KUSEG and
-vice versa. Mirrors within KSEG1 (or within KUSEG) may be a different thing,
-eg. when using addresses spead across the first 8MB region to access the 2MB
-RAM. Same problems may occor for Expansion and BIOS mirrors, although, not sure
-if that regions are cached.<br/>
+neither update nor invalidate it; the other channels are not tested.<br/>
+KUSEG and KSEG0 share the cache: code cached through one address also runs from
+the cache through the other, old code included. The mirrors of the 2MB RAM within
+the first 8MB do not share it. They use the same cache line with another tag, so
+running code through a mirror fetches it from RAM again and replaces the line
+(tested with the mirror at +2MB).
+Code in the BIOS ROM is cached too when it runs through 9FCxxxxxh; whether
+Expansion regions are cached is not tested.<br/>
 
 #### Writebuffer Problems
 The writebuffer seems to be disabled for the normal I/O area at 1F801000h,
@@ -146,7 +148,8 @@ these words; at [SP+0..N\*4-1].<br/>
   1F801804h 0Ch       ;
   1F801818h 08h       ;
   1F801828h 3D8h      ;/
-  1F802080h 3FDF80h   ;-when DEV8 configured to end at 7Fh
+  1F802080h 1FDF80h   ;-when DEV8 configured to end at 7Fh
+  1FA00004h 1FFFFCh   ;-when DEV1 configured to its default size of 1 byte
   1FC80000h 60380000h ;-when BIOS ROM configured to end at 7FFFFh
   C0000000h 3FFE0000h ;\
   FFFE0020h E0h       ; gaps in KSEG2 (cache control region)
@@ -154,10 +157,8 @@ these words; at [SP+0..N\*4-1].<br/>
 ```
 Trying to access these locations generates an exception. For KSEG0 and KSEG1,
 locked regions are same as for first 512MB of KUSEG, plus BF800000h-BF8003FFh
-(the scratchpad is not reachable through KSEG1). The region after DEV8 has a
-hole: the first word of DEV1 (1FA00000h) can be read, and returns FFFFFFFFh when
-nothing is connected; 1FA7FFFCh generates an exception with the default DEV1
-size.<br/>
+(the scratchpad is not reachable through KSEG1). The first word of DEV1
+(1FA00000h) can be read, and returns FFFFFFFFh when nothing is connected.<br/>
 
 #### Mirrors in I/O Area
 ```
@@ -192,7 +193,9 @@ seems to have no effect. And reading acts somewhat unstable:<br/>
 Usually returns zeros (eg. 1F801130h), except that the upper halfwords of 16bit
 registers can return leftover bus data, and the first byte on a 10h-byte
 boundary often returns the lower 8bit of the memory address (eg.
-[FFFE0010h]=10h). And, when [FFFE0130h].Bit11=0, then reading from these
+[FFFE0010h]=10h). The unused words of the cache control area return what was
+last on the internal data bus: 32bit reads right after a store to RAM all
+returned the stored value. And, when [FFFE0130h].Bit11=0, then reading from these
 registers does return the 32bit opcode that is to be executed next (or at some
 locations, the opcode thereafter).<br/>
 
