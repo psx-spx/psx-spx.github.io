@@ -555,7 +555,12 @@ starts.
 The steps of all voices come from one free-running counter that Key On does not
 reset. Two voices with the same rate step on the same samples, whenever each was
 keyed on, and the first step of a slow envelope can come at any time within its
-period. The Counter of the pseudo code above stands for this shared one.
+period. The Counter of the pseudo code above stands for this shared one. Volume
+sweeps use the same counter: a voice volume sweep, a main volume sweep and an
+envelope with the same rate step in the same 44.1kHz cycle, whenever each was
+started (less than one cycle apart when tested with Shift=11h, Step=0, linear
+increase, and the envelope in Attack, on SCPH-1000, SCPH-1001, SCPH-5501 and
+SCPH-7001).
 
 Exponential Increase is not really exponential. It simply changes to a slower
 linear increase rate at higher volume levels.
@@ -593,10 +598,17 @@ louder but with phase inversion.
 Reportedly Release can go down to -1 (FFFFh), but that isn't true. Release ends
 at 0, or that may depend on an END flag found in the sample data (this is
 unsure).<br/>
-The register is read/writeable. Writing lets the ADSR generator "jump" to a
-specific volume level. However, the ADSR generator overwrites the setting (from
-another internal register) whenever it applies a new Step, although this is
-unsure.<br/>
+The register is read/writeable. A write lets the ADSR generator "jump" to the
+written level: the next steps go on from there, in the phase the voice is in.
+Attack, Decay, Sustain and Release all do so. A rate that never steps holds the
+written level. After Key Off, a voice whose level has reached 0 is still in its
+Release phase, so a write makes it audible again, until Release brings it back
+to 0. A voice ended by an End flag without Repeat, or by ATTR.Bit15=0, stays
+silent: ENVX goes back to 0, until the next Key On. Negative levels invert the
+sample, and a Release step sets them to 0. A write can be lost. That happened
+once in 42 test writes, probably because it met the ADSR generator's own update.
+Measured on SCPH-1001, SCPH-5501 and SCPH-7001 (negative levels in Release on
+SCPH-1000, SCPH-5501 and SCPH-7001).<br/>
 This register is most commonly used to check if a given channel has finished
 playback of a sample and is idle.<br/>
 
