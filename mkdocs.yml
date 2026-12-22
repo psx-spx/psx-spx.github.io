@@ -1,4 +1,4 @@
-site_name: PlayStation Specifications - psx-spx
+site_name: PlayStation (PS1) specifications - psx-spx dev
 site_url: https://psx-spx.consoledev.net/dev/
 repo_url: https://github.com/psx-spx/psx-spx.github.io/
 edit_uri: edit/master/docs/
@@ -34,6 +34,7 @@ hooks:
   - tools/figures/hook.py
   - tools/redirects/hook.py
   - tools/changes/hook.py
+  - tools/meta/hook.py
 
 plugins:
   - search
