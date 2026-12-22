@@ -895,7 +895,8 @@ ignore writes to it.<br/>
 Bit14=0 silences the voices after their envelope, and takes full effect within
 one sample, as does setting it again. The voices keep playing, and the capture
 buffer of voice 1 still receives it (voice 3 was not tested). Muted voices do
-not feed the reverb either, but the reverb output itself is not muted.<br/>
+not feed the reverb either, but the reverb output itself is not muted, and
+neither is CD Audio.<br/>
 Bit15=0 ends the voices (tested on voice 1): the envelope is 0 from the next
 44.1kHz cycle on, and stays 0 when the bit is set again, until the next Key On.
 The bit is sampled once per 44.1kHz cycle, so clearing it for less than that may
@@ -913,6 +914,9 @@ current pitch. These also continue while Bit15=0:<br/>
 - the noise generator
 - volume sweeps
 - if Bit7=1, the reverb writes to its work area
+- reverb and CD Audio at the output, at the same level and with the Main Volume
+  applied as usual (reverb tested on SCPH-1001 with Bit7=0; CD Audio on SCPH-5501
+  and SCPH-7001 with a sound map, not with CD-DA)
 
 #### `0x1f801dae`: `STATX` (status register, read-only)
 ```
