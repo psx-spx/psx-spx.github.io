@@ -38,7 +38,7 @@ register: after a SyncMode=1 block they are 0 (seen on DMA2), and in SyncMode=2
 they are those of the next-node pointer.<br/>
 The address counter wraps around when counting down from 000000h to FFFFFCh,
 leading to words after wraparound not being written to RAM (as FFFFFCh is past
-the default 8 MB main RAM region).<br/>
+the default 8 MB main RAM region). This also sets the bus error flag in DICR.<br/>
 
 #### 1F801084h+N\*10h - D#\_BCR - DMA Block Control (Channel 0..6) (R/W)
 For SyncMode=0 (ie. for OTC and CDROM):<br/>
@@ -87,7 +87,7 @@ transfer).<br/>
   24    Start transfer (0=stopped/completed, 1=start/busy)
   25-27 Unused
   28    Force transfer start without waiting for DREQ
-  29    In forced-burst mode, pauses transfer while set.
+  29    In forced-burst mode, holds off the start of the transfer while set.
         In other modes, stops bit 28 from being cleared after a slice is transferred.
         No effect when transfer was caused by a DREQ.
   30    Perform bus snooping (allows DMA to read from -nonexistent- cache?)
@@ -96,6 +96,9 @@ transfer).<br/>
 Bit 28 is automatically cleared upon BEGIN of the transfer, this bit needs to be
 set only in SyncMode=0 (setting it in other SyncModes would force the first
 block to be transferred instantly without DREQ, which isn't desired).<br/>
+If bits 28 and 29 are both set when starting a SyncMode=0 transfer, then nothing
+is transferred and bit 28 stays set, until bit 29 is cleared. Setting bit 29 when
+the transfer has already begun does not pause it (seen on DMA2).<br/>
 Bit 28 forces one unit through without DREQ: the whole transfer in SyncMode=0,
 one block in SyncMode=1, one list node in SyncMode=2 (RAM to device, seen on DMA4;
 on DMA3 and DMA5 bit 28 clears but D#\_MADR stays at the list start; not measured
@@ -180,7 +183,8 @@ which DMA2 resumes.<br/>
         When 0, an interrupt only occurs when the entire transfer completes.
         When 1, interrupts can occur for every slice and linked-list transfer.
         No effect if the interrupt is masked by bits 16-22.
-  7-14  Unused
+        Bit 6 always reads 0 (DMA6 has neither slices nor list nodes).
+  7-14  Unused (always zero)
   15    Bus error flag. Raised when transferring to/from an address outside of RAM. Forces bit 31. (R/W)
   16-22 Channel 0-6 interrupt mask. If enabled, channels cause interrupts as per bits 0-6.
   23    Master channel interrupt enable.
@@ -188,8 +192,10 @@ which DMA2 resumes.<br/>
   31    Master interrupt flag (R)
 ```
 IRQ flags in bit (24+n) are set upon DMAn completion - but caution - they are
-set ONLY if BOTH bit (16+n) AND bit 23 are enabled (unlike interrupt flags in
-I_STAT, which are always set regardless of whether the respective IRQ is masked).<br/>
+set ONLY if bit (16+n) is enabled at that moment (unlike interrupt flags in
+I_STAT, which are always set regardless of whether the respective IRQ is masked).
+Bit 23 is not needed for the flag, it only affects bit 31. Enabling bit (16+n)
+after completion does not set the flag.<br/>
 Bit 31 is a simple readonly flag that is recalculated on every write to DICR:<br/>
 ```
   IF b15=1 OR (b23=1 AND b(24-30)>0) THEN b31=1 ELSE b31=0
@@ -199,7 +205,8 @@ calculation. They only gate whether a DMA completion sets the corresponding flag
 bit (b24-30). Once a flag bit is set, it contributes to the master flag
 regardless of whether the channel enable is still on. Flag bits persist until
 explicitly acknowledged by writing 1 to them.<br/>
-Upon 0-to-1 transition of Bit 31, the IRQ3 flag in I\_STAT gets set.<br/>
+Upon 0-to-1 transition of Bit 31, the IRQ3 flag in I\_STAT gets set. That
+includes transitions caused by writing 1 to bit 15.<br/>
 Bits 24-30 are acknowledged (reset to zero) when writing a "1" to that bits (and
 additionally, IRQ3 must be acknowledged via I\_STAT).<br/>
 
@@ -293,7 +300,9 @@ way). While the GPU draws, a stop does not land between a 1-word node and the
 node after it: the DMA sends the two as one burst. Around the moment the GPU
 releases the request (a quad's first triangle finishing, or the GPU taking
 queued words after a command) a stop can land between them for some 20 to 200
-cycles. Whether a stop can cut a multi-word node short is unknown (?).<br/>
+cycles. A stop does not cut a multi-word node short (tested with nodes of 15
+words, and of 64 words on SCPH-5501 and SCPH-7001; on SCPH-1000 a list of 64-word
+nodes always ran to its end).<br/>
 
 #### DMA Transfer Rates
 ```
@@ -311,7 +320,15 @@ clks per colour macroblock; see [MDEC timing](../cpu/mdec/macroblockdecodermdec.
 For the time the GPU takes to draw primitives and to move data to and from VRAM,
 see [Drawing Timings](../gpu/drawing-timings.md) (VRAM read/write time may vary on
 horizontal screen resolution).<br/>
-CDROM BIOS default is 24 clks, for some reason most games change it to 40 clks.<br/>
+CDROM BIOS default is 24 clks, for some reason most games change it to 40 clks.
+The rate depends on DEV5 and COM\_DELAY:<br/>
+```
+  DEV5=00020843h, COM_DELAY=00031125h, 00001325h or 0000132Ch   24 clks/word
+  DEV5=00020943h, COM_DELAY=00031125h or 00001325h              40 clks/word
+  DEV5=00020943h, COM_DELAY=0000132Ch                           68 clks/word
+```
+The BIOS writes the values of the last line when it reads sectors, see
+[COM\_DELAY](memorycontrol.md).<br/>
 SPU DMA bus time depends on the [DMA timing override](memorycontrol.md) in
 DEV4's Delay/Size register. With the BIOS value 200931E1h a 16-word block holds
 /CS for 67 clks writing to the SPU and 64 reading from it (4 clks/word); with
@@ -338,7 +355,9 @@ It can also make use of the 4 entry Write queue for both RAM and I/O registers,
 see:<br/>
 [Write queue](memorymap.md#write-queue)<br/>
 Any read access from RAM or I/O registers or filling more than 4 entries into
-the write queue will stall the CPU until the DMA is finished.<br/>
+the write queue will stall the CPU until the DMA is finished. For a read, the
+stall happens when an opcode uses the loaded value; a load whose result is not
+used does not stall the opcodes after it.<br/>
 A DMA6 transfer takes a few cycles to start after the CHCR write that starts
 it: an I/O read issued within 3 cycles of that write still goes through first,
 and the next RAM read waits for the whole transfer.<br/>
