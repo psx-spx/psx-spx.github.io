@@ -53,6 +53,16 @@ R0 is always zero.<br/>
 R31 can be used as a general purpose register, but JAL, BLTZAL and BGEZAL store
 the return address in it. JALR can optionally store the return address in R31,
 or in R1..R30. Exceptions store the return address in cop0r14 (EPC).<br/>
+Exception handlers cannot preserve all registers. Before returning, they must
+load the return address into a general purpose register (conventionally R26 aka
+K0). So be careful not to use that register, unless you are 100% sure that no
+interrupts and no other exceptions can occur. Some exception handlers might
+also destroy R27 aka K1, though the exception handler in the PSX Kernel leaves
+that register unchanged.<br/>
+Some assemblers internally use R1 aka AT as a scratch register for some pseudo
+opcodes. This includes a "sw rx,imm32" pseudo opcode, which is nearly impossible
+to separate from the normal "sw rx,imm16" opcode. So be careful not to use R1,
+unless you can trust your assembler not to destroy that register.<br/>
 
 #### R29 (SP) - Full Decrementing Wasted Stack Pointer
 The CPU doesn't explicitly have stack-related registers or opcodes. By
@@ -190,9 +200,11 @@ occurs during a load instruction, the rt register is left untouched.<br/>
 The loaded data is NOT available to the next opcode: the target register isn't
 updated until the next opcode has completed. If the next opcode tries to read
 from the load destination register, then it usually receives the OLD value of
-that register. This does not apply if an IRQ occurs between the load and the
-next opcode. In that case the load completes during IRQ handling, and the next
-opcode receives the NEW value.<br/>
+that register. This does not apply if an IRQ or another exception occurs between
+the load and the next opcode. In that case the load does finish. The exception
+handler already sees the NEW value (tested with LW, MFC0, MFC2 and CFC2). So does
+the next opcode when it is executed after returning from an interrupt (tested
+with LW). Stores have no such delay.<br/>
 MFC2/CFC2 also have a 1-instruction delay until the target register is loaded with its new value (more info in the GTE section).<br/>
 
 #### Load Timing

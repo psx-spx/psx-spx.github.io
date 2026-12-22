@@ -110,30 +110,10 @@ Memory region at 1F000000h. Usually that region would contain ROM though, so it
 wouldn't matter whether it is write-buffered or not.<br/>
 
 #### CPU Load/Store Problems
-XXcpuREG ---\> applies ONLY to LOAD (not to store)<br/>
-Memory read opcodes take a 1-cycle delay until the data arrives at the
-destination, ie. the next opcode should not use the destination register as
-source operand. Usually, when trying to do so, the second opcode would receive
-the OLD value. However, if an exception occurs between the two opcodes, then the
-read operation does finish. The exception handler already sees the NEW value
-(tested with LW, MFC0, MFC2 and CFC2). So does the second opcode when it is
-executed after returning from an interrupt (tested with LW).<br/>
+See [Load Delay](../cpu/cpuspecifications.md#caution-load-delay).<br/>
 
 #### CPU Register Problems - R1 (AT), R26 (K0), R29 (SP)
-Exception handlers cannot preserve all registers. Before returning, they must
-load the return address into a general purpose register (conventionally R26 aka
-K0). So be careful not to use that register, unless you are 100% sure that no
-interrupts and no other exceptions can occur. Some exception handlers might
-also destroy R27 aka K1, though the exception handler in the PSX Kernel leaves
-that register unchanged.<br/>
-Some assemblers internally use R1 aka AT as a scratch register for some pseudo
-opcodes. This includes a "sw rx,imm32" pseudo opcode, which is nearly impossible
-to separate from the normal "sw rx,imm16" opcode. So be careful not to use R1,
-unless you can trust your assembler not to destroy that register.<br/>
-The PSX Kernel uses "Full-Decrementing-Wasted-Stack", where "Wasted" means that
-when calling a sub-function with N parameters, then the caller must
-pre-allocate N words on stack, and the sub-function may freely use and destroy
-these words; at [SP+0..N\*4-1].<br/>
+See [CPU Registers](../cpu/cpuspecifications.md#cpu-registers).<br/>
 
 #### Locked Locations in Memory and I/O Area
 ```
@@ -198,27 +178,5 @@ returned the stored value. And, when [FFFE0130h].Bit11=0, then reading from thes
 registers does return the 32bit opcode that is to be executed next (or at some
 locations, the opcode thereafter).<br/>
 
-#### PSX as Abbreviation for Playstation 1
-In the gaming and programming scene, "PSX" is most commonly used as an abbreviation
-for the original Playstation series (occasionally including PSone). Sony has
-never officially used that abbreviation. However, the Playstation BIOS contains
-the ASCII strings "PSX" and "PS-X" here and there. The letters "PS" are widely
-believed to stand for PlayStation. The meaning of the "X" is unknown, although it
-may stand for POSIX.1, see below.<br/>
-
-#### PSX as Abbreviation for POSIX.1
-According to JMI Software Systems, "PSX" is a trademark of theirs, and
-stands for "single-user, single-group, subset of POSIX.1". POSIX is something
-commonly used by HLL programmers under UNIX or similar. That "PSX" kernel from
-JMI is available for various processors, including MIPS processors. Like the
-playstation, it includes functions like "atoi", and supports TTY access via
-Signetics 2681 DUART chips. The DTL-H2000 also has a POSIX-style "PSX\>" prompt.
-So, altogether, it's quite possible that Sony has licensed the kernel from
-JMI.<br/>
-
-#### PSX as Abbreviation for an Extended Playstation 2
-As everybody agrees, PSX should be used only as an abbreviation for Playstation 1,
-and never for the Playstation 2. Sony itself is the exception. In 2003, despite
-the common use as an abbreviation for Playstation 1, and despite the JMI
-trademark, Sony released a "Playstation 2 with built-in HDD/DVD Videorecorder"
-and called it "PSX".<br/>
+<a id="psx-as-abbreviation-for-playstation-1"></a><a id="psx-as-abbreviation-for-posix1"></a><a id="psx-as-abbreviation-for-an-extended-playstation-2"></a>
+What "PSX" stands for is covered on the [home page](../../index.md#the-name-psx).<br/>

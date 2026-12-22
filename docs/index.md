@@ -135,3 +135,29 @@ The expansion port is DMA5.
 
 [About &amp; Credits](aboutcredits.md)<br/>
 
+## The name PSX
+
+### PSX as Abbreviation for Playstation 1
+In the gaming and programming scene, "PSX" is most commonly used as an abbreviation
+for the original Playstation series (occasionally including PSone). Sony has
+never officially used that abbreviation. However, the Playstation BIOS contains
+the ASCII strings "PSX" and "PS-X" here and there. The letters "PS" are widely
+believed to stand for PlayStation. The meaning of the "X" is unknown, although it
+may stand for POSIX.1, see below.<br/>
+
+### PSX as Abbreviation for POSIX.1
+According to JMI Software Systems, "PSX" is a trademark of theirs, and
+stands for "single-user, single-group, subset of POSIX.1". POSIX is something
+commonly used by HLL programmers under UNIX or similar. That "PSX" kernel from
+JMI is available for various processors, including MIPS processors. Like the
+playstation, it includes functions like "atoi", and supports TTY access via
+Signetics 2681 DUART chips. The DTL-H2000 also has a POSIX-style "PSX\>" prompt.
+So, altogether, it's quite possible that Sony has licensed the kernel from
+JMI.<br/>
+
+### PSX as Abbreviation for an Extended Playstation 2
+As everybody agrees, PSX should be used only as an abbreviation for Playstation 1,
+and never for the Playstation 2. Sony itself is the exception. In 2003, despite
+the common use as an abbreviation for Playstation 1, and despite the JMI
+trademark, Sony released a "Playstation 2 with built-in HDD/DVD Videorecorder"
+and called it "PSX".<br/>
