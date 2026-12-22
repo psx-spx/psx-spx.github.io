@@ -51,7 +51,7 @@ The return value (if any) is stored in R2 register.<br/>
   A(20h) strpbrk(src,list)
   A(21h) strspn(src,list)
   A(22h) strcspn(src,list)
-  A(23h) strtok(src,list)  ;use strtok(0,list) in further calls
+  A(23h) strtok(src,list)  ;use strtok(0,list) in further calls, Bugged
   A(24h) strstr(str,substr)       ;Bugged
   A(25h) toupper(char)
   A(26h) tolower(char)
@@ -70,7 +70,7 @@ The return value (if any) is stored in R2 register.<br/>
   A(33h) malloc(size)
   A(34h) free(buf)
   A(35h) lsearch(key,base,nel,width,callback)
-  A(36h) bsearch(key,base,nel,width,callback)
+  A(36h) bsearch(key,base,nel,width,callback) ;Bugged
   A(37h) calloc(sizx,sizy)            ;SLOW!
   A(38h) realloc(old_buf,new_siz)     ;SLOW!
   A(39h) InitHeap(addr,size)

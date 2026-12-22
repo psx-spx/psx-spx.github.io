@@ -73,22 +73,17 @@ occur on 1st character).<br/>
 `size_t strspn(const char *src, const char *list);`<br/>
 #### A(22h) - strcspn(src, list)
 `size_t strcspn(const char *src, const char *list);`<br/>
-Scans for the first occurence of a character that is (strspn), or that isn't
+Scans for the first occurence of a character that isn't (strspn), or that is
 (strcspn) contained in the list. The list contains whatever desired characters,
 terminated by 00h.<br/>
 Returns the index (relative to src) of that occurence. If there was no
 occurence, then it returns the length of src. That silly return values do not
 actually indicate if an occurence has been found or not (unless one checks for
 [src+index]=00h or so).<br/>
-\*\*\*<br/>
-"The strcspn() function shall compute the length (in bytes) of the maximum
-initial segment of the string pointed to by s1 which consists entirely of bytes
-not from the string pointed to by s2."<br/>
-"The strspn() function shall compute the length (in bytes) of the maximum
-initial segment of the string pointed to by s1 which consists entirely of bytes
-from the string pointed to by s2."<br/>
-\*\*\*<br/>
-Hmmmm, that'd be vice-versa?<br/>
+```
+  strspn("aabxaaaa","a")  returns 2
+  strcspn("aabxaaaa","a") returns 0
+```
 
 #### A(23h) - strtok(src, list) ;first call
 `char *strtok(char *src, const char *list);`<br/>
@@ -108,15 +103,22 @@ The separate fragments are processed by searching the first separator, starting
 at the current buffer address, the separator is then replaced by a 00h byte,
 and the old buffer address is returned to the caller. Moreover, the function
 tries to skip all continously following separators, until reaching a
-non-separator, and does memorize that address for the next call (due to that
-skipping further calls won't return empty fragments, the first call may do so
-though). That skipping seems to be bugged, if list contains two or more
-different characters, then additional separators aren't skipped.<br/>
+non-separator, and does memorize that address for the next call.<br/>
+BUG: That skipping is broken. If list contains only one character, then it also
+skips the first character of the next fragment. If list contains two different
+characters, then additional separators aren't skipped, and are returned as empty
+fragments.<br/>
 ```
-  ",,TEXT,,,END" with list=","  returns "", "TEXT", "END"
-  ",,TEXT,,,END" with list=",." returns "", "", "TEXT", "", "", "END"
+  ",,TEXT,,,END"   with list=","  returns "", "EXT", "ND"
+  "a,b,c"          with list=","  returns "a", ""
+  "one two  three" with list=" "  returns "one", "wo", "hree"
+  ",,TEXT,,,END"   with list=",." returns "", "", "TEXT", "", "", "END"
 ```
-Once when there are no more fragments, then 00000000h is returned.<br/>
+Once when there are no more fragments, then 00000000h is returned. But the
+function may also run past the end of the string first, and return garbage
+fragments from the memory after it, including leftovers of older strings. Of the
+strings above, the 3rd did so on both tested consoles (SCPH-1000 and SCPH-7001),
+the 1st and 4th only on the SCPH-7001.<br/>
 
 #### A(24h) - strstr(str, substr) - buggy
 `char *strstr(const char *str, const char *substr);`<br/>
@@ -126,3 +128,5 @@ BUG: After rejecting incomplete matches, the function doesn't fallback to the
 old str address plus 1, but does rather continue at the current str address.
 Eg. it doesn't find substr="aab" in str="aaab" (in that example, it does merely
 realize that "aab"\<\>"aaa" and then that "aab"\<\>"b").<br/>
+An empty substr is never found (the return value is 0, unlike in the C standard,
+where it'd be str).<br/>
