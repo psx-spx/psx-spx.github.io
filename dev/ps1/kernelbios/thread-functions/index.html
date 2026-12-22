@@ -4419,15 +4419,16 @@ file. The default is "TCB = 4": one initially used for the boot executable, plus
 3 free threads.<br/></p>
 <p><a id="bug-unitialized-sr-register"></a></p>
 <h4 id="bug-uninitialized-sr-register">BUG - Uninitialized SR Register</h4>
-<p>OpenTh does NOT initialize the SR register (cop0r12) of the new thread. Upon
-powerup, the bootcode zerofills the TCB memory. So the SR of new threads will be
-initially zero, ie. Kernel Mode, IRQ's disabled, and COP2 disabled. However,
-when closing/reopening threads, the SR register will have the value of the old
+<p>OpenTh does NOT initialize the SR register (cop0r12) of the new thread, and the
+bootcode does not clear the TCB memory. So, when a TCB is used for the first time,
+SR is whatever was in RAM: it can be a random value (seen on a SCPH-1001), or
+zero, ie. Kernel Mode, IRQ's disabled, and COP2 disabled (seen on a SCPH-7001).
+When closing/reopening threads, the SR register will have the value of the old
 closed thread. So the new thread may get started with IRQs enabled. In worst
 case, if the old thread should have switched to User Mode, it may even start
 without access to KSEG0, KSEG1 memory.<br/>
-The memory may actually NOT be zerofilled on powerup, in which case SR is
-totally random.<br/></p>
+To be safe, write the wanted value to [TCB+94h] after OpenTh, before
+ChangeTh.<br/></p>
 <h4 id="b0fh-closethhandle">B(0Fh) - CloseTh(handle)</h4>
 <p><code>int CloseTh(int handle);</code><br/>
 Marks the TCB for the specified thread as unused. The function can be used for

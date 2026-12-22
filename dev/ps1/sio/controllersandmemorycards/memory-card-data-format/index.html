@@ -4566,9 +4566,13 @@ contains a random string which seems to be allowed to contain any chars in
 range of 20h..7Fh. Of course it shouldn't contain "?" and "*" wildcards.<br/></p>
 <h4 id="broken-sector-list-block-0-frame-1635">Broken Sector List (Block 0, Frame 16..35)</h4>
 <p><div class="highlight"><pre><span></span><code>  00h-03h Broken Sector Number (Block*64+Frame) (FFFFFFFFh=None)
-  04h-7Eh Garbage (usually 00h-filled) (some cards have [08h..09h]=FFFFh)
+  04h-7Eh Garbage (usually 00h-filled) (the BIOS format function writes
+          [08h..09h]=FFFFh, and 00h elsewhere)
   7Fh     Checksum (all above bytes XORed with each other)
 </code></pre></div>
+The BIOS format function writes only frame 0 to 35, ie. the header, 15 free
+directory entries, and an empty broken sector list. All other frames of the card
+keep their old content (taken from the BIOS code, not tested).<br/>
 If Block0/Frame(16+N) indicates that a given sector is broken, then the data
 for that sector is stored in Block0/Frame(36+N).<br/></p>
 <h4 id="broken-sector-replacement-data-block-0-frame-3655">Broken Sector Replacement Data (Block 0, Frame 36..55)</h4>
@@ -4578,23 +4582,26 @@ for that sector is stored in Block0/Frame(36+N).<br/></p>
 <div class="highlight"><pre><span></span><code>  00h-7Fh Unused (usually FFh-filled)
 </code></pre></div>
 <h4 id="write-test-frame-block-0-frame-63">Write Test Frame (Block 0, Frame 63)</h4>
-<p>Reportedly "write test". Usually same as Block 0 ("MC", 253 zero-bytes, plus
-checksum 0Eh).<br/></p>
+<p>The BIOS uses this frame for dummy writes, which reset the card change flag. When
+it loads the directory (except in _card_load), it reads frame 0, and writes the
+same data to frame 63, so that is usually the same as frame 0 ("MC", 125
+zero-bytes, plus checksum 0Eh). The
+card_write_test function writes the data that is left in the BIOS sector buffer
+(taken from the BIOS code, not tested).<br/></p>
 <h4 id="title-frame-block-115-frame-0-in-first-block-of-file-only">Title Frame (Block 1..15, Frame 0) (in first block of file only)</h4>
 <p><div class="highlight"><pre><span></span><code>  00h-01h  ID (ASCII &quot;SC&quot;)
   02h      Icon Display Flag
              11h...Icon has 1 frame  (static) (same image shown forever)
-             12h...Icon has 2 frames (animated) (changes every 16 PAL frames)
-             13h...Icon has 3 frames (animated) (changes every 11 PAL frames)
-            Values other than 11h..13h seem to be treated as a corrupted file
+             12h...Icon has 2 frames (animated) (changes every 16 frames)
+             13h...Icon has 3 frames (animated) (changes every 11 frames)
+            Values other than 11h..13h are treated as a corrupted file
             (causing the file not to be listed in the bootmenu)
-  03h      Block Number (1-15)  &quot;icon block count&quot;  Uh?
-                   (usually 01h or 02h... might be block number within
-                   files that occupy 2 or more blocks)
-                   (actually, that kind of file seems to HAVE title frames
-                   in ALL of their blocks; not only in their FIRST block)
-                   (at least SOME seem to have such duplicated title frames,
-                   but not all?)
+  03h      Number of blocks used by the file (1-15)  &quot;icon block count&quot;
+                   (the bootmenu of v1.0 and v1.1 does not list the file if
+                   this is not 1-15; v2.0 and up ignore this byte, and use
+                   the filesize instead)
+                   (reportedly some files have title frames in ALL of
+                   their blocks, not only in their FIRST block)
   04h-43h  Title in Shift-JIS format (64 bytes = max 32 characters)
   44h-4Fh  Reserved (00h)
   50h-5Fh  Reserved (00h)  ;&lt;-- this region is used for the Pocketstation
@@ -4606,10 +4613,17 @@ For more info on entries [50h..5Fh], see<br/>
 <p><div class="highlight"><pre><span></span><code>  00h-7Fh  Icon Bitmap (16x16 pixels, 4bit color depth)
 </code></pre></div>
 Note: The icons are shown in the BIOS bootmenu (which appears when starting the
-PlayStation without a CDROM inserted). The icons are drawn via GP0(2Ch)
+PlayStation without a CDROM inserted). A file that uses several blocks is shown
+with one copy of the icon per block. The animation rates are the same in PAL and
+NTSC BIOSes: they count drawn frames, usually one per Vblank. The bootmenu
+does not check the "SC" ID (all taken from the BIOS code, not tested).<br/>
+The icons are drawn via GP0(2Ch)
 command, ie. as Textured four-point polygon, opaque, with texture-blending. The
 24bit blending color is 808080h, so it's quite the same as raw texture without
-blending. As semi-transparency is disabled, Palette/CLUT values can be
+blending. Exceptions are the selected icon, whose brightness goes up and down, and
+the icons of the other memory card, which are drawn with 404040h (in v1.0 to v4.1,
+but not in v4.4 and v4.5). As
+semi-transparency is disabled, Palette/CLUT values can be
 0000h=FullyTransparent, or 8000h=SolidBlack. The icons are usually shown on a
 black background, so it doesn't make much of a difference.<br/></p>
 <h4 id="data-frames-block-115-frame-n63-nexcluding-any-titleicon-frames">Data Frame(s) (Block 1..15, Frame N..63; N=excluding any Title/Icon Frames)</h4>
@@ -4630,13 +4644,20 @@ so:<br/>
 Titles shorter than 32 characters are padded with 00h-bytes.<br/>
 Note: The titles are usually in 16bit format, even if they consist of raw
 english text. However, the BIOS memory card manager also accepts 8bit
-characters 20h..7Fh. In the 8bit form, the title could theoretically be up to
-64 characters long, but the BIOS displays only max 32 chars.<br/>
+characters 20h..7Eh, and shows them with the 16bit font.<br/>
+The BIOS shows the title in two lines of 16 characters. The first 32 bytes of the
+title are for the first line, and the other 32 bytes are for the second line. So
+8bit titles should have max 15 characters: With more characters, the first lines
+(and with more than 47 characters, also the second lines) of the following files
+are shown at the wrong files. The BIOS accepts the 16bit
+codes 8140h..84BEh and 889Fh..9872h. If a title contains any other code (eg. 7Fh,
+or 8bit katakana A1h..DFh), then the BIOS cannot draw the first or second lines of
+all titles of that memory card (taken from the BIOS code, not tested).<br/>
 For displaying Titles, the BIOS includes a complete Shift-JIS character set,<br/>
 <a href="../../../kernelbios/character-sets/#character-sets">Character Sets</a><br/>
 Shift-JIS is focused on asian languages, and does NOT include european letters
 (eg. those with accent marks). Although the non-japanese PSX BIOSes DO include a
-european character set, the BIOS memory card manager DOESN'T seem to translate
+european character set, the BIOS memory card manager does not translate
 any title character codes to that character set region.<br/></p>
 
 

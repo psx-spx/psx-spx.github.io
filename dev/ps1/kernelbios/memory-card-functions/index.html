@@ -4901,7 +4901,7 @@ via get/wait_card_status(slot) functions (with slot=port/10h).<br/>
 Completion is also delivered as event (class=F0000011h). Caution: The BIOS
 undelivers these events on each Vblank after StartCARD2 (except spec=8001h). So
 TestEvent works only if it is called before the next Vblank, otherwise the event
-is lost (taken from the BIOS code, not tested).<br/>
+is lost.<br/>
 In case of the write function, completion of the transmission does NOT mean that
 the actual writing has completed. Instead, write errors are indicated upon
 completion of the write transmission for the next sector (event F0000011h with

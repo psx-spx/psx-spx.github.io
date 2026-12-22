@@ -4516,9 +4516,10 @@ controller Slot A is empty, then the Slot A access aborts after the FIRST byte,
 and it's thus impossible to send the request in the THIRD byte.<br/>
 The request can also be sent in the THIRD byte of a LONG access, and again
 takes effect on the next access. Whether a LONG response that follows another
-LONG response is valid depends on the byte sent at the start of each slot's
-4-halfword block in that previous access (the position of the controller
-command byte in a normal read):<br/>
+LONG response is valid depends on the byte sent at the start of the slots'
+4-halfword blocks in that previous access (the position of the controller
+command byte in a normal read). The table is for the same byte in all four blocks,
+see below for different bytes:<br/>
 <div class="highlight"><pre><span></span><code>  Previous access had REQ=0 and returned Slot A data ------------&gt; returns Slot A data
   Previous access had REQ=0 and returned Slot A-D data/garbage --&gt; returns Slot A data
   Previous access had REQ=1 and returned Slot A data ------------&gt; returns Slot A-D data
@@ -4539,8 +4540,13 @@ Hiz,80h,5Ah,LSB. These are the leading HighZ byte, the 5A80h Multitap ID, and
 the LSB of the Slot A controller ID. The multitap does not acknowledge the
 fourth byte. If the console keeps sending anyway, the remaining bytes read FFh
 and are acknowledged again.<br/>
-These rules were checked with a controller in Slot A only; the effect of the
-bytes sent at the start of the Slot B-D blocks is unknown.<br/></p>
+With Slots B-D empty, only the byte for Slot A matters: with 42h there, the next
+long response is valid, no matter what is sent for Slots B-D (tested with 00h, 01h,
+42h, 43h, FFh). With other values it is garbage (tested with 00h, 01h, 40h, 43h,
+4Dh, FFh); with 00h for Slot A, sending 42h for Slots B-D doesn't help. These
+rules were checked with a controller in Slot A only;
+the effect of the bytes for Slots B-D with controllers in these slots is
+unknown.<br/></p>
 <h4 id="multitap-memory-card-access">Multitap Memory Card Access</h4>
 <p>Normally memory card access is done by sending these bytes to the card:<br/>
 <div class="highlight"><pre><span></span><code>  81 xx .. ..      ;normal access
