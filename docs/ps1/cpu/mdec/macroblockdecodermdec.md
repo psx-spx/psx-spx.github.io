@@ -233,35 +233,36 @@ These commands act identically to MDEC(0).<br/>
   n=[src], src=src+2, k=0           ;get first entry, init dest addr k=0
   if n=FE00h then @@skip            ;ignore padding (FE00h as first halfword)
   q_scale=(n SHR 10) AND 3Fh        ;contains scale value (not "skip" value)
-  val=signed10bit(n AND 3FFh)*qt[k] ;calc first value (without q_scale/8)
+  val=signed10bit(n AND 3FFh)*qt[k]*2    ;calc first value (without q_scale), in halves
  @@lop:
-  if q_scale=0 then val=signed10bit(n AND 3FFh)*2   ;special mode without qt[k]
-  val=minmax(val,-400h,+3FFh)            ;saturate to signed 11bit range
-  val=val*scalezag[k]                    ;<-- for "fast_idct_core" only (scalezag[zigzag[k]] if q_scale=0)
+  if q_scale=0 then val=signed10bit(n AND 3FFh)*4   ;special mode without qt[k]
+  if q_scale>0 and val is even and val<>0 then val=val-sgn(val)   ;make it odd (towards zero)
+  val=minmax(val,-7FFh,+7FFh)            ;saturate (in halves, ie. to -1023.5 .. +1023.5)
+  val=val/2*scalezag[k]                  ;<-- for "fast_idct_core" only (scalezag[zigzag[k]] if q_scale=0)
   if q_scale>0 then blk[zagzig[k]]=val   ;store entry (normal case)
   if q_scale=0 then blk[k]=val           ;store entry (special, no zigzag)
   if k=63 then jump @@done               ;block full, no end code needed
   n=[src], src=src+2                     ;get next entry (or FE00h end code)
   k=k+((n SHR 10) AND 3Fh)+1             ;skip zerofilled entries
   val=(signed10bit(n AND 3FFh)*qt[k]*q_scale) SAR 2  ;calc value for next entry, in halves
-  if val is even and val<>0 then val=val-sgn(val)    ;make it odd (towards zero)
-  val=val/2                                          ;back to whole units, keeps the .5
   if k<=63 then jump @@lop          ;should end with n=FE00h (that sets k>63)
  @@done:
   idct_core(blk)
   return (with "src" address advanced)
 ```
-Before the saturation, the AC values keep one fractional bit and are odd multiples of
-0.5 (or 0). For example, products (n\*qt\*q\_scale) of 4 to 11 all give 0.5, 12 to 19
-give 1.5, and -1 to -8 give -0.5. This was measured for products from -60 to 60. The
-DC value and the values with q\_scale=0 are not changed in this way.<br/>
-The code saturates to -400h..+3FFh after this step. Which of the two the hardware
-does first was not measured.<br/>
+The values are counted in halves (one fractional bit). Unless q\_scale is 0, they
+are always odd, or 0. For example, AC products (n\*qt\*q\_scale) of 4 to 11 all give
+0.5, 12 to 19 give 1.5, and -1 to -8 give -0.5.<br/>
+With real\_idct\_core and yuv\_to\_rgb below, this gives exactly the same output as
+the hardware: random blocks at 8bpp and 24bpp, with standard and random scale tables,
+had no wrong byte on SCPH-1000 and SCPH-5501.<br/>
 
 #### fast\_idct\_core(blk) ;fast "idct\_core" version
 Fast code with only 80 multiplications. It works only if the scaletable from
 MDEC(3) command contains standard values, which is the case for all known PSX
-games.<br/>
+games. The rounding differs from the hardware, so some pixels are off by one or two.
+The results have a fraction: round them, and saturate them to 8bit as in
+real\_idct\_core.<br/>
 ```
   src=blk, dst=temp_buffer
   for pass=0 to 1
@@ -302,51 +303,44 @@ matrices are processed column by column, instead of row by column.<br/>
       for y=0 to 7
         sum=0
         for z=0 to 7
-          sum=sum+src[y+z*8]*(scaletable[x+z*8]/8)
+          if pass=0 then sum=sum+(src[y+z*8]*(scaletable[x+z*8] SAR 3)) SAR 7
+          if pass=1 then sum=sum+(src[y+z*8]*(scaletable[x+z*8] SAR 4)) SAR 7
         next z
-        dst[x+y*8]=(sum+0fffh)/2000h               ;<-- or so?
+        if pass=0 then dst[x+y*8]=signed13bit(sum SAR 4)
+        if pass=1 then dst[x+y*8]=minmax((signed17bit(sum)+80h) SAR 8,-80h,+7Fh)
       next y
     next x
     swap(src,dst)
   next pass
 ```
-The "(sum+0fffh)/2000h" part is meant to strip fractional bits, and to round-up
-the result if the fraction was bigger than 0.5. The hardware appears to be
-working roughly like that, but the results aren't perfect.<br/>
-Maybe the real hardware is doing further roundings in other places. It is
-possibly stripping some fractional bits before summing up "sum", possibly
-stripping different amounts of bits in the two "pass" cycles, and possibly
-keeping a final fraction passed on to the y\_to\_mono stage.<br/>
+Each product is cut before it is added. The second pass uses one bit less of the
+scale table than the first. signed13bit and signed17bit drop the upper bits (the
+value wraps), only the last step saturates. The result is a signed 8bit value.<br/>
 
 #### yuv\_to\_rgb(xx,yy)
 ```
   for y=0 to 7
     for x=0 to 7
       R=[Crblk+((x+xx)/2)+((y+yy)/2)*8], B=[Cbblk+((x+xx)/2)+((y+yy)/2)*8]
-      G=(-0.3437*B)+(-0.7143*R), R=(1.402*R), B=(1.7754*B)
-      Y=[Yblk+(x)+(y)*8]
-      R=(Y+R) AND 1FFh, G=(Y+G) AND 1FFh, B=(Y+B) AND 1FFh ;clip to signed 9bit
-      R=MinMax(-128,127,R)                   ;saturate from 9bit to signed 8bit
-      G=MinMax(-128,127,G)
-      B=MinMax(-128,127,B)
+      Y=[Yblk+(x)+(y)*8]*100h
+      G=Y+(((-58h*B) SAR 5) SHL 5)-(B7h*R)   ;-0.344*B, -0.715*R
+      R=Y+(167h*R)                           ;1.402*R
+      B=Y+(1C6h*B)                           ;1.773*B
+      R=MinMax(-80h,7Fh,(signed17bit(R)+80h) SAR 8)   ;round, saturate to signed 8bit
+      G=MinMax(-80h,7Fh,(signed17bit(G)+80h) SAR 8)
+      B=MinMax(-80h,7Fh,(signed17bit(B)+80h) SAR 8)
       if unsigned then BGR=BGR xor 808080h  ;aka add 128 to the R,G,B values
       dst[(x+xx)+(y+yy)*16]=BGR
     next x
   next y
 ```
-Note: The exact fixed point resolution for "yuv\_to\_rgb" is unknown. With a single
-round-half-down after the multiply-add, flat-colour test blocks constrain the factors to at
-least 9 fractional bits: R=1.401..1.404, G/Cr=0.712..0.716, G/Cb=0.342..0.351, and B=1.774..1.776
-(909/512 is the only /512 value that fits). The JPEG value 1.772 for B is off by one at
-Cb=+64. A slightly scaled set of the JPEG constants (gain around 1.001..1.003) fits the same
-data, so the tests do not tell the two apart.<br/>
+The factors have 8 fractional bits. One of the two products for G loses its lower 5
+bits. Cutting the R product instead gives the same result for all values.<br/>
 
 #### y\_to\_mono
 ```
   for i=0 to 63
     Y=[Yblk+i]
-    Y=Y AND 1FFh                  ;clip to signed 9bit range
-    Y=MinMax(-128,127,Y)          ;saturate from 9bit to signed 8bit range
     if unsigned then Y=Y xor 80h  ;aka add 128 to the Y value
     dst[i]=Y
   next i
@@ -420,7 +414,7 @@ This command defines the IDCT scale matrix, which should be usually/always:<br/>
   18F8 B8E3 6A6D 8275 7D8A 9592 471C E707
 ```
 Note that the hardware does actually use only the upper 13bit of those 16bit
-values. The values are chosen like so,<br/>
+values (and only the upper 12bit in the second pass). The values are chosen like so,<br/>
 ```
   +s0  +s0  +s0  +s0  +s0  +s0  +s0  +s0
   +s1  +s3  +s5  +s7  -s7  -s5  -s3  -s1
