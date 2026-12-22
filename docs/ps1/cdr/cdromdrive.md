@@ -328,20 +328,22 @@ Indicates whether a new command can be sent:<br/>
   1=Command written, not yet taken and acknowledged by the HC05
 ```
 The decoder sets this bit when COMMAND is written. Only the HC05 clears it,
-just before it posts the acknowledge or error cause.<br/>
+just before it posts the acknowledge or error cause (earlier for Init).<br/>
 Trying to send a new command in the Busy-phase causes malfunction. The older
 command gets lost if the HC05 has not read it yet, because the command register
 holds only one byte. The newer command executes, returns its results and
-triggers an interrupt, but after that the controller seems to hang. If the HC05
+triggers an interrupt. If the HC05
 is already executing the older command, then the newer one gets lost: the HC05
 clears BUSYSTS and its own command flag only at the end of the older command,
-and that removes the newer command as well (this second case is taken from the
-firmware, vC0 to vC3, not tested). In both cases there is only one acknowledge for
-the two commands; for two writes in a row, this was measured. So
+and that removes the newer command as well. In both cases there is only one
+acknowledge for the two commands (measured with Nop and Getparam on SCPH-1000 to
+SCPH-9002). Reportedly the controller hangs afterwards, but that did not happen in
+these tests. So
 always wait at least until BUSYSTS goes off before sending a command.<br/>
 When BUSYSTS goes off, a new command may be sent immediately, even if the
-response from the previous command wasn't received yet. However, the behavior
-when doing this is unpredictable:<br/>
+response from the previous command wasn't received yet. The exception is
+[Init](#init-command-0ah-acknowledgestat-completestat), which clears BUSYSTS too
+early. However, the behavior when doing this is unpredictable:<br/>
 
 - The new command may stay in the Busy-phase until the IRQ from the previous
   command is acknowledged. The actual transmission of the new command starts at
@@ -357,7 +359,8 @@ Pause -> Wait for acknowledge IRQ -> clear IRQ (write 0x1f to HCLRCTL) -> SetMod
 ReadN/ReadS -> Wait for acknowledge IRQ -> clear IRQ (write 0x1f to HCLRCTL) -> SetMode/SetLoc/...
 ```
 The sequences above do not drop any of the two commands. They execute
-sequentially.<br/>
+sequentially. However, the second response of Pause is dropped if the next command
+is sent before it.<br/>
 <br/>
 
 ```
@@ -611,33 +614,36 @@ Setmode bit 3 or bit 6 is set, whether their file and channel match or not.<br/>
   0   CDDA        (0=Off, 1=Allow to Read CD-DA Sectors; ignore missing EDC)
 ```
 Bit4 selects a sector size of 2328 bytes (918h), starting after the subheader. It
-works only for Form 2 sectors on Mode 2 discs, and it overrides Bit5 (taken from
-the firmware, vC0 to vC3, not tested).<br/>
-For all other sectors, the firmware sets stat.Bit3 (IdError) and does not set up
-the transfer address and length, but it still sends data ready. The host then
-gets the buffer area that was set up last. This explains the effects that were
-seen with Bit4 set on normal data sectors:<br/>
+works only for Form 2 sectors on Mode 2 discs, and it overrides Bit5 (measured on
+SCPH-9002).<br/>
+For all other sectors, the firmware does not set up the transfer address and
+length, but it still sends data ready. The host then gets the buffer area that was
+set up last. So Bit4 has these effects on normal data sectors (measured on
+SCPH-9002):<br/>
 
-- The controller seems to ignore the sector size in Bit5. The size is
-  kept from the most recent Setmode command which didn't have Bit4 set.
-- The controller seems to ignore the exact Setloc position. Data is
-  randomly returned from the "Setloc position minus 0..3 sectors".
+- The sector size in Bit5 is ignored. The size is that of the last sector that was
+  set up (800h, 924h or 918h). After Init, other sizes were seen, too.
+- The exact Setloc position seems to be ignored. The same old sector is returned
+  again and again, until the drive overwrites that part of the buffer.
 - The data ready cause returns status.Bit3=set (IdError).
 
 With Bit0 set, ReadN, ReadS and SeekL find their target in audio tracks through
 Subchannel Q. ReadN and ReadS then play the audio, with stat.Bit5 (Read) set. No
-data ready is sent for audio sectors, not even with Bit0 set (taken from the
-firmware, vC0 to vC3, not tested).<br/>
+data ready is sent for audio sectors, not even with Bit0 set (measured on
+SCPH-9002). With Bit0 cleared, these commands fail in audio tracks, see
+SeekL.<br/>
 
 #### Init - Command 0Ah --\> acknowledge(stat) --\> complete(stat)
 Multiple effects at once. Sets mode=20h, activates drive motor, Standby, aborts
 all commands.<br/>
 If an Init command is already in progress (its second response is still pending),
-a new Init command is reported to be silently dropped, with no response (neither
-acknowledge nor error). The firmware does not do that: it acknowledges the new
-Init, starts again, and sends one second response for both. Only a command that is
-written before the acknowledge of the first Init gets lost (taken from the
-firmware, vC0 to vC3, not tested).<br/>
+a new Init command is acknowledged as well (measured on SCPH-5501, SCPH-7001 and
+SCPH-9002). There is only one second response for both, and the spin-up does not
+start again (measured on SCPH-9002).<br/>
+Caution: Init clears BUSYSTS about 0.6 to 1.3 ms before it sends its acknowledge. A
+command that is written in that time gets lost, although BUSYSTS says that the
+controller is ready. So after Init, always wait for the acknowledge (measured on
+SCPH-1000 to SCPH-9002).<br/>
 
 #### Reset - Command 1Ch,(...) --\> acknowledge(stat) --\> Delay(1/8 seconds)
 ```
@@ -691,7 +697,7 @@ During a seek operation, Pause will fail with
 error(stat,80h). This applies to explicit SeekL/SeekP seeks, and also to the
 implicit seek at the beginning of ReadN/ReadS/Play. It also applies while ReadN
 is trying to read a bad sector again. The error stops when the drive has
-found the target position.<br/>
+found the target position (measured on SCPH-9002).<br/>
 
 #### Data/ADPCM Sector Filtering/Delivery
 The PSX CDROM BIOS first tries to send sectors to the ADPCM decoder. If that
@@ -739,22 +745,19 @@ invalid or out-of-range values return error(stat,10h).<br/>
 
 #### SeekL - Command 15h --\> acknowledge(stat) --\> complete(stat)
 Seek to Setloc's location in data mode. This uses the position data in the data
-sector headers, which works/exists only on Data tracks, not on CD-DA Audio
-tracks.<br/>
+sector headers, which exists only on Data tracks, not on CD-DA Audio tracks (see below for
+these).<br/>
 After the seek, the disk stays on the seeked location forever. When seeking
 sector N, it stays at around N-8..N-0 in single speed mode, or at around N-5..N+2
 in double speed mode. This command will stop any current or pending ReadN or
 ReadS.<br/>
-Trying to use SeekL on Audio CDs passes okay on the first response. After two
-seconds or so, the second response returns an error (stat+4,04h), and the drive
-motor stops. That error doesn't always appear. SeekL works in some
-situations.<br/>
-In the firmware, the condition is Setmode Bit0 (CDDA). When it is set, SeekL
-finds its target in audio tracks through Subchannel Q (taken from the firmware,
-vC0 to vC3, not tested). When it is cleared, SeekL waits for a data sector header,
-and gives up with 04h. On a SCPH-9002, that error came 3.7 to 7.7 seconds after
-the command. ReadN and ReadS in an audio track ended with the same error, after
-about 4 seconds.<br/>
+In audio tracks, the result depends on Setmode Bit0 (CDDA). When it is set, SeekL
+finds its target through Subchannel Q, and sends the normal second response. When
+it is cleared, SeekL waits for a data sector header. The first response is okay,
+but the second response is error(06h,04h), and the drive motor stops. On a
+SCPH-9002, that error came 3.7 to 8.5 seconds after the command (reportedly after
+two seconds or so). ReadN and ReadS fail in the same way, after 4 to 8.5
+seconds.<br/>
 
 #### SeekP - Command 16h --\> acknowledge(stat) --\> complete(stat)
 Seek to Setloc's location in audio mode. This uses the Subchannel Q position
@@ -850,8 +853,8 @@ Audio CDs, and discs whose region does not match the console region, return erro
 code 40h, unless the drive was unlocked or a modchip is installed. It was
 reported that enabling CDDA via Setmode avoids this error, too. The firmware does
 not check the Setmode value here: only the disc's license check and the unlock
-state count (taken from the firmware, vC0 to vC3, not tested). See Setmode for
-what CDDA mode does.<br/>
+state count (taken from the firmware, vC0 to vC3, not tested with such a disc).
+See Setmode for what CDDA mode does.<br/>
 ====<br/>
 However, Read seems to work on unlicensed CD-R's, with these differences:<br/>
 
@@ -866,7 +869,8 @@ However, Read seems to work on unlicensed CD-R's, with these differences:<br/>
 
 ====<br/>
 ```
-     ;Read returns error 40h, too, until the TOC and SCEx string were read
+     ;Read returns 11h,40h or 13h,40h, too, until the disc was checked, with and
+     ;without CDDA mode (up to about 7 seconds after a Reset)
 ```
 After receiving data ready, the Kernel does,<br/>
 ```
@@ -1002,7 +1006,7 @@ The meaning of the separate stat bits is:<br/>
   6  Seek          Seeking               ; at a time (ie. Read/Play won't get
   5  Read          Reading data sectors  ;/set until after Seek completion)
   4  ShellOpen     Once shell open (0=Closed, 1=Is/was Open)
-  3  IdError       (0=Okay, 1=GetID denied) (also set by Setmode.Bit4=1)
+  3  IdError       (0=Okay, 1=GetID denied) (also set by Setmode.Bit4=1, except on Form 2 sectors)
   2  SeekError     (0=Okay, 1=Seek error)     (followed by Error Byte)
   1  Spindle Motor (0=Motor off, or in spin-up phase, 1=Motor on)
   0  Error         Invalid Command/parameters (followed by Error Byte)
@@ -1016,12 +1020,12 @@ response byte, with the following values:<br/>
   ___These values appear in the FIRST response; with stat.bit0 set___
   10h - Invalid Sub_function (for command 19h), or invalid parameter value
   20h - Wrong number of parameters
-  40h - Invalid command
+  40h - Invalid command (or ReadN/ReadS: disc denied, or not yet checked)
   80h - Cannot respond yet (eg. required info was not read from disk yet)
            (namely, TOC not-yet-read or so)
            (also appears if no disk inserted at all)
   ___These values appear in the SECOND response; with stat.bit2 set___
-  04h - Seek or read failed, no usable sector header (SeekL, ReadN, ReadS)
+  04h - Seek or read failed, no usable sector header (SeekL, ReadN, ReadS, GetQ)
   10h - No focus, spindle speed or Subchannel Q (eg. seek beyond end of disc)
   20h - SetSession reached a lead-out
   40h - Seek failed, target not found in Subchannel Q (SeekP, SetSession, GetQ)
@@ -1139,17 +1143,21 @@ Aside from ADR=1, a value of ADR=5 can be used on multisession disks (eg. with
 point B0h, C0h). It is not known if any other ADR values can be used. ADR=3
 (ISRC) is usually not in the Lead-In. ADR=2 (EAN) may be in the Lead-In, but one
 may need to specify point equal to the first EAN byte.<br/>
-If the ADR/Point combination isn't found, then a timeout occurs after circa 6
-seconds. That value is uncertain: on a SCPH-9002, there was no second response
-within 8 seconds. The firmware versions vC1 to vC3 count to about 10 seconds, and
-only while the head is in the Lead-In (taken from the firmware).
-To avoid this, use GetTN to see which tracks/points exist. After the
-timeout, the command starts playing track 1. If the controller wasn't already
-in audio mode before sending the command, then it switches off the drive motor
-for a moment, after the timeout and before starting playback.<br/>
-In case of timeout, the normal acknowledge/complete responses are replaced by
-acknowledge/error/error. The acknowledge comes at command start, the 1st error
-at timeout/stop, and the 2nd error at restart/play.<br/>
+If the ADR/Point combination isn't found, then a timeout occurs. To avoid this, use
+GetTN to see which tracks/points exist. The acknowledge is sent as usual, but
+errors replace the complete response (measured on SCPH-9002):<br/>
+```
+  Drive was playing:  error(86h,40h) at the timeout
+  Otherwise:          error(06h,04h) after about 8 seconds, motor switched off
+                       (or error(06h,40h) if the last seek was SeekP)
+                      error(04h,40h) after about 10 seconds
+```
+When playing at the outer tracks before, the timeout came after 17.6 seconds.
+In the firmware (vC1 to vC3), the timeout is about 10 seconds, and only the time in
+the Lead-In counts. Reportedly the timeout occurs after circa 6 seconds.<br/>
+After the timeout, the command starts playing track 1. If track 1 is a data track,
+then it may get read instead, with data ready for each sector, or another error may
+follow (seen on SCPH-9002).<br/>
 Note: GetQ sends scratch noise to the SPU while seeking to the Lead-In area.<br/>
 
 #### GetID - Command 1Ah --\> acknowledge(stat) --\> complete/error (stat,flags,type,atip,"SCEx")
@@ -1212,17 +1220,15 @@ Mute is used by Dino Crisis 1 to mute noise during modchip detection.<br/>
 Turn on audio streaming to SPU (affects both CD-DA and XA-ADPCM). The Demute
 command is needed only if one has formerly used the Mute command. By default,
 the PSX is demuted after power-up, and is demuted after cdrom-booting. The Reset
-command demutes, too. The Init command does not (taken from the firmware, vC0 to
-vC3, not tested).<br/>
+command demutes, too. The Init command does not (measured on SCPH-5501, SCPH-7001
+and SCPH-9002).<br/>
 
 #### Play - Command 03h (,track) --\> acknowledge(stat) --\> optional data ready(report bytes)
 Starts CD Audio Playback. The track parameter is optional. For a disk with N
 songs:<br/>
 
 - Parameters 1..N start the selected track.<br/>
-- Parameters N+1..99h are reported to restart the beginning of the current
-track. In the firmware they start the last track (taken from the firmware, vC0
-to vC3, not tested).<br/>
+- Parameters N+1..99h start the last track (measured on SCPH-9002).<br/>
 - With no parameter, or with 00h, play starts at the Setloc position if there
 was a pending unprocessed Setloc. Otherwise it starts at the current location,
 eg. the last point seeked, or the current location of the current song if it was
@@ -1642,8 +1648,8 @@ The third,fourth bytes are \[1F2h,1F3h\].<br/>
 Those two bytes are 0Ch,08h after Read commands.<br/>
 The firmware (vC1 to vC3) explains this: it reads decoder registers 0Ah..0Dh
 (HXFRC and HADRC), stores them at 1F0h..1F3h, and sends them from there. So the
-response always matches \[1F0h..1F3h\], and older contents of that memory don't
-matter. The upper two bits of the second byte are undefined in the decoder, and
+response always matches \[1F0h..1F3h\] (measured on SCPH-1000 to SCPH-9002), and
+older contents of that memory don't matter. The upper two bits of the second byte are undefined in the decoder, and
 usually set. Before reading, the command disables the sector decoder
 (DECCTL=08h).<br/>
 ```
@@ -2105,14 +2111,16 @@ still sent. GetID and GetQ don't use that entry, so their second response is not
 cancelled this way. Errors that occur later are still sent, but an error that is
 already waiting for delivery gets lost if the new command is executed first
 (taken from the firmware, vC0 to vC3).<br/>
-On a SCPH-9002, ReadN and ReadS sent during a SeekP did cancel its complete cause,
-and a Nop sent during a SeekP beyond the end of the disc did not cancel the
-error. Other combinations were not tested.<br/>
+On a SCPH-9002, a Nop after the acknowledge did cancel the complete cause of Init,
+MotorOn, Stop, Pause, SeekL, SeekP, SetSession and ReadTOC, and ReadN and ReadS
+did cancel that of SeekP. GetID did still send its second response, which comes
+right after the first one. A Nop sent during a SeekP beyond the end of the disc did
+not cancel the error.<br/>
 Error Notes: If the command has been rejected (error sent as 1st response) then
 the 2nd response isn't sent. This happens eg. on wrong number of parameters, or
 if disc missing. If the command fails at a later stage (error as 2nd response),
 then there are cases where another error occurs as 3rd response (eg. on
-SetSession=02h on non-multisession-disk).<br/>
+SetSession=02h on non-multisession-disk, or on GetQ with an unknown point).<br/>
 
 #### Data/Report Responses (data ready)
 ```
@@ -2174,7 +2182,8 @@ Motor on (disc spinning, SCPH-7001 and SCPH-9002), Nop has a median of
 772..859, 90% of commands under 1700..2100, and a max of 3800..5600. Test 20h
 peaks at 5000..6200.<br/>
 BUSYSTS cleared to acknowledge cause, a constant per model that does not depend
-on the command, the motor or the number of parameters:<br/>
+on the motor, the number of parameters, or which of the two commands is used (for
+Init, it takes about 0.6 to 1.3 ms):<br/>
 ```
   Model                  Min    Median
   SCPH-1000, SCPH-1001   62.6   62.8..64.0

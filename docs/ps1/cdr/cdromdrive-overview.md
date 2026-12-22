@@ -104,9 +104,10 @@ This has consequences for the CPU side:<br/>
   to the next, because it depends on where the HC05's loop is when the command
   arrives.
 - BUSYSTS is cleared by the HC05, just before it posts the acknowledge or error
-  cause.
+  cause. Init clears it earlier, so wait for the acknowledge there.
 - The command register holds one byte. A command written before the HC05 has
-  taken the previous one replaces it.
+  taken the previous one replaces it. A command written while the HC05 is executing
+  the previous one gets lost.
 - A command written while a cause is still set in HINTSTS waits until the CPU
   clears that cause.
 - The HC05 reads the parameters when it takes the command, so all of them have
