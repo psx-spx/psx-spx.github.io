@@ -120,7 +120,7 @@ NBA Basketball 2000 (MagDemo28: FOXBB\TIM\\*.TIM) has TIMs with section size
 ##### NonTIMs in Bloody Roar 1 and 2
 ```
   Bloody Roar 1 (CMN\INIT.DAT\000Eh)
-  Bloody Roar 2 (CMN\SE00.DAT, CMD\SEL00.DAT\0030h and CMN\VS\VS.DAT\0000h)
+  Bloody Roar 2 (CMN\SE00.DAT, CMN\SEL00.DAT\0030h and CMN\VS\VS.DAT\0000h)
 ```
 This looks somehow TIM-inspired, but has ID=13h.<br/>
 ```
@@ -245,7 +245,7 @@ Used by NCAA Gamebreaker 2000 (MagDemo27: GBREAKER\\\*.BIT and \*.FIL\\\*)<br/>
 Used by Twisted Metal 4 (MagDemo30: TM4DATA\\\*.MR,\*.IMG\\\*.bit,\*.clt)<br/>
 ```
   000h 2   VRAM.X             (X) (0..3FFh)
-  002h 2   VRAM.X             (Y) (0..1FFh)
+  002h 2   VRAM.Y             (Y) (0..1FFh)
   004h 2   Width in halfwords (W) (1..400h)
   006h 2   Height             (H) (1..200h)
   008h ..  Bitmap or Palette data (W*H*2 bytes)
@@ -433,13 +433,13 @@ standard TIMs with extra Headers/Footers.<br/>
   ...  6     Unknown                     (0,0,80h,0,0,0)           ;/
 ```
 Purpose is unknown; the 8bit Width/Height entries might be TexCoords.<br/>
-The PORTRAITS.DAT archives are a special case:<br/>
+The PORTRAIT.DAT archives are a special case:<br/>
 ```
   Madden NFL '98 (MagDemo02: TIBURON\PORTRAIT.DAT) (48x64, 16bpp)
   Madden NFL 2000 (MagDemo27: MADN00\PORTRAIT.DAT) (96x64, 8bpp plus palette)
   Madden NFL 2001 (MagDemo39: MADN01\PORTRAIT.DAT) (64x64, 8bpp plus palette)
 ```
-Those PORTRAITS.DAT don't have any archive header, instead they do contain
+Those PORTRAIT.DAT don't have any archive header, instead they do contain
 several images in the above format, each one zeropadded to 2000h-byte size.<br/>
 
 #### 989 Sports: NHL Faceoff '99 (MagDemo17: FO99\\\*.KGB\\\*.TEX)
@@ -513,7 +513,7 @@ WCW Mayhem (MagDemo28: WCWDEMO\\\*.BIG\\\*.PSH) (with chunk C0h/C1h = RefPack)<b
   00Ch 2    Unknown (usually 0000h)
   00Eh 2    Unknown (usually 00F0h)
   010h ..   Palette data (16bit per color)
-  Note: The odd 80D0h,0001h values occur in Sled Storm ART\WORKD00.PSH\TBR1
+  Note: The odd 80D0h,0001h values occur in Sled Storm ART\WORLD00.PSH\TBR1
  Unknown Chunk (eg. ReBoot (DATA\AREA15.PSH\sp*))
   000h 1    Chunk Type (6Bh)
   001h 3    Offset from current chunk to next chunk (000000h=None)
@@ -719,7 +719,7 @@ However, a few PCX files do accidentally want them to be calculated as so:<br/>
 ```
 Files with bugged width can be (sometimes) detected as so:<br/>
 ```
-  (Width*Bits+15)/16*2) > BytesPerLine
+  (Width*Bits+15)/16*2 > BytesPerLine
 ```
 Files with bugged height can be detected during decompression:<br/>
 ```
@@ -1039,8 +1039,8 @@ There aren't any known games using .TSQ files.<br/>
              12-15 CLT Number of CLUT Groups, for color animation
   004h 2    Number of Sprite Groups
   006h 2    Number of Sequences (N) (can be 0=None)
-  008h N*8  Sequence(s) (64bit per entry)  ;Num=[004h]
-  ...  ..   Sprite Group(s)                ;Num=[006h]
+  008h N*8  Sequence(s) (64bit per entry)  ;Num=[006h]
+  ...  ..   Sprite Group(s)                ;Num=[004h]
   ...  ..   CLUT Group(s)                  ;Num=[002h].bit12-15
 ```
 Sequence entries:<br/>
@@ -1133,8 +1133,8 @@ Object List entries:<br/>
 ```
   000h 4    Start address of a Vertex     ;\Address values depend on the
   004h 4    Number of Vertices            ; file header's FIXP flag:
-  008h 4    Start address of a Normal     ;  FIXP=0 Addr from begin of Object
-  00Ch 4    Number of Normals             ;  FIXP=0 Addr from begin of TMD File
+  008h 4    Start address of a Normal     ;  FIXP=0 Offset from begin of Object List
+  00Ch 4    Number of Normals             ;  FIXP=1 Memory address (already mapped)
   010h 4    Start address of a Primitive  ;
   014h 4    Number of Primitives          ;/
   018h 4    Scale (signed shift value, Pos=SHL, Neg=SHR) (not used by LIBGS)
@@ -1343,7 +1343,7 @@ Unknown if/which other games are using the HMD format.<br/>
 RSD files consist of a set of several files (RSD,PLY,MAT,etc). The files
 contain the "polygon source code" in ASCII text format, generated from Sony's
 "SCE 3D Graphics Tool". For use on actual hardware, the "RSDLINK" utility can
-be used to convert them to binary (TMD, PMD, TOD?, HMB?) files.<br/>
+be used to convert them to binary (TMD, PMD, TOD?, HMD?) files.<br/>
 ```
   RSD Main project file
   PLY Polygon Vertices (Vertices, Normals, Polygons)

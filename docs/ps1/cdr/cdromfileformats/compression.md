@@ -74,7 +74,7 @@ Some Archives have "built-in" compression.<br/>
   008h ..    Compressed Data
 ```
 This LZSS variant is unusually using 6bit len and 10bit disp. And, there are
-two versions: Moto Racer 1 uses len+2, and Moto Racer 1 uses len+3. There is no
+two versions: Moto Racer 1 uses len+2, and Moto Racer 2 uses len+3. There is no
 version information in the header, one workaround is to decompress the whole
 file with len+2, and, if the resulting size is too small, retry with len+3.
 Observe that the attempt with len+2 may cause page faults (eg. if the sum of
@@ -128,7 +128,7 @@ BIGGER than width\*height\*2 (it can contain padding, plus 8 bytes)).<br/>
 
 ##   CDROM File Compression LZSS (Serial Experiments Lain)
 Serial Experiments Lain is using LZSS compression for TIMs (in SITEA.BIN,
-SITEN.BIN), and for Transparency Masks (in LAPKS.BIN).<br/>
+SITEB.BIN), and for Transparency Masks (in LAPKS.BIN).<br/>
 
 #### Serial Experiments Lain (7MB SITEA.BIN on Disc 1, 5MB SITEB.BIN on Disc 2)
 These are huge 5-7 Mbyte files with hundreds of chunks. Each chunk contains one
@@ -907,7 +907,7 @@ length values, and it does support uncommon Len/Disp pairs like
    for i=0 to len_mask
      if i>threshold then len_table[i] = ((i-threshold) shl shifter)+threshold+3
      else len_table[i] = i+3 ;method=18h max=(7Fh-13h)*8+13h+3=376h=886 decimal
-   next i                    ;method=0Hh max=(0Fh-07h)*2+07h+3=1Ah=26 decimal
+   next i                    ;method=0Bh max=(0Fh-07h)*2+07h+3=1Ah=26 decimal
    num_flags=bigendian24bit[src]+1, src=src+3   ;NUM24+1
   @@collect_more:
    if src>=src_end then goto @@decompress_error
@@ -2996,7 +2996,7 @@ Information item types as used by ARC 6.0:<br/>
 ```
 File attributes can contain following uppercase chars:<br/>
 ```
-  R=ReadAccess, W=WriteAccess, H=HiddenFile, 1=SystemFile, N=NetworkShareable
+  R=ReadAccess, W=WriteAccess, H=HiddenFile, S=SystemFile, N=NetworkShareable
 ```
 
 #### Sub-directories
@@ -3703,8 +3703,8 @@ Item Type values:<br/>
   01h=CHAR         Unknown, maybe unsigned 8bit         (unaligned)
   02h=INT8         Unknown, maybe signed 8bit           (unaligned)
   03h=INT16        Unknown, maybe signed 16bit          (align2)
-  04h=INT32        Unknown, maybe signed 323bit         (align4)
-  05h=INT64        Reserved, maybe signed 643bit        (maybe align8)
+  04h=INT32        Unknown, maybe signed 32bit          (align4)
+  05h=INT64        Reserved, maybe signed 64bit         (maybe align8)
   06h=STRING       Variable, NUL terminated string      (unaligned)
   07h=BIN          Unknown, reportedly 1-byte size???   (unaligned)
   08h=STRING_ARRAY Variable, Sequence of NUL terminated strings (unaligned)
@@ -4354,7 +4354,7 @@ archive and can be accessed with IDs and/or name strings.<br/>
 Compressed Resources (when Attributes.bit0=1)<br/>
 ```
  Compressed resources have a standardized header, the decompression function(s)
- are supposed to be stored in separate "dmcp" resource (unknown if the OS is
+ are supposed to be stored in separate "dcmp" resource (unknown if the OS is
  also providing standard decompression functions).
   000h 4      ID (always A89F6572h for compressed resource)
   004h 2      Always 0012h (maybe compression header size)
@@ -4363,9 +4363,9 @@ Compressed Resources (when Attributes.bit0=1)<br/>
   008h 4      Uncompressed resource size
   00Ch 1      For Type8: workingBufferFractionalSize               ;\
   00Dh 1      For Type8: expansionBufferSize                       ; Type8
-  00Eh 2      For Type8: dcmpID (ID in "dmcp" decompress resource) ;
+  00Eh 2      For Type8: dcmpID (ID in "dcmp" decompress resource) ;
   010h 2      For Type8: Zero (reserved?)                          ;/
-  00Ch 2      For Type9: dcmpID (ID in "dmcp" decompress resource) ;\Type9
+  00Ch 2      For Type9: dcmpID (ID in "dcmp" decompress resource) ;\Type9
   00Eh 4      For Type9: decompressor_specific_parameters_with_io  ;/
   012h ..     Compressed Resource Data
 ```

@@ -14,7 +14,9 @@ Note: The desired max number of TCBs can be specified in the SYSTEM.CNF boot
 file (the default is "TCB = 4", one initially used for the boot executable,
 plus 3 free threads).<br/>
 
-#### BUG - Unitialized SR Register
+<a id="bug-unitialized-sr-register"></a>
+
+#### BUG - Uninitialized SR Register
 OpenTh does NOT initialize the SR register (cop0r12) of the new thread.
 Upon powerup, the bootcode zerofills the TCB memory (so, the SR of new threads
 will be initially zero; ie. Kernel Mode, IRQ's disabled, and COP2 disabled).

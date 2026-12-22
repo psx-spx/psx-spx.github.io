@@ -532,7 +532,7 @@ The filesize entry implies offset to next file.<br/>
 ##### Command &amp; Conquer, Red Alert (MagDemo05: RA\\*) FAT/MIX/XA
 ```
   000h 4     Number of entries with location 0=MIX (M=65h)
-  000h 4     Number of entries with location 1=XA  (X=1)
+  004h 4     Number of entries with location 1=XA  (X=1)
   008h M*1Ch File List for location 0=MIX
   ...  X*1Ch File List for location 1=XA
 ```
@@ -573,7 +573,9 @@ dummy files (with intact filename, but with offset=0 and size=0).<br/>
 #### Entrysize=20h
 
 ##### Colony Wars (MagDemo02: CWARS\GAME.RSC)
-##### Colony Wars Venegance (MagDemo14: CWV\GAME.RSC, 8Mbyte)
+<a id="colony-wars-venegance-magdemo14-cwvgamersc-8mbyte"></a>
+
+##### Colony Wars Vengeance (MagDemo14: CWV\GAME.RSC, 8Mbyte)
 ```
   000h 4     Number of Files
   004h N*20h File List
@@ -724,7 +726,7 @@ Instead of "tinf\_uncompress", use the function below:<br/>
     for i=0 to len-1, [dst]=[src], dst=dst+1, src=src+1, next i   ;uncompressed
   else
     tinf_decode_dynamic_trees(), tinf_inflate_compressed_block()  ;compressed
-  gpto @@lop
+  goto @@lop
  @@done:
   ret
 ```
@@ -2342,7 +2344,7 @@ entry. There seem to be no nested FORMs. Alignment is kept as 2-byte.<br/>
 ID "FORM" used by Thrasher: Skate and Destroy (MagDemo27: SKATE\ASSETS\\\*.ZAL\\\*)<br/>
 ID "FORM" used by Dave Mirra Freestyle BMX (MagDemo36,46: BMX\ASSETS\\\*.ZAL\\\*)<br/>
 ID "BODY" used by Colony Wars (MagDemo02: CWARS\GAME.RSC\\\*.BND)<br/>
-ID "BODY" used by Colony Wars Venegance (MagDemo14: CWV\GAME.RSC\\\*.BND)<br/>
+ID "BODY" used by Colony Wars Vengeance (MagDemo14: CWV\GAME.RSC\\\*.BND)<br/>
 
 #### Alice in Cyberland little-endian IFF variant (.TPK)
 Same as Z-Axis IFF variant, except Group IDs are different, and the Header
@@ -2373,7 +2375,9 @@ Contains several simple chunks:<br/>
 ```
 There is no end-marker in last chunk (it simply ends at total filesize).<br/>
 
-#### Colony Wars Venegance (MagDemo14: CWV\GAME.RSC\VAG.WAD)
+<a id="colony-wars-venegance-magdemo14-cwvgamerscvagwad"></a>
+
+#### Colony Wars Vengeance (MagDemo14: CWV\GAME.RSC\VAG.WAD)
 #### Colony Wars Red Sun (MagDemo31: CWREDSUN\GAME.RSC\0002\VAG\_WAD)
 Contains several simple chunks with filenames:<br/>
 ```
@@ -2594,7 +2598,7 @@ Other than that, below are special formats with dedicated folder structures.<br/
 [CDROM File Archive DIR/DAT (One/Viewpoint)](#cdrom-file-archive-dirdat-oneviewpoint)<br/>
 [CDROM File Archive HED/CDF (Parasite Eve 2)](#cdrom-file-archive-hedcdf-parasite-eve-2)<br/>
 [CDROM File Archive IND/WAD (MTV Music Generator)](#cdrom-file-archive-indwad-mtv-music-generator)<br/>
-[CDROM File Archive GAME.RSC (Colonly Wars Red Sun)](#cdrom-file-archive-gamersc-colonly-wars-red-sun)<br/>
+[CDROM File Archive GAME.RSC (Colony Wars Red Sun)](#cdrom-file-archive-gamersc-colonly-wars-red-sun)<br/>
 [CDROM File Archive BIGFILE.DAT (Soul Reaver)](#cdrom-file-archive-bigfiledat-soul-reaver)<br/>
 [CDROM File Archive FF8 IMG (Final Fantasy VIII)](#cdrom-file-archive-ff8-img-final-fantasy-viii)<br/>
 [CDROM File Archive FF9 IMG (Final Fantasy IX)](#cdrom-file-archive-ff9-img-final-fantasy-ix)<br/>
@@ -2901,7 +2905,9 @@ final entry which does point to parent directory.<br/>
 
 
 ##   CDROM File Archive WAD (Doom)
-#### Doom, PSXDOOM\ABIN\\\*.WAD and PSXDOOM\MAPDIR\*\\\*.WAD)
+<a id="doom-psxdoomabinwad-and-psxdoommapdirwad"></a>
+
+#### Doom, PSXDOOM\ABIN\\\*.WAD and PSXDOOM\MAPDIR\*\\\*.WAD
 The .WAD format is used by Doom (for DOS, Jaguar, PSX, etc), various homebrew
 Doom hacks, and some other developers have adopted the format and used .WAD in
 other game engines.<br/>
@@ -3291,7 +3297,7 @@ This uses separate header/data files. The directory is stored in STAGE0.HED:<br/
 ```
   0000h 78h   Streaming List (03h entries, 28h-bytes each, all entries used)
   0078h 1B00h File List (360h entries, 8 bytes each, all entries used)
-  1B78b 8     File List End Code (FFFFFFFFh,FFFFFFFFh)
+  1B78h 8     File List End Code (FFFFFFFFh,FFFFFFFFh)
 ```
 The actual data for the files (and audio stream) is stored in STAGE0.CDF.<br/>
 
@@ -3421,7 +3427,9 @@ other entry).<br/>
 The size of audio streams can be computed in similar fashion as for File List
 entries (see there for details).<br/>
 
-#### Audio Stream Data (stored alongsides with file data in STAGEx.CDF file)
+<a id="audio-stream-data-stored-alongsides-with-file-data-in-stagexcdf-file"></a>
+
+#### Audio Stream Data (stored alongside file data in STAGEx.CDF file)
 This contains an 800h-byte header with a list of 32bit indices:<br/>
 ```
   000h 800h Whatever increasing 32bit index/timing values? FFFFFFFFh=special?
@@ -3521,7 +3529,9 @@ ECTS.WAD contains FILE info and actual FILE data:<br/>
 
 
 
-##   CDROM File Archive GAME.RSC (Colonly Wars Red Sun)
+<a id="cdrom-file-archive-gamersc-colonly-wars-red-sun"></a>
+
+##   CDROM File Archive GAME.RSC (Colony Wars Red Sun)
 #### Colony Wars Red Sun (MagDemo31: CWREDSUN\GAME.RSC, 13Mbyte)
 ```
   0000h 4     Offset to Bonkers List (2794h)
@@ -3906,7 +3916,7 @@ and search for a footer entry that is bigger than "size".<br/>
   if buf[i]<size then i=i-1, size=size-1 goto @@search_footer
   decompressed_size = buf[i]
 ```
-Note: Above doesn't recurse the worst-case compression ratio, where compressed
+Note: Above doesn't account for the worst-case compression ratio, where compressed
 files could be slightly bigger than decompressed files.<br/>
 
 
@@ -3924,7 +3934,7 @@ ISO Files:<br/>
 ```
 FDTBL.DAT (Folder List):<br/>
 ```
- FDLTBL.DAT seems to be used to divide the file list in CDRTBL.DAT into
+ FDTBL.DAT seems to be used to divide the file list in CDRTBL.DAT into
  separate folders. The Folder List entries are containing the first file number
  for each folder. Empty folders have the same file number as next entry.
  The last folder contains the specified file number plus all remaining files.
@@ -4004,17 +4014,17 @@ File List entries:<br/>
 ```
  Type 0 (Folder End):
   000h 4     Type (0=Folder End)
-  000h 4     Zero
+  004h 4     Zero
   008h 4     RAM address         (always 801EAF8Ch)
   00Ch 4     Zero
  Type 1.a (Folder Start):
   000h 4     Type (1=Folder Start)
-  000h 4     Folder Offset/800h  (offset of FIRST file in this Folder)
+  004h 4     Folder Offset/800h  (offset of FIRST file in this Folder)
   008h 4     RAM address         (always 801EAF8Ch)
   00Ch 4     Folder Size/800h    (size of ALL files in this Folder)
  Type 1.b (Force Offset, can occur between Files within a Folder):
   000h 4     Type (1=Same as Folder Start)
-  000h 4     Folder Offset/800h  (offset of NEXT file in this Folder)
+  004h 4     Folder Offset/800h  (offset of NEXT file in this Folder)
   008h 4     RAM address         (always 801EAF8Ch)
   00Ch 4     Folder Size/800h    (zero for Force Offset)
  Type 2 (File entries, within Folder Start/End):
@@ -4369,7 +4379,7 @@ LZ Decompression:<br/>
    if carry=0 then
      [dst]=[src], dst=dst+1, src=src+1
    else
-     len=([src] AND 0Fh)+1), disp=([src] AND 0F0h)*10h+[src+1], src=src+2
+     len=([src] AND 0Fh)+1, disp=([src] AND 0F0h)*10h+[src+1], src=src+2
      if len=1 or disp=0 then goto invalid   ;weirdly, these are left unused
      for i=1 to len, [dst]=[dst-disp], dst=dst+1, next i
    endif

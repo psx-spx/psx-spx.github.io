@@ -88,7 +88,7 @@ Version=00000003h and up)?<br/>
 
 #### VAG ADPCM Data
 The ADPCM data uses PSX SPU-ADPCM encoding (even on PS2 and up, except PS4 with
-Version=0002001h or Version=00030000h, which do use HEVAG encoding).<br/>
+Version=00020001h or Version=00030000h, which do use HEVAG encoding).<br/>
 [SPU ADPCM Samples](../../spu/soundprocessingunitspu.md#spu-adpcm-samples)<br/>
 The data does usually start at offset 0030h (except, some files have extra
 header data or padding at that location).<br/>
@@ -96,11 +96,13 @@ The first 10h-byte ADPCM block is usually all zero (used to initialize the
 SPU).<br/>
 2-channel (stereo) files are usually interleaved in some way.<br/>
 
-#### VAG Endiannes
+<a id="vag-endiannes"></a>
+
+#### VAG Endianness
 The file header entries are almost always big-endian (even so when used on
 little endian consoles). There are a few exceptions:<br/>
 ID="VAG1" has little endian [008h]=Interleave (remaining header is big-endian).<br/>
-ID="pVAG" has (some?) header entries in little endian.<br/>
+ID="pGAV" has (some?) header entries in little endian.<br/>
 Version=40000000h has most or all header entries in little endian (perhaps
 including the version being meant to be 00000040h).<br/>
 
@@ -119,7 +121,7 @@ file).<br/>
   1000h      when ID="pGAV" and [020h]="Ster" and this or that
   2000h      when ID="pGAV" and [020h]="Ster" and that or this
   10h        when filename extension=".vig"
-  10h        when Version=0002001h or Version=00030000h (and channels=2)
+  10h        when Version=00020001h or Version=00030000h (and channels=2)
   filesize/2 when filename extension=".swag"
   6000h      when [6000h]="VAGp" (eg. PSX The Simpsons Wrestling)
   1000h      when [1000h]="VAGp" (eg. PS2 Sikigami no Shiro)
@@ -272,7 +274,9 @@ Used by Blue's Clues: Blue's Big Musical (SEPD chunks in \*.TXD)<br/>
 
 ##   CDROM File Audio Other Formats
 
-#### .SQ .HD .HD (SSsq/SShd)
+<a id="sq-hd-hd-sssqsshd"></a>
+
+#### .SQ .HD .BD (SSsq/SShd)
 This is a newer Sony format from 1999 (resembling the older .SEQ .VH .VB
 format).<br/>
 Used by Alundra 2, Ape Escape, Arc the Lad 3, Koukidou Gensou - Gunparade
@@ -289,7 +293,7 @@ March, Omega Boost, PoPoLoCrois Monogatari II, The Legend of Dragoon, Wild Arms
   000h 2       Sequence Volume (0 .. 127, Always 64??)
   002h 2       Ticks per Quarter Note (always 1E0h)
   004h 2       Tempo
-  005h 6       Zerofilled
+  006h 6       Zerofilled
   00Ch 4       ID "SSsq"
   010h 10h*10h Channels
   110h ..      Sequence
@@ -411,7 +415,9 @@ Used by several games (usually inside of BIGFILE.DAT):<br/>
 ```
 Note: The exact file format does reportedly differ in each game.<br/>
 
-##### "PMSa"  (aka SaMPles backwaords)
+<a id="pmsa-aka-samples-backwaords"></a>
+
+##### "PMSa"  (aka SaMPles backwards)
 ```
   000h 4     ID "PMSa"
   004h 4     Total Filesize

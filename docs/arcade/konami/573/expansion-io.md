@@ -182,7 +182,7 @@ mode bits: on them this address falls within the range that mirrors
 `0x1f640080` and writes to it have no effect.
 
 Bits 9-11 tune the behavior of the DAC sample counter registers (`0x1f6400ca`,
-`0x1f6400cc` and `0x1f6400cf`). Setting all of them will make the registers
+`0x1f6400cc` and `0x1f6400ce`). Setting all of them will make the registers
 replicate the behavior of those provided by the DDR 3rdMIX bitstream onwards,
 while clearing them will bring them closer to the earlier DDR Solo Bass Mix
 bitstream's behavior.

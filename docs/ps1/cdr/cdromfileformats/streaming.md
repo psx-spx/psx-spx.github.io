@@ -383,7 +383,7 @@ screen.<br/>
   006h 2    Number of Sectors in this Frame-1 (8..9 = 9..10 sectors)
   00Ch 4    Frame Size in bytes               (8..9*7E0h = 3F00h or 46E0h)
   010h 2    Bitmap Width                      (always F0h)
-  012h 2    Bitmap Width                      (always 50h)
+  012h 2    Bitmap Height                     (always 50h)
   014h 0Ch  Zerofilled (instead copy of BS header or copy of Extra header)
   020h 7E0h Data (Extra Stuff, BS v2 data, plus Unused stuff)
 ```
@@ -720,7 +720,9 @@ As said above, the speed can be often detected via audio sample rate.
 Otherwise, the general rule is that most PSX games are using 2x speed (150
 sectors/second). But, there are a few games with 1x speed (see below).<br/>
 
-#### CDROM Single speed (75 sectors/frame)
+<a id="cdrom-single-speed-75-sectorsframe"></a>
+
+#### CDROM Single speed (75 sectors/second)
 Here are probably most of the USA games with videos at 1x speed.<br/>
 ```
   007 - The World Is Not Enough
@@ -978,7 +980,7 @@ Wing Commander III: Heart of the Tiger (MOVIES1.LIB\\*.wve) (1995, EA/Origin)<br
   010h ..   Data (in BS v2 format)                    ;-standard BS v2 data
   ...  ..   Padding, up to circa 20h bytes, FFh-filled
  Audio Chunks (Ad10/Ad11) (22050Hz stereo):
-  000h 4    Chunk ID ("ad20"=normal, "ad21"=last audio chunk)
+  000h 4    Chunk ID ("Ad10"=normal, "Ad11"=last audio chunk)
   004h 4    Chunk Size (D38h or D28h) (or less in last chunk)  (big-endian)
   010h ..   SPU-ADPCM audio data, left  ? (10h bytes per sample block)
   ...  ..   SPU-ADPCM audio data, right ? (10h bytes per sample block)

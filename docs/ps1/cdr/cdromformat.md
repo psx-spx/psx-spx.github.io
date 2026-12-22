@@ -664,7 +664,7 @@ When used for Data sectors:<br/>
 When used for XA-ADPCM audio sectors:<br/>
 ```
   0-1 Mono/Stereo     (0=Mono, 1=Stereo, 2-3=Reserved)
-  2-2 Sample Rate     (0=37800Hz, 1=18900Hz, 2-3=Reserved)
+  2-3 Sample Rate     (0=37800Hz, 1=18900Hz, 2-3=Reserved)
   4-5 Bits per Sample (0=Normal/4bit, 1=8bit, 2-3=Reserved)
   6   Emphasis        (0=Normal/Off, 1=Emphasis)
   7   Reserved        (0)
@@ -1227,7 +1227,7 @@ size and location of the tables are stored in Volume Descriptor entries
   02h 4       Directory Logical Block Number
   06h 2       Parent Directory Number           (0001h and up)
   08h LEN_DI  Directory Name (d-characters, d1-characters) (or 00h for Root)
-  xxh 0..1    Padding Field (00h) (only if LEN_FI is odd)
+  xxh 0..1    Padding Field (00h) (only if LEN_DI is odd)
 ```
 
 The first entry (directory number 0001h) is the root directory. The root
@@ -1318,7 +1318,7 @@ The various timestamps occupy 17 bytes each, in the form of<br/>
 The first 16 bytes are ASCII Date and Time digits (Year, Month, Day, Hour,
 Minute, Second, and 1/100 Seconds). The last byte is Offset from Greenwich Mean
 Time in number of 15-minute steps from -48 (West) to +52 (East); or actually:
-to +56 when recursing Kiribati's new timezone.<br/>
+to +56 when including Kiribati's new timezone.<br/>
 Note: PSX games manufactured in year 2000 were accidentally marked to be created
 in year 0000.<br/>
 

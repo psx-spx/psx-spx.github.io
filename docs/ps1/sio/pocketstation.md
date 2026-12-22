@@ -1377,7 +1377,7 @@ running).<br/>
 When flag=0, disables communication: Initializes the COM\_registers, disables
 IRQ-6 (COM), and clears ComFlags.9. When flag=1, enables communication:
 Initializes the COM\_registers, enables IRQ-6 (COM), sets ComFlags.9 (when
-docked), or clears Sys.Flags.9 (when undocked), and sets FAST cpu\_speed=7 (only
+docked), or clears ComFlags.9 (when undocked), and sets FAST cpu\_speed=7 (only
 when docked). The function returns garbage (r0=retadr to swi\_handler).<br/>
 
 #### SWI 06h - GetPtrToComFlags()
@@ -1423,7 +1423,7 @@ Resets ComFlags.Bit10, ie. enables bu\_cmd\_57h (write\_sector) to write to the
 Broken Sector region in FLASH memory (sector 16..55). SWI 0Bh returns the
 current ComFlags value (the new value, with bit10=0).<br/>
 Aside from calling SWI 0Bh, ComFlags.10 is also automatically cleared upon
-IRQ-10 (IOP) (docking/undocking). ComFlags.10 can get set/cleared by the
+IRQ-11 (IOP) (docking/undocking). ComFlags.10 can get set/cleared by the
 Download Notification callback.<br/>
 
 #### SWI 05h - SenseAutoCom()
@@ -2274,7 +2274,7 @@ animation length of the File Viewer Icon is 0000h, then the Directory Viewer
 does instead display the first Executable Mono Icon.<br/>
 Each icon frame is 32x32 pixels with 1bit color depth (32 words, =128 bytes),<br/>
 ```
-  1st word = top-most scanline, 31st word = bottom-most scanline
+  1st word = top-most scanline, 32nd word = bottom-most scanline
   bit0 = left-most pixel, bit31 = right-most pixel (0=white, 1=black)
 ```
 A normal icon occupies 80h bytes, animated icons have more than one frame and

@@ -894,7 +894,7 @@ standard eprom utilities, as done by TriMesh.<br/>
   0-1 "L"     Reserved (should be 0)
   2   LSB 1st CD DSP DATA order               (0=MSB first, 1=LSB first)
   3-4 BCK MD  CD DSP Number of BCLKs per WCLK (0=16, 1=24, 2=32, 3=Reserved)
-  5   BCK RED Strobe DATA on BLCK Edge        (0=Falling Edge, 1=Rising Edge)
+  5   BCK RED Strobe DATA on BCLK Edge        (0=Falling Edge, 1=Rising Edge)
   6   LCH LOW Channel on LRCK=Low             (0=Right, 1=Left)
   7   C2PL1st      ... C2PO lower byte 1st
 ```
@@ -1404,7 +1404,7 @@ Values for AS (Auto Sequence Command):<br/>
   18    1bit  DSPB ON-OFF (0=Normal Speed, 1=Double Speed; fixed pitch)
   17    1bit  ASEQ ON-OFF (select output on SENS pin)
   16    1bit  DPLL ON-OFF (0=Analog RFPLL, 1=Digital RFPLL)
-  15-14 1bit  Bilingual Audio (0=Stereo, 1=RightOnly, 2=LeftOnly, 3=Mute)
+  15-14 2bit  Bilingual Audio (0=Stereo, 1=RightOnly, 2=LeftOnly, 3=Mute)
   13    1bit  FLFC (normally 0)
   12    1bit  Unused (zero)
   11-8  4bit  Unused (don't care on CXD2510Q, zero on CXD2545Q)
@@ -1437,7 +1437,7 @@ LevelMeter: SQSO outputs recent peak (with bit15 toggled: 0=Right, 1=Left)<br/>
 #### CXD2510Q - CX(Cxx) - Spindle Servo Coefficient Setting
 ```
   23-20 4bit  Command (0Ch)
-  19-18 2bit  Gain MDP for CLVP mode (0=-6db, 1=0dB, 1=+6dB, 3=Reserved)
+  19-18 2bit  Gain MDP for CLVP mode (0=-6dB, 1=0dB, 2=+6dB, 3=Reserved)
   17-16 2bit  Gain MDS for CLVS/CLVP (0=-12dB, 1=-6dB, 2=0dB, 3=Reserved)
   15    1bit  Zero (zero)
   14    1bit  Gain DCLV0 overall gain (0=0dB, 1=+6dB)
