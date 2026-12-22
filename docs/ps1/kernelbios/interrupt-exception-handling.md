@@ -20,7 +20,7 @@ handler does never receive it).<br/>
 To avoid such problems, there should be only ONE handler installed for each IRQ
 source. However, that isn't always possible because the Kernel automatically
 installs some predefined handlers. Most noteworthy, the totally bugged
-DefaultInterruptHandlers is always installed (and cannot be removed), so it
+DefaultInterruptHandler is always installed (and cannot be removed), so it
 does randomly trigger Events. Fortunately, it does not acknowledge the IRQs
 (unless SetIrqAutoAck was used to enable that fatal behaviour).<br/>
 
@@ -37,7 +37,7 @@ See HookEntryInt for details.<br/>
 addr points to a structure (with same format as for the setjmp function):<br/>
 ```
   00h 4    r31/ra,pc ;usually ptr to ReturnFromException function
-  04h 4    r28/sp    ;usually exception stacktop, minus 4, for whatever reason
+  04h 4    r29/sp    ;usually exception stacktop, minus 4, for whatever reason
   08h 4    r30/fp    ;usually 0
   0Ch 4x8  r16..r23  ;usually 0
   2Ch 4    r28/gp    ;usually 0

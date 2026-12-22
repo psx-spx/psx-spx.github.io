@@ -94,7 +94,7 @@ Pin7 (NPIN): NTSC=VCC, PAL=GND. Pin6 (SCIN aka FSC): Sub Carrier aka PAL/NTSC
 color clock, which can be derived from three different sources:<br/>
 ```
   GPU pin 145 (old 160-pin GPU)
-  GPU pin 154 (new 208-pin GPU)
+  GPU pin 153 (new 208-pin GPU)
   IC204 (on later boards, eg. PSone)
 ```
 for the color clocks from GPU pins, the GPU does try to automatically generate

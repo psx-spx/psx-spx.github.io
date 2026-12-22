@@ -425,7 +425,7 @@ For SVCD\INFO.SVD and SVCD\TRACKS.SVD (on SVCD) these are encoded in 1 byte:<br/
             0 = No OGT substream
             1 = Sub-stream 0 available
             2 = Sub-stream 0 & 1 available
-            3 = All OGT sub-substreams available
+            3 = All OGT sub-streams available
 ```
 For SPICONTX.SVD and SVCD\TRACKS.SVD (on VCD30) these are encoded in 2 bytes:<br/>
 ```

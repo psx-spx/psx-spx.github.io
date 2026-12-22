@@ -179,7 +179,7 @@ transceiver integrated; the ASIC1 is using a 44pin PLCC package, with pin1
 being upper-middle, and pin7 being upper-left. Pinouts are:<br/>
 ```
   7  D0           18 DB25.2.DATA0    29 D0 (same as pin7)    40 A3
-  8  D1           19 DB25.3.DATA1    30 EERPROM./WE          41 A4
+  8  D1           19 DB25.3.DATA1    30 EEPROM./WE           41 A4
   9  D2           20 DB25.4.DATA2    31 /WR                  42 /EXP
   10 GND          21 GND             32 GND                  43 GND
   11 D3           22 DB25.5.DATA3    33 /RD                  44 A17

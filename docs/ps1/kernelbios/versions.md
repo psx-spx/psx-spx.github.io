@@ -86,6 +86,6 @@ The 8x15 pixel charset with characters 21h..7Fh is included in all BIOSes. In
 the SCPH1000, this region is followed by additional 8x15 punctuation marks at
 char 80h and up, however, this region is missing in PS2 BIOS. Moreover, some
 BIOSes include an incomplete 8x15 japanese character set (which ends abruptly
-at BF7FFFFFh), in newer BIOSes, some of these chars are replaced by the
+at BFC7FFFFh), in newer BIOSes, some of these chars are replaced by the
 version string at BFC7FF32h, and, the remaining 8x15 japanese chars were
 removed in the PS2 BIOS version.<br/>

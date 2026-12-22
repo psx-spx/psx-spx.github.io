@@ -401,7 +401,7 @@ An MDS file's structure consists of the following stuff ...<br/>
 ```
   00h 16  File ID ("MEDIA DESCRIPTOR")
   10h 2   Unknown (01h,03h or 01h,04h or 01h,05h) (Fileformat version?)
-  12h 2   Media Type (0=CD-ROM, 1=CD-R, 2=CD-RW, 10h=DVD-ROM, 12h=DCD-R)
+  12h 2   Media Type (0=CD-ROM, 1=CD-R, 2=CD-RW, 10h=DVD-ROM, 12h=DVD-R)
   14h 2   Number of sessions (usually 1)
   16h 4   Unknown (02h,00h,00h,00h)
   1Ah 2   Zero (for DVD: Length of BCA data)
@@ -586,7 +586,7 @@ below repeated for each track,<br/>
        Note: Some newer files do actually use different sector sizes for each
        track (eg. 920h for the data track, and 930h for any following audio
        tracks), older files were using the same sector size for all tracks
-       (eg. if the disk contained 930-byte Audio tracks, then Data tracks
+       (eg. if the disk contained 930h-byte Audio tracks, then Data tracks
        were stored at the same size, rather than at 800h or 920h bytes).
   3   Unknown (always 00h,00h,01h)
   4/8 Fileoffset 1 (Start of Track's Pregap) (with Index=00h)

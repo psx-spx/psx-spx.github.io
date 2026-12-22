@@ -211,8 +211,8 @@ difference is the length (and folding) of the attached cable.<br/>
 
 #### CLnnn - Calibration Points (PU-23 and PM-41 boards)
 ```
-  CL616 +7.5V (PM-41 only, not PM-23) (before power switch)
-  CL617 GND   (PM-41 only, not PM-23)
+  CL616 +7.5V (PM-41 only, not PU-23) (before power switch)
+  CL617 GND   (PM-41 only, not PU-23)
   CL316 to IC304 pin 21
   CL704 to IC723.Pin13
   CL706 GND

@@ -355,7 +355,9 @@ the same way, min(1Fh,(c+4)/8) (tested on grey).<br/>
   endif
 ```
 
-#### iqtab\_core(iq,src)  ;src = 64 unsigned paramter bytes
+<a id="iqtab_coreiqsrc-src-64-unsigned-paramter-bytes"></a>
+
+#### iqtab\_core(iq,src)  ;src = 64 unsigned parameter bytes
 ```
   for i=0 to 63, iq[i]=src[i], next i
 ```
@@ -381,7 +383,9 @@ aren't actually required, so a very-fast decoder could omit them).<br/>
   35,36,48,49,57,58,62,63
 ```
 
-#### scalezag[0..63] (precalulated factors, for "fast\_idct\_core")
+<a id="scalezag063-precalulated-factors-for-fast_idct_core"></a>
+
+#### scalezag[0..63] (precalculated factors, for "fast\_idct\_core")
 ```
   for y=0 to 7
    for x=0 to 7
