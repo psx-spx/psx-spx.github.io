@@ -18,13 +18,13 @@
 <text x="428.5" y="173" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,428.5,173)">1bit Audio Flag</text>
 <text x="425" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start">28</text>
 <rect x="413" y="15" width="7" height="316" fill="#efefef" stroke="black" stroke-width="1"/>
-<text x="416.5" y="173" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,416.5,173)">1bit Always 1</text>
+<text x="416.5" y="173" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,416.5,173)">1bit File exists on Disc 1</text>
 <text x="413" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start">29</text>
 <rect x="401" y="15" width="7" height="316" fill="#efefef" stroke="black" stroke-width="1"/>
-<text x="404.5" y="173" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,404.5,173)">1bit Unknown</text>
+<text x="404.5" y="173" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,404.5,173)">1bit File exists on Disc 2</text>
 <text x="401" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start">30</text>
 <rect x="389" y="15" width="7" height="316" fill="#efefef" stroke="black" stroke-width="1"/>
-<text x="392.5" y="173" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,392.5,173)">1bit Always 1</text>
+<text x="392.5" y="173" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,392.5,173)">1bit File exists on this disc</text>
 <text x="389" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start">31</text>
 <rect x="5" y="15" width="379" height="316" fill="#efefef" stroke="black" stroke-width="1"/>
 <text x="194.5" y="173" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,194.5,173)">32bit Offset/800h in ACE.BPB or ACE.SPB file</text>
