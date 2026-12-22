@@ -1499,7 +1499,7 @@ the drive head when a disk is inserted). Return values are usually:<br/>
 Same as read/write single register, but trying to transfer multiple registers
 at once. BUG: The transfer should range from 00h to len-1, but the loop counter
 is left uninitialized (set to X=48h aka "command number 19h-minus-1-mul-2"
-instead of X=00h). Causing to the function to read/write garbage at index
+instead of X=00h; fixed in BIOS version vC3). Causing to the function to read/write garbage at index
 48h..FFh, it does then wrap to 00h and do the correct intended transfer, but
 the preceding bugged part may have smashed RAM or I/O ports.<br/>
 
@@ -1689,7 +1689,7 @@ like manipulating the stack and executing custom code on the CPU).<br/>
 
 #### Subchannel Q Notes
 The "adjusted position values" at 050h, 210h, 310h contain only position
-information (with ADR=1) (the PSX seems to check only the lower 2bit of the
+information (with ADR=1) (the PSX ignores bit2 of the
 4bit ADR value, so it also treats ADR=5 as ADR=1, too). Additionally, during
 Lead-In, bytes 7..9 are overwritten by the position value from bytes 3..5. The
 "real values" contain unadjusted data, including ADR=2 and ADR=3 etc.<br/>
@@ -1727,7 +1727,7 @@ command (1Ch) for some weird reason, then the BIOS would forget the unlocking,
 same for games that set the "HCRISD" I/O port bit. On the contrary,
 opening/closing the drive door does not affect the unlocking state.<br/>
 The commands have been discovered in September 2013, and appear to be supported
-by all CDROM BIOS versions (from old PSXes up to later PSones).<br/>
+by all CDROM BIOS versions from vC1 up (including later PSones).<br/>
 Note that the commands do always respond with error causes (even on successful
 unlocking).<br/>
 Japanese consoles are internally containing code for processing the Secret
