@@ -17,10 +17,10 @@ the fields have already wrapped by then. A coordinate outside the -1024..+1023
 range is therefore not a reason to drop the primitive: X=+1025 is simply
 X=-1023, and the polygon is rendered at that wrapped position, usually on the
 far side of the drawing area from where the software intended it. Only a
-distance that is still above the limit after wrapping drops the primitive,
-which for a single coordinate leaving the range means exactly the values that
-land on -1024. Software that computes screen coordinates without clamping them
-to the field range gets a misplaced polygon rather than a missing one.<br/>
+distance that is still above the limit after wrapping drops the primitive. For a
+single coordinate leaving the range, that means exactly the values that land on
+-1024. Software that computes screen coordinates without clamping them to the
+field range gets a misplaced polygon rather than a missing one.<br/>
 
 A quad is rendered as two triangles, Vertex1,2,3 and Vertex2,3,4, and each one
 is checked on its own: if only one of them exceeds the limit, the other is still
@@ -30,8 +30,8 @@ triangle and are not compared, so a quad may legally span more than 1023
 horizontally between those two.<br/>
 If portions of the polygon/line/rectangle are located outside of the drawing
 area, then the hardware renders only the portion that is inside of the drawing
-area. Not sure if the hardware is skipping all clipped pixels at once (within a
-single clock cycle), or if it's (slowly) processing them pixel by pixel?<br/>
+area. It is not certain whether the hardware skips all clipped pixels at once
+(within a single clock cycle), or processes them (slowly) pixel by pixel.<br/>
 
 #### Color Attribute (Parameter for all Rendering commands, except Raw Texture)
 ```
@@ -41,11 +41,11 @@ single clock cycle), or if it's (slowly) processing them pixel by pixel?<br/>
   24-31 ...  Command (in first parameter) (don't care in further parameters)
 ```
 Caution: For untextured graphics, 8bit RGB values of FFh are brightest.
-However, for modulation, 8bit values of 80h are brightest (values
-81h..FFh are "brighter than bright" allowing to make textures about twice as
-bright as they were originally stored in memory; of course the results
-can't exceed the maximum brightness, ie. the 5bit values written to the
-framebuffer are saturated to max 1Fh).<br/>
+However, for modulation, 8bit values of 80h are brightest. Values 81h..FFh are
+"brighter than bright": they can make textures about twice as bright as they
+were originally stored in memory. The results can't exceed the maximum
+brightness, ie. the 5bit values written to the framebuffer are saturated to max
+1Fh.<br/>
 
 #### TPage Attribute (Parameter for textured polygon commands)
 ```
@@ -82,10 +82,10 @@ Specifies the location of the CLUT data within VRAM.<br/>
   14-23       Not used (should be 0)
   24-31 CODE  Command  (E1h)
 ```
-The GP0(E1h) command is required only for Lines, Rectangles, and
-untextured polygons (for textured polygons, the data is specified through the
-texture page attribute; except that, Bits 9-10 can be changed only via GP0(E1h),
-not via the page attribute).<br/>
+The GP0(E1h) command is required only for Lines, Rectangles, and untextured
+polygons. For textured polygons, the data is specified through the texture page
+attribute. The exception is Bits 9-10, which can be changed only via GP0(E1h),
+not via the page attribute.<br/>
 Texture page colors setting 3 (reserved) is the same as setting 2 (15bit).<br/>
 Bits 4 and 11 are the LSB and MSB of the 2-bit texture page Y coordinate.
 Normally only bit 4 is used as retail consoles only have 1 MB VRAM. Setting bit
@@ -94,8 +94,8 @@ disappearing if 2 MB VRAM support was previously enabled using GP1(09h), as the
 VRAM chip select will no longer be active. Bit 11 is always ignored by v0 GPUs
 that do not support 2 MB VRAM.<br/>
 Note: GP0(00h) seems to be often inserted between texture page and rectangle
-commands, maybe it acts as a NOP, which may be required between those commands,
-for timing reasons...?<br/>
+commands. Maybe it acts as a NOP, which may be required between those commands,
+possibly for timing reasons.<br/>
 
 #### GP0(E2h) - Texture Window setting
 ```
@@ -162,17 +162,18 @@ are the values defined with GP0(E3h-E4h).<br/>
   24-31      Command  (E6h)
 ```
 When bit0 is off, the upper bit of the data written to the framebuffer is equal
-to bit15 of the texture color (ie. it is set for colors that are marked as
-"semi-transparent") (for untextured polygons, bit15 is set to zero).<br/>
+to bit15 of the texture color, ie. it is set for colors that are marked as
+"semi-transparent". For untextured polygons, bit15 is set to zero.<br/>
 When bit1 is on, any (old) pixels in the framebuffer with bit15=1 are
 write-protected, and cannot be overwritten by (new) rendering commands.<br/>
 The mask setting affects all rendering commands, as well as CPU-to-VRAM and
-VRAM-to-VRAM transfer commands (where it acts on the separate halfwords, ie. as
-for 15bit textures). However, Mask does NOT affect the Fill-VRAM command.<br/>
+VRAM-to-VRAM transfer commands. For the transfers it acts on the separate
+halfwords, ie. as for 15bit textures. However, Mask does NOT affect the
+Fill-VRAM command.<br/>
 This setting is used in games such as Metal Gear Solid and Silent Hill.
 
 #### Note
 GP0(E3h..E5h) do not take up space in the FIFO, so they are probably executed
-immediately (even if there're still other commands in the FIFO). Best use them
-only if you are sure that the FIFO is empty (otherwise the new Drawing Area
-settings might accidentally affect older Rendering Commands in the FIFO).<br/>
+immediately, even if there're still other commands in the FIFO. Best use them
+only if you are sure that the FIFO is empty. Otherwise the new Drawing Area
+settings might accidentally affect older Rendering Commands in the FIFO.<br/>
