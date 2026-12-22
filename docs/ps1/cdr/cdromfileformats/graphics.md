@@ -335,7 +335,7 @@ compressed .RLE files:<br/>
   Apocalypse (MagDemo16: APOC\CD.HED\*.RLE and *.BMR)
   Spider-Man 1 older version (MagDemo31: SPIDEY\CD.HED\*.RLE)
   Spider-Man 1 newer version (MagDemo40: SPIDEY\CD.HED\*.RLE and .BMR)
-  Spider-Man 2 (MagDemo50: HARNESS\CD.HED\*.RLE)
+  Spider-Man 2 (MagDemo50: SPIDEY\CD.HED\*.RLE)
   Tony Hawk's Pro Skater (MagDemo22: PROSKATE\CD.HED\*.BMR)
 ```
 The width/height for known filesizes are:<br/>
