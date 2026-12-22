@@ -4429,7 +4429,7 @@ There is another arcade-only GPU revision, the CXD8654Q (v2b). It seems to use
 the same commands as regular v2 GPUs, but the differences between v2b and v2 are
 currently unknown.<br/></p>
 <h4 id="shaded-textures">Shaded Textures</h4>
-<p>The v0 GPU crops 8:8:8 bit gouraud shading color to 5:5:5 bit before multiplying
+<p>The v0 GPU crops the 8:8:8 bit color (flat or gouraud) to 5:5:5 bit before multiplying
 it with the texture color, resulting in rather poor graphics. For example, the
 snow scene in the first level of Tomb Raider I looks a lot smoother on v2 GPUs.
 This bug was presumably already fixed on the v1 prototype GPU (unconfirmed).<br/>
@@ -4443,11 +4443,12 @@ one for CPU/DMA/rendering access, and one for output to the video DAC). The New
 GPU uses a normal DRAM chip (with a single 32bit databus).<br/>
 Measured drawing and transfer times for both are in
 <a href="../drawing-timings/">Drawing Timings</a>.<br/>
-The v0 GPU might perform better on non-32bit aligned accesses, and on memory
-accesses performed simultaneously with DAC output.<br/>
-On the other hand, the v2 GPU's DRAM seems to be faster in some cases (for
-example, during Vblank, it's fast enough to perform DMA's with blksiz&gt;10h,
-which exceeds the GPU's FIFO size). DMA uploads in blocks of 20h or 40h words
+The v0 GPU does not slow down on memory accesses performed simultaneously with DAC
+output, nor on VRAM copies 17 to 32 pixels wide from source X=1 (3 to 4% slower than
+from X=0 on the v2 GPU; other odd X are not measured).<br/>
+On the other hand, the v2 GPU's DRAM is faster in some cases, such as
+semi-transparent rectangles. It also seems to be fast enough during Vblank to
+perform DMA's with blksiz&gt;10h, which exceeds the GPU's FIFO size. DMA uploads in blocks of 20h or 40h words
 lose halfwords on both the v0 and the v2 GPU when the transfer starts at certain
 points of a scanline, mostly within the first 200 or so CPU cycles after the
 start of a line: about 3.5% of start points for 20h-word blocks and 6-7% for

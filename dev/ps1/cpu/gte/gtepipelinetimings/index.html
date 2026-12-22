@@ -4801,8 +4801,8 @@ baseline (which would otherwise look like a false N=0 boundary).</p>
 <p>Each sweep runs twice with the first iteration discarded for icache
 warmup, and CPU IRQs are masked across the sweep so a stray interrupt
 cannot stretch the gap between the cop2 op and the perturbing <code>MTC2</code>.</p>
-<p>The full test source is in pcsx-redux at
-<a href="https://github.com/nicolasnoble/pcsx-redux/tree/main/src/mips/tests"><code>src/mips/tests/gte-latency*/</code></a>.</p>
+<p>The full test source is in nugget at
+<a href="https://github.com/pcsx-redux/nugget/tree/main/tests/gte"><code>tests/gte/latency*/</code></a>.</p>
 <h2 id="result-tables">Result tables</h2>
 <p>Boundary <code>N</code> is the smallest number of nops between <code>cop2 imm25</code> and an
 <code>MTC2</code>/<code>CTC2</code> to the listed register at which the perturbation no

@@ -4490,7 +4490,9 @@ register sits on:</p>
   ports can use either. For a 32-bit CPU access, the bus interface
   unit decomposes the access into either 2 (16-bit device) or 4
   (8-bit device) consecutive bus cycles, keeping <code>!CS</code> active
-  and stepping the address. The SPU specifically latches halfwords
+  and stepping the address (the latter only if bit 13 of the
+  Delay/Size register is set, as it is for the BIOS defaults of the
+  SPU). The SPU specifically latches halfwords
   whenever <code>SBUS./WR0</code> strobes; <code>SBUS./WR1</code> alone is ignored.</li>
 </ul>
 <p>The practical upshot is that idioms like "write one byte of a

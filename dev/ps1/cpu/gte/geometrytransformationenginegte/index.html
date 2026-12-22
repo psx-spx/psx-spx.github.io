@@ -6196,7 +6196,7 @@ mechanism (based on Unsigned Newton-Raphson (UNR) algorithm):<br/>
     n = (H SHL z)                                ;n=0..7FFF8000h
     d = (SZ3 SHL z)                              ;d=8000h..FFFFh
     u = unr_table[(d-7FC0h) SHR 7] + 101h        ;u=200h..101h
-    d = ((2000080h - (d * u)) SHR 8)             ;d=10000h..0FF01h
+    d = ((2000080h - (d * u)) SHR 8)             ;d=0FF01h..100BCh
     d = ((0000080h + (d * u)) SHR 8)             ;d=20000h..10000h
     n = min(1FFFFh, (((n*d) + 8000h) SHR 16))    ;n=0..1FFFFh
   else n = 1FFFFh, FLAG.Bit17=1, FLAG.Bit31=1    ;n=1FFFFh plus overflow flag

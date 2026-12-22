@@ -4981,8 +4981,8 @@ clks per colour macroblock; see <a href="../../cpu/mdec/macroblockdecodermdec/#t
 For the time the GPU takes to draw primitives and to move data to and from VRAM,
 see <a href="../../gpu/drawing-timings/">Drawing Timings</a> (VRAM read/write time may vary with
 horizontal screen resolution).<br/>
-CDROM BIOS default is 24 clks, for some reason most games change it to 40 clks.
-The rate depends on DEV5 and COM_DELAY:<br/>
+For the CDROM, the values that the BIOS sets at boot give 24 clks; reportedly, most
+games change it to 40 clks. The rate depends on DEV5 and COM_DELAY:<br/>
 <div class="highlight"><pre><span></span><code>  DEV5=00020843h, COM_DELAY=00031125h, 00001325h or 0000132Ch   24 clks/word
   DEV5=00020943h, COM_DELAY=00031125h or 00001325h              40 clks/word
   DEV5=00020943h, COM_DELAY=0000132Ch                           68 clks/word

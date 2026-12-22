@@ -4627,7 +4627,8 @@ Resets the GPU to the following values:<br/>
   GP0(E1h..E6h) ;rendering attributes (0)
 </code></pre></div>
 Accordingly, GP1.read becomes 14802000h (14800000h on the v0 GPU, whose bit 13
-reads 0). The x1,y1 values are too small, ie. the upper-left edge isn't visible.
+reads 0). A read directly after the reset command can still return the old value.
+The x1,y1 values are too small, ie. the upper-left edge isn't visible.
 Note that GP1(09h) is NOT affected by the reset command.<br/>
 The reset also restarts the video timing. The scan goes to the line before line
 0, so the next VBlank IRQ0 comes Y2+1 lines after the write (257 lines with the
@@ -4824,7 +4825,8 @@ Specifies the vertical range within which the display area is displayed. The
 number of lines is Y2-Y1 (unlike for the width, there's no rounding applied
 to the height). If Y2 is past the last scanline of the field (seen with 108h in
 NTSC 480i; the exact limit and PAL are not measured), then the hardware stops
-generating vblank interrupts (IRQ0).<br/>
+generating vblank interrupts (IRQ0). Y1=Y2 gives no vblank interrupts either (seen on
+v2 GPUs).<br/>
 VBlank starts when the scan reaches the line Y2 and ends when it reaches Y1; the
 current line is not compared against the range. So a mid-frame GP1(07h) write
 never raises IRQ0 by itself:<br/>
