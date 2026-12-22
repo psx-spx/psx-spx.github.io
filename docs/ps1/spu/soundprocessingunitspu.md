@@ -165,6 +165,11 @@ does not set the flag, so it is overwritten by the first block's Loop-Start-Bit,
 or by the next Loop-Start-Bit found later in the sample. A write made after it
 sets the flag as usual. The cutoff depends only on the time since Key On, not on
 the pitch or on whether the first block has a Loop-Start-Bit.<br/>
+A voice that is keyed on while it still reads another sample goes on reading that
+one until the Key On is serviced. A Loop-Start-Bit found there still changes LSAX,
+up to 3 samples after the KON write, and the new note starts with that address.
+Writing LSAX prevents that, before the KON write or directly after it (SCPH-1001,
+SCPH-5501, SCPH-7001).<br/>
 
 #### Sample Data (BRR/SPU-ADPCM)
 Samples consist of one or more 16-byte blocks:<br/>
@@ -890,7 +895,8 @@ ignore writes to it.<br/>
 Bit14=0 silences the voices after their envelope, and takes full effect within
 one sample, as does setting it again. The voices keep playing, and the capture
 buffer of voice 1 still receives it (voice 3 was not tested). Muted voices do
-not feed the reverb either, but the reverb output itself is not muted.<br/>
+not feed the reverb either, but the reverb output itself is not muted, and
+neither is CD Audio.<br/>
 Bit15=0 ends the voices (tested on voice 1): the envelope is 0 from the next
 44.1kHz cycle on, and stays 0 when the bit is set again, until the next Key On.
 The bit is sampled once per 44.1kHz cycle, so clearing it for less than that may
@@ -908,6 +914,9 @@ current pitch. These also continue while Bit15=0:<br/>
 - the noise generator
 - volume sweeps
 - if Bit7=1, the reverb writes to its work area
+- reverb and CD Audio at the output, at the same level and with the Main Volume
+  applied as usual (reverb tested on SCPH-1001 with Bit7=0; CD Audio on SCPH-5501
+  and SCPH-7001 with a sound map, not with CD-DA)
 
 #### `0x1f801dae`: `STATX` (status register, read-only)
 ```
