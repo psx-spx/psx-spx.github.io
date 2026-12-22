@@ -29,9 +29,9 @@ SPU's asymmetric `/WR0` vs `/WR1` strobe behavior), see
   1F801110h-1F80111Bh   Timer 1         (w32)   (w32)   OK
   1F801120h-1F80112Bh   Timer 2         (w32)   (w32)   OK
   1F801800h-1F801803h   CDROM           OK      ?       ?
-  1F801810h-1F801813h   GPU.GP0         ?       ?       OK
-  1F801814h-1F801817h   GPU.GP1         ?       ?       OK
-  1F801820h-1F801823h   MDEC.CMD/DTA    ?       ?       OK
+  1F801810h-1F801813h   GPU.GP0         (w32)   ?       OK
+  1F801814h-1F801817h   GPU.GP1         (w32)   ?       OK
+  1F801820h-1F801823h   MDEC.CMD/DTA    (w32)   (w32)   OK
   1F801824h-1F801827h   MDEC.CTRL       ?       ?       OK
   1F801C00h-1F801E7Fh   SPU             (i16)   OK      OK        (may lose lower 16bit)
   1F801E80h-1F801FFFh   SPU.UNUSED      IGNORE  IGNORE  IGNORE
@@ -50,6 +50,7 @@ Whereas,<br/>
 ```
 It's somewhat "legit" to use 16bit writes on 16bit registers like DRAM\_CTRL,
 I\_STAT, I\_MASK, and Timer 0-2.<br/>
+The GPU.GP0 and GPU.GP1 8bit entries were measured at address+3 only.<br/>
 Non-4-byte aligned 8bit/16bit writes to DRAM\_CTRL do crash (probably because
 the "(w32)" effect is left-shifting the value, so lower 8bit become zero).<br/>
 For unaligned I/O port writes (via SWL/SWR opcodes), see
@@ -77,7 +78,7 @@ There are at least some special cases:<br/>
 Performing a 8-bit or 16-bit write (`sb`/`sh`) will place the entirety of the GPR
 on the bus, regardless of the write size. Therefore, the data is **not** masked.
 This has an effect when performing a narrower write to a wider address, for example
-the DMA controller, but not others such as the CD-ROM controller.
+the DMA controller (except DMAx.LEN), but not others such as the CD-ROM controller.
 
 Emulators should therefore treat all access widths as having 32 bits of data, but
 depending on the device perform masking/splitting (see [Memory Control](memorycontrol.md)).
