@@ -33,9 +33,10 @@ to be overwritten.
 
 The "TXEN=1" condition is a bit more complex. Writing to DR latches the current
 TXEN value. The transfer DOES start if the current TXEN value OR the latched
-TXEN value is set. So if TXEN gets cleared after writing to DR, then the
-transfer may STILL start if the old latched TXEN value was set. This appears
-for SIO transfers in Wipeout 2097.
+TXEN value is set. So if TXEN gets cleared after writing to DR, the transfer
+still starts if TXEN was set at the time of the write. A further write to DR
+before the transfer starts latches TXEN again, and only one byte is sent. This was
+measured on SIO0; it appears for SIO transfers in Wipeout 2097.
 
 #### `0x1f801044 + 0x10*N`: `SR` (status register, read-only)
 ```

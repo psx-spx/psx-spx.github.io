@@ -243,12 +243,20 @@ These commands act identically to MDEC(0).<br/>
   if k=63 then jump @@done               ;block full, no end code needed
   n=[src], src=src+2                     ;get next entry (or FE00h end code)
   k=k+((n SHR 10) AND 3Fh)+1             ;skip zerofilled entries
-  val=(signed10bit(n AND 3FFh)*qt[k]*q_scale+4)/8  ;calc value for next entry
+  val=(signed10bit(n AND 3FFh)*qt[k]*q_scale) SAR 2  ;calc value for next entry, in halves
+  if val is even and val<>0 then val=val-sgn(val)    ;make it odd (towards zero)
+  val=val/2                                          ;back to whole units, keeps the .5
   if k<=63 then jump @@lop          ;should end with n=FE00h (that sets k>63)
  @@done:
   idct_core(blk)
   return (with "src" address advanced)
 ```
+Before the saturation, the AC values keep one fractional bit and are odd multiples of
+0.5 (or 0). For example, products (n\*qt\*q\_scale) of 4 to 11 all give 0.5, 12 to 19
+give 1.5, and -1 to -8 give -0.5. This was measured for products from -60 to 60. The
+DC value and the values with q\_scale=0 are not changed in this way.<br/>
+The code saturates to -400h..+3FFh after this step. Which of the two the hardware
+does first was not measured.<br/>
 
 #### fast\_idct\_core(blk) ;fast "idct\_core" version
 Fast code with only 80 multiplications. It works only if the scaletable from

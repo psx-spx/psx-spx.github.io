@@ -1215,7 +1215,8 @@ BFWR. This is not certain.<br/>
 ```
   0-7  Param FIFO (check HIFSTS.4 to see if the FIFO is empty)
 ```
-HIFSTS.4 goes off when all bytes are read.<br/>
+HIFSTS.4 goes off when all bytes are read. Do not read further: that takes a byte out
+of the empty FIFO, and the next command then loses its first parameter byte.<br/>
 The CXD1199AQ datasheet says that this is an 8-byte FIFO, but the PSX has a
 16-byte Parameter FIFO.<br/>
 
@@ -1227,7 +1228,7 @@ Command should be ack'ed via CLRINT.1 and CLRCTL.6.<br/>
 
 #### 17h - RESULT - Response FIFO (W)
 ```
-  0-7  Data (has 8-byte FIFO)
+  0-7  Data (16-byte FIFO on the PSX)
 ```
 Said to have 8-byte FIFO in CXD1199AQ datasheet.<br/>
 However, the PSX has a 16-byte Response FIFO.<br/>

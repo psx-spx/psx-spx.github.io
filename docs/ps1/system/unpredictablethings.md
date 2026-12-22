@@ -28,7 +28,7 @@ SPU's asymmetric `/WR0` vs `/WR1` strobe behavior.<br/>
   1F801100h-1F80110Bh   Timer 0         (w32)   (w32)   OK
   1F801110h-1F80111Bh   Timer 1         (w32)   (w32)   OK
   1F801120h-1F80112Bh   Timer 2         (w32)   (w32)   OK
-  1F801800h-1F801803h   CDROM           OK      ?       ?
+  1F801800h-1F801803h   CDROM           OK      (w8)    (w8)
   1F801810h-1F801813h   GPU.GP0         (w32)   ?       OK
   1F801814h-1F801817h   GPU.GP1         (w32)   ?       OK
   1F801820h-1F801823h   MDEC.CMD/DTA    (w32)   (w32)   OK
@@ -44,6 +44,8 @@ Whereas,<br/>
   OK    works
   (w32) write full 32bits (left-shifted if address isn't word-aligned)
   (w16) write full 16bits (left-shifted if address isn't halfword-aligned)
+  (w8)  one 8bit write per byte, low byte first, all to the same port
+        (or to consecutive ports, if auto increment is on in 1F801018h.Bit13)
   (i32) write full 32bits (ignored if address isn't word-aligned)
   (i16) write full 16bits (ignored if address isn't halfword-aligned)
   CROP  write only lower 16bit (and leave upper 16bit unchanged)
