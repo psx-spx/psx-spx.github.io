@@ -228,7 +228,7 @@ The files are occassionally also found on PSX CDROMs:<br/>
 ##### Chunk 86h: Source Code Line Numbers: Address for Line NNN (32bit?)
 ```
   00h 4   Address (for 1 line, starting at newly assigned current line)
-  04h 1   Chunk ID (84h)
+  04h 1   Chunk ID (86h)
   05h 4   Absolute Line Number (rather than number of lines) (?)
 ```
 
