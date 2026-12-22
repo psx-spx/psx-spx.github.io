@@ -4583,14 +4583,17 @@ valid bits were already set: a miss at word 0 replaces all 4 code words and sets
 valid to 0Fh. Consecutive fills to the same line (with matching tags) OR into
 the valid bits, progressively filling the line. A tag-matching miss at word 1
 reads words 1 to 3 only, the same as a miss on another tag: measured with only
-word 3 valid, the bus shows a three-word burst and word 0 is not read. Misses at
-word 2 or 3 of a
-matching tag have not been tested.<br/>
+word 3 valid, the bus shows a three-word burst and word 0 is not read. A miss at
+word 2 or 3 of a matching tag leaves the valid words before it as they are
+(tested with words 0 and 1 valid).<br/>
 On the bus a refill is a single DRAM page-mode burst: one /RAS cycle, with the
 column advancing by one word per clock, from the accessed word to the last word
 of the line. Since the valid bits are per word, code entered in the middle of a
 line leaves the words before it invalid, and a later jump back to them misses
-again.<br/></p>
+again.<br/>
+Code in the BIOS ROM is cached as well when it runs through KSEG0. Tested with one
+routine, a jump at word 0: only the jump and its delay slot were filled (valid
+= 03h), where the same code in RAM fills all four words.<br/></p>
 <h5 id="isolation-and-self-modifying-code">Isolation and self-modifying code</h5>
 <p>Store instructions (SW etc.) to RAM addresses do <strong>not</strong> affect the i-cache.
 The i-cache is completely independent of the data write path. Writing new code
@@ -4631,7 +4634,7 @@ a bus error will still occur.<br/></p>
 <p>As described above, the 512Mbyte KUSEG, KSEG0, and KSEG1 regions are mirrors of
 each other. Additional mirrors within these 512MB regions are:<br/>
 <div class="highlight"><pre><span></span><code>  2MB RAM can be mirrored to the first 8MB (strangely, enabled by default)
-  512K BIOS ROM can be mirrored to the last 4MB (disabled by default)
+  512K BIOS ROM can be mirrored to the last 4MB (disabled by default, set DEV2 size to 16h)
   Expansion hardware (if any) may be mirrored within expansion region
   The seven DMA Control Registers at 1F8010x8h are mirrored to 1F8010xCh
 </code></pre></div>
@@ -4651,15 +4654,19 @@ The error is reported late: EPC is the address of the access instruction + 4 in
 uncached code, and + 8 when the code is in the instruction cache (or + 4 with BD
 set, if a branch opcode directly follows the access). When the code
 after the access still has to be loaded into the cache, EPC was anywhere from the
-access itself to 16 bytes after it.<br/>
+access itself to 16 bytes after it. The distance is the same every time and
+depends on the place of the access in its cache line and on branches after it:
+with no branch near, it is 8, 4, 16 and 12 bytes for an access in word 0, 1, 2
+and 3 of the line.<br/>
 If the access is in the delay slot of a taken branch, then BD is not set, and EPC
 is the branch target (uncached code), the target + 4 (code already in the cache),
 or up to 12 bytes after the target (code still being loaded into the cache), so
 the handler cannot find the faulting opcode from EPC.<br/>
 The scratchpad is exactly 1KB: 1F800400h-1F800FFFh bus-errors, and so does
 BF800000h (the scratchpad is not reachable through KSEG1).<br/>
-In the I/O region, these bus-error: 1F801024h, 1F801064h, 1F801200h, 1F801830h
-and 1F801A00h. These do not: 1F801130h (reads 0), and 1F801E80h and 1F801FFCh
+For the gaps in the I/O region that bus-error, see
+<a href="../unpredictablethings/#locked-locations-in-memory-and-io-area">Locked Locations</a>.
+These do not: 1F801130h (reads 0), and 1F801E80h and 1F801FFCh
 (read FFFFFFFFh).<br/>
 The Expansion 1, Expansion 2 and BIOS regions end where the Delay/Size
 registers say: accesses past the configured size bus-error, for example

@@ -7047,7 +7047,8 @@ assembler?<br/></p>
   caused the exception (not of the branch at EPC, when BD is set). A data bus
   error leaves bits 27-26 of the opcode that follows the one EPC points to (1 for
   ORI, 2 for XORI, 0 for NOP), or, when BD is set, of the opcode executed after
-  the delay slot.</li>
+  the delay slot. A jump to an address that cannot be fetched leaves bits 27-26 of
+  the opcode in the jump's delay slot.</li>
 <li>BT: when BD is set, BT determines whether the branch is taken. The Target
   Address Register holds the return address.</li>
 <li>BD: is set when EPC points to the branch instuction instead of the
