@@ -89,7 +89,9 @@ Changes the effective RAM size by manipulating bits 8-10 of DRAM\_CTRL
 There are two known variants of this function:<br/>
 
 - the one found in retail and devkit kernels, which only supports setting the
-  size to 2 or 8MB (single bank);
+  size to 2 or 8MB (single bank). Other sizes are ignored by the retail version.
+  BIOS versions 1.0 to 2.0 store 0880h or 0B80h in DRAM\_CTRL instead of changing
+  bits 8-10 (seen in their code);
 - the one used in arcade kernels, which additionally supports 4 and 16MB (as
   2x2MB and 2x8MB respectively).
 

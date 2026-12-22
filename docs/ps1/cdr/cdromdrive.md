@@ -123,7 +123,9 @@ too early.<br/>
   0-7  Parameter Byte(s) to be used for next Command
 ```
 Before sending a command, write any parameter byte(s) to this address. The FIFO
-can hold up to 16 bytes; once full, the decoder will clear the PRMWRDY flag.<br/>
+can hold up to 16 bytes; once full, the decoder will clear the PRMWRDY flag. Do not
+write more. A 17th byte sets PRMWRDY again, and after 32 bytes PRMEMPT reads 1 as if
+nothing had been written.<br/>
 Note: the CXD1199 datasheet incorrectly states the parameter FIFO is 8 bytes
 deep, however the longest CD-ROM command has a 13-byte parameter.<br/>
 
@@ -160,7 +162,8 @@ only 8bits wide, so the CPU's bus interface handles splitting the reads.<br/>
 ```
 The result FIFO can hold up to 16 bytes. Most or all responses are less than 16
 bytes. The decoder clears RSLRRDY after the last byte of the HC05's response is
-read from this register.<br/>
+read from this register. Reading one byte more sets RSLRRDY again. It then stays set
+until 32 bytes have been read past the end of the response.<br/>
 When reading further bytes, the buffer is padded with 00h's to the end of the 16
 bytes, and then restarts at the first response byte. It keeps returning the same
 16 bytes until a new command/response has been sent/received.<br/>
@@ -225,6 +228,10 @@ Acknowledging individual HC05 flags is possible but completely useless. For
 example, writing 01h changes the acknowledge cause (3) to the complete cause (2).
 After acknowledge, the result FIFO is drained. If there is a pending command,
 that command then gets sent to the controller.<br/>
+Do not write HCLRCTL twice in a row: the second write can be lost. This was seen with
+40h (CLRPRM) right after 1Fh, on SCPH-1000, SCPH-5501 and SCPH-7001. Set all the bits
+in one write, for example 5Fh to acknowledge all IRQs and clear the parameter
+FIFO.<br/>
 Setting CHPRST results in a complete reset of the decoder. It is unclear if this
 also reboots the HC05 and CD-ROM DSP. The decoder has an "external reset" pin
 which is pulled low when setting CHPRST.<br/>
@@ -359,7 +366,11 @@ repeated four times, as the "auto increment" flag in the BIU configuration
 register for the CD-ROM (at 1F801018h) is disabled by default. Enabling it will
 restore the correct behavior but will also break CD-ROM DMA reads, which rely on
 the bus interface splitting each 32-bit word transfer into four sequential byte
-reads from RDDATA.<br/>
+reads from RDDATA. With auto increment on (bit 13), a 32-bit read from 1F801800h
+returns HSTS, RESULT, RDDATA and HINTMSK or HINTSTS (depending on the bank), and takes
+one byte out of the result FIFO.<br/>
+For 16-bit and 32-bit writes, see
+[Partial-Word Writes to MMIO](../system/partialwordwrites.md#sbus-behavior).<br/>
 
 #### To init the CD
 ```
@@ -1487,10 +1498,11 @@ Caution: Below commands 19h,71h..76h are supported only in BIOS version vC1 and
 up. Not supported in vC0.<br/>
 
 #### 19h,71h,index --\> acknowledge(databyte) ;Read single register
-index can be 00h..1Fh. Bigger values seem to be mirrored to "index AND 1Fh",
-with one exception: index 13h is not mirrored. Instead, index 33h, 53h, 93h,
-B3h, D3h, F3h return error(stat+1,10h), and index 73h returns
-error(stat+1,20h).<br/>
+index can be 00h..1Fh. Bigger values are mirrored to "index AND 1Fh".<br/>
+Reading index 12h (HSTPRM) takes a byte out of the empty parameter FIFO, and the
+next command then loses its first parameter byte. Clear the parameter FIFO
+(HCLRCTL.CLRPRM) after reading it. Without that, a following 19h,71h,13h runs as
+19h,13h, and 19h,71h,33h as 19h,33h, which returns an error.<br/>
 Aside from returning a value, the commands seem to have side effects, like
 moving the drive head when a disk is inserted. Return values are usually:<br/>
 ```
@@ -1501,7 +1513,7 @@ moving the drive head when a disk is inserted. Return values are usually:<br/>
   03h       00h          ;or variable when disk inserted
   04h       00h
   05h       80h          ;or 86h or 89h when disk inserted
-  06h       C0h
+  06h       C0h          ;E0h on SCPH-1000
   07h       02h
   08h       8Ah
   09h       C0h
@@ -1513,8 +1525,8 @@ moving the drive head when a disk is inserted. Return values are usually:<br/>
   0Fh       00h          ;or sometimes 01h when disk inserted ;50h/audio
   10h       C0h
   11h       E0h
-  12h       71h
-  13h       stat
+  12h       00h          ;71h was also reported
+  13h       19h          ;command register, holds the Test command itself
   14h       FFh
   15h..1Fh  C0h-filled        ;or 17h --> DEh
 ```
