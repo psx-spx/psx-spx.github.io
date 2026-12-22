@@ -1,10 +1,10 @@
 #   CDROM Internal Info on PSX CDROM Controller
 PSX software can access the CDROM via Port 1F801800h..1F801803h (as described
 in the previous chapters). The following chapters describe the inner workings
-of the PSX CDROM controller - this information is here for curiosity only -
-normally PSX software cannot gain control of that lower-level stuff (although
-some low level registers can be manipulated via Test commands, but that will
-usually conflict with normal operation).<br/>
+of the PSX CDROM controller. This information is here for curiosity only.
+Normally PSX software cannot gain control of that lower-level hardware. Some
+low level registers can be manipulated via Test commands, but that will usually
+conflict with normal operation.<br/>
 
 #### Motorola MC68HC05 (8bit single-chip CPU)
 The Playstation CDROM drive is controlled by an MC68HC05 8bit CPU with on-chip
@@ -23,9 +23,9 @@ FIFO interface between main/sub CPUs and incoming cdrom sector data. On the
 MIPS Main CPU it is controlled via Port 1F801800h..1F801803h.<br/>
 [CDROM Controller I/O Ports](cdromdrive.md#cdrom-controller-io-ports)<br/>
 On the HC05 Sub CPU it is controlled via Port A (data in/out), Port E
-(address/index), and Port D (read/write/select signals); the HC05 doesn't have
-external address/data bus, so one must manually access the CXD1815Q via those
-ports.<br/>
+(address/index), and Port D (read/write/select signals). The HC05 doesn't have
+an external address/data bus, so one must manually access the CXD1815Q via
+those ports.<br/>
 [CDROM Internal CXD1815Q Sub-CPU Configuration Registers](#cdrom-internal-cxd1815q-sub-cpu-configuration-registers)<br/>
 [CDROM Internal CXD1815Q Sub-CPU Sector Status Registers](#cdrom-internal-cxd1815q-sub-cpu-sector-status-registers)<br/>
 [CDROM Internal CXD1815Q Sub-CPU Address Registers](#cdrom-internal-cxd1815q-sub-cpu-address-registers)<br/>
@@ -34,8 +34,8 @@ The PSX can read/write the Decoder I/O Ports and SRAM via Test commands:<br/>
 [CDROM - Test Commands - Read/Write Decoder RAM and I/O Ports](cdromdrive.md#cdrom-test-commands-readwrite-decoder-ram-and-io-ports)<br/>
 The sector buffer used in the PSX is 32Kx8 SRAM. Old PU-7 boards are using
 CXD1199BQ chips, later boards are using CXD1815Q, and even later boards have
-the stuff integrated in the SPU. Note: The CXD1199BQ/CXD1815Q are about 99%
-same as described in CXD1199AQ datasheet.<br/>
+the decoder integrated in the SPU. Note: The CXD1199BQ/CXD1815Q are about 99%
+the same as described in the CXD1199AQ datasheet.<br/>
 
 #### Signal Processor and Servo Amplifier
 Older PSX mainboards are using two separate chips:<br/>
@@ -48,8 +48,8 @@ Later version is CXD1817R (Servo/Signal/Decoder Combo).<br/>
 Even later PSX mainboards have it integrated in the Sound Chip: CXD2938Q
 (SPU+CDROM) with some changed bits and New SCEx transfer:<br/>
 [CDROM Internal Commands CX(0x..Ex) - CXD2938Q Servo/Signal/SPU Combo](#cdrom-internal-commands-cx0xex-cxd2938q-servosignalspu-combo)<br/>
-Finally, PM-41(2) boards are using a CXD2941R chip (SPU+CDROM+SPU\_RAM), unknown
-if/how far the CDROM part of that chip differs from CXD2938Q.<br/>
+Finally, PM-41(2) boards are using a CXD2941R chip (SPU+CDROM+SPU\_RAM). It is
+unknown if, or how far, the CDROM part of that chip differs from CXD2938Q.<br/>
 Some general notes:<br/>
 [CDROM Internal Commands CX(xx) - Notes](#cdrom-internal-commands-cxxx-notes)<br/>
 [CDROM Internal Commands CX(xx) - Summary of Used CX(xx) Commands](#cdrom-internal-commands-cxxx-summary-of-used-cxxx-commands)<br/>
@@ -121,7 +121,7 @@ Operands can be...<br/>
   6x nn         6 cmd [X+nn]     6 MOV [X+nn],00h       5 TEST [X+nn],0FFh
   7x            5 cmd [X]        5 MOV [X],00h          4 TEST [X],0FFh
 ```
-CLR includes a dummy-read-cycle, whilst TST does omit the dummy-write cycle.<br/>
+CLR includes a dummy-read-cycle, whilst TST omits the dummy-write cycle.<br/>
 The ",slow" RMW opcodes are smaller, but slower than equivalent ALU opcodes.<br/>
 
 #### Bit Manipulation and Bit Test with Relative Jump (to $+3+/-dd)
@@ -176,8 +176,8 @@ The ",slow" RMW opcodes are smaller, but slower than equivalent ALU opcodes.<br/
   <RESET>       ? ????? Reset               ;?                       PC=[FFFEh]
   82,84..8D,90..96,9E = Reserved
 ```
-MUL isn't supported in original "M146805 CMOS" family (MUL is used/supported in
-PSX cdrom controller).<br/>
+MUL isn't supported in the original "M146805 CMOS" family. The PSX cdrom
+controller does support it, and uses it.<br/>
 
 #### Registers
 ```
@@ -288,9 +288,8 @@ SPI-bus, or as Timer input/output).<br/>
 ```
   DDRX.0-7  DDRXn Port X Data Direction Bit0..7 (0=Input, 1=Output) (R/W)
 ```
-Officially, there are no DDRB and DDRF registers (Port B and F are always
-Inputs). Although, actually, Motorola's Bootstrap RAM &lt;does\> manipulate
-DDRF.<br/>
+Officially, there are no DDRB and DDRF registers, and Port B and F are always
+Inputs. However, Motorola's Bootstrap RAM does manipulate DDRF.<br/>
 
 #### HC05 Port OPTM=1:08h - RCR1 - Resistor Control Register 1 (R/W)
 #### HC05 Port OPTM=1:09h - RCR2 - Resistor Control Register 2 (R/W)
@@ -368,8 +367,8 @@ DDRF.<br/>
   6    DCOLn SPI Data Collision Occurred         (0=No, 1=Collision)
   7    SPIFn SPI Transfer Complete Flag          (0=Busy, 1=Complete) (R)
 ```
-Note: SPSR1.7 appears to be reset after reading SPSR1 (probably same for
-SPSR1.6, and maybe also same for whatever SPI IRQ signal).<br/>
+Note: SPSR1.7 appears to be reset after reading SPSR1. The same probably applies
+to SPSR1.6, and maybe also to the SPI IRQ signal, whichever that is.<br/>
 
 #### HC05 Port OPTM=0:0Ch - SPDR1 - Serial Peripheral Data Register 1 (R/W)
 ```
@@ -487,21 +486,21 @@ Reading this register returns A0h (on PSX/PSone with 52pin chips).<br/>
 ==== Reserved ====<br/>
 
 #### HC05 Port 3Fh - Unknown/Unused
-Reading this port via Sony's test command returns 20h (same as openbus), but
-reading it via Motorola's selftest function returns 00h (unlike openbus), so it
-seems to have some unknown/undocumented function; bit5 might indicate selftest
-mode, or it might reflect initialization of whatever other ports.<br/>
+Reading this port via Sony's test command returns 20h (same as openbus).
+Reading it via Motorola's selftest function returns 00h (unlike openbus). So it
+seems to have some unknown/undocumented function. Bit5 might indicate selftest
+mode, or it might reflect the initialization of some other ports.<br/>
 
 #### HC05 Port OPTM=0:06h..07h,0Dh..0Fh - Reserved
 #### HC05 Port OPTM=1:01h,06h..07h,0Ch..0Dh - Reserved
 #### HC05 Port 20h..3Dh - Reserved
-These ports are unused/reserved. Trying to read them on a PSone does return 20h
-(possibly the prefetched next opcode value from the RAM test command). Other
-HC05 variants contain some extra features in these ports:<br/>
+These ports are unused/reserved. Trying to read them on a PSone returns 20h.
+That is possibly the prefetched next opcode value from the RAM test command.
+Other HC05 variants contain some extra features in these ports:<br/>
 [CDROM Internal HC05 On-Chip I/O Ports - Extras](#cdrom-internal-hc05-on-chip-io-ports-extras)<br/>
-The PSX CDROM BIOS doesn't use any of these ports - except, it is writing
-[20h]=2Eh (possibly to disable unused LCD hardware; which might be actually
-present in the huge 80pin HC05 chips on old PU-7 mainboards).<br/>
+The PSX CDROM BIOS doesn't use any of these ports, except that it writes
+[20h]=2Eh. This is possibly done to disable unused LCD hardware, which might
+actually be present in the 80pin HC05 chips on old PU-7 mainboards.<br/>
 
 #### HC05 Openbus
 Openbus values can be read from invalid memory locations, on PSX with 52pin
@@ -524,8 +523,8 @@ The returned openbus value depends on the opcode's memory operand:<br/>
 #### HC05 Port OPTM=0:0Dh - SPCR2 - Serial Peripheral Control Register 2 (R/W)
 #### HC05 Port OPTM=0:0Eh - SPSR2 - Serial Peripheral Status Register 2 (R)
 #### HC05 Port OPTM=0:0Fh - SPDR2 - Serial Peripheral Data Register 2 (R/W)
-This is a second SPI channel, works the same as the first SPI channel, but using the
-lower 3bits of Port G (instead of Port C) for the SPI signals.<br/>
+This is a second SPI channel. It works the same as the first SPI channel, but
+uses the lower 3bits of Port G (instead of Port C) for the SPI signals.<br/>
 
 #### HC05 Port OPTM=0:06h - PORTG - Port G Data Register (R/W)
 #### HC05 Port OPTM=0:07h - PORTH - Port H Data Register (R/W)
@@ -684,8 +683,8 @@ lower 3bits of Port G (instead of Port C) for the SPI signals.<br/>
   Timer 2 - generates 1000Hz interrupts (for 250 baud "SCEx" string transfers)
   DDRx    - data directions for Port A-F (as listed above)
 ```
-Note: The PSX has the HC05 clocked via 4.00MHz oscillator (older boards), or
-via 4.3MHz signal from SPU (newer boards); internally, the HC05 is clocked at
+Note: The HC05 is clocked via a 4.00MHz oscillator on older boards, or via a
+4.3MHz signal from the SPU on newer boards. Internally, the HC05 is clocked at
 half of those frequencies (ie. around 2 MHz).<br/>
 
 
@@ -702,7 +701,7 @@ PU-18 up to PM-41(2).<br/>
 
 #### 32-pin HC05 chips (joypad/mouse)
 Sony's Digital Joypad and Mouse are using 32pin chips (with TQFP-32 package),
-which are probably containing Motorola HC05 CPUs, too. Unknown if/how those
+which probably contain Motorola HC05 CPUs, too. It is unknown if or how those
 chips can be switched into bootstrap/dumping modes.<br/>
 
 #### Pinouts
@@ -738,18 +737,19 @@ The upload/download functions are using the following additional pins:<br/>
   Pin1  PortF.3 ----> DTR output or so (not needed)
   Ground ------------ GND for RX/TX
 ```
-RX/TX are RS232-like serial signals (but using other voltages, 0=0V and
+RX/TX are RS232-like serial signals, but using other voltages (0=0V and
 1=3.5V). Transfer format is 8-N-1, ie. one startbit(0), 8 databits LSB first,
-no parity, one stopbit(1). Baudrate is OSC/2/208 (ie. 9616 bps for 4.000MHz, or
-10176 bps for 4.2336MHz clock derived from CXD2545Q/CXD2938Q).<br/>
-Note: Above pins may vary on some chips (namely on chips that don't have
-PortF). The pins for entering bootstrap mode (PortC in this case) should be
-described in datasheets; but transfer protocol and mode selection (PortB) and
-transmission (PortF) aren't officially documented.<br/>
+no parity, one stopbit(1). Baudrate is OSC/2/208. That is 9616 bps for
+4.000MHz, or 10176 bps for the 4.2336MHz clock derived from
+CXD2545Q/CXD2938Q.<br/>
+Note: Above pins may vary on some chips, namely on chips that don't have PortF.
+The pins for entering bootstrap mode (PortC in this case) should be described
+in datasheets. The transfer protocol, mode selection (PortB) and transmission
+(PortF) aren't officially documented.<br/>
 
 #### Mode2: Upload 200h bytes to RAM & jump to 0040h
-This mode is very simple and powerful: After /RESET, you send 200h bytes to the
-RX input (without any response on TX output), the bytes are stored at
+This mode is very simple and powerful. After /RESET, you send 200h bytes to the
+RX input (without any response on TX output). The bytes are stored at
 0040h..023Fh in RAM, and the chip jumps to 0040h after transferring the last
 byte. The uploaded program can contain a custom highspeed dumping function, or
 perform hardware tests, etc. A custom dumping function for PSX/PSone can be
@@ -757,10 +757,13 @@ found at:<br/>
 ```
   http://www.psxdev.net/forum/viewtopic.php?f=70&t=557
 ```
-After uploading the 200h-byte dumping function it will respond by sending 4540h
-bytes (containing some ASCII string, the 16.5Kbyte ROM image, plus dumps for
-RAM and (banked) I/O port region, plus openbus tests for unused memory and I/O
-regions).<br/>
+After uploading, the 200h-byte dumping function responds by sending 4540h
+bytes. These contain:<br/>
+
+- some ASCII string
+- the 16.5Kbyte ROM image
+- dumps for RAM and the (banked) I/O port region
+- openbus tests for unused memory and I/O regions
 
 #### Wiring for Mode2 on PSX/PSone consoles with 52-pin HC05 chips
 ```
@@ -784,7 +787,7 @@ Good places to pick 3.5V and 7.5V from nice solder pads are:<br/>
   IC601.Pin1  = 7.5V     ;-on PSone boards (3pin 78M05 voltage regulator)
   IC102.Pin32 = 3.5V     ;-on PSone boards (32pin Main BIOS ROM chip)
 ```
-The SCOR trace on Pin31, connects to Signal Processor...<br/>
+The SCOR trace on Pin31 connects to the Signal Processor:<br/>
 ```
   CXD2510Q.Pin63  (eg. on PU-8 boards)   ;\
   CXD2545Q.Pin74  (eg. on PU-18 boards)  ; either one of these, depending
@@ -792,18 +795,18 @@ The SCOR trace on Pin31, connects to Signal Processor...<br/>
   CXD2938Q.Pin77  (eg. on PM-41 boards)  ;
   CXD2941R.Pin85  (eg. PM-41(2) boards)  ;/
 ```
-cut that trace (preferably on the PCB between two vias or test points, so you
-can later repair it easily) (better don't try to lift Pin31, it breaks off
-easily)<br/>
-Note: Mode2 also requires Pin16=Low, and Pin30=High (but PSX/PSone boards
-should have those pins at those voltages anyways).<br/>
+Cut that trace, preferably on the PCB between two vias or test points, so that
+you can easily repair it later. It is better not to try to lift Pin31, because
+it breaks off easily.<br/>
+Note: Mode2 also requires Pin16=Low, and Pin30=High. PSX/PSone boards should
+have those pins at those voltages anyway.<br/>
 
 #### Mode3: Download ROM as ASCII hexdump
-This mode is very slow and not too powerful. But it may be useful if you can't get
-Mode2 working for whatever reason. Wiring for Mode3 is the same as above, plus
-PortB.0=3.5V. In this mode, the chip will send one 0Dh,0Ah," AAAA DD " string
-immediately after /RESET (with 16bit address "AAAA" (initially 1000h), and 8bit
-data "DD"). Thereafter the chip will wait for incoming commands:<br/>
+This mode is very slow and not too powerful, but it may be useful if you can't
+get Mode2 working. Wiring for Mode3 is the same as above, plus PortB.0=3.5V.
+In this mode, the chip sends one 0Dh,0Ah," AAAA DD " string immediately after
+/RESET. "AAAA" is the 16bit address (initially 1000h), and "DD" is the 8bit
+data. Thereafter the chip waits for incoming commands:<br/>
 ```
   4-digit ASCII HEX address --> change address, and return 0Dh,0Ah," AAAA DD "
   chr(00h) --> increment address, and return 0Dh,0Ah," AAAA DD "
@@ -811,18 +814,18 @@ data "DD"). Thereafter the chip will wait for incoming commands:<br/>
   other characters --> same as chr(00h)
   All digits/characters sent to RX input will produce an echo on TX output.
 ```
-Basic setup would be wiring RX to GND (the chip will treat that as infinite
-stream of start bits with chr(00h), so it will respond by sending data from
-increasing addresses automatically; the increment wraps from 4FFFh to FE00h
-(skipping the gap between Main ROM and Bootstrap ROM), and also wraps from
-FFFFh to 0000h; transfer is ultraslow: 13 characters needed per dumped byte:
+The basic setup is wiring RX to GND. The chip treats that as an infinite stream
+of start bits with chr(00h), so it automatically sends data from increasing
+addresses. The increment wraps from 4FFFh to FE00h (skipping the gap between
+Main ROM and Bootstrap ROM), and also wraps from FFFFh to 0000h.<br/>
+The transfer is very slow because each dumped byte needs 13 characters:
 chr(00h) to chip, chr(00h) echo from chip, and 0Dh,0Ah," AAAA DD " from chip.<br/>
 
 
 
 ##   CDROM Internal HC05 Motorola Selftest Mode (80pin chips)
 #### 80pin Sony 4246xx chips
-And for anyone else planning to try this, these are the connections:<br/>
+The connections for these chips are:<br/>
 ```
   Pin PortC
   46  PC7/IRQ1 (SCOR) disconnect from PCB, then wire the pin to Vtst (7.6V)
@@ -849,8 +852,9 @@ The selectable testmodes are:<br/>
   1   1   0    ROM Dump 4200h bytes (plain binary, non-ASCII)
   1   1   1    RAM Upload 100h bytes to 0040h..013Fh, then jump to 0040h
 ```
-RX/TX are plain binary (non-ASCII), baudrate is 9600 (when using 4.000MHz
-oscillator), transfer format is 8,N,2 (aka 8,N,1 with an extra pause bit).<br/>
+RX/TX are plain binary (non-ASCII). The baudrate is 9600 when using a 4.000MHz
+oscillator. The transfer format is 8,N,2 (aka 8,N,1 with an extra pause
+bit).<br/>
 
 #### Wiring for Upload/Download on PSX consoles with 80-pin HC05 chips
 ```
@@ -876,15 +880,15 @@ Good places to pick 3.5V and 7.5V from nice solder pads are:<br/>
 Credits to TriMesh for finding the 80pin chip's bootstrap signals.<br/>
 
 #### Other 80pin chips
-DTL-H100x uses 80pin chip with onchip PROM (chip text "(M) MC68HC705L15",
-instead of "Sony [...] 4246xx"), wiring for serial dumping on that is unknown
-(the bootstrap ROM may be a little different because it should contain PROM
-burning functions). PU-9 boards seem to use a similar PROM (with some
-sticker on it).<br/>
-DTL-H2000 uses 80pin CXP82300 chip with socketed piggyback 32pin EPROM - that
+DTL-H100x uses an 80pin chip with onchip PROM. Its chip text is
+"(M) MC68HC705L15", instead of "Sony [...] 4246xx". The wiring for serial
+dumping on that chip is unknown. The bootstrap ROM may be a little different
+because it should contain PROM burning functions. PU-9 boards seem to use a
+similar PROM (with some sticker on it).<br/>
+DTL-H2000 uses an 80pin CXP82300 chip with socketed piggyback 32pin EPROM. That
 chip is a Sony SPC700 CPU, not a Motorola HC05 CPU. Accordingly there's no
-Motorola Bootstrap mode in it, but of course one can simply dump the EPROM with
-standard eprom utilities, as done by TriMesh.<br/>
+Motorola Bootstrap mode in it, but one can simply dump the EPROM with standard
+eprom utilities, as done by TriMesh.<br/>
 
 
 
@@ -985,11 +989,11 @@ standard eprom utilities, as done by TriMesh.<br/>
   6 SEC     Error in 2nd Header byte (SS)             (0=Okay, 1=Error)
   7 MIN     Error in 1st Header byte (MM)             (0=Okay, 1=Error)
 ```
-Error flags for current sector are probably stored straight in this register
-(ie. these flags are probably available even without using 9bit SRAM).<br/>
-Or maybe not... if the chip supports receiving newer sectors during
-time-consuming error corrections... then those newer ones would need to be stored in
-SRAM, and would thus require 9bit SRAM for the error flags?<br/>
+Error flags for the current sector are probably stored directly in this
+register, so they are probably available even without using 9bit SRAM.<br/>
+This is not certain. The chip might support receiving newer sectors during
+time-consuming error corrections. Those newer sectors would then need to be
+stored in SRAM, and might thus require 9bit SRAM for the error flags.<br/>
 
 #### 03h - HDR - Header Bytes (R)
 ```
@@ -1019,9 +1023,9 @@ The contents of the HDRFLG, HDR, SHDR registers indicate:<br/>
     bit5.
 ```
 
-Unknown when 1st..4th read indices are reset for HDR and SHDR (maybe on access
-to certain I/O ports, or maybe anytime when receiving a new sector), also
-unknown what happens on 5th read and up.<br/>
+It is unknown when the 1st..4th read indices are reset for HDR and SHDR. That
+may happen on access to certain I/O ports, or whenever a new sector is
+received. It is also unknown what happens on the 5th read and up.<br/>
 
 
 
@@ -1035,18 +1039,22 @@ ADPCM Address -- used for Real-time ADPCM audio output from Buffer RAM<br/>
   0-6   CMADR    Address bit10-16 (in 1Kbyte steps)
   7     -        Reserved (undefined)
 ```
-Indicates the start address of the most recently decoded sector (called "Minute
-Address" because it points to the MM byte of the MM:SS:FF:MODE sector header).
-Normally, CMADR should be forwarded to Host:<br/>
+Indicates the start address of the most recently decoded sector. It is called
+"Minute Address" because it points to the MM byte of the MM:SS:FF:MODE sector
+header. Normally, CMADR should be forwarded to Host:<br/>
 ```
   HADR = (CMADR AND 7Fh)*400h+offset
   HXFR = length OR 4000h
 ```
-Whereas, offset would be usually 00h, 04h, or 0Ch (to start reading from the
-beginning of the sector, or to skip 4-byte MODE1 header, or 12-byte MODE2 header).
-And length would be usually 800h (normal data sector), or 924h (entire sector,
+The offset is usually one of these:<br/>
+
+- 00h, to start reading from the beginning of the sector
+- 04h, to skip the 4-byte MODE1 header
+- 0Ch, to skip the 12-byte MODE2 header
+
+The length is usually 800h (normal data sector), or 924h (entire sector,
 excluding the leading 12 sync-bytes). Length bit14 is undocumented/reserved,
-but the PSX CDROM BIOS does set that bit for whatever reason.<br/>
+but the PSX CDROM BIOS does set that bit. The reason is unknown.<br/>
 Alternately, the sector can be forwarded to the Real-time ADPCM decoder:<br/>
 ```
   ADPMNT = (CMADR AND 7Fh) OR 80h
@@ -1119,10 +1127,10 @@ each time one byte of data from the drive is read from the buffer (BFRD is
 high) or written into the buffer (BFWR is high)."<br/>
 
 #### Note
-When reading from SRAM, data seems to go through an 8-byte data fifo, the HXFRC
-(remain) and HADRC (addr) values aren't aware of that FIFO (ie. if there's data
-in the fifo, then addr will be 8 bigger and remain 8 smaller than what has
-arrived at the host).<br/>
+When reading from SRAM, data seems to go through an 8-byte data FIFO. The HXFRC
+(remain) and HADRC (addr) values aren't aware of that FIFO. If there's data in
+the FIFO, then addr will be 8 bigger and remain 8 smaller than what has arrived
+at the host.<br/>
 
 #### Unclear Notes
 "If sound map data is to be transferred before the data is transferred
@@ -1137,13 +1145,12 @@ the HCHPCTL register high)":<br/>
 ```
   HADR and HXFR are loaded into HADRC and HXFRC
 ```
-Unknown what the above crap is trying to say exactly.<br/>
-"At any other time" does apparently refer to cases when transfers get started
-(whilst during transfer, the address/remain values are obviously
-increasing/decreasing).<br/>
-For sound map, theoretically, the SMEN bit should be set, but above does
-somewhat suggest that BFRD or BFWR (or actually: both BFRD and BFWR) need to be
-set...?<br/>
+It is unknown what exactly the quoted text means.<br/>
+"At any other time" apparently refers to cases when transfers get started.
+During a transfer, the address/remain values are increasing/decreasing.<br/>
+For sound map, theoretically, the SMEN bit should be set. But the quoted text
+somewhat suggests that BFRD or BFWR need to be set, or actually both BFRD and
+BFWR. This is not certain.<br/>
 
 #### Sector Buffer Memory Map (32Kx8 SRAM)
 ```
@@ -1208,9 +1215,9 @@ set...?<br/>
 ```
   0-7  Param FIFO (check HIFSTS.4 to see if the FIFO is empty)
 ```
-HIFSTS.4 goes off when all bytes read.<br/>
-Said to have 8-byte FIFO in CXD1199AQ datasheet.<br/>
-But, PSX has 16-byte Parameter FIFO...!?!<br/>
+HIFSTS.4 goes off when all bytes are read.<br/>
+The CXD1199AQ datasheet says that this is an 8-byte FIFO, but the PSX has a
+16-byte Parameter FIFO.<br/>
 
 #### 13h - HSTCMD - Host Command (R)
 ```
@@ -1223,7 +1230,7 @@ Command should be ack'ed via CLRINT.1 and CLRCTL.6.<br/>
   0-7  Data (has 8-byte FIFO)
 ```
 Said to have 8-byte FIFO in CXD1199AQ datasheet.<br/>
-But, PSX has 16-byte Response FIFO...!?!<br/>
+However, the PSX has a 16-byte Response FIFO.<br/>
 
 #### 08h - ADPCI - ADPCM Coding Information (R)
 ```
@@ -1236,10 +1243,10 @@ But, PSX has 16-byte Response FIFO...!?!<br/>
   6   EMPHASIS ADPCM Emphasis           (0=Normal/Off, 1=On)
   7   MUTE     DA Data is Muted (uh?)   (0=No, 1=Yes/Muted)
 ```
-Unknown if ADPCI is affected by configurations by Main-CPU's Sound Map ADPCM or
-by Sub-CPU's Real-time ADPCM (or by both)?<br/>
-Note: Bit5,7 are semi-undocumented in the datasheet (mentioned in the ADPCI
-description, but missing in overall register summary).<br/>
+It is unknown if ADPCI is affected by the Main-CPU's Sound Map ADPCM
+configuration, by the Sub-CPU's Real-time ADPCM configuration, or by both.<br/>
+Note: Bit5,7 are only partly documented in the datasheet. They are mentioned in
+the ADPCI description, but missing in the overall register summary.<br/>
 
 #### 1Bh - RTCI - Real-time ADPCM Coding Information (W)
 ```
@@ -1281,8 +1288,8 @@ Of these, 09h,13h-15h,18h,1Ah are officially unused/reserved. And addresses
   16    1bit  FS1 Select Focus Search Voltage (0=Falling, 1=Rising)
   15-0  16bit Unused (don't care)
 ```
-For Focus Search: Keep FS1=on, and toggle FS2 on and off (this will generate a
-waveform, and SENS will indicate when reaching a good focus voltage).<br/>
+For Focus Search: Keep FS1=on, and toggle FS2 on and off. This will generate a
+waveform, and SENS will indicate when reaching a good focus voltage.<br/>
 
 #### CXA1782BR - CX(1x) - Tracking/Brake/Sled - "DEFECT" at SENS pin
 ```
@@ -1292,11 +1299,11 @@ waveform, and SENS will indicate when reaching a good focus voltage).<br/>
   17-16 2bit  PS Sled Kick Height (0=+/-1, 1=+/-2, 2=Undoc, 3="Don't use"?)
   15-0  16bit Unused (don't care)
 ```
-Note: The PSX CDROM BIOS does use the "Undoc" setting (ie. bit17=1), but the
-effect is undoc/unknown?<br/>
-Note: CX(1x) works differently on CXD2545Q (some bits are moved around, and the
+Note: The PSX CDROM BIOS does use the "Undoc" setting (ie. bit17=1). The effect
+is undocumented, and seems to be unknown.<br/>
+Note: CX(1x) works differently on CXD2545Q. Some bits are moved around. The
 "SledKickHeight" bits are renamed to "SledKickLevel" and moved to different/new
-CX(3X) commands).<br/>
+CX(3X) commands.<br/>
 
 #### CXA1782BR - CX(2x) - Tracking and Sled Servo Control - "TZC" at SENS pin
 ```
@@ -1423,7 +1430,7 @@ Values for AS (Auto Sequence Command):<br/>
   11-8  4bit  Unused (don't care on CXD2510Q, zero on CXD2545Q)
   7-0   8bit  Unused (don't care)
 ```
-Normal: SQSO outputs... WHAT?<br/>
+Normal: It is unknown what SQSO outputs.<br/>
 PeakMeter: SQSO outputs highest peak ever on any channel (bit15: usually 0)<br/>
 LevelMeter: SQSO outputs recent peak (with bit15 toggled: 0=Right, 1=Left)<br/>
 
@@ -1486,10 +1493,10 @@ Values for CM (CLV Mode):<br/>
  15bit peak level (lsb first) (absolute/unsigned value)
  1bit  peak l/r flag (aka appears as "MSB" of peak level)
 ```
-L/R is toggled after each SUBQ reading, however the PSX Report mode does
-usually forward SUBQ only every 10 frames, so it stays stuck in one setting
-(but may toggle after one second; ie. every 75 frames). And, peak is reset
-after each read, so 9 of the 10 frames are lost.<br/>
+L/R is toggled after each SUBQ reading. However, the PSX Report mode usually
+forwards SUBQ only every 10 frames, so L/R stays stuck in one setting. It may
+toggle after one second, ie. every 75 frames. The peak is reset after each
+read, so 9 of the 10 frames are lost.<br/>
 
 #### CXD2510Q - SENS output
 ```
@@ -1756,11 +1763,10 @@ SSTP is output in all other cases.<br/>
 Most commands are the same as on CXD2545Q. New/changed commands are:<br/>
 
 #### CXD2938Q - CX(349xxxxx) - New SCEx
-Older PSX consoles have received the "SCEx" string at 250 baud via HC05
-PortB.bit1, which allowed modchips to inject faked "SCEx" signals to that
-pin. To prevent that, the CXD2938Q contains some new 32bit commands that allow
-to receive somewhat encrypted "SCEx" strings via SPI bus. The used commands
-are:<br/>
+Older PSX consoles received the "SCEx" string at 250 baud via HC05 PortB.bit1.
+This allowed modchips to inject faked "SCEx" signals to that pin. To prevent
+that, the CXD2938Q contains some new 32bit commands that allow it to receive
+somewhat encrypted "SCEx" strings via SPI bus. The used commands are:<br/>
 ```
   CX(34910000) NewScexStopReading
   CX(3491xy80) NewScexRandomKey(xy)
@@ -1770,9 +1776,9 @@ are:<br/>
   CX(349C1000) NewScexThis   ;\inverse  ;\use CX(3C2080) for COUT selection
   CX(349D1000) NewScexThat   ;/of COUT  ;/
 ```
-The relevant command is NewScexRandomKey(xy) which does send a random value
-(x=01h..0Fh, and y=01h), and does then receive a 12-byte response via SPI bus
-(which is normally used to receive SUB-Q data).<br/>
+The relevant command is NewScexRandomKey(xy). It sends a random value
+(x=01h..0Fh, and y=01h), and then receives a 12-byte response via SPI bus. That
+bus is normally used to receive SUB-Q data.<br/>
 ```
   1st byte: Unknown/unused (normally ADR/Control) ;\these should be probably
   2nd byte: Unknown/unused (normally Track)       ; set to some invalid values
@@ -1780,33 +1786,33 @@ The relevant command is NewScexRandomKey(xy) which does send a random value
   4th..10th byte: SCEx data or Dummy bytes (depending on xy.bit7..1)
   11th..12th byte: Unknown/unused (normally Audio Peak level)
 ```
-The 12-byte packet does contain one SCEx character encoded in 4th..10th byte
-corresponding to Flags in "xy" bit 7..1 (in that order):<br/>
-All bytes with Flag=1 are ORed together to compute a Character byte (those
-bytes could be all set to 53h for "S", or if more than one flag is set, it
-could be theoretically split to something like 41h and 12h).<br/>
+The 12-byte packet contains one SCEx character, encoded in the 4th..10th byte.
+These bytes correspond to Flags in "xy" bit 7..1 (in that order):<br/>
+All bytes with Flag=1 are ORed together to compute a Character byte. For "S",
+those bytes could be all set to 53h. If more than one flag is set, the value
+could theoretically be split to something like 41h and 12h.<br/>
 All bytes with Flag=0 are ORed together to compute a Dummy byte. If the
 Character byte is the same as the Dummy byte, then it gets destroyed by setting
-Character=00h (to avoid that, one could set all dummies to 00h, or set one or
-more dummies to FFh, for example).<br/>
+Character=00h. To avoid that, one could for example set all dummies to 00h, or
+set one or more dummies to FFh.<br/>
 Finally, "xy" bit0=0 indicates that the resulting character byte is inverted
-(XORed by FFh), however, the CDROM BIOS does always use bit0=1, so the
-inversion feature is never used.<br/>
+(XORed by FFh). The CDROM BIOS always uses bit0=1, so the inversion feature is
+never used.<br/>
 For the whole SCEx string, there must be at least one 00h byte inserted between
 each character (or some Char=Dummy mismatch, which results in Char=00h too),
 and there should be a few more 00h bytes preceding the first character ("S").<br/>
-Note: Modchips didn't bother to reproduce that new SCEx transfer, instead they
-have simply bypassed it by injecting the 250 baud SCEx string to some analog
-lower level signal.<br/>
+Note: Modchips did not reproduce that new SCEx transfer. Instead, they have
+simply bypassed it by injecting the 250 baud SCEx string to some analog lower
+level signal.<br/>
 
 #### CXD2938Q - CX(3Bxxxx) - Some Changed Bits
 Same as in older version, but initialized slightly differently: CXD2545Q used
 CX(3B2250) whilst CXD2938Q is using CX(3B7250).<br/>
 
 #### CXD2938Q - CX(3Cxxxx) - TzcCoutSelect with New/Changed Extra Bits
-The CXD2545Q used two 8bit commands, CX(3C) and CX(3D), for TzcOut selection,
-which are now replaced by a single 24bit command, CX(3Cxxxx), and which do
-include a new mode related to New SCEx.<br/>
+The CXD2545Q used two 8bit commands, CX(3C) and CX(3D), for TzcOut selection.
+They are now replaced by a single 24bit command, CX(3Cxxxx), which includes a
+new mode related to New SCEx.<br/>
 ```
   CXD2545Q   CXD2938Q
   CX(3C)     CX(3C0080) TzcCoutSelectHPTZC;\ <--formerly CX(3C)
@@ -1831,68 +1837,68 @@ is now expanded to 24bit width (with bit12=unknown/one and bit11-0=unknown/zero)
 
 #### CXD2938Q - CX(Dx0000) and CX(Ex0000) - New Zero Padding
 Commands CX(Dx) and CX(Ex) have been 8bit wide on CXD2545Q, and are now
-zeropadded to 24bit width, ie. CX(Dx0000) and CX(Ex0000). Unknown if the extra
-bits are hiding any extra features. In practice, the CDROM BIOS is always
-setting them zero (except in some test commands which are accidentally still
-using the old 8bit form, resulting in garbage in lower 16bits).<br/>
+zeropadded to 24bit width, ie. CX(Dx0000) and CX(Ex0000). It is unknown if the
+extra bits are hiding any extra features. In practice, the CDROM BIOS always
+sets them to zero. The exception is some test commands, which accidentally
+still use the old 8bit form, resulting in garbage in the lower 16bits.<br/>
 
 
 
 ##   CDROM Internal Commands CX(xx) - Notes
 #### Serial Command Transmission (for Signal Processor and Servo Amplifier)
-Commands are sent serially LSB first via DATA,CLOK,XLAT pins: DATA+CLOK are
-used to send commands to the chip, command execution is then applied by
+Commands are sent serially LSB first via the DATA,CLOK,XLAT pins. DATA+CLOK are
+used to send commands to the chip. Command execution is then applied by
 dragging XLAT low for a moment.<br/>
 Commands can be up to 24bits in length, but unused LSBs (the "don't care" bits)
-can be omitted; the PSX BIOS clips the length to 8bit/16bit where possible (due
-to the LSB-first transfer order, the chip does treat the most recently
-transferred bit as MSB=bit23, and there's no need to transfer the LSBs if they
-aren't used).<br/>
+can be omitted. Due to the LSB-first transfer order, the chip treats the most
+recently transferred bit as MSB=bit23, so there's no need to transfer the LSBs
+if they aren't used. The PSX BIOS clips the length to 8bit/16bit where
+possible.<br/>
 Aside from being used as command number, the four most recently transferred
-bits are also used to select SENS status feedback (for the SENS selection it
-doesn't matter if the four bits were terminated by XLAT or not).<br/>
+bits are also used to select SENS status feedback. For the SENS selection it
+doesn't matter if the four bits were terminated by XLAT or not.<br/>
 
 #### Sled Motor / Track Jumps / Tracking
 The Sled motor moves the drive head to the current read position. On a Compact
 Disc, the term "Track" does normally refer to Audio tracks (songs). But the
 drive hardware uses the terms "Track" and "Tracking" for different purposes:<br/>
-Tracking appears to refer to moving the Optics via magnets (ie. moving only the
-laser/lens, without actually moving the whole sled) (this is done for fine
-adjustments, and it seems to happen more or less automatically; emulators can
+Tracking appears to refer to moving the Optics via magnets, ie. moving only the
+laser/lens, without actually moving the whole sled. This is done for fine
+adjustments, and it seems to happen more or less automatically. Emulators can
 just return increasing sectors without needing to handle special tracking
-commands).<br/>
-Track jumps refer to moving the entire Sled, one "track" is equal to one spiral
+commands.<br/>
+Track jumps refer to moving the entire Sled. One "track" is equal to one spiral
 winding (1.6 micrometers). One winding contains between 9 sectors on innermost
-windings, and 22.5 sectors on outermost windings (the PSX cdrom bios is
-translating the sector-distance to non-linear track-distance, and emulators
-must undo that translation; otherwise the sled doesn't arrive at the intended
-location; the cdrom bios will retry seeking a couple of times and eventually
-settle down at the desired location - but it will time out if the sled emulation
-is too inaccurate).<br/>
+windings, and 22.5 sectors on outermost windings.<br/>
+The PSX cdrom bios translates the sector-distance to a non-linear
+track-distance. Emulators must undo that translation, otherwise the sled
+doesn't arrive at the intended location. In that case the cdrom bios will retry
+seeking a couple of times and eventually settle down at the desired location,
+but it will time out if the sled emulation is too inaccurate.<br/>
 The PSX hardware uses two mechanisms for moving the Sled:<br/>
-Command CX(4xxx) Forward/Reverse Track Jump: allows to move the sled by
-1..131070 tracks (ie. max 210 millimeters), and the hardware does stop
-automatically after reaching the desired distance.<br/>
+Command CX(4xxx) Forward/Reverse Track Jump: moves the sled by 1..131070 tracks
+(ie. max 210 millimeters). The hardware stops automatically after reaching the
+desired distance.<br/>
 Command CX(2x) Forward/Reverse Fast Sled: moves the sled continuously until it
-gets stopped by another command (in this mode, software can watch the COUT
-signal, which gets toggled each "N" tracks; whereas "N" can be selected via
-Command CX(Bxxxx), which is configured to N=100h in PSX).<br/>
-The PSX cdrom bios is issuing another Fast Sled command (in opposite direction)
-after Fast Sled commands, emulators must somehow interpret this as "sled
-slowdown" (rather than as actually moving the sled in opposite direction, which
-could move the sled miles away from the target). For some reason vC1 BIOS is
-using a relatively short slowdown period, whilst vC2/vC3 are using much longer
-slowdown periods (probably related to different SledKickHeight aka
-SledKickLevel settings and/or to different Sled Move Voltage settings).<br/>
+gets stopped by another command. In this mode, software can watch the COUT
+signal, which gets toggled each "N" tracks. "N" can be selected via Command
+CX(Bxxxx), which is configured to N=100h in PSX.<br/>
+After Fast Sled commands, the PSX cdrom bios issues another Fast Sled command
+in the opposite direction. Emulators must somehow interpret this as "sled
+slowdown", rather than as actually moving the sled in the opposite direction,
+which could move the sled far away from the target.<br/>
+The vC1 BIOS uses a relatively short slowdown period, whilst vC2/vC3 use much
+longer slowdown periods. This is probably related to different SledKickHeight
+aka SledKickLevel settings and/or to different Sled Move Voltage settings.<br/>
 
 #### Focus / Gain / Balance
-The hardware includes commands for adjusting & measuring
-focus/gain/balance. Emulators can just omit that stuff, and can always
-signalize good operation (except that one should emulate failures for Disc
-Missing; and eventually also for cases like Laser=Off, or Spindle=Stopped).<br/>
-Focus does obviously refer to moving the lens up/down. Gain does probably refer
-to reflection level/laser intensity. Balance might refer to tracking
-adjustments or so.<br/>
+The hardware includes commands for adjusting & measuring focus/gain/balance.
+Emulators can just omit those commands, and can always signalize good
+operation. The exception is that one should emulate failures for Disc Missing,
+and eventually also for cases like Laser=Off, or Spindle=Stopped.<br/>
+Focus clearly refers to moving the lens up/down. Gain probably refers to reflection
+level/laser intensity. Balance might refer to tracking adjustments or something
+similar.<br/>
 
 
 
@@ -2031,8 +2037,9 @@ commands:<br/>
 ```
 Note: for vC2, some CX(38xxxx) values may differ depending on
 "set\_mid\_lsb\_to\_140Eh".<br/>
-For vC2, CX(Dx) and CX(Ex) should be officially zero-padded to CX(Dx00) and
-CX(Ex00), but the vC2 BIOS doesn't do that, it still uses short 8bit form.<br/>
+For vC2, CX(Dx) and CX(Ex) should officially be zero-padded to CX(Dx00) and
+CX(Ex00), but the vC2 BIOS doesn't do that. It still uses the short 8bit
+form.<br/>
 For vC2, CX(Dx) and CX(Ex) should be apparently zero-padded to CX(Dx0000) and
 CX(Ex0000), at least, the vC3 BIOS is doing so (except on some test commands
 that do still use the CX(Ex) short form).<br/>
