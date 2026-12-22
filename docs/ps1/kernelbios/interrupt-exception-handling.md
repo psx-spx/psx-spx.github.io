@@ -60,9 +60,9 @@ or more Interrupt or Exception handlers. The default handlers are:<br/>
   2    (empty)
   3    DefInt
 ```
-CardSpecificIrq is in the priority 1 chain only while a memory card access runs,
-and PadCardIrq is in the priority 2 chain only between StartPAD2 or StartCARD2
-and the matching stop function.<br/>
+CardSpecificIrq is in the priority 1 chain only while a memory card access runs.
+PadCardIrq is put in the priority 2 chain by PAD_init2, StartPAD2 or StartCARD2,
+and taken out by the matching stop function.<br/>
 The exception handler calls all handlers, starting with the first element in
 the priority 0 chain (ie. usually CdromDmaIrq). The separate handlers must
 check if they want to process the IRQ (eg. CdromDmaIrq would process only CDROM
@@ -72,6 +72,8 @@ handlers of lower priority to be skipped (if there are still other
 unacknowledge IRQs pending, then the hardware will re-enter the exception
 handler as soon as the RFE opcode in ReturnFromException does re-enable
 interrupts).<br/>
+
+<a id="c02h-sysenqintrpprioritystruc-bugged-use-with-care"></a>
 
 #### C(02h) - SysEnqIntRP(priority,struc)
 `int SysEnqIntRP(int priority, struct HandlerInfo *struc);`<br/>
@@ -84,8 +86,11 @@ element has highest priority.<br/>
   08h 4  pointer to FIRST  function (0=none)  ;executed first
   0Ch 4  Not used (usually zero)
 ```
-Do not add an element that is already in a chain: its pointer to the next element
-gets overwritten. The return value is 0.<br/>
+Do not add an element that is already in the same chain: its next-element pointer
+is then made to point at itself, and walking the chain never ends. The return
+value is 0.<br/>
+
+<a id="c03h-sysdeqintrpprioritystruc-bugged-use-with-care"></a>
 
 #### C(03h) - SysDeqIntRP(priority,struc)
 `int SysDeqIntRP(int priority, struct HandlerInfo *struc);`<br/>

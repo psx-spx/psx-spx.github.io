@@ -89,8 +89,12 @@ successful completion, so the values are quite useless.<br/>
 
 #### A(54h) or A(71h) - \_96\_init()
 `void _96_init(void);`<br/>
+<a id="a56h-or-a72h-_96_remove-does-not-work-due-to-sysdeqintrp-bug"></a>
+
 #### A(56h) or A(72h) - \_96\_remove()
 `void _96_remove(void);`<br/>
+Removes the CDROM IRQ handlers (the opposite of \_96\_init). Read from the ROM,
+not run on hardware here.<br/>
 #### A(90h) - CdromIoIrqFunc1()
 `int CdromIoIrqFunc1(void);`<br/>
 #### A(91h) - CdromDmaIrqFunc1()
@@ -105,6 +109,8 @@ successful completion, so the values are quite useless.<br/>
 `int SetCdromIrqAutoAbort(int type, int flag);`<br/>
 #### A(A2h) - EnqueueCdIntr()  ;with prio=0 (fixed)
 `void EnqueueCdIntr(void);`<br/>
+<a id="aa3h-dequeuecdintr-does-not-work-due-to-sysdeqintrp-bug"></a>
+
 #### A(A3h) - DequeueCdIntr()
 `void DequeueCdIntr(void);`<br/>
 Internally used CDROM functions for initialization and IRQ handling.<br/>
