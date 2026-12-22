@@ -4592,14 +4592,15 @@ There are at least two revisions of the "PM-41" board:<br/>
   PM-41, 1-679-335-51  PSone with complete RGB signals on multiout port
 </code></pre></div>
 The "incomplete" board reportedly requires soldering one wire to the multiout
-port to make it fully functional... though no idea which wire... looks like the
-+5V supply? Also, the capacitors near multiout are arranged slightly
-differently.<br/>
-The PM-41 board absorbed its external RAM across sub-revisions: -11..-51 use an
-external VRAM chip + external SPU-RAM chip (CXD8561 GPU + CXD2938Q SPU/CDROM);
--61 switches to the CXD9500Q GPU with on-chip VRAM (but keeps the external
-SPU-RAM + CXD2938Q); only -71 ("PM-41(2)") adds the CXD2941R with on-chip
-SPU-RAM. So GPU-RAM was integrated one sub-revision before SPU-RAM.<br/></p>
+port to make it fully functional. It is not known which wire. It looks like the
++5V supply, but that is uncertain. Also, the capacitors near multiout are arranged
+slightly differently.<br/>
+On the PM-41 board, the external RAM moved on-chip across sub-revisions.
+Sub-revisions -11..-51 use an external VRAM chip and an external SPU-RAM chip
+(CXD8561 GPU and CXD2938Q SPU/CDROM). Sub-revision -61 switches to the CXD9500Q
+GPU with on-chip VRAM, but keeps the external SPU-RAM and the CXD2938Q. Only -71
+("PM-41(2)") adds the CXD2941R with on-chip SPU-RAM. So GPU-RAM was integrated
+one sub-revision before SPU-RAM.<br/></p>
 <h4 id="cpu-chips">CPU chips</h4>
 <p><div class="highlight"><pre><span></span><code>  IC103 - 208pin - &quot;SONY CXD8530BQ&quot;  ;seen on PU-7 board
   IC103 - 208pin - &quot;SONY CXD8530CQ&quot;  ;seen on PU-7 and PU-8 boards
@@ -4680,9 +4681,9 @@ Note: The PM-41(2) board has on-chip RAM in the SPU (no external memory chip)<br
   IC607 16pin/5mm  &quot;T594&quot;    (alternately to IC606) ;seen on PM-41 board, too
   IC606/607/608 - PM-41 rev-dependent: &quot;BA00AS&quot; (-11), &quot;TL594CD-R2&quot; (-21), &quot;TL594CPWR&quot; (-31..-71), &quot;MM1562FFBE&quot; (-61/-71)
 </code></pre></div>
-The PM-41 board has locations for both IC606 and IC607, some boards have the
-bigger IC606 (10mm) installed, others the smaller IC607 (5mm), both chips have
-exactly the same pinouts, the only difference is the size.<br/></p>
+The PM-41 board has locations for both IC606 and IC607. Some boards have the
+bigger IC606 (10mm) installed, others the smaller IC607 (5mm). Both chips have
+exactly the same pinouts. The only difference is the size.<br/></p>
 <h4 id="reset-generator">Reset Generator</h4>
 <div class="highlight"><pre><span></span><code>  IC002 - 8pin - &lt;not installed&gt; (would be alternately to IC003) ;\on PSone
   IC003 - 5pin - &lt;usually installed&gt;                             ;/

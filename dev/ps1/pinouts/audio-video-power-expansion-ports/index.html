@@ -4373,18 +4373,17 @@ For the human-written reference, see the <a href="/">stable version</a>.
 </code></pre></div>
 The standard AV-cable connects only to Pins 7,9,10,11,12,Shield (with pin 1 and
 3 and Shield shorted with each other, used for both audio and video ground).<br/>
-The plug on that cable does have additional sparings for pin 1,3,5 (though
-without any metal-contacts installed in there) (pin 3,5 would be used as supply
-for external RF modulators) (no idea what pin 1 could be used for though?).<br/>
-RGB displays may (or may not) be able to extract /SYNC from the Composite
-signal, if that doesn't work, note that /SYNC (and separate /VSYNC, /HSYNC
-signals) are found on the GPU pinouts, moreover, the GPU outputs 24bit digital
-RGB.<br/>
-Not sure if a VGA monitor can be connected? The SYNC signals are there (see GPU
-pinouts), but the vertical resolution is only 200/240 lines... standard VGA
-displays probably support only 400/480 lines (or higher resolutions for newer
-multisync SVGA displays) (as far as I know, the classic 200 lines VGA mode is
-actually outputting 400 lines, with each line repeated twice).<br/></p>
+The plug on that cable also has openings for pin 1,3,5, though without any metal
+contacts installed in there. Pin 3,5 would be used as supply for external RF
+modulators. It is not known what pin 1 could be used for.<br/>
+RGB displays may (or may not) be able to extract /SYNC from the Composite signal.
+If that doesn't work, note that /SYNC (and separate /VSYNC, /HSYNC signals) are
+found on the GPU pinouts. Moreover, the GPU outputs 24bit digital RGB.<br/>
+It is not certain if a VGA monitor can be connected. The SYNC signals are there (see
+GPU pinouts), but the vertical resolution is only 200/240 lines. Standard VGA
+displays probably support only 400/480 lines, or higher resolutions for newer
+multisync SVGA displays. As far as is known, the classic 200 lines VGA mode is
+actually outputting 400 lines, with each line repeated twice.<br/></p>
 <h4 id="parallel-port-pio-expansion-port-cn103">Parallel Port (PIO) (Expansion Port) (CN103)</h4>
 <p>This port exists only on older PSX boards (not on newer PSX boards, and not on
 PSone boards).<br/>
@@ -4430,7 +4429,7 @@ VCD player addons, as well as by the PSIO optical drive emulator (see below).<br
 </code></pre></div>
 On a stock console, pin 5 is ground and pins 31 and 65 are not connected. These
 pins are repurposed by the PSIO's switch board to allow the PSIO to emulate the
-CD-ROM drive; when pin 5 (SBEN) is high, the switch board disconnects the CPU's
+CD-ROM drive. When pin 5 (SBEN) is high, the switch board disconnects the CPU's
 /CS5 and /IRQ2 pins from the CD drive and routes them to pins 65 and 31
 respectively, allowing the PSIO to take over. Pin 39 can also be repurposed in a
 similar way to allow /CS2 and thus the internal BIOS ROM to be overridden.<br/>
@@ -4438,10 +4437,9 @@ For more details see:<br/>
 <a href="https://github.com/grumpycoders/pcsx-redux/wiki/PIO-port">pcsx-redux - PIO port</a><br/>
 <a href="https://github.com/grumpycoders/pcsx-redux/wiki/Switch-Board">pcsx-redux - Switch Board</a><br/></p>
 <h4 id="internal-power-supply-psx">Internal Power Supply (PSX)</h4>
-<p>The PSX contains an internal power supply, however, like the PSone, it's only
-having a "Standby" button, which merely disconnects 3.5V and 7.9V from the
-mainboard. The actual power supply remains powered, and wastes energy day and
-night, thanks Sony!<br/></p>
+<p>The PSX contains an internal power supply. Like the PSone, it only has a
+"Standby" button, which merely disconnects 3.5V and 7.9V from the mainboard. The
+actual power supply remains powered, and wastes energy day and night.<br/></p>
 <h4 id="external-power-supply-psone">External Power Supply (PSone)</h4>
 <div class="highlight"><pre><span></span><code>  Inner +7.5V DC 2.0A   (inside diameter 0.8mm)
   Outer GND             (outside diameter 5.0mm)

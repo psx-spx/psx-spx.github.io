@@ -4393,11 +4393,11 @@ For the human-written reference, see the <a href="/">stable version</a>.
 
 <h1 id="event-summary">Event Summary</h1>
 <p>Below is a list of all events (class,spec values) that are delivered and/or
-undelivered by the BIOS in one way or another. The BIOS does internally open
-five events for cdrom (class=F0000003h with spec=10h,20h,40h,80h,8000h). The
-various other class/spec's are only delivered by the BIOS (but not received by
-the BIOS) (ie. a game may open/enable memory card events to receive
-notifications from the BIOS).<br/></p>
+undelivered by the BIOS in one way or another. The BIOS internally opens five
+events for cdrom (class=F0000003h with spec=10h,20h,40h,80h,8000h). The various
+other class/spec's are only delivered by the BIOS, but not received by it. For
+example, a game may open/enable memory card events to receive notifications from
+the BIOS.<br/></p>
 <h4 id="cdrom-events">CDROM Events</h4>
 <div class="highlight"><pre><span></span><code>  F0000003h,10h  cdrom DMA finished (all sectors finished)
   F0000003h,20h  cdrom ?

@@ -4919,9 +4919,9 @@ For the human-written reference, see the <a href="/">stable version</a>.
 <li><code>SGRAM./CS1</code> is only used on arcade boards with 2 MB VRAM (two 1 MB chips).</li>
 <li><code>HVHLD</code> is a lightgun input (similar to <code>/IRQ10</code> but handled in hardware) used
   only by some arcade boards. On retail consoles it has a 4.7k pullup to 3.5V.</li>
-<li><code>TEST0-TEST3</code> are tied to 3.5V. <code>PCKSL0-PCKSL2</code> (outputs possibly related to
-  the current horizontal/vertical resolution and thus pixel clock?) are left
-  unconnected.</li>
+<li><code>TEST0-TEST3</code> are tied to 3.5V. <code>PCKSL0-PCKSL2</code> are left unconnected. They are
+  outputs, possibly related to the current horizontal/vertical resolution and
+  thus pixel clock.</li>
 <li><code>MCLKIN</code> and <code>MCLKOUT</code> are tied together and wired to the DAC's clock input.
   <code>MCLKIN</code> could possibly be an external clock input for genlocking purposes.</li>
 <li>On earlier motherboards and on most arcade boards only <code>VCLK_PAL</code> or
@@ -4946,9 +4946,9 @@ Region America+Asia: MC151854FLTEG or so?<br/>
   4-R6    9-R3     14-G6   19-G1   24-B4  29-B1     34-NC     39-VDDa3 44-OUTR
   5-R5    10-R2    15-G5   20-G0   25-B3  30-B0     35-VDDa2  40-OUTG
 </code></pre></div>
-Used only on LATE-PU-8 boards (and PU-16, which does even have two TDA8771AH
-chips: one on the mainboard, and one on the VCD daughterboard).<br/>
-Earlier boards are generating analog RGB via 64pin IC207, and later boards RGB
+Used only on LATE-PU-8 boards and PU-16. The PU-16 even has two TDA8771AH chips:
+one on the mainboard, and one on the VCD daughterboard.<br/>
+Earlier boards generate analog RGB via 64pin IC207, and later boards generate RGB
 via 48pin IC502.<br/></p>
 <h4 id="ic502-48pin-sony-cxa2106r-t4-24bit-rgb-video-da-converter">IC502 48pin "SONY CXA2106R-T4" - 24bit RGB video D/A converter</h4>
 <table>
@@ -5092,12 +5092,12 @@ Pin 6,7 additionally via 220uF. Pin 8 additionally via smaller capacitor.<br/>
 Pin 10 (YTRAP) wired via 2K7 to 5.0V.<br/>
 Pin 1,44,46,48 (can) connect via capacitors to ground (only installed for 44).<br/>
 The 4.4MHz clock is obtained via 2K2 from IC204.Pin6.<br/>
-The /PAL pin can be reportedly GROUNDED to force PAL colors in NTSC mode, when
+The /PAL pin can reportedly be grounded to force PAL colors in NTSC mode. When
 doing that, you may first want to disconnect the pin from the GPU.<br/>
-Note: Rohm BH7240AKV has same pinout (XXX but with pin7/pin8 swapped?)<br/></p>
+Note: Rohm BH7240AKV has the same pinout, but maybe with pin7/pin8 swapped.<br/></p>
 <h4 id="beware">Beware</h4>
-<p>Measuring in the region near GPU Pin10 is the nocash number one source for
-blowing up components on the mainboard. If you want to measure those signals
+<p>Be careful when measuring in the region near GPU Pin10. This is how nocash most
+often blew up components on the mainboard. If you want to measure those signals
 while power is on, better measure them at the CPU side.<br/></p>
 
 

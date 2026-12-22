@@ -4664,8 +4664,8 @@ For the human-written reference, see the <a href="/">stable version</a>.
 <h1 id="cdrom-functions">CDROM Functions</h1>
 <h4 id="general-file-functions">General File Functions</h4>
 <p>CDROMs are basically accessed via normal file functions, with device name
-"cdrom:" (which is an abbreviation for "cdrom0:", anyways, the port number is
-ignored).<br/>
+"cdrom:". This is an abbreviation for "cdrom0:", but the port number is
+ignored.<br/>
 <a href="../file-functions/#file-functions">File Functions</a><br/>
 <a href="../file-execute-and-flush-cache/#file-execute-and-flush-cache">File Execute and Flush Cache</a><br/>
 Before starting the boot executable, the BIOS automatically calls _96_init(), so
@@ -4676,9 +4676,9 @@ functions.<br/></p>
 there's no BIOS function for setting the XA-ADPCM file/channel filter values.
 So CD Audio can be used only by directly programming the CDROM I/O ports.<br/></p>
 <h4 id="asynchronous-cdrom-access">Asynchronous CDROM Access</h4>
-<p>The normal File functions are always using synchronous access for CDROM (ie.
-the functions do wait until all data is transferred) (unlike for memory
-cards, accessmode.bit15 cannot be used to activate asynchronous cdrom access).<br/>
+<p>The normal File functions always use synchronous access for CDROM, ie. the
+functions wait until all data is transferred. Unlike for memory cards,
+accessmode.bit15 cannot be used to activate asynchronous cdrom access.<br/>
 However, one can read files in asynchronous fashion via CdGetLbn,
 CdAsyncSeekL, and CdAsyncReadSector. CDROM files are non-fragmented, so they
 can be read simply from incrementing sector numbers.<br/></p>
@@ -4686,10 +4686,11 @@ can be read simply from incrementing sector numbers.<br/></p>
 <p><code>int CdGetLbn(/* ? */ const char *filename);</code><br/>
 Prototype read from the retail BIOS (SCPH-7001 v4.1): one argument, int return.<br/>
 Returns the first sector number used by the file, or -1 in case of error.<br/>
-BUG: The function accidentally returns -1 for the first file in the directory
-(the first file should be a dummy entry for the current or parent directory or
-so, so that bug isn't much of a problem), if the file is not found, then the
-function accidentally returns garbage (rather than -1).<br/></p>
+BUG: The function accidentally returns -1 for the first file in the directory.
+That isn't much of a problem, since the first file should be a dummy entry for
+the current or parent directory or so.<br/>
+BUG: If the file is not found, then the function accidentally returns garbage
+(rather than -1).<br/></p>
 <h4 id="aa5h-cdreadsectorcountsectorbuffer">A(A5h) - CdReadSector(count,sector,buffer)</h4>
 <p><code>int CdReadSector(int count, int sector, void *buffer);</code><br/>
 Reads &lt;count&gt; sectors, starting at &lt;sector&gt;, and writes data to
@@ -4698,9 +4699,9 @@ sector). The function waits until all sectors are transferred, and does then
 return the number of sectors (ie. count), or -1 in case of error.<br/></p>
 <h4 id="aa6h-cdgetstatus">A(A6h) - CdGetStatus()</h4>
 <p><code>int CdGetStatus(void);</code><br/>
-Retrieves the cdrom status via CdAsyncGetStatus(dst) (see there for details;
-especially for cautions on door-open flag). The function waits until the event
-indicates completion, and does then return the status byte (or -1 in case of
+Retrieves the cdrom status via CdAsyncGetStatus(dst). See there for details,
+especially for cautions on the door-open flag. The function waits until the
+event indicates completion, and then returns the status byte (or -1 in case of
 error).<br/></p>
 <h4 id="a78h-cdasyncseeklsrc">A(78h) - CdAsyncSeekL(src)</h4>
 <p><code>int CdAsyncSeekL(uint8_t *src);</code><br/>
@@ -4715,17 +4716,17 @@ that receives the status response byte.<br/>
 The function returns 0=failed, or 1=okay. Completion is indicated by events
 (class=F0000003h, and spec=20h, or 8000h).<br/>
 Caution: The command acknowledges the door-open flag, but doesn't automatically
-reload the path table (which is required if a new disk is inserted); if the
-door-open flag was set, one should call a function that does forcefully load
-the path table (like cd).<br/></p>
+reload the path table, which is required if a new disk is inserted. If the
+door-open flag was set, one should call a function that forcefully loads the
+path table (like cd).<br/></p>
 <h4 id="a7eh-cdasyncreadsectorcountdstmode">A(7Eh) - CdAsyncReadSector(count,dst,mode)</h4>
 <p><code>int CdAsyncReadSector(int count, void *dst, uint32_t mode);</code><br/>
 Issues SetMode and ReadN (when mode.bit8=0), or ReadS (when mode.bit8=1)
-commands. count is the number of sectors to be read, dst is the destination
-address in RAM, mode.bit0-7 are passed as parameter to the SetMode command,
-mode.bit8 is the ReadN/ReadS flag (as described above). The sector size (for
-DMA) depends on the mode value: 918h-bytes (bit4=1, bit5=X), 924h-bytes
-(bit4=0, bit5=1), or 800h-bytes (bit4,5=0).<br/>
+commands. count is the number of sectors to be read, and dst is the destination
+address in RAM. mode.bit0-7 are passed as parameter to the SetMode command, and
+mode.bit8 is the ReadN/ReadS flag. The sector size (for DMA) depends on the mode
+value: 918h-bytes (bit4=1, bit5=X), 924h-bytes (bit4=0, bit5=1), or 800h-bytes
+(bit4,5=0).<br/>
 Before CdAsyncReadSector, the sector number should be set via
 CdAsyncSeekL(src).<br/>
 The function returns 0=failed, or 1=okay. Completion is indicated by events

@@ -4508,8 +4508,8 @@ For the human-written reference, see the <a href="/">stable version</a>.
   1 Frame 128 bytes = 80h bytes
 </code></pre></div>
 The memory is split into 16 blocks (of 8 Kbytes each), and each block is split
-into 64 sectors (of 128 bytes each). The first block is used as Directory, the
-remaining 15 blocks are containing Files, each file can occupy one or more
+into 64 sectors (of 128 bytes each). The first block is used as Directory. The
+remaining 15 blocks contain Files. Each file can occupy one or more
 blocks.<br/></p>
 <h4 id="header-frame-block-0-frame-0">Header Frame (Block 0, Frame 0)</h4>
 <div class="highlight"><pre><span></span><code>  00h-01h Memory Card ID (ASCII &quot;MC&quot;)
@@ -4538,21 +4538,21 @@ directory entry of a file (ie. with State=51h or A1h), other directory entries
 have those bytes zero-filled.<br/></p>
 <h4 id="filename-notes">Filename Notes</h4>
 <p>The first few letters of the filename should indicate the game to which the
-file belongs, in case of commercial games this is conventionally done like so:
-Two character region code:<br/>
+file belongs. For commercial games this is conventionally done like so: Two
+character region code:<br/>
 <div class="highlight"><pre><span></span><code>  &quot;BI&quot;=Japan, &quot;BE&quot;=Europe, &quot;BA&quot;=America
 </code></pre></div>
 followed by 10 character game code,<br/>
 <div class="highlight"><pre><span></span><code>  in &quot;AAAA-NNNNN&quot; form     ;for Pocketstation executables replace &quot;-&quot; by &quot;P&quot;
 </code></pre></div>
-where the "AAAA" part does imply the region too; (SLPS/SCPS=Japan,
-SLUS/SCUS=America, SLES/SCES=Europe) (SCxS=Made by Sony, SLxS=Licensed by
-Sony), followed by up to 8 characters,<br/>
+The "AAAA" part implies the region too: SLPS/SCPS=Japan, SLUS/SCUS=America,
+SLES/SCES=Europe. SCxS means Made by Sony, SLxS means Licensed by Sony. The
+game code is followed by up to 8 characters,<br/>
 <div class="highlight"><pre><span></span><code>  &quot;abcdefgh&quot;
 </code></pre></div>
-(which may identify the file if the game uses multiple files; this part often
+This part may identify the file if the game uses multiple files. It often
 contains a random string which seems to be allowed to contain any chars in
-range of 20h..7Fh, of course it shouldn't contain "?" and "*" wildcards).<br/></p>
+range of 20h..7Fh. Of course it shouldn't contain "?" and "*" wildcards.<br/></p>
 <h4 id="broken-sector-list-block-0-frame-1635">Broken Sector List (Block 0, Frame 16..35)</h4>
 <p><div class="highlight"><pre><span></span><code>  00h-03h Broken Sector Number (Block*64+Frame) (FFFFFFFFh=None)
   04h-7Eh Garbage (usually 00h-filled) (some cards have [08h..09h]=FFFFh)
@@ -4596,19 +4596,20 @@ For more info on entries [50h..5Fh], see<br/>
 </code></pre></div>
 Note: The icons are shown in the BIOS bootmenu (which appears when starting the
 PlayStation without a CDROM inserted). The icons are drawn via GP0(2Ch)
-command, ie. as Textured four-point polygon, opaque, with texture-blending,
-whereas the 24bit blending color is 808080h (so it's quite the same as raw
-texture without blending). As semi-transparency is disabled, Palette/CLUT
-values can be 0000h=FullyTransparent, or 8000h=SolidBlack (the icons are
-usually shown on a black background, so it doesn't make much of a difference).<br/></p>
+command, ie. as Textured four-point polygon, opaque, with texture-blending. The
+24bit blending color is 808080h, so it's quite the same as raw texture without
+blending. As semi-transparency is disabled, Palette/CLUT values can be
+0000h=FullyTransparent, or 8000h=SolidBlack. The icons are usually shown on a
+black background, so it doesn't make much of a difference.<br/></p>
 <h4 id="data-frames-block-115-frame-n63-nexcluding-any-titleicon-frames">Data Frame(s) (Block 1..15, Frame N..63; N=excluding any Title/Icon Frames)</h4>
 <p><div class="highlight"><pre><span></span><code>  00h-7Fh  Data
 </code></pre></div>
-Note: Files that occupy more than one block are having only ONE Title area, and
-only one Icon area (in the first sector(s) of their first block), the
-additional blocks are using sectors 0..63 for plain data.<br/></p>
+Note: Files that occupy more than one block have only ONE Title area, and only
+one Icon area (in the first sector(s) of their first block). The additional
+blocks use sectors 0..63 for plain data.<br/></p>
 <h4 id="shift-jis-character-set-16bit-used-in-title-frames">Shift-JIS Character Set (16bit) (used in Title Frames)</h4>
-<p>Can contain japanese or english text, english characters are encoded like so:<br/>
+<p>Can contain japanese or english text. English characters are encoded like
+so:<br/>
 <div class="highlight"><pre><span></span><code>  81h,40h      --&gt; SPC
   81h,43h..97h --&gt; punctuation marks
   82h,4Fh..58h --&gt; &quot;0..9&quot;
@@ -4616,11 +4617,10 @@ additional blocks are using sectors 0..63 for plain data.<br/></p>
   82h,81h..9Ah --&gt; &quot;a..z&quot;
 </code></pre></div>
 Titles shorter than 32 characters are padded with 00h-bytes.<br/>
-Note: The titles are &lt;usually&gt; in 16bit format (even if they consist of
-raw english text), however, the BIOS memory card manager does also accept 8bit
-characters 20h..7Fh (so, in the 8bit form, the title could be theoretically up
-to 64 characters long, but, nevertheless, the BIOS displays only max 32
-chars).<br/>
+Note: The titles are usually in 16bit format, even if they consist of raw
+english text. However, the BIOS memory card manager also accepts 8bit
+characters 20h..7Fh. In the 8bit form, the title could theoretically be up to
+64 characters long, but the BIOS displays only max 32 chars.<br/>
 For displaying Titles, the BIOS includes a complete Shift-JIS character set,<br/>
 <a href="../../../kernelbios/character-sets/#character-sets">Character Sets</a><br/>
 Shift-JIS is focused on asian languages, and does NOT include european letters

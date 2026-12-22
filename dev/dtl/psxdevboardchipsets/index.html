@@ -4623,9 +4623,9 @@ For the human-written reference, see the <a href="/">stable version</a>.
   ?      -    rear hole for cdrom-cable to Blue 40pin connector?
   J70x  98pin ISA Bus Cart-edge (2x31 basic pins, plus 2x18 extended pins)
 </code></pre></div>
-JP715 must be either connected to an external CDROM drive, or to some sort of
-"terminator" plug (which shorts Pin23 and Pin26 with each other; software
-may hang upon certain I/O operations without that terminator).<br/></p>
+JP715 must be connected either to an external CDROM drive, or to some sort of
+"terminator" plug, which shorts Pin23 and Pin26 with each other. Without that
+terminator, software may hang upon certain I/O operations.<br/></p>
 <h4 id="sony-dtl-h2500-dev-board-pci-bus">Sony DTL-H2500 Dev board (PCI bus)</h4>
 <p>Newer revision of the DTL-H2000 board. Consists of a single PCI card (plus tiny
 daughterboard with Controller ports).<br/>
@@ -4766,12 +4766,12 @@ For the DECI protocol, PCDRV, and Performance Analyzer interface details, see
   PL2  50pin? Connector to EXTERNAL SCSI hardware ? (25pin plug/50pin cable?)
   Jx    98pin ISA Bus Cart-edge (2x31 basic pins, plus 2x18 extended pins)
 </code></pre></div>
-Note: There's also a similar ISA cart (DTL-S510B) with less chips and less
+Note: There's also a similar ISA cart (DTL-S510B) with fewer chips and fewer
 connectors.<br/>
 Note: The SN Systems carts seem to have been distributed by Sony (with
-"DTL-Sxxxx" numbers), and also distributed by Psygnosis. The external SCSI
-connectors can be possibly also used with Psy-Q Development Systems for SNES
-and Sega Saturn?<br/></p>
+"DTL-Sxxxx" numbers), and also distributed by Psygnosis. Possibly the external
+SCSI connectors can also be used with Psy-Q Development Systems for SNES and
+Sega Saturn.<br/></p>
 <h4 id="psy-q-development-system-psygnosis-1994">PSY-Q Development System (Psygnosis 1994)</h4>
 <p>Blue plastic box plugged into the 68pin "Parallel I/O" expansion port, linking
 the console over SCSI to the SN Systems ISA SCSI card in the PC. Box label "PSY-Q Development System,
@@ -4911,20 +4911,20 @@ board. One theory was that it's related to PSX-based arcade cabinets. The 68pin 
 </code></pre></div>
 The required cable consists of a Yamaichi NFS-40a female connector (blue
 connector on DTL-H2000 side), 0.635mm pitch ribbon cable, and 3M Sub-D MDR40
-connector (silver connector on DTL-H2010 side). But caution: the odd/even pins
-on the cable are somewhat swapped, on DTL-H2000 side the wires should be
-ordered 1,2,3,4,..,39,40, but on DTL-H2010 side they should be ordered
+connector (silver connector on DTL-H2010 side). Caution: the odd/even pins on
+the cable are somewhat swapped. On the DTL-H2000 side, the wires should be
+ordered 1,2,3,4,..,39,40. On the DTL-H2010 side, they should be ordered
 2,1,4,3,..,40,39.<br/></p>
 <h4 id="sony-dtl-h2510-gray-internal-cdrom-drive">Sony DTL-H2510 (Gray Internal CDROM Drive)</h4>
-<p>This is some sort of a mimicked front loading PC CDROM drive (consisting of a
-tray that contains a normal (top-loading) PSX cdrom drive unit).<br/>
+<p>This is some sort of imitation of a front loading PC CDROM drive. It consists of
+a tray that contains a normal (top-loading) PSX cdrom drive unit.<br/>
 <div class="highlight"><pre><span></span><code>  IC309 80pin Sony CXD2510Q (CDROM Signal Processor)
   ICxx   ?pin Unknown if there are further ICs (eg. CXA1782BR should exist?)
   CN1   10pin Connector to daughterboard (with drive unit)
   CN2    4pin Connector to PC power supply (12V/5V and 2xGND)
   CN3   50pin Connector to DTL-H2500 or DTL-H2700 (need &quot;PCS-E50FC&quot; plug?)
 </code></pre></div>
-There is no eject button, unknown if there's some eject motor, or if one
+There is no eject button. It is unknown if there's some eject motor, or if one
 needs to push/pull the drive tray manually.<br/></p>
 <h4 id="sony-scph-9903-gray-scex-free-playstation">Sony SCPH-9903 (Gray SCEx-free PlayStation)</h4>
 <p>A rare SCEx-free PlayStation that can boot from CDR's without SCEx strings;

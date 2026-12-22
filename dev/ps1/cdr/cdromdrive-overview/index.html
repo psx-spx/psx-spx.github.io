@@ -4338,10 +4338,14 @@ For the human-written reference, see the <a href="/">stable version</a>.
 
 
 <h1 id="cdrom-drive-overview">CDROM Drive Overview</h1>
-<p>The CD-ROM subsystem has four parts: a decoder, which is the only one the CPU
-can reach, an HC05 microcontroller that runs the drive's commands, a DSP that
-reads the disc, and the SPU, which plays the disc's audio. Later boards combine
-some of them into one chip. Every register,
+<p>The CD-ROM subsystem has four parts:</p>
+<ul>
+<li>a decoder, which is the only one the CPU can reach</li>
+<li>an HC05 microcontroller that runs the drive's commands</li>
+<li>a DSP that reads the disc</li>
+<li>the SPU, which plays the disc's audio</li>
+</ul>
+<p>Later boards combine some of them into one chip. Every register,
 command, response and timing is on the <a href="../cdromdrive/">CDROM Drive</a> page.</p>
 <div class="psx-figure">
 <svg xmlns="http://www.w3.org/2000/svg" width="990" height="470" viewBox="0 0 990 470" role="img" aria-label="CD subsystem with separate chips (PU-18)">

@@ -4793,11 +4793,11 @@ the output is the latch boundary.</p>
 The result is compared against a <strong>baseline</strong> captured by running the
 same shape with the perturbing write happening long after the GTE
 completes (80 nops of drain before <code>MTC2</code>).</p>
-<p>A <strong>canary-pre sanity check</strong> also runs: writing the canary BEFORE the
+<p>A <strong>canary-pre sanity check</strong> also runs: writing the canary before the
 cop2 op confirms that the canary value would change the result if it
 landed in time during execution. This pinpoints cases where the chosen
 canary value happens to produce the same saturated output as the
-baseline (which would otherwise look like a false N=0 boundary).</p>
+baseline. Such a case would otherwise look like a false N=0 boundary.</p>
 <p>Each sweep runs twice with the first iteration discarded for icache
 warmup, and CPU IRQs are masked across the sweep so a stray interrupt
 cannot stretch the gap between the cop2 op and the perturbing <code>MTC2</code>.</p>
@@ -5402,9 +5402,9 @@ matching its per-channel pipelining.</p>
 <h2 id="caveats-and-methodology-limits">Caveats and methodology limits</h2>
 <h4 id="icache-layout-sensitivity">icache layout sensitivity</h4>
 <p>Boundaries fluctuate by 1-2 nops between code-layout variants of the
-test (the alignment of the probe block within the icache page matters).
-The numbers in this table reflect a single test build's results;
-treat single-cycle differences as noise.</p>
+test: the alignment of the probe block within the icache page matters.
+The numbers in this table reflect a single test build's results.
+Treat single-cycle differences as noise.</p>
 <h4 id="single-console-caveat">Single-console caveat</h4>
 <p>All measurements are from one SCPH-5501. Other PSX revisions (PAL, late
 SCPH, PSone, PS2 backwards-compat) have not been verified. The

@@ -4503,10 +4503,10 @@ For the human-written reference, see the <a href="/">stable version</a>.
 <p>SCPH-5903 Video CD PlayStation<br/></p>
 <h4 id="vcd-mainboard-pu-16-1-655-191-11-component-list">VCD Mainboard "PU-16, 1-655-191-11" Component List</h4>
 <p>The overall design is very close to LATE-PU-8 boards (1-658-467-2x). Changed
-components are IC102/IC304 (different kernel and cdrom firmware),
+components are IC102/IC304 (different kernel and cdrom firmware) and
 C318/C325/C327 (height reduced capacitors for mounting the daughterboard above
-them). Plus some extra components: Three triple multiplexors (for switching
-between PSX and VCD audio/video), and the daughterboard connector.<br/>
+them). There are also some extra components: three triple multiplexors (for
+switching between PSX and VCD audio/video), and the daughterboard connector.<br/>
 <div class="highlight"><pre><span></span><code>  IC102 44pin SONY, M538032E-02, JAPAN 6465401 (uncommonly big BIOS, 1Mx8)
   IC304 52pin C 4021 SC430924PB (HC05 sub-cpu, with extra Video CD command 1Fh)
   C318   2pin S5        ;\tantalum capacitors with lower height (instead
@@ -4570,9 +4570,9 @@ between PSX and VCD audio/video), and the daughterboard connector.<br/>
   15-GND   30-VST   45-GND   60-VDD   75-GND   90-VDD   105-GND      120-HA1
 </code></pre></div>
 The Hxxx pins are for the Host (the 8bit CXP CPU), the Mxxx for the RAM chips,
-the R/G/B pins are 24bit RGB video. Pin36 can be /CAS2 or MA9 (and, the VCD
+the R/G/B pins are 24bit RGB video. Pin36 can be /CAS2 or MA9. The VCD
 daughterboard has alternate solderpads for one large RAM instead of two small
-RAMs).<br/></p>
+RAMs.<br/></p>
 <h4 id="ic107-6230fv-osd-chip-similar-to-bu6257afv-e2-20-pin">IC107 "6230FV" (OSD chip, similar to BU6257AFV-E2) (20 pin)</h4>
 <p><div class="highlight"><pre><span></span><code>   1-SIO.CLK   5-VDD      9-TEST  13-BLK2   17-OSDG
    2-SIO./CS   6-/CKOUT  10-GND   14-VC2    18-OSDB
@@ -4582,9 +4582,9 @@ RAMs).<br/></p>
 SIO pin1/2/3 are wired to CXP pin38/37/36. OSCIN is the RGB DAC CLK divided by
 two (from H74 chip pin5). OSD/SYNC on pin15-20 connect to the MPEG1 decoder
 chip.<br/>
-No datasheet (but pinouts are same/similar as for BU6257AFV, documented in
-several service manuals for tape decks with vcd player: HCD-V5500,
-HCD-V8900/V8900AV, HCD-V909AV).<br/></p>
+There is no datasheet, but the pinouts are same/similar as for BU6257AFV. That
+chip is documented in several service manuals for tape decks with vcd player:
+HCD-V5500, HCD-V8900/V8900AV, HCD-V909AV.<br/></p>
 <h4 id="ic111-sony-cxp10224-603r-8bit-spc700-cpu-64pin-lqfp">IC111 "Sony CXP10224-603R" (8bit SPC700 CPU) (64pin LQFP)</h4>
 <p><div class="highlight"><pre><span></span><code>   1-PB5=TP    17-PD5=/HCS       33-AVREF=VDD             49-PG5/SCK1=HC05.PF2
    2-PB4=TP    18-PD4=TP         34-AVDD=VDD              50-PG4=/RST.OUT
@@ -4606,16 +4606,17 @@ HCD-V8900/V8900AV, HCD-V909AV).<br/></p>
 Pin 3-15,45,46,50 connect to MPEG1 decoder. Pin 36-38 to OSD. Pin 47-49 to
 HC05.PortF. Pin 27 is /RESET from PSU. Pin 29,31 are SUBQ from CXD2510Q. The
 "TP" pins connect to test points (but seem to be NC otherwise).<br/>
-Pinouts are the same as in CXP811P24 datasheet (which uses SPC700 instruction set;
-that instruction set is also used by SNES sound CPU).<br/></p>
+Pinouts are the same as in the CXP811P24 datasheet. That chip uses the SPC700
+instruction set, which is also used by the SNES sound CPU.<br/></p>
 <h4 id="ic109-tlc2932-pll-14pin">IC109 "TLC2932" (PLL) (14pin)</h4>
 <p><div class="highlight"><pre><span></span><code>  1-LOGIC_VDD=5V            5-FIN-B=HSYNC.PLL 9-PFD_INHIBIT=GND  13-BIAS
   2-SELECT=5V               6-PFD_OUT         10-VCO_INHIBIT=GND 14-VCO_VDD=5V
   3-VCO_OUT=RGB.DAC.CLK.PLL 7-LOGIC_GND=GND   11-VCO_GND=GND
   4-FIN-A=FID/FHREF.PLL     8-NC              12-VCO_IN
 </code></pre></div>
-Used to generate the CLK for the TDA chip (that is, the dotclk, paused during
-VSYNC, or so?). The same CLK, divided by two, is also used as OSD.OSCIN.<br/></p>
+Used to generate the CLK for the TDA chip. That is the dotclk, paused during
+VSYNC, or something similar (unsure). The same CLK, divided by two, is also used
+as OSD.OSCIN.<br/></p>
 <h4 id="ic112-74hct32-quad-or-gate-14pin">IC112 "74HCT32" (Quad OR gate) (14pin)</h4>
 <p><div class="highlight"><pre><span></span><code>   1-FID/FHREF.MPEG  4-HSYNC.MPEG   8-(low)  11-RGB.DAC.CLK.TDA  7-GND
    2-FID/FHREF.MPEG  5-HSYNC.MPEG   9-GNDed  12-RGB.DAC.CLK.PLL  14-VCC/5V

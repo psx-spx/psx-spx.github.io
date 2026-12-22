@@ -4356,11 +4356,11 @@ For the human-written reference, see the <a href="/">stable version</a>.
 
 
 <h1 id="clk-pinouts">CLK Pinouts</h1>
-<p>The "should-be" CPU clock is 33.868800 MHz (ie. the 44100Hz CDROM/Audio clock,
-multiplied by 300h). However, the different PSX/PSone boards are using
-different oscillators, multipliers and dividers, which aren't exactly reaching
-that "should-be" value. The PSone is using a single oscillator for producing
-CPU/GPU clocks, and for producing the TV/color signal:<br/>
+<p>The "should-be" CPU clock is 33.868800 MHz, ie. the 44100Hz CDROM/Audio clock
+multiplied by 300h. However, the different PSX/PSone boards use different
+oscillators, multipliers and dividers, which aren't exactly reaching that
+"should-be" value. The PSone uses a single oscillator for producing the CPU/GPU
+clocks, and for producing the TV/color signal:<br/>
 <div class="highlight"><pre><span></span><code>  For PAL,  Fsc=4.43361875MHz (5^6*283.75Hz+25Hz) --&gt; 4*Fsc=17.734MHz
   For NTSC, Fsc=3.579545MHz   (4.5*455/572 MHz)   --&gt; 4*Fsc=14.318MHz
 </code></pre></div></p>

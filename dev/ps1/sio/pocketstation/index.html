@@ -8957,7 +8957,7 @@ IRQ is usually used to wake up. Bit9-11 are also often read from this
 register.<br/>
 The direction keys seem to be separate buttons. Unlike on a joystick or DPAD,
 Left/Right (and Up/Down) can then be pressed simultaneously, but this is
-unsure.<br/></p>
+uncertain.<br/></p>
 <h4 id="0a000008h-int_mask_set-set-interrupt-mask-w">0A000008h - INT_MASK_SET - Set Interrupt Mask (W)</h4>
 <h4 id="0a00000ch-int_mask_clr-clear-interrupt-mask-w">0A00000Ch - INT_MASK_CLR - Clear Interrupt Mask (W)</h4>
 <h4 id="0a000008h-int_mask_read-read-interrupt-mask-r">0A000008h - INT_MASK_READ - Read Interrupt Mask (R)</h4>
@@ -8977,7 +8977,7 @@ The buttons (bit0-4) and the unused bit5 are level-triggered: buttons request an
 as the button is held. Bit6-10 and bit13 are triggered on the rising edge. Bit11
 (Docked) and bit12 (IR) are triggered on both edges. It is unknown if the request
 bits get set when the corresponding interrupt is disabled in INT_MASK.<br/></p>
-<p>It is unsure if INT_LATCH keeps a button bit after the button is released:<br/></p>
+<p>It is uncertain if INT_LATCH keeps a button bit after the button is released:<br/></p>
 <ul>
 <li>The GUI doesn't acknowledge Fire Button interrupts on wakeup. This suggests
   that they are not latched, and that the button bits in INT_LATCH are just an
@@ -8986,10 +8986,10 @@ bits get set when the corresponding interrupt is disabled in INT_MASK.<br/></p>
 <li>However, the GUI does disable the Fire Button interrupt after wakeup. Maybe
   that automatically acknowledges it. In that case it might be latched.</li>
 </ul>
-<p>Reading outside the readable region seems to mirror to 0A000008h. It is unsure
+<p>Reading outside the readable region seems to mirror to 0A000008h. It is uncertain
 where exactly that region is.<br/>
 Enabling IRQs for the buttons seems to make it impossible to poll them, but this
-is unsure.<br/></p>
+is uncertain.<br/></p>
 <h2 id="pocketstation-io-timers-and-real-time-clock">Pocketstation IO Timers and Real-Time Clock</h2>
 <h4 id="timer-and-rtc-interrupts">Timer and RTC interrupts</h4>
 <div class="highlight"><pre><span></span><code>  INT_INPUT.7     Timer 0 IRQ    ;used as 30Hz frame rate IRQ by GUI
@@ -9003,7 +9003,7 @@ is unsure.<br/></p>
 <p><div class="highlight"><pre><span></span><code>  0-15  Reload Value (when timer becomes less than zero)
 </code></pre></div>
 Writes to this register are ignored if the timer isn't stopped, but this is
-unsure.<br/></p>
+uncertain.<br/></p>
 <h4 id="0a800004h-t0_count-timer-0-current-value">0A800004h - T0_COUNT - Timer 0 Current value</h4>
 <h4 id="0a800014h-t1_count-timer-1-current-value">0A800014h - T1_COUNT - Timer 1 Current value</h4>
 <h4 id="0a800024h-t2_count-timer-2-current-value">0A800024h - T2_COUNT - Timer 2 Current value</h4>
@@ -9072,7 +9072,7 @@ When paused, the RTC IRQ bit in INT_INPUT.9 runs at 4096Hz (instead of 1Hz).<br/
 <h4 id="0b800004h-rtc_adjust-modify-value-write-only">0B800004h - RTC_ADJUST - Modify value (write only)</h4>
 <p>Writing a value here seems to increment the parameter that is currently selected
 in RTC_MODE. Perhaps one has to wait for the RTC interrupt signal to go low
-before writing to this, but this is unsure.<br/></p>
+before writing to this, but this is uncertain.<br/></p>
 <h4 id="0b800008h-rtc_time-real-time-clock-time-read-only-r">0B800008h - RTC_TIME - Real-Time Clock Time (read only) (R)</h4>
 <p><div class="highlight"><pre><span></span><code>  0-7   Seconds     (00h..59h, BCD)
   8-15  Minutes     (00h..59h, BCD)
@@ -9083,7 +9083,7 @@ Reading RTC_TIME seems to be somewhat unstable: the BIOS uses a read/retry
 loop, until it has read the same value twice. It does so although it reads the
 whole 32bit at once by an LDR opcode. Maybe the data is passed through an 8bit or
 16bit bus, so that the LSBs might be a few clock cycles older than the MSBs, but
-this is unsure.<br/></p>
+this is uncertain.<br/></p>
 <h4 id="0b80000ch-rtc_date-real-time-clock-date-read-only-r">0B80000Ch - RTC_DATE - Real-Time Clock Date (read only) (R)</h4>
 <p><div class="highlight"><pre><span></span><code>  0-7   Day     (01h..31h, BCD)
   8-11  Month   (01h..12h, BCD)
@@ -9156,9 +9156,9 @@ ON-OFF-ON-OFF pulses, instead of a single long ON pulse:<br/>
 <div class="highlight"><pre><span></span><code>   ___------------------___  One HIGH bit sent as SINGLE-LONG-ON pulse   (BAD)
    ___-_-_-_-_-_-_-_-_-____  One HIGH bit sent as MULTIPLE-ON-OFF pulses (OK)
 </code></pre></div>
-Maybe the hardware does that automatically, but this is unsure.<br/></p>
+Maybe the hardware does that automatically, but this is uncertain.<br/></p>
 <p>Reportedly, Bit4 of Port 0D80000Ch (IOP_DATA) is also somewhat IR related, but
-this is unsure. See IOP_DATA in
+this is uncertain. See IOP_DATA in
 <a href="#pocketstation-io-power-control">Pocketstation IO Power Control</a>.<br/></p>
 <h2 id="pocketstation-io-memory-control">Pocketstation IO Memory-Control</h2>
 <h4 id="06000000h-f_ctrl-memory-map-register-official-regremap">06000000h - F_CTRL - Memory Map Register (official: REGRemap)</h4>
@@ -9338,11 +9338,11 @@ to the 128K of data).<br/></p>
   network applications. The two LO/HI registers must be read by separate 16bit
   LDRH opcodes, not by a single 32bit LDR opcode.</li>
 <li>The F_CAL register contains a 6bit calibration value for LCD_CAL. It is
-  unsure if that is the contrast.</li>
+  uncertain if that is the contrast.</li>
 </ul>
 <p>The BIOS uses only the above 3 halfwords. However, the "header" is unlikely to be
 only 6 bytes in size. Probably there are more "header" locations at 06000300h and
-up, but their number is unsure.<br/>
+up, but their number is uncertain.<br/>
 Note: Metal Gear Solid Integral uses F_SN as some kind of copy protection. The
 game refuses to run and displays "No copy" if F_SN is different from when the
 pocketstation file was initially created.<br/></p>
@@ -9401,7 +9401,7 @@ becomes ANDed together.<br/></p>
   1     Error flag or so (0=Okay, 1=Error)
   2-31  Unknown
 </code></pre></div>
-Bit1 seems to indicate an error. It is unsure which one: maybe /SEL disabled
+Bit1 seems to indicate an error. It is uncertain which one: maybe /SEL disabled
 during transfer, a timeout, a parity error, or something else. The meaning of the
 other bits is unknown.<br/>
 Aside from checking the error flag, the kernel issues a dummy read at the end of
@@ -9424,7 +9424,7 @@ Used values are:<br/>
   00000002h = unknown?  enable
   00000003h = unknown?  at BEGIN of a new command
 </code></pre></div>
-The purpose of both bits is unsure. For enabling, Bit1 should perhaps be set to 0
+The purpose of both bits is uncertain. For enabling, Bit1 should perhaps be set to 0
 and then to 1. Bit0 might enable the data shift register. Bit1 might be a master
 enable and master acknowledge for the COM interrupt, or something else.<br/></p>
 <h4 id="0c000018h-com_ctrl2-com-control-register-2">0C000018h - COM_CTRL2 - Com Control Register 2</h4>
@@ -9436,7 +9436,7 @@ Used values are:<br/>
 <div class="highlight"><pre><span></span><code>  00000001h = unknown?  used before AND after each byte-transfer
   00000003h = unknown?  used after LAST byte of command (and when init/reset)
 </code></pre></div>
-Maybe those two bits acknowledge the ready/error bits, but this is unsure.<br/></p>
+Maybe those two bits acknowledge the ready/error bits, but this is uncertain.<br/></p>
 <h4 id="int_input6-fiq-com-for-the-com_registers-via-sel-pin">INT_INPUT.6  FIQ (!) COM    for the COM_registers?      (via /SEL Pin?)</h4>
 <div class="highlight"><pre><span></span><code>  (via FIQ vector, not IRQ vector)
 </code></pre></div>
@@ -9535,7 +9535,7 @@ Before writing to CLK_STOP, one should do:<br/>
 The GUI uses CLK_STOP only for Standby purposes, not for waiting for its 30Hz
 "frame rate" timer 0 interrupt. Maybe that isn't possible: CLK_STOP probably
 disables the system clock completely, and thus stops Timer0-2, but this is
-unsure.<br/></p>
+uncertain.<br/></p>
 <h4 id="0d800000h-iop_ctrl-configures-whatever-rw">0D800000h - IOP_CTRL - Configures whatever...? (R/W)</h4>
 <p><div class="highlight"><pre><span></span><code>  0-3  Probably Direction for IOP_DATA bit0..3 (0=Input, 1=Output)
   4-31 Unknown/Unused (seems to be always zero)
@@ -9588,7 +9588,7 @@ those bits unchanged. The meaning of most bits is still unknown:<br/></p>
   7-31 Unknown, never STARTED nor STOPPED by BIOS
 </code></pre></div>
 Aside from Bit1, it's probably not necessary to change the unknown bits, but this
-is unsure.<br/>
+is uncertain.<br/>
 Sound is usually disabled by setting IOP_STOP=00000020h. IOP_STAT is rarely
 used. However, one piece of code in the BIOS disables sound by setting
 IOP_STOP=IOP_STAT OR 00000020h. That is probably nonsense. It was probably
@@ -10086,7 +10086,7 @@ otherwise, because the main program runs in non-privileged user mode.<br/></p>
 <p>Changes the CPU speed. The BIOS uses it with values in range 01h..07h. It is
 unknown if value 00h can also be used. The function also handles values bigger
 than 07h. Some pieces of BIOS code look as if 08h would be the maximum value,
-but this is unsure.<br/>
+but this is uncertain.<br/>
 Before setting the new speed, the function sets F_WAIT1 and F_WAIT2 to
 00000000h (or to 00000010h if speed.bit3=1). After changing the speed (by
 writing the parameter to CLK_MODE) it does wait until the new speed is applied
@@ -10362,7 +10362,7 @@ have two problems:<br/></p>
 <li>It seems to load User RAM from the wrong sectors.</li>
 <li>It seems to jump directly to the User Mode return address, without removing
   registers that are still stored on the SWI stack. This may cause the SWI stack
-  to underflow after loading one or two snapshots, but this is unsure.</li>
+  to underflow after loading one or two snapshots, but this is uncertain.</li>
 </ul>
 <h2 id="pocketstation-swi-datetimealarm-functions">Pocketstation SWI Date/Time/Alarm Functions</h2>
 <h4 id="swi-0ch-setbcddatetimedatetime">SWI 0Ch - SetBcdDateTime(date,time)</h4>
@@ -10654,7 +10654,7 @@ see SWI 0Bh aka ClearComFlagsBit10(), and BU Command 5Dh.<br/></p>
   50h  FLAG  Send Command 50h
   VAL  00h   Send new [0CAh], receive length of following data (00h)
 </code></pre></div>
-Might be somehow related to FUNC 03h, but this is unsure.<br/>
+Might be somehow related to FUNC 03h, but this is uncertain.<br/>
 Not sent by any libmcx function.<br/></p>
 <h4 id="bu-command-58h-probe-pda-connection-status">BU Command 58h (Probe PDA connection status)</h4>
 <p><div class="highlight"><pre><span></span><code>  Send Reply Comment
@@ -10859,7 +10859,7 @@ Can be used to write to RAM. When you know what you are doing, it can possibly
 also be used to write to I/O ports. In the read direction it can read almost
 anything: RAM, BIOS ROM, I/O Ports, Physical and Virtual FLASH memory.<br/>
 Trying to read unmapped Virtual FLASH probably causes a Data Abort exception and
-crashes the Pocketstation, but this is unsure. So that region may be read only if
+crashes the Pocketstation, but this is uncertain. So that region may be read only if
 a file is loaded. Check via BU Command 5Ah that dir_index isn't zero, and take
 care not to exceed the filesize of that file.<br/>
 BUG: When sending more than 2 data bytes in the PSX-to-Pocketstation direction,
@@ -11142,7 +11142,7 @@ Other notes on "SN" files:<br/></p>
 <ul>
 <li>They seem to access RAM at 01000000h and up. It is unknown if RAM is mirrored
   to that location on real hardware. Reportedly that region is unused and doesn't
-  contain RAM, but this is unsure.</li>
+  contain RAM, but this is uncertain.</li>
 <li>Some games use The Undefined Instruction for TTY Output.</li>
 <li>Most games do unusual 8bit writes to LCD_MODE+0 and LCD_MODE+1.</li>
 <li>The games usually don't allow to return to the GUI (except by Reset).</li>

@@ -4453,22 +4453,21 @@ Event handles (event=F10000xxh) as evcb=[120h]+(event AND FFFFh)*1Ch.<br/></p>
 <h4 id="garbage-area-at-address-00000000h">Garbage Area at Address 00000000h</h4>
 <p>The first few bytes of memory address 00000000h aren't actually used by the
 Kernel, except for storing some garbage at those locations. However, this
-garbage is actually important for bugged games like R-Types and Fade to Black
-(ie. games that do read from address 00000000h due to using uninitialized
-pointers).<br/>
-Initially, the garbage area contains a copy of the 16-byte exception
-handler at address 80h, but the first 4-bytes are typically smashed (set to
-00000003h from some useless dummy writes in some useless CDROM delays). Ie. the
-16-bytes should have these values:<br/>
+garbage is important for bugged games like R-Types and Fade to Black, ie. games
+that read from address 00000000h due to using uninitialized pointers.<br/>
+Initially, the garbage area contains a copy of the 16-byte exception handler at
+address 80h. The first 4-bytes are typically overwritten: Some useless dummy
+writes in some useless CDROM delays set them to 00000003h. Ie. the 16-bytes
+should have these values:<br/>
 <div class="highlight"><pre><span></span><code>  [00000000h]=3C1A0000h  ;&lt;-- but overwritten by 00000003h soon after
   [00000004h]=275A0C80h  ;&lt;-- or 275A0C50h (in older BIOS)
   [00000008h]=03400008h
   [0000000Ch]=00000000h
 </code></pre></div>
-For R-Types, the halfword at [0] must be non-zero (else the game will do a DMA to
-address 0, and thereby destroy kernel memory). Fade to Black does several
-garbage reads from [0..9], a wrong byte value at [5] can cause the game to
-crash with an invalid memory access exception upon memory card access.<br/></p>
+For R-Types, the halfword at [0] must be non-zero. Otherwise the game will do a
+DMA to address 0, and thereby destroy kernel memory. Fade to Black does several
+garbage reads from [0..9]. A wrong byte value at [5] can cause the game to crash
+with an invalid memory access exception upon memory card access.<br/></p>
 
 
 

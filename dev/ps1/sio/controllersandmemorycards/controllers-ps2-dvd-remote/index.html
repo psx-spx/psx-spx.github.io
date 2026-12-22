@@ -4439,9 +4439,9 @@ Tap is not actually addressed.<br/></p>
 Returns the IR code of the currently pressed button and its length in bits, or
 000000h if no button is pressed (and the receiver is still responding to
 commands). Received codes seem to "stick around" for some time even after the
-button has been released; when a button is held down the remote resends its code
-every 45 ms, so the receiver presumably keeps returning the same code for about
-50 ms as a debouncing measure.<br/>
+button has been released. When a button is held down, the remote resends its
+code every 45 ms. So the receiver presumably keeps returning the same code for
+about 50 ms as a debouncing measure.<br/>
 The code is returned LSB first and MSB aligned, i.e. it should be right-shifted
 by (24 - len) bits to obtain the "raw" code as sent by the remote. For
 instance:<br/>
@@ -4458,7 +4458,7 @@ instance:<br/>
 </code></pre></div>
 The receiver will stop acting like a digital controller and replying to address
 01h after this command is sent for the first time. Command 06h can be used to
-restore controller functionality (see below), unknown if there is also a
+restore controller functionality (see below). It is unknown if there is also a
 watchdog to automatically restore controller mode if no IR poll commands are
 issued.<br/></p>
 <h4 id="command-06h-init-set-power-mode">Command 06h - Init (set power mode)</h4>
@@ -4716,20 +4716,21 @@ Codes are sent as a 2460 µs "preamble" pulse followed by 20 data pulses, each o
 which can be either 1250 µs (if the respective bit is 1) or 650 µs (if the
 respective bit is 0) long. After each pulse including the preamble, the remote
 waits 530 µs before sending the next pulse.<br/>
-Every code is always sent at least 3 times in a row (more if the button is held
-down but not necessarily a multiple of 3), approximately every 45 ms. For arrow
-buttons the matrix code is sent 3 times first, then the respective controller
-button code is sent 3 times, then the sequence repeats until the button is
-released (with the total number of codes sent always being a multiple of 6 in
-this case).<br/></p>
+Every code is always sent at least 3 times in a row, approximately every 45 ms.
+If the button is held down, it is repeated more than 3 times, but the total is
+not necessarily a multiple of 3. For arrow buttons the matrix code is sent 3
+times first,
+then the respective controller button code is sent 3 times. The sequence then
+repeats until the button is released. In this case, the total number of codes
+sent is always a multiple of 6.<br/></p>
 <h4 id="built-in-ir-receivers">Built-in IR receivers</h4>
 <p>In later PS2 models, Sony integrated the IR receiver into the console. The
 driver for these consoles (rmman2) does not use the controller port at all; it
 reads the remote through the CDVD mechacon via S-command 1Eh (and 20h). The PSX
 DESR version reads it through its DVR subsystem.<br/>
 There is a second revision of the DVD remote with power and eject buttons, meant
-to be used with the PS2 models that have a built-in receiver. Weirdly enough,
-however, it seems to be incompatible with the older receiver dongle.<br/></p>
+to be used with the PS2 models that have a built-in receiver. However, it seems
+to be incompatible with the older receiver dongle.<br/></p>
 
 
 

@@ -4537,18 +4537,19 @@ which share the same kernel but feature different shells:</p>
 <p><code>700A01</code> is the earliest and most common version. The only difference between
 the two known variants of it is that they were linked to slightly different Sony
 SDK releases; Konami's own code is identical across the two. There reportedly is
-a third variant that shipped on systems that came with the JVS MCU unpopulated
-(presumably it would skip the check for it), however no evidence of its
+a third variant that shipped on systems that came with the JVS MCU unpopulated.
+Presumably it would skip the check for the MCU. However, no evidence of its
 existence has ever been found. The shell is stored in ROM in both variants at
 <code>0xbfc40000</code>, in the form of a standard PS1 executable (including the header)
 that gets loaded at <code>0x803c0000</code> by the kernel.</p>
 <p><code>700B01</code> has a more complicated structure: it is split up into two separate
-executables, one (at <code>0xbfc28000</code>, loaded at <code>0x80010000</code>) in charge of running
-the self-test sequence and the other (at <code>0xbfc60000</code>, loaded at <code>0x80380000</code>)
-handling CD-ROM or flash booting. The overall coding style suggests that it was
+executables. The one at <code>0xbfc28000</code> is loaded at <code>0x80010000</code> and runs the
+self-test sequence. The one at <code>0xbfc60000</code> is loaded at <code>0x80380000</code> and
+handles CD-ROM or flash booting. The overall coding style suggests that it was
 developed alongside the installers/launchers used by later Bemani games, but
-dropped as the main feature it would have introduced over the <code>700A01</code> shell -
-CF card support - was broken due to a PCB wiring mistake.</p>
+dropped as the main feature it would have introduced over the <code>700A01</code> shell was
+broken due to a PCB wiring mistake. That feature was
+<a href="#scrapped-cf-card-support">CF card support</a>.</p>
 <h3 id="kernel-differences">Kernel differences</h3>
 <p>The kernel in both the <code>700A01</code> and <code>700B01</code> shells identifies itself as
 <code>Konami OS by T.H.</code> with a 1995-09-01 build date. All other Konami PS1-based
@@ -4600,7 +4601,7 @@ ones being performed:</p>
 <li><code>18E</code>: JVS MCU reset and status check;</li>
 <li><code>CDR</code>: ATAPI CD-ROM drive initialization and executable loading.</li>
 </ul>
-<p><strong>NOTE</strong>: <code>700A01</code> shells do not actually test <code>4P</code>! The GPU starts up in 1 MB
+<p><strong>NOTE</strong>: <code>700A01</code> shells do not actually test <code>4P</code>. The GPU starts up in 1 MB
 VRAM mode by default and the shell does not enable the chip select for the
 second bank, so the first VRAM chip is tested twice instead. This bug was fixed
 in the <code>700B01</code> shell, which initializes the GPU correctly.</p>
@@ -4614,8 +4615,8 @@ order:</p>
 <li>PCMCIA flash card in slot 1 (if inserted and DIP switch 4 is on);</li>
 <li>Internal flash memory (if DIP switch 4 is on);</li>
 <li><code>PSX.EXE</code> in the root directory of the disc inserted in the CD-ROM drive. The
-  drive is only initialized after booting from flash or PCMCIA fails or if DIP
-  switch 4 is off, thus the shell will not error out if a drive is not connected
+  drive is only initialized after booting from flash or PCMCIA fails, or if DIP
+  switch 4 is off. The shell will thus not error out if a drive is not connected
   but a boot executable is present on the flash. Note that the drive must be set
   up as an IDE primary/master device using the appropriate jumpers.</li>
 </ul>
@@ -4710,8 +4711,8 @@ autodetecting the game's installation location otherwise.</p>
 <h3 id="jvs-mcu-test-sequence">JVS MCU test sequence</h3>
 <p>The JVS MCU check is implemented in a different way between the two shell
 revisions. While the <code>700A01</code> shell simply resets the MCU and validates the
-status and error codes, the <code>700B01</code> self-test sequence performs 35 (!)
-different checks, each validating the codes returned under different conditions.
+status and error codes, the <code>700B01</code> self-test sequence performs 35 different
+checks, each validating the codes returned under different conditions.
 The following tests are done:</p>
 <ol>
 <li>Reset MCU, clear <code>JVSIRDY</code>, ensure that:<ul>
@@ -4773,22 +4774,21 @@ file with 2048-byte sectors, rather than the typical <code>.bin</code> and <code
 used for PS1 games with 2352-byte Mode 2 sectors.</p>
 <h3 id="scrapped-cf-card-support">Scrapped CF card support</h3>
 <p>In addition to booting from "linear" memory mapped PCMCIA flash cards, the
-<code>700B01</code> shell features a driver for CF cards and a FAT filesystem parser that
-allows it to mount a CF card inserted in PCMCIA slot 2 (via a passive
-CF-to-PCMCIA adapter), search for a flash card image file and interpret its
-contents as if it were an actual flash card, loading the executable directly
-from it. Or at least, that <em>would</em> allow it to do so, had Konami not screwed up
+<code>700B01</code> shell features a driver for CF cards and a FAT filesystem parser. They
+are meant to let it mount a CF card inserted in PCMCIA slot 2 (via a passive
+CF-to-PCMCIA adapter) and search for a flash card image file. The shell would
+then interpret the file's contents as if it were an actual flash card and load
+the executable directly from it. This does not work, as Konami made a mistake in
 the wiring of the PCMCIA slots.</p>
 <p>CF cards can operate in three different interfacing modes: memory mapped, I/O
 mapped and IDE compatibility mode. On the 573 only memory mapped mode is
 accessible as the other modes require usage of I/O chip select pins that are not
 connected. This mode, however, requires the host to issue 8-bit writes to the
 card's 16-bit bus through the use of individual chip select lines for each byte
-(<code>/CE1</code> and <code>/CE2</code>). While the PS1's CPU <em>does</em> have separate lower (<code>/WR0</code>) and
-upper (<code>/WR1</code>) byte write strobes that could have been easily adapted to the
-appropriate signals, Konami decided to cut this specific corner and shorted
-<code>/CE1</code> and <code>/CE2</code> on each PCMCIA slot together, making it impossible to issue a
-single-byte write.</p>
+(<code>/CE1</code> and <code>/CE2</code>). The PS1's CPU <em>does</em> have separate lower (<code>/WR0</code>) and upper
+(<code>/WR1</code>) byte write strobes that could have been easily adapted to the
+appropriate signals. Konami decided not to do so and shorted <code>/CE1</code> and <code>/CE2</code>
+on each PCMCIA slot together, making it impossible to issue a single-byte write.</p>
 <p><strong>NOTE</strong>: later revisions of the 573 main board seem to have unpopulated jumpers
 next to the PCMCIA slots that can be used to rewire the chip select signals. It
 is currently unclear if these jumpers are actually sufficient to enable CF card
@@ -4798,18 +4798,18 @@ booting without any additional hardware or BIOS modifications.</p>
 of the stock <code>700A01</code> or <code>700B01</code> mask ROM. These boards used to be bundled
 alongside bootleg game CD-ROMs and were apparently required in order to bypass
 the "anti-piracy checks" in Konami's BIOS.</p>
-<p>Of course, since neither version of the shell has any such checks, the claims
-were completely misleading. The actual purpose of these boards was not to tamper
-with the BIOS, but rather to piggyback on the system bus and provide a crude
-authentication mechanism to the bootleg game, allowing it to verify that it was
-indeed running on a 573 equipped with an appropriate mod board. In other words,
-<strong>mod boards were actually the bootleggers' implementation of Konami's</strong>
-<strong>security cartridge system</strong>, meant to prevent people from simply burning
-copies of a bootleg CD-ROM and forcing them to buy bootleg kits from whoever
-produced them instead. <em>Oh the irony.</em></p>
+<p>Since neither version of the shell has any such checks, the claims were
+completely misleading. The actual purpose of these boards was not to tamper with
+the BIOS, but rather to piggyback on the system bus and provide a crude
+authentication mechanism to the bootleg game. It allowed the game to verify that
+it was indeed running on a 573 equipped with an appropriate mod board. In other
+words, <strong>mod boards were actually the bootleggers' implementation of Konami's</strong>
+<strong>security cartridge system</strong>. They were meant to prevent people from simply
+burning copies of a bootleg CD-ROM, and to force them to buy bootleg kits from
+whoever produced them instead.</p>
 <p>The added authentication circuitry will not create any issues with official or
-homebrew software, however most of these boards feature an additional party
-trick: <em>the shell executable is altered to load a differently named executable</em>,
+homebrew software. However, most of these boards also make another change:
+<em>the shell executable is altered to load a differently named executable</em>,
 making bootleg discs unable to boot on a stock 573 and vice versa. The following
 names have been found so far in modified BIOS ROMs:</p>
 <ul>
@@ -4838,19 +4838,18 @@ confirmed to have ever been used in modified BIOS ROMs:</p>
 <li><code>TSZ.AXC</code></li>
 </ul>
 <p>Homebrew software should thus place multiple copies of the boot executable on
-the CD-ROM to ensure any BIOS, modded or not, can successfully load it. An
-interesting side note is that, for any of these names, summing the ASCII codes
-of each character will always yield the same result. Presumably bootleggers were
-unable to find the code in charge of BIOS ROM checksum validation and found it
-easier to just turn the string into random nonsense whose checksum collided with
-the original one.</p>
+the CD-ROM to ensure any BIOS, modded or not, can successfully load it.</p>
+<p>For any of these names, summing the ASCII codes of each character will always
+yield the same result. Presumably bootleggers were unable to find the code in
+charge of BIOS ROM checksum validation, and found it easier to replace the
+string with a meaningless one whose checksum collided with the original one.</p>
 <h3 id="ddrturbo-mod-board"><code>DDRTURBO</code> mod board</h3>
 <p>Board required by and specific to the DDR Extreme PLUS hack. Unlike all other
 currently known boards, this one actually adds new functionality to the system:
-the ability to speed up MP3 playback... <em>by taking the place of the 29.45 MHz</em>
-<em>main oscillator</em> on the digital I/O board, which is desoldered and replaced
-with a bodge wire. It features three crystal oscillators supplying the following
-clocks:</p>
+the ability to speed up MP3 playback. It does so <em>by taking the place of the</em>
+<em>29.45 MHz main oscillator</em> on the digital I/O board, which is desoldered and
+replaced with a bodge wire. It features three crystal oscillators supplying the
+following clocks:</p>
 <ul>
 <li><strong>29.5 MHz</strong> (0.16% faster than stock, referred to as "Normal Speed" in
   Extreme PLUS)</li>

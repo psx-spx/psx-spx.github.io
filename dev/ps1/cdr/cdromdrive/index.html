@@ -8834,7 +8834,7 @@ response byte, with the following values:<br/>
 </code></pre></div>
 80h appears on some commands when the disk is missing, or when the drive unit is
 disconnected from the mainboard. These commands are 02h..09h, 0Bh..0Dh,
-10h..16h, 1Ah, and 1Dh. Whether 1Bh is one of them is unsure.<br/></p>
+10h..16h, 1Ah, and 1Dh. Whether 1Bh is one of them is uncertain.<br/></p>
 <p>When the shell is opened, the error cause is triggered regardless of whether a command was
 executing or not. When this happens, all bits except shell open and error are cleared
 in the status register. The error byte in the error cause is set to 08h.<br/></p>
@@ -8988,7 +8988,7 @@ Mute is used by Dino Crisis 1 to mute noise during modchip detection.<br/></p>
 <p>Turn on audio streaming to SPU (affects both CD-DA and XA-ADPCM). The Demute
 command is needed only if one has formerly used the Mute command. By default,
 the PSX is demuted after power-up, and is demuted after cdrom-booting. It is
-unsure whether the Init command demutes as well, or instead of power-up.<br/></p>
+uncertain whether the Init command demutes as well, or instead of power-up.<br/></p>
 <h4 id="play-command-03h-track-acknowledgestat-optional-data-readyreport-bytes">Play - Command 03h (,track) --&gt; acknowledge(stat) --&gt; optional data ready(report bytes)</h4>
 <p>Starts CD Audio Playback. The track parameter is optional. For a disk with N
 songs:<br/></p>
@@ -9270,7 +9270,7 @@ with too large values (like minute=99h).<br/></p>
 <h4 id="19h16h-acknowledgestat-unknown-makes-some-noise-if-motor-is-on">19h,16h --&gt; acknowledge(stat) ;Unknown / makes some noise if motor is on</h4>
 <h4 id="19h19h-acknowledgestat-unknown-no-effect">19h,19h --&gt; acknowledge(stat) ;Unknown / no effect</h4>
 <h4 id="19h1ah-acknowledgestat-unknown-makes-some-noise-if-motor-is-on">19h,1Ah --&gt; acknowledge(stat) ;Unknown / makes some noise if motor is on</h4>
-<p>These commands seem to have no effect, but this is unsure.<br/>
+<p>These commands seem to have no effect, but this is uncertain.<br/>
 19h,16h seems to Move Lens Inwards, too.<br/></p>
 <h4 id="19h06hnew-acknowledgeold-adjust-balance-in-ram-and-apply-it-via-cx30n">19h,06h,new --&gt; acknowledge(old) ;Adjust balance in RAM, and apply it via CX(30+n)</h4>
 <h4 id="19h07hnew-acknowledgeold-adjust-gain-in-ram-and-apply-it-via-cx38n">19h,07h,new --&gt; acknowledge(old) ;Adjust gain in RAM, and apply it via CX(38+n)</h4>

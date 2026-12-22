@@ -4363,17 +4363,17 @@ stuff:<br/>
   BFC7FF8Ch  Charset 6 (8x15 pix, seven-and-a-half japanese chars) (NOT in PS2)
   BFC80000h  End       (End of 512kBYTE BIOS ROM)
 </code></pre></div>
-Charset 1 (and Garbage) is NOT included in japanese BIOSes (in the SCPH1000
-version that region contains uncompressed program code, in newer japanese
-BIOSes that region is zerofilled)<br/>
+Charset 1 (and Garbage) is NOT included in japanese BIOSes. In the SCPH1000
+version that region contains uncompressed program code. In newer japanese BIOSes
+that region is zerofilled.<br/>
 Charset 1 symbols are as defined in JIS-X-0212 char(2661h..2B77h), and EUC-JP
 char(8FA6E1h..8FABF7h).<br/>
-Version (and Copyright) string is NOT included in SCPH1000 version (that BIOS
-includes further japanese 8x15 pix chars in that region).<br/>
+Version (and Copyright) string is NOT included in SCPH1000 version. That BIOS
+includes further japanese 8x15 pix chars in that region.<br/>
 For charset 2 and 3 it may be recommended to use the B(51h)
-Krom2RawAdd(shiftjis_code) to obtain the character addresses. Not sure if that
-BIOS function (or another BIOS function) allows retrieving charset 1, 4, 5,
-and 6 addresses?<br/>
+Krom2RawAdd(shiftjis_code) to obtain the character addresses. It is not certain
+if that BIOS function (or another BIOS function) allows retrieving charset 1, 4,
+5, and 6 addresses.<br/>
 Charset 4 is halfwidth, single-byte Shift JIS codes 21h through 7Eh. This
 matches ASCII except code 5Ch which is the halfwidth yen sign (¥) and 7Eh which
 is overline (‾).<br/>

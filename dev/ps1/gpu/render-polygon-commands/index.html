@@ -4389,11 +4389,10 @@ Yyy3Xxx3
 Yyy4Xxx4
 0000V4U4
 </code></pre></div></p>
-<p>Some combinations of these flags can be seen as nonsense however, but it's important
-to realize that the GPU will still process them properly. For instance, specifying
-gouraud shading without modulation will force the user to send the colors for
-each vertex to satisfy the GPU's state machine, without them being actually used for
-the rendering.</p>
+<p>Some combinations of these flags can be seen as nonsense, but the GPU will still
+process them properly. For instance, specifying gouraud shading without
+modulation will force the user to send the colors for each vertex to satisfy the
+GPU's state machine, without them being actually used for the rendering.</p>
 <h4 id="notes">Notes</h4>
 <p>Polygons are displayed up to &lt;excluding&gt; their lower-right coordinates.<br/>
 Quads are internally processed as two triangles, the
