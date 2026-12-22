@@ -5300,7 +5300,9 @@ Each of them can be 1, 2, 4 or 8MB in size, determined as follows:
   2MB, 4MB and 1MB respectively (a 2MB chip mirrors every 2MB inside a 4MB or
   8MB window).</li>
 <li>An enabled /RAS1 bank with no chip fitted (for example 0111, 4MB+4MB, on a
-  2MB console) reads FFFFFFFFh and ignores stores, without a bus error.</li>
+  2MB console) usually reads FFFFFFFFh and ignores stores, without a bus error.
+  Nothing drives the bus then, so some bits can read 0 (F7B7FFFFh was seen at
+  800000h with 1111).</li>
 <li>The DRAM controller determines which bank to access from the CPU address bit
   immediately above the /RAS0 bank size: A20 for 1MB, A21 for 2MB, A22 for 4MB
   or A23 for 8MB.</li>

@@ -4431,8 +4431,11 @@ For the human-written reference, see the <a href="/">stable version</a>.
                wrong. During display, and on the v0 GPU at any time, most of
                the data is lost and the GPU waits for the rest
   dma-to-vram: when the DMA ends, the GPU can still be busy with the last
-               block: wait for GPUSTAT.26 before GP1(01h). Without the
-               wait, v0 lost words in 5 of 800 uploads, v2 in none of 1200.
+               words (v0, v2): wait for GPUSTAT.26 before GP1(01h) or
+               GP1(00h). With blksiz=1h to 10h and a reset within about 10
+               cycles after the DMA, up to 8 of 100 uploads lost words (at
+               most 32), and none with the wait. On v2, GP1(01h) lost words
+               only with blksiz=10h, not with 1h to 8h.
                GP0(C0h) right after the DMA needs no wait (v0, v2)
    320*224 pix = 11800h pix = 8C00h words
 </code></pre></div>

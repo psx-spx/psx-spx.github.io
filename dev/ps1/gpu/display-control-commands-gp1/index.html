@@ -4659,7 +4659,9 @@ sets the interlace field flag to the long frame, see
 Because the reset includes GP1(04h)=0, a DMA2 transfer still running stays
 stalled after it: CHCR bit 24 stays set and nothing times out (no change in 3
 seconds), even though GPUSTAT bit 28 reads 1. It carries on once GP1(04h)
-selects a DMA direction again.<br/></p>
+selects a DMA direction again.<br/>
+GP1(00h) can also lose the last words of a DMA upload that has just ended, so wait
+for GPUSTAT.26 first, as for GP1(01h).<br/></p>
 <h4 id="gp101h-reset-command-buffer">GP1(01h) - Reset Command Buffer</h4>
 <p><div class="highlight"><pre><span></span><code>  0-23  Not used (zero)
 </code></pre></div>
@@ -4676,8 +4678,10 @@ It ends a pending CPU-to-VRAM transfer as well, and the next GP0 word is a comma
 again. The pixels already sent stay in VRAM: on the v2 GPU, which holds the words
 of an unfinished row, GP1(01h) writes them out, where GP1(00h) discards them (see
 <a href="../memory-transfer-commands/#cpu-to-vram-blitting-command-5-101">CPU to VRAM blitting</a>).
-Words still in the FIFO are lost. This can hit the last block of a DMA upload that
-has just ended (seen on a v0 GPU), so wait for GPUSTAT.26 before GP1(01h).<br/></p>
+Words still in the FIFO are lost. This can hit the last words of a DMA upload that
+has just ended (seen on v0 and v2 GPUs, see
+<a href="../versions/#summary-of-gpu-differences">Versions</a>), so wait for GPUSTAT.26 before
+GP1(01h).<br/></p>
 <h4 id="gp102h-acknowledge-gpu-interrupt-irq1">GP1(02h) - Acknowledge GPU Interrupt (IRQ1)</h4>
 <p><div class="highlight"><pre><span></span><code>  0-23  Not used (zero)                                        ;GP1.R.24
 </code></pre></div>

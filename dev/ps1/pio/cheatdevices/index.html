@@ -2719,9 +2719,9 @@ For the human-written reference, see the <a href="/">stable version</a>.
 </li>
         
           <li class="md-nav__item">
-  <a href="#below-probably-v241-too-though-other-doc-claims-for-v22" class="md-nav__link">
+  <a href="#below-as-in-gameshark-v23-and-caetla-38-other-docs-claim-for-v22-or-v241" class="md-nav__link">
     <span class="md-ellipsis">
-      Below probably v2.41, too (though other doc claims for v2.2)
+      Below as in GameShark v2.3 and Caetla .38 (other docs claim for v2.2 or v2.41)
     </span>
   </a>
   
@@ -5229,9 +5229,9 @@ For the human-written reference, see the <a href="/">stable version</a>.
 </li>
         
           <li class="md-nav__item">
-  <a href="#below-probably-v241-too-though-other-doc-claims-for-v22" class="md-nav__link">
+  <a href="#below-as-in-gameshark-v23-and-caetla-38-other-docs-claim-for-v22-or-v241" class="md-nav__link">
     <span class="md-ellipsis">
-      Below probably v2.41, too (though other doc claims for v2.2)
+      Below as in GameShark v2.3 and Caetla .38 (other docs claim for v2.2 or v2.41)
     </span>
   </a>
   
@@ -5836,7 +5836,9 @@ command(s) can be sent from PC side:<br/>
   Send 32bit LENGTH,   and receive ECHO
   Send DATA[LENGTH],   and receive ECHO
   Send 16bit CHECKSUM, and receive ECHO
-  (for upload/flash and if checksum was good, PSX will now BURN ADDR,LENGTH)
+  (for upload/flash and if checksum was good, PSX will now BURN LENGTH bytes
+   from RAM at ADDRESS to FLASH; in GameShark v2.3: to 1F000000h, and bytes
+   above 128K to 1F040000h)
   Send 16bit DUMMY, and receive &quot;OK&quot;/&quot;BC&quot;/&quot;BF&quot; (okay, bad chksum, bad flash)
   (for upload/exec and if checksum was good, PSX will now CALL ADDR)
   (thereafter, PAR2.0 and up will reboot via jmp BFC00000h)
@@ -5856,7 +5858,15 @@ with support for additional cheat related commands. At least in Caetla, they
 must also support uploading EXE files with Kernel functions installed.
 The Boot Command Handler at Pre-Boot time can also upload EXE code, but doesn't
 have Kernel installed.<br/>
-Original Datel commands for Menu/Game mode are unknown. The Caetla commands are
+Original Datel commands for Menu/Game mode are mostly unknown. The main menu of
+GameShark v2.3 can receive a new cheat code list:<br/>
+<div class="highlight"><pre><span></span><code>  Send 8bit &quot;I&quot;, receive &quot;D&quot;, send 8bit &quot;N&quot;, receive &quot;O&quot;  (or &quot;i&quot;,&quot;d&quot;,&quot;n&quot;,&quot;o&quot;)
+  Send 8bit command 09h, and receive 00h
+  Send 32bit DUMMY and 32bit LENGTH, and receive 00h&#39;s
+  Send 8bit DUMMY, and receive 00h
+  Send DATA[LENGTH], and receive 00h&#39;s (saved to FLASH at 1F044000h, max 15000h)
+</code></pre></div>
+The Caetla commands are
 documented in japanese, and there are also two english translations:<br/>
 <a href="http://www.psxdev.net/forum/viewtopic.php?f=49&amp;t=370">http://www.psxdev.net/forum/viewtopic.php?f=49&amp;t=370</a> - good (though
 incomplete)<br/>
@@ -6012,13 +6022,15 @@ unused and the six jumpers aren't installed at all.<br/></p>
   D6000000 dddd   ;-Buttons/Off If dddd=JoypadButtons then (turn off all codes)
   C0aaaaaa dddd   ;-If/On       If dddd=[aaaaaa] (turn on all codes)
 </code></pre></div>
-<h4 id="below-probably-v241-too-though-other-doc-claims-for-v22">Below probably v2.41, too (though other doc claims for v2.2)</h4>
-<div class="highlight"><pre><span></span><code>  5000nnbb dddd   ;\Slide Code aka Patch Code aka Serial Repeater
-  aaaaaaaa ??ee   ;/for i=0 to nn-1, [aaaaaaaa+(i*bb)]=dddd+(i*??ee), next i
+<h4 id="below-as-in-gameshark-v23-and-caetla-38-other-docs-claim-for-v22-or-v241">Below as in GameShark v2.3 and Caetla .38 (other docs claim for v2.2 or v2.41)</h4>
+<div class="highlight"><pre><span></span><code>  5000nnbb eeee   ;\Slide Code aka Patch Code aka Serial Repeater
+  aaaaaaaa dddd   ;/for i=0 to nn-1, [aaaaaaaa+(i*bb)]=dddd+(i*eeee), next i
   00000000 0000   ;-Dummy (do nothing?) needed between slides (CD version only)
 </code></pre></div>
 <h4 id="below-probably-v241-too-though-other-doc-claims-for-all-versions">Below probably v2.41, too (though other doc claims for ALL versions)</h4>
-<div class="highlight"><pre><span></span><code>  C1000000 nnnn   ;-Delays activation of codes by nnnn (4000-5000 = 20-30 sec)
+<div class="highlight"><pre><span></span><code>  C1000000 nnnn   ;-Delays activation of codes by nnnn (default 1388h=circa 10
+                  ;  seconds, 4000h=circa 30 seconds, but varies per game)
+                  ;  (as described for the Datel CD version)
   C2ssssss nnnn   ;\Copy nnnn bytes from 80ssssss to 80tttttt
   80tttttt 0000   ;/
 </code></pre></div>
@@ -6041,9 +6053,13 @@ codes below might be totally unofficial:<br/>
 A maximum of 60 conditionals can be used at a time (this includes Cx codes).<br/>
 Increment/decrement codes should, or perhaps must, be used with
 conditionals.<br/>
-Unknown if greater/less conditionals are signed or unsigned.<br/>
-Unclear if greater/less compare dddd with [aaaaaa], or vice-versa.<br/>
-Unknown if 16bit codes do require memory alignment.<br/></p>
+Caetla .38 compares unsigned, and the other way around than shown above: D2/E2
+execute the next code if [aaaaaa]&lt;=dddd, and D3/E3 if [aaaaaa]&gt;dddd. Unknown if
+the Datel cartridges do the same.<br/>
+Codes 80 and D0-D3 ignore bit0 of the address in Caetla .38, but the Datel CD
+versions do not mask it for code 80 (ie. odd addresses cause an exception).<br/>
+The Datel CD versions (v3.3 and v4.2) handle D1-D3 same as D0 (ie. as Equal), and
+handle codes 10, 11, 20, 21, E0-E3 as 8bit write (same as code 30).<br/></p>
 <h2 id="cheat-devices-xplorer-memory-and-io-map">Cheat Devices - Xplorer Memory and I/O Map</h2>
 <h4 id="xplorer-memory-map">Xplorer Memory Map</h4>
 <p><div class="highlight"><pre><span></span><code>  1F000000h-1F03FFFFh.RW  First 256K of FLASH (fixed mapping)
@@ -6463,23 +6479,24 @@ switch SRAM CE2 (aka A17) high.<br/></p>
 <h4 id="psx-xplorerxploder-code-format">PSX Xplorer/Xploder Code Format</h4>
 <p><div class="highlight"><pre><span></span><code>  3taaaaaa 00dd  ;-8bit write  [aaaaaa]=dd
   8taaaaaa dddd  ;-16bit write [aaaaaa]=dddd
-  00aaaaaa dddd  ;-32bit write [aaaaaa]=0000dddd  &lt;-- not &quot;0taaaaaa dddd&quot; ?
+  0taaaaaa dddd  ;-32bit write [aaaaaa]=0000dddd
   4t000000 000x  ;-Slow Motion (delay &quot;x&quot; whatever/ns,us,ms,frames?)
   7taaaaaa dddd  ;-IF [aaaaaa]=dddd then &lt;execute following code&gt;
   9taaaaaa dddd  ;-IF [aaaaaa]&lt;&gt;dddd then &lt;execute following code&gt;
-  Ftaaaaaa dddd  ;-IF [aaaaaa]=dddd then activate &quot;other selected&quot; codes (uh?)
-  5taaaaaa ?nnn  ;\
-  d0d1d2d3 d4d5  ; write &quot;?nnn&quot; bytes to [aaaaaa]  ;ordered d0,d1,d2... ?
+  Ftaaaaaa dddd  ;-IF [aaaaaa]=dddd then &lt;execute all following codes&gt;
+  5taaaaaa unnn  ;\write &quot;nnn&quot; bytes to [aaaaaa]   ;ordered d0,d1,d2... ?
+  d0d1d2d3 d4d5  ; (u=encryption type for the d0,d1,d2.. lines, 0=none)
   d6d7d8.. ....  ;/
-  6t000000 nnnn  ;\COP0 hardware breakpoint
+  6t00000u nnnn  ;\COP0 hardware breakpoint (u=encryption for following lines)
   aaaaaaaa cccc  ; aaaaaaaa=break_address, mmmmmmmm=break_mask
   mmmmmmmm d0d1  ; nnnn=num_bytes (d0,d1,d2,etc.), cccc=break_type (see below)
   d2d3d4.. ....  ;/
-  B?nnbbbb eeee  ;\Slide/Patch Code, with unclear end: &quot;end=?nn+/-1&quot; ?
-  10aaaaaa dddd  ;/for i=0 to end, [aaaaaa+(i*bbbb)]=dddd+(i*eeee), next i
-  C0aaaaaa dddd  ;-garbage/mirror of 70aaaaaa dddd ?  ;\or maybe meant to be
-  D0aaaaaa dddd  ;-garbage/mirror of 70aaaaaa dddd ?  ;/same as on GameShark?
+  Btnnbbbb eeee  ;\Slide/Patch Code
+  10aaaaaa dddd  ;/for i=0 to nn-1, [aaaaaa+(i*bbbb)]=dddd+(i*eeee), next i
+  C0aaaaaa dddd  ;\same as 70aaaaaa dddd
+  D0aaaaaa dddd  ;/
 </code></pre></div>
+Details on codes 0,5,6,B,C,D,F are from the CD version (Xploder CD9000 v4).<br/>
 The second code digit (t) contains encryption type (bit0-2), and a "default
 on/off" flag (bit3: 0=on, 1=off). What this flag means is unclear. It does
 probably require some action to enable codes that are "off", maybe via the
@@ -6491,20 +6508,21 @@ Ftaaaaaa dddd code.<br/></p>
   EA80 (data to be wrtten)           ;&lt;--looks okay
   EF80 (instruction)   ;&lt;-- looks crap, should be probably E180
 </code></pre></div>
-The CPU supports one data breakpoint and one instruction breakpoint. It is
-unknown if the Xplorer does support to use both simultaneously, or if it does
-allow only one of them to be used.<br/>
-If the break_type/address/mask match up with the CPU's memory access actions,
-then "something" does probably happen. Maybe it executes a sub-function that
-consists of the d0,d1,d2,etc-bytes. If so, maybe at a fixed/unknown memory
-address, or maybe at some random address, which would require relocatable
-code.<br/></p>
+The CPU supports one data breakpoint and one instruction breakpoint. The CD
+version (Xploder CD9000 v4) sets both to the same address and mask
+(cop0r3=cop0r5=address, and cop0r9=cop0r11=mask), so only one address can be used
+at a time. Unknown if the Xplorer cartridges do the same.<br/>
+The d0,d1,d2,etc-bytes are program code. They are copied to 80000040h (the debug
+exception vector), and get executed when the
+break_type/address/mask match up with the CPU's memory access actions.<br/></p>
 <h4 id="notes_1">Notes</h4>
-<p>The "Slide" code shall be used only with even addresses. It is unknown if other
-16bit/32bit codes do also require aligned addresses.<br/></p>
+<p>The "Slide" code shall be used only with even addresses. For other codes,
+Xploder CD9000 v4 handles misaligned addresses as so: Code 8 with odd address
+does an 8bit write, code 7 ignores address bit0, and code 0 does a 16bit write
+if the address isn't a multiple of 4 (or an 8bit write if it's odd).<br/></p>
 <h2 id="cheat-devices-xplorer-cheat-code-and-rom-image-decryption">Cheat Devices - Xplorer Cheat Code and ROM-Image Decryption</h2>
 <h4 id="decrypt_xplorer_cheat_code">decrypt_xplorer_cheat_code:</h4>
-<div class="highlight"><pre><span></span><code>  key  = x[0] and 07h              ;&#39;&#39;&#39;&#39;&#39;&#39;&#39;&#39; AABBCCDD EEFF &#39;&#39;&#39;&#39;&#39;&#39;&#39;&#39;;
+<p><div class="highlight"><pre><span></span><code>  key  = x[0] and 07h              ;&#39;&#39;&#39;&#39;&#39;&#39;&#39;&#39; AABBCCDD EEFF &#39;&#39;&#39;&#39;&#39;&#39;&#39;&#39;;
   x[0] = x[0] xor key              ;         / / /  \  \ \         ;
   if key=0                         ; x[0] --&#39; / /    \  \ &#39;-- x[5] ;
     ;unencrypted (keep as is)      ; x[1] ---&#39; /      \  &#39;--- x[4] ;
@@ -6536,6 +6554,15 @@ code.<br/></p>
     error ;(key=1,2,3)
   endif
 </code></pre></div>
+In Xploder CD9000 v4, the following lines of code 5 and 6 are using another
+encryption (as selected by the "u" digit, anything else than 6 and 7 is
+unencrypted):<br/>
+<div class="highlight"><pre><span></span><code>  if u=6
+    y[0]=NOT x[1], y[1]=x[0]-34h, y[2]=x[4]-1Bh
+    y[3]=x[3] xor x[1], y[4]=x[5]-55h, y[5]=x[2]-x[0]
+  if u=7
+    for i=0 to 5, y[i]=x[5-i]-55h, next i
+</code></pre></div></p>
 <h4 id="decrypt_xplorer_fcd_rom_image">decrypt_xplorer_fcd_rom_image:</h4>
 <div class="highlight"><pre><span></span><code>  for i=0 to romsize-1
     x=45h

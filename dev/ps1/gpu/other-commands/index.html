@@ -4393,8 +4393,11 @@ with 00FFFFFFh. Maybe this is a bios bug.<br/>
 GP0(00h) is often inserted between texture page and rectangle commands, but it is not
 needed there. A textured rectangle sent right after GP0(E1h) always uses the new
 texture page, on v0 and v2 GPUs, from the CPU and from a DMA list, with the GPU idle
-or busy. The same goes for GP0(E2h) to GP0(E5h) right before a rectangle. Polygons
-and lines were not measured.<br/>
+or busy. The same goes for GP0(E2h) to GP0(E5h) right before a rectangle. It isn't
+needed before polygons and lines either: the semi-transparency mode of GP0(E1h), the
+texture window of GP0(E2h), and GP0(E3h) to GP0(E5h) always applied to the primitive
+right behind them. This was measured with flat quads, textured and gouraud triangles,
+lines and poly-lines of up to 16x16 pixels.<br/>
 GP0(00h) with parameter 000000h, FFFFFFh or 08A16Ch changes nothing in GPUSTAT,
 nothing in any of the GP1(10h) internal registers, and nothing in VRAM, on both
 v0 and v2 GPUs. That is the whole of the state the GPU exposes for readback, so

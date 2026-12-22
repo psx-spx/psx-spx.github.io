@@ -7716,8 +7716,9 @@ the data break are on the same opcode, the program counter break comes first, be
 the opcode has run, and the data break follows when the opcode is run again. If the
 program counter break is on one of the next three opcodes, the exception for the
 load or store (EPC points to it) already has the status bits of both breaks set in
-DCIC, although the CPU has not got to the second address. Whether the program counter
-break hits again if it is left enabled was not measured.<br/>
+DCIC, although the CPU has not got to the second address. If the handler turns off
+only the data break and returns to the load or store, the program counter break hits
+again when the CPU gets to its address.<br/>
 Note: Bits 29-30 go by the address only, not by the CPU mode: for program counter
 breaks the segment of the opcode, for data breaks the segment of the address that is
 loaded or stored, wherever the code runs. In user mode, KUSEG addresses still need

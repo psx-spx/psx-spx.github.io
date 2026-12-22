@@ -4936,9 +4936,13 @@ trigger a DMA error, reflected in the DICR register. Some games might use
 this to end a DMA chain instead of the normal FFFFFFh marker, which can't work
 when the memory settings of the console are set to 16MB (DRAM_CTRL bits 8-11 all
 set): the DMA then takes 800000h as the address of another node and raises no
-error. On consoles without RAM there, the list then ended normally, with D2_MADR at
-FFFFFFh. The node probably reads as FFFFFFFFh from the open bus, which would send
-255 words of FFFFFFFFh to the GPU (these words were not checked).<br/>
+error. On consoles without RAM there, the node usually reads as FFFFFFFFh from the
+open bus. The DMA then sends 255 words of FFFFFFFFh to the GPU, which can fill an
+image transfer that is still waiting for data, and ends the list normally, with
+D2_MADR at FFFFFFh. The GPU can lose some of these words, as with any node this long:
+a v0 GPU took 223 of them. Do not rely on this way to end a list: in some runs more
+than 255 words arrived, or words other than FFFFFFFFh. Probably some bits of the header
+read 0 then, and the list went on at another node.<br/>
 While the list runs, D2_MADR holds the address of the next node to fetch. The
 DMA reads a node header only when the GPU is not holding its DMA request and at
 most one word is queued in the GP0 FIFO; see

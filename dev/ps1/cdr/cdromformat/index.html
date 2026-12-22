@@ -6739,15 +6739,17 @@ files and directories per disk.<br/></p>
   Supports all-uppercase filenames and directory names (0-9, A-Z, underscore)
   For PSX: Max 8-character filenames with max 3-character extensions
   For PSX: Max 8-character directory names, without extension
-  For PSX: Max one sector per directory (?)
-  For PSX: Max one sector (or less?) per path table (?)
+  For PSX: Kernel sees only 1st sector of a directory (max 40 entries, including
+           the &quot;.&quot; and &quot;..&quot; entries)
+  For PSX: Kernel sees only 1st sector of Path Table 1 (max 44 directories,
+           including the root directory)
 </code></pre></div>
 <h4 id="cdrom-extended-architecture-cd-rom-xa-aka-cd-xa">CDROM Extended Architecture (CD-ROM XA aka CD-XA)</h4>
 <div class="highlight"><pre><span></span><code>  Uses Mode2 Sectors (see Sector Encoding chapter)
   Allows 800h or 914h byte data per sector (with/without error correction)
   Allows to break interleaved data into separate files/channels
   Supports XA-ADPCM compressed audio data
-  Stores &quot;CD-XA001&quot; at 400h Primary Volume Descriptor (?)
+  Stores &quot;CD-XA001&quot; at 400h Primary Volume Descriptor
   Stores 14 extra bytes in System Use area (LEN_SU) of Directory Entries
 </code></pre></div>
 <h4 id="physical-audiocdrom-disk-format-isoiec-10149-aka-ecma-130">Physical Audio/CDROM Disk Format (ISO/IEC 10149 aka ECMA-130)</h4>
@@ -7245,9 +7247,9 @@ certain that this covers the whole sector, or that it applies to data sectors.
 The swapping might date back to different conventions for disc images to contain
 "16bit audio samples" in big- or little-endian format.<br/></p>
 <h2 id="cdrom-xa-subheader-file-channel-interleave">CDROM XA Subheader, File, Channel, Interleave</h2>
-<p>The Sub-Header for normal data sectors is usually 00h,00h,08h,00h. Some PSX
-sectors have 09h instead of 08h, possibly indicating the end of
-something.<br/></p>
+<p>The Sub-Header for normal data sectors is usually 00h,00h,08h,00h. The Primary
+Volume Descriptor has 09h instead of 08h, and the last sector of files,
+directories, etc. has 89h (see EOR/EOF bits below).<br/></p>
 <h4 id="1st-subheader-byte-file-number-fn">1st Subheader byte - File Number (FN)</h4>
 <div class="highlight"><pre><span></span><code>  0-7 File Number    (00h..FFh) (for Audio/Video Interleave, see below)
 </code></pre></div>
@@ -7288,7 +7290,7 @@ Channel=FFh for unused gaps in interleaved streaming sectors.<br/></p>
 </div>
 <p><div class="highlight"><pre><span></span><code>  0   End of Record (EOR) (all Volume Descriptors, and all sectors with EOF)
   1   Video     ;\Sector Type (usually ONE of these bits should be set)
-  2   Audio     ; Note: PSX .STR files are declared as Data (not as Video)
+  2   Audio     ; Note: PSX .STR files are mostly declared as Data, some as Video
   3   Data      ;/
   4   Trigger           (for application use)
   5   Form2             (0=Form1/800h-byte data, 1=Form2, 914h-byte data)
@@ -7298,10 +7300,16 @@ Channel=FFh for unused gaps in interleaved streaming sectors.<br/></p>
 The EOR bit is set in all Volume Descriptor sectors. The last of these sectors
 (ie. the Volume Descriptor Terminator) additionally has the EOF bit set.
 Moreover, EOR and EOF are set in the last sector of each Path Table, the last
-sector of each Directory, and the last sector of each File.<br/></p>
+sector of each Directory, and the last sector of each normal File. Streaming
+files (with ADPCM and/or MDEC) do usually have only EOF set in the last sector
+(EOR=0), or neither of the bits. About 2-3% of the discs have both bits zero in
+all Volume Descriptors and Path Tables.<br/></p>
 <h4 id="4th-subheader-byte-codinginfo-ci">4th Subheader byte - Codinginfo (CI)</h4>
 <p>When used for Data sectors:<br/>
 <div class="highlight"><pre><span></span><code>  0-7 Reserved (00h)
+</code></pre></div>
+When used for Video sectors:<br/>
+<div class="highlight"><pre><span></span><code>  0-7 Usually 80h (rarely 00h)
 </code></pre></div>
 When used for XA-ADPCM audio sectors:<br/></p>
 <!-- psx-figure --><div class="psx-figure">
@@ -7346,10 +7354,10 @@ are:<br/>
   1/16         37800Hz Mono   ADPCM compressed Audio at double speed
   1/32         18900Hz Mono   ADPCM compressed Audio at double speed
   7/8          15fps 320x224 pixel MDEC compressed Videos at double speed
-  Unknown if 1/16 and 1/32 interleaves are actually possible (the PSX cdrom
+  1/16 and 1/32 interleaves are used by many PSX games (although the PSX cdrom
   controller seems to overwrite the IC303 sector buffer entries once every
-  eight sectors, so ADPCM data may get destroyed on interleaves above 1/8).
-  (Crash Team Racing uses 37800Hz Mono at Double speed, so 1/16 must work).
+  eight sectors). For example, Crash Team Racing uses 37800Hz Mono with 1/16
+  (US version), and 18900Hz Mono with 1/32 (EU version).
 </code></pre></div>
 For example, 1/8 means that the controller processes only each 8th sector (each
 having the same File Number and Channel Number), and ignores the next 7 sectors.
@@ -7609,7 +7617,8 @@ audio, applied to the 132300Hz steps, before the volume matrix:<br/>
     old_in=new, old_out=MinMax(sum SAR 5,-8000h,+7FFFh), return old_out
 </code></pre></div>
 This was measured with mono sectors. Whether CD-DA tracks with pre-emphasis go through the same filter is unknown.<br/>
-Note: The Emphasis feature isn't used by any known PSX games.<br/></p>
+Note: The Emphasis feature is used by only a few PSX games (eg. in some of the
+Final Fantasy VII movies, and in the Croc PACKn.STR files).<br/></p>
 <h4 id="uninitialized-six-step-counter">Uninitialized Six-step Counter</h4>
 <p>The hardware contains a six-step counter for interpolating 37800Hz to 44100Hz,
 ie. to insert one extra sample after each six samples. The 900h-byte sectors
@@ -7645,15 +7654,19 @@ be included in the file.<br/></p>
 <p>The first 16 sectors on the first track are the system area. For a Playstation
 disk, it contains the following:<br/>
 <div class="highlight"><pre><span></span><code>  Sector 0..3   - Zerofilled (Mode2/Form1, 4x800h bytes, plus ECC/EDC)
+                  (JP: filled by repeating pattern 63x30h,1x0Ah)
   Sector 4      - Licence String
   Sector 5..11  - Playstation Logo (3278h bytes) (remaining bytes FFh-filled)
   Sector 12..15 - Zerofilled (Mode2/Form2, 4x914h bytes, plus EDC)
 </code></pre></div>
 Of which, the Licence String in sector 4 is,<br/>
 <div class="highlight"><pre><span></span><code>  000h 32    Line 1      (&quot;          Licensed  by          &quot;)
-  020h 32+6  Line 2 (EU) (&quot;Sony Computer Entertainment Euro&quot;,&quot; pe   &quot;) ;\either
-  020h 32+1  Line 2 (JP) (&quot;Sony Computer Entertainment Inc.&quot;,0Ah)      ; one of
-  020h 32+6  Line 2 (US) (&quot;Sony Computer Entertainment Amer&quot;,&quot;  ica &quot;) ;/these
+  020h 32+6  Line 2 (EU) (&quot;Sony Computer Entertainment Euro&quot;,&quot; pe   &quot;) ;\
+  020h 32+1  Line 2 (JP) (&quot;Sony Computer Entertainment Inc.&quot;,0Ah)      ; either
+  020h 32+6  Line 2 (US) (&quot;Sony Computer Entertainment Amer&quot;,&quot;  ica &quot;) ; one of
+  020h 38    Line 2 (EU) (&quot;Sony Computer Entertainment(Europe)&quot;,3x00h) ; these
+  020h 38    Line 2 (US) (&quot;Sony Computer Entertainment of America&quot;)    ;/
+             (the last two exist only on a few discs, mostly from 1995)
   041h 1983  Empty (JP)    (filled by repeating pattern 62x30h,1x0Ah, 1x30h)
   046h 1978  Empty (EU/US) (filled by 00h-bytes)
 </code></pre></div>
@@ -7671,7 +7684,9 @@ data isn't exactly the same:<br/></p>
 <li>NTSC US/ASIA BIOS always accepts changed logos.<br/></li>
 <li>PAL  EU BIOS accepts changed logos up to v3.0E (and refuses in v4.0E and up).<br/></li>
 <li>NTSC JP BIOS never accepts changed logos.
-  It is not certain if the same goes for changed license strings.<br/></li>
+  NTSC JP BIOS v1.0J-v3.0J does also refuse changed licence strings (it compares
+  the text in sector 4 up to the 0Ah byte, or 00h byte), NTSC US BIOS v2.2A and
+  v3.0A don't check them. Unknown for other versions.<br/></li>
 </ul>
 <p>Note: A region-patch-modchip causes PAL BIOS to behave same as US/ASIA BIOS.<br/></p>
 <h4 id="volume-descriptors-sector-16-and-up">Volume Descriptors (Sector 16 and up)</h4>
@@ -7685,9 +7700,10 @@ data isn't exactly the same:<br/></p>
   006h 1    Volume Descriptor Version     (01h=Standard)
   007h 1    Reserved                      (00h)
   008h 32   System Identifier             (a-characters) (&quot;PLAYSTATION&quot;)
-  028h 32   Volume Identifier             (d-characters) (max 8 chars for PSX?)
+  028h 32   Volume Identifier             (d-characters) (empty, or up to 32)
   048h 8    Reserved                      (00h)
-  050h 8    Volume Space Size             (2x32bit, number of logical blocks)
+  050h 8    Volume Space Size             (2x32bit, number of logical blocks,
+                                          for all tracks, including audio)
   058h 32   Reserved                      (00h)
   078h 4    Volume Set Size               (2x16bit) (usually 0001h)
   07Ch 4    Volume Sequence Number        (2x16bit) (usually 0001h)
@@ -7706,7 +7722,7 @@ data isn't exactly the same:<br/></p>
   2E3h 37   Abstract Filename             (&quot;FILENAME.EXT;VER&quot;) (empty)
   308h 37   Bibliographic Filename        (&quot;FILENAME.EXT;VER&quot;) (empty)
   32Dh 17   Volume Creation Timestamp     (&quot;YYYYMMDDHHMMSSFF&quot;,timezone)
-  33Eh 17   Volume Modification Timestamp (&quot;0000000000000000&quot;,00h)
+  33Eh 17   Volume Modification Timestamp (&quot;0000000000000000&quot;,00h) (or a date)
   34Fh 17   Volume Expiration Timestamp   (&quot;0000000000000000&quot;,00h)
   360h 17   Volume Effective Timestamp    (&quot;0000000000000000&quot;,00h)
   371h 1    File Structure Version        (01h=Standard)
@@ -7801,8 +7817,11 @@ used in the PSX), LEN_SU is 14 bytes:<br/>
                15  IS_DIRECTORY    (0=File or CD-DA, 1=Directory Record)
              Commonly used Attributes are:
                0D55h=Normal Binary File (with 800h-byte sectors)
-               1555h=Uncommon           (fade to black .DPS and .XA files)
-               2555h=Uncommon           (wipeout .AV files) (MODE1 ??)
+               1555h=Streaming File     (same as 3D55h, less common) (eg. fade
+                                         to black .DPS and .XA files)
+               2555h=Streaming File     (same as 3D55h, most common) (eg. wipeout
+                                         .AV files) (sectors are MODE2,
+                                         although bit11=0)
                4555h=CD-DA Audio Track  (wipeout .SWP files, alone .WAV file)
                3D55h=Streaming File     (ADPCM and/or MDEC or so)
                8D55h=Directory Record   (parent-, current-, or sub-directory)
@@ -7817,12 +7836,12 @@ Directory sectors do usually have zeropadding at the end of each sector:<br/>
   To deal with that, skip 00h-bytes until finding a nonzero LEN_DR value (or
   slightly faster, upon a 00h-byte, directly jump to next sector instead of
   doing a slow byte-by-byte skip).
-  Note: Padding between sectors does rarely happen on PSX discs because the
-  PSX kernel supports max 800h bytes per directory (one exception is PSX Hot
-  Shots Golf 2, which has an ISO directory with more than 800h bytes; it does
-  use a lookup file instead of actually parsing the whole ISO directory).
+  Note: Padding between sectors does happen only on about 16% of the PSX discs
+  because the PSX kernel supports max 800h bytes per directory (for example, Hot
+  Shots Golf 2 has an ISO directory with more than 800h bytes; it does use a
+  lookup file instead of actually parsing the whole ISO directory).
 </code></pre></div>
-Names are alphabetically sorted, no matter if the names refer to files or
+Names are usually alphabetically sorted, no matter if the names refer to files or
 directories. For example, SUBDIR would be inserted between STRFILE.EXT and
 SYSFILE.EXT. The first two entries (with non-ascii names 00h and 01h) refer to
 current and parent directory.<br/></p>
@@ -7916,14 +7935,15 @@ The first 16 bytes are ASCII Date and Time digits (Year, Month, Day, Hour,
 Minute, Second, and 1/100 Seconds). The last byte is Offset from Greenwich Mean
 Time in number of 15-minute steps from -48 (West) to +52 (East). The upper end
 is actually +56 when including Kiribati's new timezone.<br/>
-Note: PSX games manufactured in year 2000 were accidentally marked to be created
-in year 0000.<br/></p>
+Note: Most PSX games manufactured in year 2000 were accidentally marked to be
+created in year 0000 (and some games from 2001..2004 in year 1901..1904).<br/></p>
 <h4 id="recording-timestamps">Recording Timestamps</h4>
 <p>Occupy only 7 bytes, in non-ascii format<br/>
 <div class="highlight"><pre><span></span><code>  year-1900,month,day,hour,minute,second,timezone
   00h,00h,00h,00h,00h,00h,00h    ;empty timestamp
 </code></pre></div>
-The year ranges from 1900+0 to 1900+255.<br/></p>
+The year ranges from 1900+0 to 1900+255 (some PSX discs have wrong values 0..4
+for years 2000..2004).<br/></p>
 <h4 id="file-flags">File Flags</h4>
 <p>If this Directory Record identifies a directory then bit 2,3,7 shall be set to
 ZERO.<br/>
@@ -8357,14 +8377,15 @@ However, all known protected games have them located on the same sectors:<br/>
   Bit1   16101 (03:34:51)  16106 (03:34:56)  44159 (09:48:59)  44164 (09:48:64)
   Bit0   16167 (03:35:42)  16172 (03:35:47)  44312 (09:50:62)  44317 (09:50:67)
 </code></pre></div>
-Each bit is stored twice on Minute=03 (five sectors apart). There is also a
+Each bit is stored twice on Minute=03 (five sectors apart), except on the
+MediEvil (PAL) discs, where only the first sector of each pair is modified. There is also a
 "backup copy" on Minute=09, for an unknown reason. The libcrypt software doesn't
-actually support using that backup. Some discs don't have the backup at all.
-Those are possibly the discs with less than 10 minutes on track 1.<br/>
+actually support using that backup. Gekido (E) is the only known disc without
+the backup (its track 1 is only 6 minutes long).<br/>
 A modified sector means a "1" bit, an unmodified means a "0" bit. The 16bit
 keys of the existing games always have eight "0" bits, and eight "1" bits. So
 there are 16 modified sectors on Minute=03, and, if present, another 16 on
-Minute=09.<br/></p>
+Minute=09 (or 8 and 8 in MediEvil).<br/></p>
 <h4 id="example-legacy-of-kain">Example (Legacy of Kain)</h4>
 <p>Legacy of Kain (PAL) reads the LibCrypt data during the title screen, and then
 displays GOT KEY!!! on TTY terminal, no matter if the correct 16bit key was
