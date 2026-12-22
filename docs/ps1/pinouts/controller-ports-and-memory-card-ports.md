@@ -25,17 +25,17 @@ Controller port:  | * * * | * * * | * * * |
 |   9 | In  | `/ACK`       | `DSR`    | Data acknowledge IRQ           |
 
 /CSn are two separate signals (/CS1 for controller/memory card port 1, /CS2 for
-port 2). All other signals are exactly the same on all four connectors (with the
-memory card slots lacking the /IRQ pin and shield).<br/>
+port 2). All other signals are exactly the same on all four connectors, except
+that the memory card slots lack the /IRQ pin and shield.<br/>
 
 #### /IRQ pin
-Most or all controllers leave pin 8 unused, the pin can be used as lightpen
-input (not sure if the CPU is automatically latching a timer somewhere?), if
-there's no auto-latched timer, then the interrupt would be required to be
-handled as soon as possible; ie. don't disable interrupts, and don't "halt" the
-CPU for longer periods (as far as I understood, the GTE can halt the CPU when
-trying to read results of incomplete operations; to avoid that, one could wait
-by software, eg. inserting NOPs, before reading GTE results...?)<br/>
-(Some (or maybe all?) existing psx lightguns are reportedly connected to the
-Video output on the Multiout port for determining the current cathode ray
-position though).<br/>
+Most or all controllers leave pin 8 unused. The pin can be used as lightpen
+input. It is not certain if the CPU automatically latches a timer somewhere. If
+there's no auto-latched timer, then the interrupt would be required to be handled
+as soon as possible, ie. don't disable interrupts, and don't "halt" the CPU for
+longer periods. As far as is known, the GTE can halt the CPU when trying to
+read results of incomplete operations. To avoid that, one could maybe wait by
+software before reading GTE results, eg. by inserting NOPs.<br/>
+Some existing psx lightguns, or maybe all, are reportedly connected to the Video
+output on the Multiout port, for determining the current cathode ray
+position.<br/>

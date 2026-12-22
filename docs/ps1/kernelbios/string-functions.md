@@ -16,9 +16,9 @@ byte gets copied, but without additional padding (unlike in "strncpy").<br/>
 
 #### A(17h) - strcmp(str1, str2)
 `int strcmp(const char *str1, const char *str2);`<br/>
-Compares the strings up to and including the ending 00h byte. Returns 0 if they are
-identical, or otherwise [str1+N]-[str2+N], where N is the location of the first
-mismatch, the two bytes are sign-expanded to 32bits before doing the
+Compares the strings up to and including the ending 00h byte. Returns 0 if they
+are identical, or otherwise [str1+N]-[str2+N], where N is the location of the
+first mismatch. The two bytes are sign-expanded to 32bits before doing the
 subtraction. The function rejects str1/str2 values of 00000000h (and returns
 0=both are zero, -1=only str1 is zero, and +1=only str2 is zero).<br/>
 
@@ -64,10 +64,10 @@ address, NOT an index value relative to src.<br/>
 `char *strpbrk(const char *src, const char *list);`<br/>
 Scans for the first occurrence of a character that is contained in the list. The
 list contains whatever desired characters, terminated by 00h.<br/>
-Returns the address of that occurrence, or 0 if there was none. BUG: If there
-was no occurrence, it returns 0 only if src[0]=00h, and otherwise returns the
-incoming "src" value (which is the SAME return value as when an occurrence did
-occur on 1st character).<br/>
+Returns the address of that occurrence, or 0 if there was none.<br/>
+BUG: If there was no occurrence, it returns 0 only if src[0]=00h, and otherwise
+returns the incoming "src" value. That is the SAME return value as when an
+occurrence did occur on 1st character.<br/>
 
 #### A(21h) - strspn(src, list)
 `size_t strspn(const char *src, const char *list);`<br/>
@@ -77,7 +77,7 @@ Scans for the first occurrence of a character that isn't (strspn), or that is
 (strcspn) contained in the list. The list contains whatever desired characters,
 terminated by 00h.<br/>
 Returns the index (relative to src) of that occurrence. If there was no
-occurrence, then it returns the length of src. Those silly return values do not
+occurrence, then it returns the length of src. So the return value does not
 actually indicate if an occurrence has been found or not (unless one checks for
 [src+index]=00h or so).<br/>
 ```
@@ -89,21 +89,21 @@ actually indicate if an occurrence has been found or not (unless one checks for
 `char *strtok(char *src, const char *list);`<br/>
 #### A(23h) - strtok(0, list) ;further call(s)
 `char *strtok(char *src, const char *list);`<br/>
-Used to split a string into fragments, list contains a list of characters that
-are to be treated as separators, terminated by 00h.<br/>
+Used to split a string into fragments. list contains the characters that are to
+be treated as separators, terminated by 00h.<br/>
 The first call copies the incoming string to a buffer in the BIOS variables
-area (the buffer size is 100h bytes, so the string should be max 255 bytes
-long, plus the ending 00h byte, otherwise the function destroys other BIOS
-variables), it does then search for the first fragment, starting at the beginning of
-the buffer. Further calls (with src=00000000h) are searching for further fragments,
+area. The buffer size is 100h bytes, so the string should be max 255 bytes long,
+plus the ending 00h byte. Otherwise the function destroys other BIOS variables.
+It then searches for the first fragment, starting at the beginning of the
+buffer. Further calls (with src=00000000h) search for further fragments,
 starting at the buffer address from the previous call. The internal buffer is
-used only for strtok, so its contents (and the returned string fragments)
-remain intact until a new first call to strtok takes place.<br/>
-The separate fragments are processed by searching for the first separator, starting
-at the current buffer address, the separator is then replaced by a 00h byte,
-and the old buffer address is returned to the caller. Moreover, the function
-tries to skip all continuously following separators, until reaching a
-non-separator, and does memorize that address for the next call.<br/>
+used only for strtok, so its contents (and the returned string fragments) remain
+intact until a new first call to strtok takes place.<br/>
+The separate fragments are processed by searching for the first separator,
+starting at the current buffer address. The separator is then replaced by a 00h
+byte, and the old buffer address is returned to the caller. Moreover, the
+function tries to skip all continuously following separators, until reaching a
+non-separator, and memorizes that address for the next call.<br/>
 BUG: That skipping is broken. If list contains only one character, then it also
 skips the first character of the next fragment. If list contains two different
 characters, then additional separators aren't skipped, and are returned as empty
@@ -125,8 +125,8 @@ the 1st and 4th only on the SCPH-7001.<br/>
 Scans for the first occurrence of substr in the string. Returns the memory
 address of that occurrence (or 0 if it was unable to find an occurrence).<br/>
 BUG: After rejecting incomplete matches, the function doesn't fall back to the
-old str address plus 1, but does rather continue at the current str address.
-Eg. it doesn't find substr="aab" in str="aaab" (in that example, it does merely
-realize that "aab"&lt;\>"aaa" and then that "aab"&lt;\>"b").<br/>
+old str address plus 1, but continues at the current str address. Eg. it doesn't
+find substr="aab" in str="aaab". In that example, it only compares
+"aab"&lt;\>"aaa" and then "aab"&lt;\>"b".<br/>
 An empty substr is never found (the return value is 0, unlike in the C standard,
 where it'd be str).<br/>

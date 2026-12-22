@@ -40,26 +40,26 @@ High-to-Low, or False-to-True edges). The correct acknowledge order is:<br/>
   First, acknowledge I_STAT                (eg. I_STAT.bit7=0)
   Then, acknowledge corresponding I/O port (eg. SIO0_CR.bit4=1)
 ```
-When doing it vice-versa, the hardware may miss further IRQs (eg. when first
-setting SIO0\_CR.4=1, then a new IRQ may occur in SIO0\_SR.9 within a single
-clock cycle, thereafter, setting I\_STAT.7=0 would successfully reset I\_STAT.7,
-but, since SIO0\_SR.9 is already set, there'll be no further edge, so I\_STAT.7
-won't be ever set in future).<br/>
+When doing it vice-versa, the hardware may miss further IRQs. For example, when
+first setting SIO0\_CR.4=1, a new IRQ may occur in SIO0\_SR.9 within a single
+clock cycle. Thereafter, setting I\_STAT.7=0 would successfully reset I\_STAT.7.
+But, since SIO0\_SR.9 is already set, there'll be no further edge, so I\_STAT.7
+won't ever be set in future.<br/>
 
 #### COP0 Interrupt Handling
-Relevant COP0 registers are cop0r13 (CAUSE, reason flags), and cop0r12 (SR,
-control flags), and cop0r14 (EPC, return address), and, cop0cmd=10h (aka RFE
+Relevant COP0 registers are cop0r13 (CAUSE, reason flags), cop0r12 (SR, control
+flags), and cop0r14 (EPC, return address). The command cop0cmd=10h (aka RFE
 opcode) is used to prepare the return from interrupts. For more info, see<br/>
 [COP0 - Exception Handling](../cpu/cpuspecifications.md#cop0-exception-handling)<br/>
 
 #### PSX specific COP0 Notes
-COP0 has six hardware interrupt bits, of which, the PSX uses only cop0r13.bit10
-(the other ones, cop0r13.bit11-15 are always zero). cop0r13.bit10 is NOT a
-latch, ie. it gets automatically cleared as soon as "(I\_STAT AND I\_MASK)=zero",
-so there's no need to do an acknowledge at the cop0 side. COP0 additionally has
-two software interrupt bits, cop0r13.bit8-9, which do exist in the PSX, too,
-these bits are read/write-able latches which can be set/cleared manually to
-request/acknowledge exceptions by software.<br/>
+COP0 has six hardware interrupt bits, of which the PSX uses only cop0r13.bit10.
+The other ones, cop0r13.bit11-15, are always zero. cop0r13.bit10 is NOT a latch,
+ie. it gets automatically cleared as soon as "(I\_STAT AND I\_MASK)=zero", so
+there's no need to do an acknowledge at the cop0 side.<br/>
+COP0 additionally has two software interrupt bits, cop0r13.bit8-9, which do exist
+in the PSX, too. These bits are read/write-able latches which can be set/cleared
+manually to request/acknowledge exceptions by software.<br/>
 
 #### PS2 IOP interrupts
 The PS2's IOP has the same interrupt controller as the PS1 but with more

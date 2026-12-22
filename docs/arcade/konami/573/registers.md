@@ -192,18 +192,18 @@ flags, but does not acknowledge any pending IRQ when read.
 #### IDE DMA and quirks
 
 DMA channel 5, normally reserved for the expansion port on a PS1, can be used to
-transfer data to/from the IDE bus... with some caveats. The "correct" way to
+transfer data to/from the IDE bus, with some caveats. The "correct" way to
 connect an IDE drive to the PS1's DMA controller would be to wire up `DMARQ`
 and `/DMACK` from the drive directly to the respective pins on the CPU, allowing
 the DMA controller to synchronize transfers to the drive's internal buffer in
 chunked mode.
 
-However, Konami being Konami, they did not do this on the 573. IDE drives will
-instead interpret DMA reads or writes as a burst of regular ("PIO", as defined
-in the ATA specification) CPU-issued reads or writes. As such, the drive shall
-be configured for PIO data transfers rather than DMA using the "set features"
-ATA command, and bits 9-10 in the `DMA5_CHCR` register shall be cleared to put
-the channel in manual synchronization mode. The `DRQ` bit in the status register
+However, Konami did not do this on the 573. IDE drives will instead interpret
+DMA reads or writes as a burst of regular CPU-issued reads or writes, which the
+ATA specification calls "PIO". As such, the drive shall be configured for PIO
+data transfers rather than DMA using the "set features" ATA command. Bits 9-10
+in the `DMA5_CHCR` register shall also be cleared to put the channel in manual
+synchronization mode. The `DRQ` bit in the status register
 must also be polled manually prior to starting a transfer, to ensure the drive
 is ready for it.
 

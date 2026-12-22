@@ -23,9 +23,9 @@
   8-15  Analog L button  (00h=Released ... FFh=Fully pressed)
 ```
 The Twist controller works like a paddle or steering wheel, but doesn't have a
-wheel or knob, instead, it can be twisted: turning its right end away from you
-moves the Steering Axis towards FFh, turning its left end away from you moves it
-towards 00h. At rest it sits at 7Fh or 80h.<br/>
+wheel or knob. Instead, it can be twisted. Turning its right end away from you
+moves the Steering Axis towards FFh. Turning its left end away from you moves
+it towards 00h. At rest it sits at 7Fh or 80h.<br/>
 ```
      _____         _  _         _____                              ____
     |__L__\_______/ || \_______/__R__|                            /    \
@@ -40,9 +40,9 @@ towards 00h. At rest it sits at 7Fh or 80h.<br/>
 ```
 
 #### Namco Volume Controller (a paddle with two buttons) (SLPH-00015)
-This is a cut-down variant of the neGcon, just a featureless small box. It does
-have the same ID value as neGcon (ID=5A23h), but, it excludes most digital, and
-all analog buttons.<br/>
+This is a cut-down variant of the neGcon, just a featureless small box. It has
+the same ID value as neGcon (ID=5A23h), but it excludes most digital, and all
+analog buttons.<br/>
 ```
    _______
   | namco |      Halfword 1 (digital buttons):
@@ -55,11 +55,11 @@ all analog buttons.<br/>
 ```
 
 #### SANKYO N.ASUKA aka Nasca Pachinco Handle (SLPH-00007)
-Another cut-down variant of the neGcon (with ID=5A23h, too). But, this one
-seems to have only one button. Unlike Namco's volume controller it doesn't look
-featureless. It looks pretty much as shown in the ascii-art image below. Seems
-to be supported by several irem titles. No idea what exactly it is used for,
-it's probably not a sewing machine controller, nor an electronic amboss.<br/>
+Another cut-down variant of the neGcon (with ID=5A23h, too). This one seems to
+have only one button. Unlike Namco's volume controller it doesn't look
+featureless. It looks pretty much as shown in the ascii-art image below. It
+seems to be supported by several irem titles. It is unknown what exactly it is
+used for.<br/>
 ```
    ____ ____     Halfword 1 (digital buttons):
   |   /   _ \    Bit12 Button   (0=Pressed) (aka neGcon B button aka /\ button)
@@ -72,10 +72,10 @@ it's probably not a sewing machine controller, nor an electronic amboss.<br/>
 #### Mad Catz Steering Wheel (SLEH-0006)
 A neGcon compatible controller. The Twist-feature has been replaced by a
 steering wheel (can be turned by 270 degrees), and the analog I and II buttons
-by foot pedals. The analog L button has been replaced by a digital button (ie.
+by foot pedals. The analog L button has been replaced by a digital button. So
 in neGcon mode, the last byte of the controller data can be only either 00h or
-FFh). When not using the pedals, the I/II buttons on the wheel can be used
-(like L button, they aren't analog though).<br/>
+FFh. When not using the pedals, the I/II buttons on the wheel can be used. Like
+the L button, they aren't analog though.<br/>
 ```
         __________________________
        /   ____________________   \    Stick
@@ -94,9 +94,9 @@ FFh). When not using the pedals, the I/II buttons on the wheel can be used
 ```
 
 Unlike the neGcon, the controller has Select, \>&lt; and [] buttons, and a
-second set of L/R buttons (at the rear-side of the wheel) (no idea if L1/R1 or
-L2/R2 are at front?). Aside from the neGcon mode, the controller can be also
-switched to Digital mode (see below for button chart).<br/>
+second set of L/R buttons at the rear-side of the wheel. It is unknown if L1/R1
+or L2/R2 are at the front. Aside from the neGcon mode, the controller can also
+be switched to Digital mode (see below for button chart).<br/>
 
 #### MadCatz Dual Force Racing Wheel
 Same as above, but with a new Analog mode (in addition to Digital and neGcon
@@ -104,10 +104,10 @@ modes). The new mode is for racing games that support only Analog Joypads
 (instead of neGcon). Additionally it supports vibration feedback.<br/>
 
 #### MadCatz MC2 Vibration compatible Racing Wheel and Pedals
-Same as above, but with a redesigned wheel with rearranged buttons, the digital
-pad moved to the center of the wheel, the L/R buttons at the rear-side of the
-wheel have been replaced by 2-way butterfly buttons ("pull towards user" acts
-as normal, the new "push away from user" function acts as L3/R3).<br/>
+Same as above, but with a redesigned wheel with rearranged buttons. The digital
+pad has moved to the center of the wheel. The L/R buttons at the rear-side of
+the wheel have been replaced by 2-way butterfly buttons. "Pull towards user"
+acts as normal, and the new "push away from user" function acts as L3/R3.<br/>
 ```
             ____________________
            /  ________________  \   ___ Stick      Brakes  Gas
@@ -145,20 +145,20 @@ versions, L3/R3 only by the MC2 version.<br/>
    1    flag: dial was turned right (0=no, 1=yes)
    2-15 unknown
 ```
-Rotations of the dial are recognized by an optical sensor (so, unlike
-potentiometers, the dial can be freely rotated; by more than 360 degrees). The
-dial is also connected to a small motor, giving it a real force-feedback effect
-(unlike all other PSX controllers which merely have vibration feedback).
-Although that's great, the mechanics are reportedly rather cheap and using the
-controller doesn't feel too comfortable. The Jogcon is used only by Ridge Racer
-4 for PS1 (and Ridge Racer 5 for PS2), and Breakout - Off the Wall Fun.<br/>
-The Mode button probably allows to switch between Jogcon mode and Digital Pad
-mode (similar to the Analog button on other pads), not sure if the mode can be
-also changed by software via configuration commands...? Unknown how the motor
-is controlled; probably somewhat similar to vibration motors, ie. by the M1
-and/or M2 bytes, but there must be also a way to select clockwise and
-anticlockwise direction...? The controller does reportedly support config
-command 4Dh (same as analog rumble).<br/>
+Rotations of the dial are recognized by an optical sensor. So, unlike
+potentiometers, the dial can be freely rotated by more than 360 degrees. The
+dial is also connected to a small motor, giving it a real force-feedback
+effect. All other PSX controllers merely have vibration feedback. However, the
+mechanics are reportedly rather cheap and using the controller doesn't feel too
+comfortable. The Jogcon is used only by Ridge Racer 4 for PS1 (and Ridge Racer
+5 for PS2), and Breakout - Off the Wall Fun.<br/>
+The Mode button probably allows switching between Jogcon mode and Digital Pad
+mode (similar to the Analog button on other pads). It is not certain if the
+mode can also be changed by software via configuration commands. It is unknown
+how the motor is controlled. It is probably somewhat similar to vibration
+motors, ie. by the M1 and/or M2 bytes. Presumably there is also a way to select
+clockwise and anticlockwise direction. The controller reportedly supports
+config command 4Dh (same as analog rumble).<br/>
 ```
        ___       ________       ___
     __/_L_\__   /        \   __/_R_\__

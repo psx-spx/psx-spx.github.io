@@ -31,11 +31,11 @@ Writing to this register starts a transfer (if, or as soon as, TXEN=1 and CTS=on
 and SR.2=Ready). Writing to this register while SR.0=Busy causes the old value
 to be overwritten.
 
-The "TXEN=1" condition is a bit more complex: Writing to DR latches the current
-TXEN value, and the transfer DOES start if the current TXEN value OR the latched
-TXEN value is set (ie. if TXEN gets cleared after writing to DR, then the
-transfer may STILL start if the old latched TXEN value was set; this appears for
-SIO transfers in Wipeout 2097).
+The "TXEN=1" condition is a bit more complex. Writing to DR latches the current
+TXEN value. The transfer DOES start if the current TXEN value OR the latched
+TXEN value is set. So if TXEN gets cleared after writing to DR, then the
+transfer may STILL start if the old latched TXEN value was set. This appears
+for SIO transfers in Wipeout 2097.
 
 #### `0x1f801044 + 0x10*N`: `SR` (status register, read-only)
 ```
@@ -171,45 +171,45 @@ cards, is ~250 kHz, with BR being set to 0088h (serial clock high for 44h cycles
 then low for 44h cycles).
 
 #### DR Write Notes
-The hardware can hold (almost) 2 bytes in the TX direction (one being currently
-transferred, and, once the start bit was sent, another byte can be stored
-in DR). When writing to DR, both SR.0 and SR.2 become zero. As soon as the
-transfer starts, SR.0 becomes set (indicating that one can write a new byte to
-DR; although the transmission is still busy). As soon as the transfer of the
-most recently written byte ends, SR.2 becomes set.
+The hardware can hold (almost) 2 bytes in the TX direction. One is being
+currently transferred, and, once the start bit was sent, another byte can be
+stored in DR. When writing to DR, both SR.0 and SR.2 become zero. As soon as
+the transfer starts, SR.0 becomes set. This indicates that one can write a new
+byte to DR, although the transmission is still busy. As soon as the transfer of
+the most recently written byte ends, SR.2 becomes set.
 
 #### DR Read Notes
-The hardware can hold 8 bytes in the RX direction (when receiving further
-byte(s) while the RX FIFO is full, then the last FIFO entry will be overwritten
-by the new byte, and SR.4 gets set; the hardware does NOT automatically disable
-RTS when the FIFO becomes full). The RX FIFO overrun flag is not accessible on
+The hardware can hold 8 bytes in the RX direction. When receiving further
+byte(s) while the RX FIFO is full, the last FIFO entry will be overwritten by
+the new byte, and SR.4 gets set. The hardware does NOT automatically disable
+RTS when the FIFO becomes full. The RX FIFO overrun flag is not accessible on
 SIO0.
 
-Data can be read from DR when SR.1 is set, that flag gets automatically cleared
+Data can be read from DR when SR.1 is set. That flag gets automatically cleared
 after reading from DR (unless there are still further bytes in the RX FIFO).
-Note: The hardware does always store incoming data in RX FIFO (even when Parity
-or Stop bits are invalid).
+Note: The hardware always stores incoming data in RX FIFO (even when Parity or
+Stop bits are invalid).
 
-Note: A 16bit read allows to read two FIFO entries at once; nevertheless, it
-removes only ONE entry from the FIFO. On the contrary, a 32bit read DOES remove
-FOUR entries (although, there's nothing that'd indicate if the FIFO did
-actually contain four entries).
+Note: A 16bit read allows reading two FIFO entries at once, but it removes only
+ONE entry from the FIFO. On the contrary, a 32bit read DOES remove FOUR
+entries, although nothing indicates if the FIFO did actually contain four
+entries.
 
 Reading from Empty RX FIFO returns either the most recently received byte or
-zero (the hardware stores incoming data in ALL unused FIFO entries; eg. if five
-entries are used, then the data gets stored thrice, after reading 6 bytes, the
-FIFO empty flag gets set, but nevertheless, the last byte can be read two more
-times, but doing further reads returns 00h).
+zero. The hardware stores incoming data in ALL unused FIFO entries. For
+example, if five entries are used, then the data gets stored thrice. After
+reading 6 bytes, the FIFO empty flag gets set, but the last byte can be read
+two more times. Further reads return 00h.
 
 #### Interrupt Acknowledge Notes
-First reset I\_STAT.8, then set CR.4 (when doing it vice-versa, the hardware may
-miss a new IRQ which may occur immediately after setting CR.4) (and I\_STAT.8 is
-edge triggered, so that bit can be reset even while SR.9 is still set).
+First reset I\_STAT.8, then set CR.4. When doing it vice-versa, the hardware
+may miss a new IRQ which may occur immediately after setting CR.4. I\_STAT.8 is
+edge triggered, so that bit can be reset even while SR.9 is still set.
 
-When acknowledging via CR.4 with the enabled condition(s) in CR.10-12 still
-being true (eg. the RX FIFO is still not empty): the IRQ does trigger again
-(almost) immediately (it goes off only for a very short moment; barely enough to
-allow I\_STAT.8 to sense an edge).
+If the enabled condition(s) in CR.10-12 are still true when acknowledging via
+CR.4 (eg. the RX FIFO is still not empty), the IRQ triggers again (almost)
+immediately. It goes off only for a very short moment, barely enough to allow
+I\_STAT.8 to sense an edge.
 
 #### Note
 For more details on how SIO0 is used to communicate with controllers and memory
@@ -301,12 +301,13 @@ Wipeout 3 Special Edition
 Wipeout XL (Wipeout 2097 in PAL)
 Zero Pilot Ginyoku no Senshi
 ```
-The serial port is used (for 2-player link) by Wipeout 2097 (that game
-accidentally assumes BAUDs based on 64\*1024\*1025 Hz rather than on 600h\*44100
-Hz).
+The serial port is used (for 2-player link) by Wipeout 2097. That game
+accidentally assumes BAUDs based on 64\*1024\*1025 Hz rather than on
+600h\*44100 Hz.
 
 Ridge Racer Revolution is also said to support 2P link.
 
-Keitai Eddy seems to allow to connect a mobile phone to the SIO port (the game's
-CD cover suggests so; this seems to be something different than the "normal"
-I-Mode adaptor, which would connect to controller port, not to SIO port).
+Keitai Eddy seems to allow connecting a mobile phone to the SIO port (the
+game's CD cover suggests so). This seems to be something different than the
+"normal" I-Mode adaptor, which would connect to controller port, not to SIO
+port.

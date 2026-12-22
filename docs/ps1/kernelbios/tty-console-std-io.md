@@ -31,13 +31,13 @@ Additionally, the following prefixes (inserted between "%" and escape code):<br/
   L         unknown/no effect?
   h,l       force 16bit (h=halfword), or 32bit (l=long/word)
 ```
-The force32bit codes (D,U,O,p,l) are kinda useless since the PSX defaults to
+The force32bit codes (D,U,O,p,l) are of little use, since the PSX defaults to
 32bit parameters anyways. The force16bit code (h) may be useful as "%hn"
-(writeback 16bit value), otherwise it's rather useless, unless signed 16bit
-parameters have garbage in upper 16bit, for unsigned 16bit parameters it
-doesn't work at all (accidentally sign-expands 16bit to 32bit, and then displays
-that signed 32bit value as giant unsigned value). Printf supports only octal,
-decimal, and hex (but not binary).<br/>
+(writeback 16bit value). Otherwise it's rather useless, unless signed 16bit
+parameters have garbage in upper 16bit. For unsigned 16bit parameters it doesn't
+work at all: It accidentally sign-expands 16bit to 32bit, and then displays that
+signed 32bit value as giant unsigned value. Printf supports only octal, decimal,
+and hex (but not binary).<br/>
 
 #### A(3Eh) or B(3Fh) - puts(src) - Write string to TTY
 `void puts(const char *src);`<br/>
@@ -45,9 +45,9 @@ decimal, and hex (but not binary).<br/>
   in: R4=address of string (terminated by 00h)
 ```
 Like "printf", but doesn't resolve any "%" operands. Empty strings are handled
-in a special way: If R4 points to a 00h character then nothing is output (as
-one would expect it), but, if R4 is 00000000h then "&lt;NULL\>" is output
-(only those six letters; without appending any CR or LF).<br/>
+in a special way. If R4 points to a 00h character, then nothing is output (as
+one would expect). But if R4 is 00000000h, then "&lt;NULL\>" is output (only
+those six letters, without appending any CR or LF).<br/>
 
 #### A(3Dh) or B(3Eh) - gets(dst) - Read string from TTY (keyboard input)
 `char *gets(char *dst);`<br/>
@@ -57,12 +57,12 @@ one would expect it), but, if R4 is 00000000h then "&lt;NULL\>" is output
 Internally uses "getchar" to receive the separate characters (which are
 thus masked by 7Fh). The received characters are stored in the buffer, and are
 additionally sent back as echo to the TTY via std\_out\_putc.<br/>
-The following characters are handled in a special way: 09h (TAB) is replaced by
-a single SPC. 08h or 7FH (BS or DEL) are removing the last character from the
-buffer (unless it is empty) and send 08h,20h,08h (BS,SPC,BS) to the TTY. 0Dh or
-0Ah (CR or LF) do terminate the input (append 00h to the buffer, send 0Ah to
-the TTY, which is expanded to 0Dh,0Ah by the std\_out\_putc function, and do then
-return from the gets function).<br/>
+The following characters are handled in a special way. 09h (TAB) is replaced by
+a single SPC. 08h or 7FH (BS or DEL) remove the last character from the buffer
+(unless it is empty) and send 08h,20h,08h (BS,SPC,BS) to the TTY. 0Dh or 0Ah (CR
+or LF) terminate the input: They append 00h to the buffer, send 0Ah to the TTY
+(which is expanded to 0Dh,0Ah by the std\_out\_putc function), and then return
+from the gets function.<br/>
 The sequence 16h,NNh forces NNh to be stored in the buffer (even if NNh is a
 special character like 00h..1Fh or 7Fh). If the buffer is full (circa max 125
 chars, plus one extra byte for the ending 00h), or if an unknown control code
@@ -91,20 +91,20 @@ Closes and re-opens the std\_in (fd=0) and std\_out (fd=1) file handles.<br/>
 
 #### C(1Bh) - KernelRedirect(ttyflag)  ;PS2: ttyflag=1 causes SystemError
 `void KernelRedirect(int ttyflag);`<br/>
-Removes, re-mounts, and flushes the TTY device, the parameter selects whether
-to mount the real DUART-TTY device (r4=1), or a Dummy-TTY device (r4=0), the
-latter one sends any std\_out to nowhere. Values other than r4=0 or r4=1 do
-remove the device, but do not re-mount it (which might result in problems).<br/>
+Removes, re-mounts, and flushes the TTY device. The parameter selects whether to
+mount the real DUART-TTY device (r4=1), or a Dummy-TTY device (r4=0). The latter
+one sends any std\_out to nowhere. Values other than r4=0 or r4=1 remove the
+device, but do not re-mount it (which might result in problems).<br/>
 Caution: Trying to use r4=1 on a PSX that does not have the DUART hardware
-installed causes the BIOS to hang (so one should first detect the DUART
+installed causes the BIOS to hang. So one should first detect the DUART
 hardware, eg. by writing two different bytes to Port 1F802020h.1st/2nd access,
-and then read and verify those two bytes).<br/>
+and then read and verify those two bytes.<br/>
 
 #### Activating std\_io
-The std\_io functions can be enabled via C(1Bh) KernelRedirect(ttyflag), the
-BIOS is unable to detect the presence of the TTY hardware, by default the BIOS
+The std\_io functions can be enabled via C(1Bh) KernelRedirect(ttyflag). The
+BIOS is unable to detect the presence of the TTY hardware. By default the BIOS
 bootcode disables std\_io by setting the initial KernelRedirect value at
-[A000B9B0h] to zero, this is hardcoded shortly after the POST(E) output:<br/>
+[A000B9B0h] to zero. This is hardcoded shortly after the POST(E) output:<br/>
 ```
   jal     output_post_r4        ;\output POST(E)
    li     $a0, 0xe              ;/
@@ -112,15 +112,15 @@ bootcode disables std\_io by setting the initial KernelRedirect value at
   jal     reset_cont_d_3        ; and call reset_cont_d_3
    sw     $zero, -0x4650($at)   ;/
 ```
-assuming that $gp=A0010FF0h, the last 3 opcodes of above code can be replaced
+Assuming that $gp=A0010FF0h, the last 3 opcodes of above code can be replaced
 by:<br/>
 ```
   li      $at, 1                ;\set [0A000B9B0h]=1 ;TTY=duart/on
   jal     reset_cont_d_3        ; and call reset_cont_d_3
    sw     $at, -0x5640($gp)     ;/
 ```
-with that patch, the BIOS bootcode (and many games) are sending debug messages
-to the debug terminal, via expansion port, see:<br/>
+With that patch, the BIOS bootcode (and many games) send debug messages to the
+debug terminal, via expansion port, see:<br/>
 [DEV8 Dual Serial Port (for TTY Debug Terminal)](../pio/expansionportpio.md#dev8-dual-serial-port-for-tty-debug-terminal)<br/>
 Note: The nocash BIOS automatically detects the DUART hardware, and activates
 TTY if it is present.<br/>

@@ -31,13 +31,13 @@ Additionally, there are a number of memory mirrors.<br/>
   A0000000h KSEG1  No          No
   C0000000h KSEG2  (No code)   No
 ```
-Kernel Memory: KSEG1 is the normal physical memory (uncached), KSEG0 is a
-mirror thereof (but with cache enabled). KSEG2 is usually intended to contain
-virtual kernel memory, but in the PSX it's containing Cache Control hardware registers.<br/>
+Kernel Memory: KSEG1 is the normal physical memory (uncached). KSEG0 is a mirror
+thereof, but with cache enabled. KSEG2 is usually intended to contain virtual
+kernel memory, but in the PSX it contains Cache Control hardware registers.<br/>
 User Memory: KUSEG is intended to contain 2GB virtual memory (on extended MIPS
-processors), the PSX doesn't support virtual memory, and KUSEG simply contains
-a mirror of KSEG0/KSEG1 (in the first 512MB) (trying to access memory in the
-remaining 1.5GB causes an exception).<br/>
+processors). The PSX doesn't support virtual memory, and KUSEG simply contains a
+mirror of KSEG0/KSEG1 in the first 512MB. Trying to access memory in the
+remaining 1.5GB causes an exception.<br/>
 
 #### i-Cache
 The i-Cache can hold 4096 bytes, or 1024 instructions.<br/>
@@ -102,8 +102,8 @@ the cache is explicitly flushed. This behavior is relied upon by some games
 serve old instructions until an explicit FlushCache syscall.<br/>
 
 #### Scratchpad
-MIPS CPUs usually have a d-Cache, but, in the PSX, Sony has assigned it as
-what's referenced as the "Scratchpad",  mapped to a fixed memory location at
+MIPS CPUs usually have a d-Cache. In the PSX, Sony has assigned it as what's
+referenced as the "Scratchpad", mapped to a fixed memory location at
 1F800000h..1F8003FFh, ie. it's used as Fast RAM, rather than as cache.<br/>
 The scratchpad SRAM and the data cache hardware can be reconfigured via Port
 FFFE0130h: with bit 3 (RAM) cleared and bit 7 (DS) set, the scratchpad becomes
@@ -115,16 +115,17 @@ with normal kernel operation - the BIOS accesses I/O ports through KUSEG
 (cached) addresses, and activating the d-cache kernel-wide would attempt to
 cache I/O port reads.<br/>
 The purpose of the scratchpad is to have a more flexible cache system available
-to the programmer. Neither the kernel nor the Sony libraries use it unless asked to
-(some libgs functions take a work area address, which may be in the scratchpad), so
-it is up for grabs to the programmer. A good example
-would be if you were to write a piece of code that's doing a lot of CRC computation,
-to use the 1KB scratchpad to initially load the CRC lookup table, which incidentally,
-is exactly 1KB large. Doing this will speed up reads from the lookup table,
-while also keeping the whole CRC code in the i-Cache, hence being more optimal than 
-what you'd get with an automatic d-Cache system where parts of the table would be evicted
-while reading the data to compute the CRC of. Unlike an automatic d-Cache system however, 
-there are no row burst reads, so memory throughput is still much lower than if a d-Cache was present.<br/>
+to the programmer. Neither the kernel nor the Sony libraries use it unless asked
+to, so the programmer is free to use it. Some libgs functions take a work area
+address, which may be in the scratchpad.<br/>
+A good example is a piece of code that does a lot of CRC computation. It can
+initially load the CRC lookup table, which is exactly 1KB large, into the 1KB
+scratchpad. This speeds up reads from the lookup table, while also keeping the
+whole CRC code in the i-Cache. With an automatic d-Cache system this would be less
+optimal: parts of the table would be evicted while reading the data to compute
+the CRC of. However, unlike with an automatic d-Cache system, there are no row
+burst reads, so memory throughput is still much lower than if a d-Cache was
+present.<br/>
 Note that the scratchpad is NOT executable. Attempts to jump to this region will cause
 a bus error on the first instruction fetch (Cause.ExcCode=6, and EPC pointing into the
 scratchpad). Attempting to force the scratchpad to be 
@@ -185,10 +186,9 @@ queue: a read that is pending when the bus becomes free between two queued
 stores is performed first, whether it is of RAM or of an I/O register. A RAM
 read that falls within the same 64 bytes as a store still in the queue waits
 until that store has been written.<br/>
-It is important to realize that the write queue's mechanism is only viable for
-normal memory attached to the main CPU, and that any hardware register state machine
-will get messed up by it.<br/>
-The typical example is the typical JEDEC standard to access flash, which usually does
+The write queue's mechanism is only viable for normal memory attached to the main
+CPU. It disturbs any hardware register state machine.<br/>
+The typical example is the JEDEC standard to access flash, which usually does
 the following sequence to read the ID of a flash chip:
 ```C
     base[0xAAA] = 0xAA;
@@ -228,11 +228,12 @@ the CPU in order to flush the whole write queue before proceeding with the opera
 Therefore, all BIOS ROM operations will naturally and effectively have the write queue
 disabled, as this code requires the CPU to read from KSEG1 constantly.
 
-This also means that if using KUSEG for the hardware registers, another method to flush
-the write queue, albeit potentially slightly less efficient, would be to simply read
-the first byte located at BFC00000h. The latter is what is effectively described as the
-official method to flush the write queue in the MIPS handbook. This could be potentially
-useful to flush the write queue all at once, instead of flushing it word by word.
+This also means that, if using KUSEG for the hardware registers, there is another
+method to flush the write queue: simply read the first byte located at BFC00000h.
+This is potentially slightly less efficient. It is what is effectively described
+as the official method to flush the write queue in the MIPS handbook. It could
+potentially be useful to flush the write queue all at once, instead of flushing
+it word by word.
 
 #### More Memory Info
 For Info on Exception vectors, Unused/Garbage memory locations, I/O Ports,

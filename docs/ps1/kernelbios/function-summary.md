@@ -2,9 +2,9 @@
 #### Parameters, Registers, Stack
 Argument(s) are passed in R4,R5,R6,R7,[SP+10h],[SP+14h],etc.<br/>
 Caution: When calling a sub-function with N parameters, the caller MUST always
-allocate N words on the stack, and, although the first four parameters are
-passed in registers rather than on stack, the sub-function is allowed to
-use/destroy these words at [SP+0..N\*4-1].<br/>
+allocate N words on the stack. Although the first four parameters are passed in
+registers rather than on stack, the sub-function is allowed to use/destroy these
+words at [SP+0..N\*4-1].<br/>
 BIOS Functions (and custom callback functions) are allowed to destroy registers
 R1-R15, R24-R25, R31 (RA), and HI/LO. Registers R16-R23, R29 (SP), and R30 (FP)
 must be left unchanged (if the function uses those registers, then it must
@@ -373,7 +373,7 @@ Below breaks are used in DTL-H2000 BIOS:<br/>
   BRK(3C400h) User has typed "break" command in debug console
 ```
 The break functions have argument(s) in A1,A2,A3 (ie. unlike normal BIOS
-functions not in A0,A1,A2), and TWO return values (in R2, and R3). These
-functions require a commercial/homebrew devkit... consisting of a Data Cable
-(for accessing the PC's harddisk)... and an Expansion ROM (for handling the
-BREAK opcodes)... or so?<br/>
+functions not in A0,A1,A2), and TWO return values (in R2, and R3).<br/>
+These functions probably require a commercial/homebrew devkit, consisting of a
+Data Cable (for accessing the PC's harddisk) and an Expansion ROM (for handling
+the BREAK opcodes) or so.<br/>

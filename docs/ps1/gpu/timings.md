@@ -66,9 +66,10 @@ For other PSX/PSone PAL/NTSC variants, see:<br/>
   PAL:  314 scanlines per frame (13Ah)
   NTSC: 263 scanlines per frame (107h)
 ```
-Timer1 can use the hblank signal as input, allowing it to count scanlines (unless
-the display is configured to 0 pixels width, which would cause an endless
-hblank). The hblank signal is generated even during vertical blanking/retrace.<br/>
+Timer1 can use the hblank signal as input, allowing it to count scanlines. The
+exception is when the display is configured to 0 pixels width, which would cause
+an endless hblank. The hblank signal is generated even during vertical
+blanking/retrace.<br/>
 
 #### Horizontal Timings
 ```
@@ -103,13 +104,13 @@ Dots per scanline are, depending on horizontal resolution, and on PAL/NTSC:<br/>
   512pix/PAL: 3405/5  = 681 dots        512pix/NTSC: 3412.5/5  = 682.5 dots
   368pix/PAL: 3405/7  = 486.4286 dots   368pix/NTSC: 3412.5/7  = 487.5 dots
 ```
-Timer0 can use the dotclock as input, however, the Timer0 input "ignores" the
-fractional portions (in most cases, the values are rounded down, ie. with 340.5
-dots/line, the timer increments only 340 times/line; the only value that is
-rounded up is 425.625 dots/line, which counts 426) (for example, due to the rounding, the timer
-isn't running exactly twice as fast in 512pix/PAL mode as in 256pix/PAL
-mode). The dotclock signal is generated even during horizontal/vertical
-blanking/retrace.<br/>
+Timer0 can use the dotclock as input. However, the Timer0 input "ignores" the
+fractional portions. In most cases, the values are rounded down, ie. with 340.5
+dots/line, the timer increments only 340 times/line. The only value that is
+rounded up is 425.625 dots/line, which counts 426. For example, due to the
+rounding, the timer isn't running exactly twice as fast in 512pix/PAL mode as in
+256pix/PAL mode. The dotclock signal is generated even during
+horizontal/vertical blanking/retrace.<br/>
 Counted with Timer0 on the dotclock and Timer1 on hblank over whole fields, the
 timer advances by the same whole number on every scanline:<br/>
 ```

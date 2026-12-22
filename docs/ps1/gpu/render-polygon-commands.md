@@ -64,11 +64,10 @@ Yyy4Xxx4
 0000V4U4
 ```
 
-Some combinations of these flags can be seen as nonsense however, but it's important
-to realize that the GPU will still process them properly. For instance, specifying
-gouraud shading without modulation will force the user to send the colors for
-each vertex to satisfy the GPU's state machine, without them being actually used for
-the rendering.
+Some combinations of these flags can be seen as nonsense, but the GPU will still
+process them properly. For instance, specifying gouraud shading without
+modulation will force the user to send the colors for each vertex to satisfy the
+GPU's state machine, without them being actually used for the rendering.
 
 #### Notes
 Polygons are displayed up to &lt;excluding\> their lower-right coordinates.<br/>

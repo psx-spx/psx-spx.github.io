@@ -3,17 +3,17 @@
 This is an incomplete list of drives that are known to work, or to be
 incompatible, with the ATAPI driver Konami used in the BIOS shell and games. The
 driver was likely written using an old version of the ATAPI specification as a
-reference; CD-ROM drives manufactured in the late 1990s and very early 2000s
-have a higher chance of being compatible than drives manufactured later,
+reference. CD-ROM drives manufactured in the late 1990s and very early 2000s
+have a higher chance of being compatible than drives manufactured later. This is
 possibly due to changes introduced in later revisions of the ATAPI specification
 that broke the assumptions Konami's driver makes.
 
 CD-DA playback is particularly problematic as Konami's code seems to be unable
-to handle the subtle implementation differences across different drives. To add
-insult to injury, some of the few drives that *do* work have bugs in their
-subchannel handling that result in incorrect playback status data being reported
-to the 573, completely breaking pre-digital-I/O Bemani titles that rely heavily
-on audio timing.
+to handle the subtle implementation differences across different drives. In
+addition, some of the few drives that *do* work have bugs in their subchannel
+handling that result in incorrect playback status data being reported to the
+573. This completely breaks pre-digital-I/O Bemani titles that rely heavily on
+audio timing.
 
 | Manufacturer         | Known rebrands | Model          | Type | BIOS    | CD-DA   | Notes                               |
 | :------------------- | :------------- | :------------- | :--- | :------ | :------ | :---------------------------------- |

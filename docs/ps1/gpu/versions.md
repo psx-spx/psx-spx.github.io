@@ -30,7 +30,7 @@
 The CXD8538Q (v1) GPU was only ever used in some arcade boards. Among other
 things, this GPU seems to use completely different drawing commands and has some
 additional functionality not available on v0/v2 GPUs. Reportedly GP1(08h).bit7
-can be used to flip the screen horizontally, but this is unsure. The GPU may
+can be used to flip the screen horizontally, but this is uncertain. The GPU may
 however have a smaller texture cache or no cache at all, which would explain why
 the screen flipping feature had to be removed from v2 to make room on the die
 for the cache.<br/>

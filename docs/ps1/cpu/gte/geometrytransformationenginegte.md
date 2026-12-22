@@ -213,7 +213,7 @@ FFFF8000h..FFFFFFFFh. This bug applies only to "mov rd,cop2r58" opcodes. The
 actual calculations via RTPS/RTPT opcodes are working okay.<br/>
 The DQA value is only 16bit (1bit sign, 7bit integer, 8bit fraction).<br/>
 The DQB value is 32bit (1bit sign, 7bit integer, 24bit fraction). The 24bit
-figure is unsure.<br/>
+figure is uncertain.<br/>
 Used only for RTPS/RTPT commands.<br/>
 
 #### Average Z Registers (ZSF3/ZSF4=Input, R/W) (OTZ=Result, R)

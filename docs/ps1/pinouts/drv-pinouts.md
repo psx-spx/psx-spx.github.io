@@ -173,11 +173,11 @@ chips and/or transistors) instead of 20pin RF amplifiers.<br/>
   19-MIRR   via 4K7 to SPU66
   20-VCC    3.48V (not 3.5V)
 ```
-Used only on PU-22 .. PM-41(2) boards (PU-18 boards used IC703 "CXA1791N", and
-even older boards... maybe had this in CXA1782BR... or maybe had it in a bunch
-of 8pin NJMxxxx chips?).<br/>
-There is no CXA2575N datasheet (but maybe some signals do resemble
-CXA2570N/CXA2571N/CXA1791N datasheets).<br/>
+Used only on PU-22 .. PM-41(2) boards. PU-18 boards used IC703 "CXA1791N". Even
+older boards maybe had this in CXA1782BR, or maybe in a bunch of 8pin NJMxxxx
+chips.<br/>
+There is no CXA2575N datasheet, but maybe some signals resemble the
+CXA2570N/CXA2571N/CXA1791N datasheets.<br/>
 
 #### CN702 CDROM Data Signal socket (PU-23 and PM-41 board)
 ```

@@ -35,9 +35,9 @@ register sits on:
   ports can use either. For a 32-bit CPU access, the bus interface
   unit decomposes the access into either 2 (16-bit device) or 4
   (8-bit device) consecutive bus cycles, keeping `!CS` active
-  and stepping the address (the latter only if bit 13 of the
-  Delay/Size register is set, as it is for the BIOS defaults of the
-  SPU). The SPU specifically latches halfwords
+  and stepping the address. The address is stepped only if bit 13
+  of the Delay/Size register is set, as it is for the BIOS defaults
+  of the SPU. The SPU specifically latches halfwords
   whenever `SBUS./WR0` strobes; `SBUS./WR1` alone is ignored.
 
 The practical upshot is that idioms like "write one byte of a
@@ -329,10 +329,11 @@ rule above.
 ##   Caveats
 
 - The results for IMASK, DPCR and the SPU come from a single retail
-  SCPH-5501, the ones for the other on-die registers from SCPH-1001,
-  SCPH-5501 and SCPH-7001 or more consoles. Only the dropped `sb +1` and the `sw` behavior on the
-  SPU were also measured on SCPH-1001, on the reverb and voice 0
-  ADSR registers. The on-die MMIO behavior
+  SCPH-5501. The ones for the other on-die registers come from
+  SCPH-1001, SCPH-5501 and SCPH-7001 or more consoles. Only the
+  dropped `sb +1` and the `sw` behavior on the SPU were also
+  measured on SCPH-1001, on the reverb and voice 0 ADSR
+  registers. The on-die MMIO behavior
   is expected to be identical across revisions; the SBUS
   dispatch rules are properties of the bus interface unit on
   the CPU die and should also be revision-stable, but the

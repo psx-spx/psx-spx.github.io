@@ -105,17 +105,17 @@ dedicated ROMs accessed directly by the hardware in question.
 
 Konami systems store game executables and assets on standard SCSI/IDE hard
 drives or CD-ROMs. The System 573 can also boot from its built-in flash or a
-PCMCIA flash card, using the CD-ROM drive only to install new games, however
+PCMCIA flash card, using the CD-ROM drive only to install new games. However,
 the vast majority of 573 games are too large to fit entirely in the flash and
 still rely on reading files from the disc after installation. The Twinkle
-System is particularly unusual as it has a CD-ROM drive accessed by the main
+System is particularly unusual. It has a CD-ROM drive accessed by the main
 CPU, a separate hard drive used by the audio board and an external DVD player
 unit for background videos.
 
 The System 12, System 10 and the ZN-1 with the Bust-A-Move 2 ROM board are the
-only currently known non-Konami PCBs with CD-ROM support. The former requires an
-expansion module that provides an IDE interface and XA-ADPCM decoding through an
-integrated SH-2 CPU, while the latter two can be connected directly to a drive.
+only currently known non-Konami PCBs with CD-ROM support. The System 12 requires
+an expansion module that provides an IDE interface and XA-ADPCM decoding through
+an integrated SH-2 CPU. The other two can be connected directly to a drive.
 In all cases the CD-ROM is only used for audio streaming and the boards are not
 otherwise capable of booting directly from it without a ROM board installed.
 

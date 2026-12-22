@@ -10,23 +10,26 @@ AUTOEXEC.BAT files for MSDOS. A typical SYSTEM.CNF would look like so:<br/>
   EVENT = 10                      ;HEX (=16 decimal)  ;max number of events
   STACK = 801FFF00                ;HEX (=memtop-256)
 ```
-The first line specifies the executable to load, from the "cdrom:" drive, "\"
-root directory, filename "abcd\_123.45" (case-insensitive, the real name in the
-disk directory would be uppercase, ie. "ABCD\_123.45"), and, finally ";1" is the
-file's version number (a rather strange ISO-filesystem specific feature) (the
-version number should be usually/always 1). Additionally, "arg" may contain an
-optional 128-byte command line argument string, which is copied to address
-00000180h, where it may be interpreted by the executable (most or all games
-don't use that feature).<br/>
-Each line in the file should be terminated by 0Dh,0Ah characters... not sure if
-it's also working with only 0Dh, or only 0Ah...?<br/>
+The first line specifies the executable to load:<br/>
+
+- "cdrom:" is the drive, and "\" is the root directory.
+- "abcd\_123.45" is the filename. It is case-insensitive, the real name in the
+  disk directory would be uppercase, ie. "ABCD\_123.45".
+- ";1" is the file's version number, an ISO-filesystem specific feature. The
+  version number should be usually/always 1.
+- "arg" may contain an optional 128-byte command line argument string. It is
+  copied to address 00000180h, where it may be interpreted by the executable.
+  Most or all games don't use that feature.
+
+Each line in the file should be terminated by 0Dh,0Ah characters. It is not
+known if only 0Dh, or only 0Ah, works too.<br/>
 
 #### ABCD\_123.45
-This is a normal executable (exactly as for the .EXE files, described below),
-however, the filename/extension is taken from the game code (the "ABCD-12345"
-text that is printed on the CD cover), but, with the minus replaced by an
-underscore, and due to the 8-letter filename limit, the last two characters are
-stored in the extension region.<br/>
+This is a normal executable, exactly as for the .EXE files described below. Its
+filename/extension is taken from the game code, which is the "ABCD-12345" text
+that is printed on the CD cover. The minus is replaced by an underscore. Due to
+the 8-letter filename limit, the last two characters are stored in the
+extension region.<br/>
 That "XXXX\_NNN.NN" naming convention seems to apply for all officially licensed
 PSX games. Wild Arms does unconventionally have the file in a separate folder,
 "EXE\SCUS\_946.06".<br/>
@@ -60,37 +63,38 @@ PSX executables have an 800h-byte header, followed by the code/data.<br/>
 ```
 The code/data is simply loaded to the specified destination address, ie. unlike
 in MSDOS .EXE files, there is no relocation info in the header.<br/>
-The BIOS loads exactly [01Ch] bytes, without rounding; anything after that in
+The BIOS loads exactly [01Ch] bytes, without rounding. Anything after that in
 the file is ignored. When booting from CD-ROM, [01Ch] really must be a multiple
-of 800h: the CD-ROM device rejects any read whose length or file position is not
-(EINVAL, nothing transferred), and Load (A(42h)) does not check the read result,
-so the exe then starts on whatever was already in RAM at [018h]. PC-side
-loaders do not all follow this, some send the whole file regardless of
-[01Ch].<br/>
+of 800h. The CD-ROM device rejects any read whose length or file position is
+not a multiple of 800h (EINVAL, nothing transferred), and Load (A(42h)) does
+not check the read result. The exe then starts on whatever was already in RAM
+at [018h]. PC-side loaders do not all follow this, some send the whole file
+regardless of [01Ch].<br/>
 Note: In bootfiles, SP is usually 801FFFF0h (ie. not 801FFF00h as in
-system.cnf). When SP is 0, the unmodified caller's stack is used. In most cases
-(except when manually calling DoExecute), the stack values in the exeheader
-seem to be ignored though (eg. replaced by the SYSTEM.CNF value).<br/>
-The memfill region is zerofilled by a "relative" fast word-by-word fill (so
-address and size must be multiples of 4) (despite the word-by-word filling,
-still it's SLOW because the memfill executes in uncached slow ROM).<br/>
+system.cnf). When SP is 0, the unmodified caller's stack is used. In most
+cases, the stack values in the exeheader seem to be ignored though (eg.
+replaced by the SYSTEM.CNF value). Manually calling DoExecute is an
+exception.<br/>
+The memfill region is zerofilled by a "relative" fast word-by-word fill, so
+address and size must be multiples of 4. Despite the word-by-word filling, it
+is still slow, because the memfill executes in uncached slow ROM.<br/>
 The reserved region at [038h-04Bh] is internally used by the BIOS to memorize
-the caller's RA,SP,R30,R28,R16 registers (for some bizarre reason, this
-information is saved in the exe header, rather than on the caller's stack).<br/>
+the caller's RA,SP,R30,R28,R16 registers. It is unknown why this information is
+saved in the exe header, rather than on the caller's stack.<br/>
 In addition to the initial PC,R28,SP,R30 values that are contained in the
-header, two parameter values are passed to the executable (in R4 and R5
-registers) (however, usually those values are simply R4=1 and R5=0).<br/>
+header, two parameter values are passed to the executable, in the R4 and R5
+registers. Usually those values are simply R4=1 and R5=0.<br/>
 Like normal functions, the executable can return control to the caller by
-jumping to the incoming RA address (provided that it hasn't destroyed the stack
-or other important memory locations, and that it has pushed/popped all
-registers) (returning works only for non-boot executables; if the boot
+jumping to the incoming RA address. This requires that it hasn't destroyed the
+stack or other important memory locations, and that it has pushed/popped all
+registers. Returning works only for non-boot executables. If the boot
 executable returns to the BIOS, then the BIOS will simply lock itself up by
-calling the "SystemErrorBootOrDiskFailure" function).<br/>
+calling the "SystemErrorBootOrDiskFailure" function.<br/>
 
 #### Relocatable EXE
-Fade to Black (CINE.EXR) contains ID "PS-X EXR" (instead of "PS-X EXE") and string
-"PSX Relocable File - Delphine Software Int.", this is supposedly some custom
-relocatable exe file (unsupported by the PSX kernel).<br/>
+Fade to Black (CINE.EXR) contains ID "PS-X EXR" (instead of "PS-X EXE") and
+string "PSX Relocable File - Delphine Software Int.". This is supposedly some
+custom relocatable exe file. It is unsupported by the PSX kernel.<br/>
 
 #### MSDOS.EXE and WINDOWS.EXE Files
 Some PSX discs contain DOS or Windows .EXE files (with "MZ" headers), eg.
@@ -273,7 +277,8 @@ The files are occasionally also found on PSX CDROMs:<br/>
 
 ##### Chunk 90h: Internal Function:Whatever90h... first instruction in main func?
 ##### Chunk 92h: Internal Function:Whatever92h... last instruction in main func?
-Maybe line numbers? Or end of definitions for incoming parameters?<br/>
+These are maybe line numbers, or the end of definitions for incoming
+parameters.<br/>
 ```
   00h 4   Address
   04h 1   Chunk ID (90h/92h)
@@ -311,7 +316,7 @@ Maybe line numbers? Or end of definitions for incoming parameters?<br/>
 #### Class/Type Values
 
 ##### Class definition (in chunk 94h) (and somewhat same/similar in chunk 96h)
-(looks same/similar as C\_xxx class values in COFF files!)<br/>
+These look same/similar as the C\_xxx class values in COFF files.<br/>
 ```
   0001h = Local variable              (with Offset = negative stack offset)
   0002h = Global variable or Function (with Offset = address)
@@ -322,8 +327,8 @@ Maybe line numbers? Or end of definitions for incoming parameters?<br/>
 ```
 
 ##### Type definition (in chunk 94h/96h)
-(maybe lower 4bit=type, and next 4bit=usage/variant?)<br/>
-(looks same/similar as T\_xxx type values in COFF files!)<br/>
+Maybe the lower 4bit are the type, and the next 4bit are the usage/variant.<br/>
+These look same/similar as the T\_xxx type values in COFF files.<br/>
 ```
   0000h =
   0001h =

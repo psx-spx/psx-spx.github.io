@@ -51,11 +51,11 @@ The result is compared against a **baseline** captured by running the
 same shape with the perturbing write happening long after the GTE
 completes (80 nops of drain before `MTC2`).
 
-A **canary-pre sanity check** also runs: writing the canary BEFORE the
+A **canary-pre sanity check** also runs: writing the canary before the
 cop2 op confirms that the canary value would change the result if it
 landed in time during execution. This pinpoints cases where the chosen
 canary value happens to produce the same saturated output as the
-baseline (which would otherwise look like a false N=0 boundary).
+baseline. Such a case would otherwise look like a false N=0 boundary.
 
 Each sweep runs twice with the first iteration discarded for icache
 warmup, and CPU IRQs are masked across the sweep so a stray interrupt
@@ -240,9 +240,9 @@ matching its per-channel pipelining.
 
 ####   icache layout sensitivity
 Boundaries fluctuate by 1-2 nops between code-layout variants of the
-test (the alignment of the probe block within the icache page matters).
-The numbers in this table reflect a single test build's results;
-treat single-cycle differences as noise.
+test: the alignment of the probe block within the icache page matters.
+The numbers in this table reflect a single test build's results.
+Treat single-cycle differences as noise.
 
 ####   Single-console caveat
 All measurements are from one SCPH-5501. Other PSX revisions (PAL, late

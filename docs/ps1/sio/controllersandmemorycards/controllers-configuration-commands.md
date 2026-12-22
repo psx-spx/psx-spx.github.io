@@ -70,13 +70,13 @@ With the usual mapping, xx/yy are assigned like so:<br/>
   yy.bit0-7 ---> Left/Large Motor M1 (analog slow/fast) (00h=stop, FFh=fastest)
   xx.bit0   ---> Right/small Motor M2 (digital on/off)  (0=off, 1=on)
 ```
-The Left/Large motor starts spinning at circa min=50h..60h, and, once
-started keeps spinning down to circa min=38h. The exact motor start boundary
-depends on the current position of the weight (if it's at the "falling" side,
-then gravity helps starting), and also depends on external movements (eg. it
-helps if the user or the other rumble motor is shaking the controller), and may
-also vary from controller to controller, and may also depend on the room
-temperature, dirty or worn-out mechanics, etc.<br/>
+The Left/Large motor starts spinning at circa min=50h..60h, and, once started
+keeps spinning down to circa min=38h. The exact motor start boundary depends on
+the current position of the weight: if it's at the "falling" side, then gravity
+helps starting. It also depends on external movements, eg. it helps if the user
+or the other rumble motor is shaking the controller. It may also vary from
+controller to controller, and may also depend on the room temperature, dirty or
+worn-out mechanics, etc.<br/>
 When using libpad, the motor values may additionally be forced to 00h by the
 library's current limiter, see
 [Vibration/Rumble Control](controllers-vibration-rumble-control.md#vibrationrumble-control).<br/>
@@ -86,10 +86,10 @@ library's current limiter, see
   Send  01h 43h 00h xx  00h (zero padded...)   (...)
   Reply HiZ id  5Ah buttons (analog inputs...) (dualshock2 buttons...)
 ```
-When issuing command 43h from inside normal mode, the response is the same as for
-command 42h (button data) (and analog inputs when in analog mode) (but without
-M1 and M2 parameters). While in config mode, the ID bytes are always "F3h 5Ah"
-(instead of the normal analog/digital ID bytes).<br/>
+When issuing command 43h from inside normal mode, the response is the same as
+for command 42h, but without M1 and M2 parameters. It contains button data, and
+analog inputs when in analog mode. While in config mode, the ID bytes are
+always "F3h 5Ah" (instead of the normal analog/digital ID bytes).<br/>
 ```
   xx=00h Stay in Normal mode
   xx=01h Enter Configuration mode
@@ -97,20 +97,20 @@ M1 and M2 parameters). While in config mode, the ID bytes are always "F3h 5Ah"
 Controllers without config mode don't enter it (eg. the SCPH-1180 stops
 acknowledging after the ID byte), which is how software tells them apart from
 extended protocol controllers.<br/>
-Caution: In addition to activating configuration commands, entering config
-mode does also activate a Watchdog Timer which does reset the controller if
-there's been no communication for about 1 second or so. The watchdog timer
-remains active even when returning to normal mode via Exit Config command. The
-reset does disable and lock rumble motors, and switches the controller to
-Digital Mode (with LED=off, and analog inputs disabled). To prevent this, be
-sure to keep issuing joypad reads even when not needing user input (eg. while
-loading data from CDROM).<br/>
-Caution 2: A similar reset occurs when the user pushes the Analog button; this
-is causing rumble motors to be stopped and locked, and of course, the
-analog/digital state gets changed.<br/>
-Caution 3: If config commands were used, and the user does then push the analog
-button, then the 5Ah-byte gets replaced by 00h (ie. responses change from "HiZ
-id 5Ah ..." to "HiZ id 00h ...").<br/>
+Caution: In addition to activating configuration commands, entering config mode
+also activates a Watchdog Timer. It resets the controller if there's been no
+communication for about 1 second or so. The watchdog timer remains active even
+when returning to normal mode via Exit Config command. The reset disables and
+locks rumble motors, and switches the controller to Digital Mode (with LED=off,
+and analog inputs disabled). To prevent this, be sure to keep issuing joypad
+reads even when not needing user input (eg. while loading data from
+CDROM).<br/>
+Caution 2: A similar reset occurs when the user pushes the Analog button. The
+rumble motors are stopped and locked, and the analog/digital state gets
+changed.<br/>
+Caution 3: If config commands were used, and the user then pushes the analog
+button, then the 5Ah-byte gets replaced by 00h. Responses change from "HiZ id
+5Ah ..." to "HiZ id 00h ...".<br/>
 
 #### Config Mode - Command 42h - ReadData
 ```
@@ -125,8 +125,8 @@ inputs and L3/R3 buttons are returned even in Digital Mode with LED=Off).<br/>
   Send  01h 43h 00h xx  00h 00h 00h 00h 00h
   Reply HiZ F3h 5Ah 00h 00h 00h 00h 00h 00h
 ```
-Equivalent to command 43h in normal mode, but returning 00h bytes rather than
-button data, can be used to return to normal mode.<br/>
+Equivalent to command 43h in normal mode, but returns 00h bytes rather than
+button data. It can be used to return to normal mode.<br/>
 ```
   xx=00h Enter Normal mode (Exit Configuration mode)
   xx=01h Stay in Configuration mode
@@ -152,8 +152,8 @@ The Lock byte can be:<br/>
   When Lock=03h      --> Lock (stay in current mode, ignore Analog button)
   When Lock=04h..FFh --> Acts same as (Lock AND 03h)
 ```
-The Err byte is usually 00h (except, Dualshock2 sets Err=FFh upon
-Mode=02h..FFh; older PSX/PSone controllers don't do that).<br/>
+The Err byte is usually 00h. The exception is Dualshock2, which sets Err=FFh
+upon Mode=02h..FFh. Older PSX/PSone controllers don't do that.<br/>
 libpad's PadSetMainMode(port, offs, lock) sends this command with offs and
 lock as given, followed by Command 4Dh re-sending the previously set actuator
 alignment.<br/>
@@ -265,8 +265,8 @@ it.<br/>
   Send  01h 4xh 00h 00h 00h 00h 00h 00h 00h
   Reply HiZ F3h 5Ah 00h 00h 00h 00h 00h 00h
 ```
-These commands do return a bunch of 00h bytes. They are not used by any games
-(apart from the Dualshock2 commands being used by Dualshock2 games).<br/>
+These commands return 00h bytes. They are not used by any games, apart from the
+Dualshock2 commands being used by Dualshock2 games.<br/>
 
 #### libpad initialization sequence
 When libpad finds a controller that acknowledges command 43h, it reads the
@@ -288,6 +288,6 @@ are identical. libpad never sends 44h or 4Dh on its own; those are only sent
 when the game calls PadSetMainMode or PadSetActAlign.<br/>
 
 #### Note
-Something called "Guitar Hero controller" does reportedly also support Config
-commands. Unknown if that thing does have the same inputs & rumble motors
-as normal analog PSX joypads, and if it does return special type values.<br/>
+Something called "Guitar Hero controller" reportedly also supports Config
+commands. It is unknown if it has the same inputs and rumble motors as normal
+analog PSX joypads, and if it returns special type values.<br/>

@@ -284,8 +284,8 @@
   SLPH-00140 Hori Analog Rumble Pad (black)
   SLPH-00141 Hori Analog Rumble Pad (blue)
 ```
-And, maybe unlicensed (they don't have official SLPH numbers, still they are
-listed as official controllers on PSX CDROM back covers):<br/>
+And, maybe unlicensed. They don't have official SLPH numbers, but they are listed
+as official controllers on PSX CDROM back covers:<br/>
 ```
   ASC-05158B ASCII Beatmania Junk (similar to SLEH-0021)
   ASC-0528T  Sammy Shakkato Tambourine
@@ -294,7 +294,7 @@ listed as official controllers on PSX CDROM back covers):<br/>
   RU017      Konami Dance Dance Revolution Controller (Dance Mat)
   GAE001     G.A.E. Baton stick with 2 buttons (for The Maestromusic)
 ```
-And whatever:<br/>
+And others:<br/>
 ```
   RU029      Konami Beatmania IIDX
   RU014      Konami Pop'n Music (buttons A,B,C,D,E,F,G,H,I, and Select/Start)
@@ -398,8 +398,8 @@ And, maybe unlicensed:<br/>
 ```
 
 #### Note
-Early SLEH/SLUH devices used 4-digit numbers (eg. the "official" name for
-SLEH-00003 is SLEH-0003; unlike as shown in the above list).<br/>
+Early SLEH/SLUH devices used 4-digit numbers, unlike as shown in the above list.
+For example, the "official" name for SLEH-00003 is SLEH-0003.<br/>
 
 #### Software (CDROM Game Codes)
 ```
@@ -434,8 +434,7 @@ SLEH-00003 is SLEH-0003; unlike as shown in the above list).<br/>
 Note: Multi-disc games have more than one game code. The game code for Disc 1
 is also printed on the CD cover, and used in memory card filenames. The
 per-disk game codes are printed on the discs, and are normally used as
-boot-executable name in SYSTEM.CNF file (some discs use names like PSX.EXE or
-MAIN.EXE instead). There is no fixed rule for the multi-disc numbering;
-some games are using increasing numbers of XNNNN or NNNNX (with X increasing
-from 0 upwards), and some are randomly using values like NNNXX and NNNYY for
-different discs.<br/>
+boot-executable name in SYSTEM.CNF file. Some discs use names like PSX.EXE or
+MAIN.EXE instead. There is no fixed rule for the multi-disc numbering. Some games
+use increasing numbers of XNNNN or NNNNX, with X increasing from 0 upwards. Some
+are randomly using values like NNNXX and NNNYY for different discs.<br/>

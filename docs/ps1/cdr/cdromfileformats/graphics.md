@@ -21,9 +21,9 @@ games.<br/>
 The Type in Flags.bit0-2 can be 0=4bpp, 1=8bpp, 2=16bpp, 3=24bpp, 4=Mixed.<br/>
 NFL Blitz 2000 (MagDemo26: B2000\DATA\ARTD\_G.BIN) does additionally use Type
 5=8bit.<br/>
-The Type value is only a hint on how to view the Pixel data (the data is
-copied to VRAM regardless of the type; 4=Mixed is meant to indicate that the
-data contains different types, eg. both 4bpp &amp; 8bpp textures).<br/>
+The Type value is only a hint on how to view the Pixel data. The data is copied
+to VRAM regardless of the type. Type 4=Mixed is meant to indicate that the data
+contains different types, eg. both 4bpp &amp; 8bpp textures.<br/>
 Type 3=24bpp is quite rare, but does exist (eg. Colony Wars (MagDemo02:
 CWARS\GAME.RSC\DEMO.TIM)).<br/>
 
@@ -44,8 +44,8 @@ Bust A Groove (MagDemo18: BUSTGR\_A\G\_COMMON.DFS\0005) has 0x0 pixel Bitmaps
 (with CLUT data).<br/>
 
 #### PXL/CLT Format
-PXL/CLT is very rare. And oddly, with swapped ID values (official specs say
-11h=PXL, 12h=CLT, but the existing games do use 11h=CLT, 12h=PXL).<br/>
+PXL/CLT is very rare. The existing files have swapped ID values: official specs
+say 11h=PXL, 12h=CLT, but the existing games do use 11h=CLT, 12h=PXL.<br/>
 Used by Granstream Saga (MagDemo10 GS\\\*)<br/>
 Used by Bloody Roar 1 (MagDemo06: BL\\\*)<br/>
 Used by Bloody Roar 2 (MagDemo22: ASC,CMN,EFT,LON,SND,ST5,STU\\\*)<br/>
@@ -68,9 +68,9 @@ The .CLT Type should be always 2 (meant to indicate 16bit CLUT entries).<br/>
   004h 4  Flags (bit0-?=Type; see below, bit?-31=Reserved/zero)
   ...  .. Data Section for Pixels (Bitmap/Texture)
 ```
-This does probably support the same 5 types as in .TIMs (though official Sony
-docs claim the .PXL type to be only 1bit wide, but nonetheless claim that PXL
-can be 4bpp, 8bpp, or 16bpp).<br/>
+This does probably support the same 5 types as in .TIMs. Official Sony docs
+claim the .PXL type to be only 1bit wide, but nonetheless claim that PXL can be
+4bpp, 8bpp, or 16bpp.<br/>
 
 #### Compressed TIMs
 Ape Escape (Sony 1999) is using a customized TIM format with 4bpp compression:<br/>
@@ -98,9 +98,9 @@ The malformed entries include:<br/>
   Total filesize should be 80014h, but Gecko files are often MUCH smaller.
 ```
 Also, destination yloc should be 0..1FFh, but PSX "Lemmings &amp; Oh No! More
-Lemmings" (FILES\GFX\\*.TIM) has yloc=200h (that game also has vandalized .BMP
-headers with 2-byte alignment padding after ID "BM", whilst pretending that
-those extra bytes aren't there in data offset and total size entries).<br/>
+Lemmings" (FILES\GFX\\*.TIM) has yloc=200h. That game also has malformed .BMP
+headers. They have 2-byte alignment padding after ID "BM", but the data offset
+and total size entries are set as if those extra bytes weren't there.<br/>
 
 ##### Oversized TIMs
 ```
@@ -129,9 +129,9 @@ This looks somehow TIM-inspired, but has ID=13h.<br/>
 ```
 
 ##### Other uncommon/malformed TIM variants
-And, Heart of Darkness has a TIM with Size entry set to Xsiz\*2\*Ysiz+0Eh
-(instead of +0Ch) (that malformed TIM is found inside of the RNC compressed
-IMAGES\US.TIM file).<br/>
+Heart of Darkness has a TIM with Size entry set to Xsiz\*2\*Ysiz+0Eh (instead of
++0Ch). That malformed TIM is found inside of the RNC compressed IMAGES\US.TIM
+file.<br/>
 Also, NFL Gameday '99 (MagDemo17: GAMEDAY\PHOTOS.FIL) contains a TIM cropped to
 800h-byte size (containing only the upper quarter of the photo).<br/>
 Also, not directly malformed, but uncommon: Final Fantasy IX contains 14h-byte
@@ -195,8 +195,8 @@ texture/bitmap formats:<br/>
 ```
 
 #### JumpStart Wildlife Safari Field Trip (MagDemo52: DEMO\DATA.DAT\\*.DAT+\*.PSX)
-This game does use two different (but nearly identical) bitmap formats (with
-either palette or bitmap data stored first).<br/>
+This game uses two different, but nearly identical, bitmap formats. They have
+either the palette or the bitmap data stored first.<br/>
 ```
   000h 4     Total Filesize (Width*Height+20Ch)
   004h 2     Bitmap Width
@@ -261,8 +261,8 @@ Used by Twisted Metal 4 (MagDemo30: TM4DATA\\\*.MR,\*.IMG\\\*.bit,\*.clt)<br/>
 ```
 Most files have Hotspot X=0,Y=0, WAD\LOADING has X=FF80h,Y=FF8Ah, and WAD\S\\*
 has X=0..Width, Y=0..Height+1Ah (eg. S\BKEY\*, S\BFG\*, S\PISFA0 have large Y).<br/>
-The files do not contain any palette info... maybe 2800h-byte PLAYPAL does
-contain the palette(s)?<br/>
+The files do not contain any palette info. Maybe the 2800h-byte PLAYPAL
+contains the palette(s).<br/>
 
 #### Lemmings &amp; Oh No! More Lemmings (FILES\GFX\\\*.BOB, FILES\SMLMAPS\\\*.BOB)
 ```
@@ -272,8 +272,8 @@ contain the palette(s)?<br/>
   304h ..      Bitmap 8bpp (Width*Height bytes)
   ..   (1700h) Unknown (only in SMLMAPS\*.BOB, not in GFX\*.BOB)
 ```
-Apart from .BOB, the FILES\GFX folder also has vandalized .BMP (with ID
-"BM",00h,00h) and corrupted .TIM (with VRAM.Y=200h).<br/>
+Apart from .BOB, the FILES\GFX folder also has malformed .BMP (with ID
+"BM",00h,00h) and malformed .TIM (with VRAM.Y=200h).<br/>
 
 #### Perfect Assassin (DATA.JFS\DATA\\*.BM)
 ```
@@ -324,7 +324,7 @@ File List entries:<br/>
 Note: VRAM.Slots are 20h\*40h halfwords.<br/>
 Bitmaps can either have newly defined palettes (when PaletteID=FileNo), or
 re-use previously defined "old" palettes (when PaletteID&lt;FileNo).<br/>
-The Blank flag allows defining a blank region (for whatever purpose), the file
+The Blank flag allows defining a blank region (purpose unknown). The file
 doesn't contain any bitmap/palette data for such blank regions.<br/>
 
 #### BMR Bitmaps
@@ -361,12 +361,12 @@ replaced by unused 8-byte at end of file:<br/>
 ```
 BUG: The bitmaps in all .BMR files (both with/without header) are distorted:
 The last 4-byte (rightmost 2pix) of each scanline should be actually located at
-the beginning of the scanline, and the last scanline is shifted by an odd amount of
-bytes (resulting in nonsense 16bpp pixel colors); Spider-Man is actually
-displaying the bitmap in that distorted form (although it does mask off some
-glitches: one of the two bad rightmost pixels is replaced by a bad black
-leftmost pixel, and glitches in upper/lower lines aren't visible on 224-line
-NTSC screens).<br/>
+the beginning of the scanline, and the last scanline is shifted by an odd
+amount of bytes (resulting in nonsense 16bpp pixel colors).<br/>
+Spider-Man is actually displaying the bitmap in that distorted form, although it
+does mask off some glitches. One of the two bad rightmost pixels is replaced by
+a bad black leftmost pixel. Glitches in upper/lower lines aren't visible on
+224-line NTSC screens.<br/>
 
 #### Croc 1 (retail: \*.IMG) (retail only, not in MagDemo02 demo version)
 #### Croc 2 (MagDemo22: CROC2\CROCII.DIR\\*.IMG)
@@ -406,7 +406,7 @@ The trailing alignment padding exists only in old demo version (eg. size of
 ```
 Palette is 00h-or-CCh-padded when 4bpp, or CCh-filled when 16bpp.<br/>
 Note: Some files contain two or more such bitmaps (of same or different sizes)
-badged together.<br/>
+bundled together.<br/>
 
 #### EA Sports: Madden NFL '98 (MagDemo02: TIBURON\\\*.DAT\\\*)
 #### EA Sports: Madden NFL 2000 (MagDemo27: MADN00\\\*.DAT\\\*)
@@ -461,9 +461,9 @@ several images in the above format, each one zeropadded to 2000h-byte size.<br/>
   020h ..   Bitmap (4bpp when NumColors<=10h, 8bpp when NumColors>10h)
   ...  (..) Palette (NumColors*2 bytes, only present if Common Palette=None)
 ```
-The .TEX files may be in ISO folders, KGB archives, DOTLESS archives. And, some
-are stored in headerless .DAT/.CAT archives (which start with ID "TEX PSX ",
-but seem to have further files appended thereafter).<br/>
+The .TEX files may be in ISO folders, KGB archives, DOTLESS archives. Some are
+stored in headerless .DAT/.CAT archives. Those start with ID "TEX PSX ", but
+seem to have further files appended thereafter.<br/>
 
 #### Electronic Arts .PSH (SHPP)
 FIFA - Road to World Cup 98 (with chunk C0h/C1h = RefPack compression)<br/>
@@ -578,8 +578,8 @@ DAT portion of a PTH+DAT archive).<br/>
   ...  ..   Bitmap Data                              ;-Bitmap Data
 ```
 The bitmap data seems to be 4bpp and/or 8bpp, but it's hard to know the correct
-palette (some files have more than 16 or 256 palette colors, or don't have any
-palette at all).<br/>
+palette. Some files have more than 16 or 256 palette colors, or don't have any
+palette at all.<br/>
 
 
 
@@ -638,7 +638,7 @@ TGAs are used by a couple of PSX games/demos (all uncompressed):<br/>
   8bpp+Wrong8bitAttr: SnoCross Championship Racing (MagDemo37: SNOCROSS\*.TGA)
   16bpp+WrongYflip: SnoCross Championship Racing (MagDemo37: SNOCROSS\*.TGA)
 ```
-For whatever reason, TGA is still in use on newer consoles:<br/>
+It is unknown why, but TGA is still in use on newer consoles:<br/>
 ```
   32bpp: 3DS AR Games (RomFS:\i_ar\tex\hm*.lz77)
 ```
@@ -647,9 +647,9 @@ For whatever reason, TGA is still in use on newer consoles:<br/>
 
 ##   CDROM File Video Texture/Bitmap (PCX)
 #### PC Paintbrush .PCX files (ZSoft)
-Default extension is .PCX (some tools did use .PCX for the "main" image, and
+Default extension is .PCX. Some tools did use .PCX for the "main" image, and
 .PCC for smaller snippets that were clipped/cropped/copied from a large
-image).<br/>
+image.<br/>
 ```
   000h 1    File ID (always 0Ah=PCX/ZSoft)
   001h 1    Version (0,2,3,4,5)
@@ -677,9 +677,9 @@ image).<br/>
   ...  1    VGA Palette ID (0Ch=256 colors)                      ;\when 8bpp
   ..   300h VGA Palette (256 colors, 3-byte per color  = R,G,B)  ;/
 ```
-Decoding PCX files is quite a hardcore exercise due to a vast amount of
-versions, revisions, corner cases, incomplete &amp; bugged specifications, and
-unofficial third-party glitches.<br/>
+Decoding PCX files is difficult due to the many versions, revisions, corner
+cases, incomplete &amp; bugged specifications, and unofficial third-party
+glitches.<br/>
 
 #### PCX Versions
 ```
@@ -689,7 +689,8 @@ unofficial third-party glitches.<br/>
   04h = Version ?.? without palette (uses fixed CGA/EGA palette)
   05h = Version 3.0 with custom 16-color or 256-color palette or truecolor
 ```
-NOTE: Version[01h]=05h with PaletteInfo[44h]=0001h..0002h is Paintbrush IV?<br/>
+NOTE: Version[01h]=05h with PaletteInfo[44h]=0001h..0002h is maybe Paintbrush
+IV.<br/>
 
 #### Known PCX Color Depths
 ```
@@ -729,7 +730,7 @@ Bugged sample files are SAMPLE.DCX, marbles.pcx and gmarbles.pcx. RLE
 decompression may crash when not taking care of such files.<br/>
 
 #### Color Planes and Palettes
-The official ZSoft PCX specs are - wrongly - describing planes as:<br/>
+The official ZSoft PCX specs wrongly describe planes as:<br/>
 ```
   plane0 = red         ;\
   plane1 = green       ; this is WRONG, NONSENSE, does NOT exist
@@ -737,11 +738,11 @@ The official ZSoft PCX specs are - wrongly - describing planes as:<br/>
   plane3 = intensity   ;/
 ```
 The 8-color and 16-color EGA images are actually using plane0,1,2,(3) as
-bit0,1,2,(3) of the EGA color number; which implies plane0=blue (ie. red/blue
+bit0,1,2,(3) of the EGA color number. That implies plane0=blue (ie. red/blue
 are opposite of the ZSoft document).<br/>
 The truecolor and truecolor+alpha formats have plane0..2=red,green,blue (as
-described by ZSoft), but they don't have any intensity plane (a few files are
-using plane3=alpha).<br/>
+described by ZSoft), but they don't have any intensity plane. A few files are
+using plane3=alpha.<br/>
 
 #### Mono 2-Color Palette
 This format was intended for 640x200pix 2-color CGA graphics, it's also common
@@ -751,14 +752,14 @@ to use these colors:<br/>
   color0=black
   color1=white
 ```
-There are rumours that color1 could be changed to any of the 16 CGA colors
-(supposedly via [10h].bit7-4, but most older &amp; newer 2-color files have
-that byte set to 00h, so one would end up with black-on-black).<br/>
+There are rumours that color1 could be changed to any of the 16 CGA colors,
+supposedly via [10h].bit7-4. However, most older &amp; newer 2-color files have
+that byte set to 00h, so one would end up with black-on-black.<br/>
 Some newer 2-color files contain RGB palette entries [10h]=000000h,
 [13h]=FFFFFFh (and [16h..3Fh]=00h-filled or FFh-filled).<br/>
-Iview does often display 2-color images with color1=dark green (somewhat
-mysteriously; it's doing that even for files that don't contain any CGA color
-numbers or RGB palette values that could qualify as dark green).<br/>
+Iview does often display 2-color images with color1=dark green. It is unknown
+why. It does that even for files that don't contain any CGA color numbers or RGB
+palette values that could qualify as dark green.<br/>
 
 #### 4-Color Palettes
 This format was intended for 320x200pix 4-color CGA graphics, and the palette
@@ -780,13 +781,13 @@ in [10h], and Color1-3 were originally defined in [13h], and later in
   if palette=2 and bright=0 then color1..3=03h,04h,07h  ;\cyan-red-white
   if palette=2 and bright=1 then color1..3=0Bh,0Ch,0Fh  ;/
 ```
-Palette=2 uses some undocumented CGA glitch, it was somewhat intended to output
+Palette=2 uses some undocumented CGA glitch. It was somewhat intended to output
 grayscale by disabling color burst on CGA hardware with analog composite
-output, but actually most or all CGA hardware is having digital 4bit IRGB
-output, which outputs cyan-red-white.<br/>
+output. However, most or all CGA hardware has digital 4bit IRGB output, which
+outputs cyan-red-white.<br/>
 The new "smart" method is apparently trying to detect if [13h-1Bh] contains RGB
-values with Color1=Green or Cyan, and to select the corresponding CGA palette;
-unfortunately such PCX files are merely setting [14h,15h] to match up with the
+values with Color1=Green or Cyan, and to select the corresponding CGA palette.
+However, such PCX files are merely setting [14h,15h] to match up with the
 "smart" formula, without actually storing valid RGB values in [13h-1Bh].<br/>
 
 #### 8-Color and 16-Color, with fixed EGA Palettes (version=03h or 04h)
@@ -797,37 +798,38 @@ Some 8-Color sample images (with version=03h and 04h) can be found bundled with
 PC Paintbrush Plus 1.22 for Windows. A 16-color sample called WINSCR.PCX can be
 found elsewhere on the internet.<br/>
 Caution 1: Official ZSoft specs are wrongly claiming plane0=red and
-plane2=blue; this is wrong (although Paint Shop Pro 2 is actually implementing
-it that way) (whilst MS Paint for Win95b can properly display them) (most other
-tools are trying to read a palette from [10h..3Fh], which is usually garbage
-filled in version=03h..04h).<br/>
-Caution 2: The standard EGA palette is used for version=03h..04h (many docs
-claim it to be used for version=03h only).<br/>
+plane2=blue. Paint Shop Pro 2 is actually implementing it that way. MS Paint for
+Win95b can properly display these images. Most other tools are trying to read a
+palette from [10h..3Fh], which is usually garbage filled in
+version=03h..04h.<br/>
+Caution 2: The standard EGA palette is used for version=03h..04h. Many docs
+claim it to be used for version=03h only.<br/>
 
 #### 16-Color, with custom EGA/VGA Palettes (version=02h or 05h)
 These can have 1 plane with 4 bits, or 4 planes with 1 bit. Header[10h..3Fh]
 contains a custom 16-color RGB palette with 3x8bit per R,G,B.<br/>
 Classic VGA hardware did only use the upper 6bit of the 8bit values.<br/>
-Classic EGA hardware did only use the upper 2bit of the 8bit values (that, only
-when having a special EGA monitor with support for more than 16 colors).<br/>
+Classic EGA hardware did only use the upper 2bit of the 8bit values, and that
+only when having a special EGA monitor with support for more than 16
+colors.<br/>
 
 #### 256-Color VGA Palettes (version=05h)
 These have 1 plane with 8 bits. And a 256-color RGB palette with 3x8bit per
 R,G,B appended at end of file.<br/>
-The appended 256-color palette should normally exist only in 256-color images,
-some PCX tools are reportedly always appending the extra palette to all
+The appended 256-color palette should normally exist only in 256-color images.
+However, some PCX tools are reportedly always appending the extra palette to all
 version=05h files (even for 2-color files).<br/>
 
 #### 256-Level Grayscale Images (version=05h and [44h]=0002h)
 The most obvious and reliable way is to use a palette with grayscale RGB
-values. However, Paintbrush IV is explicitly implementing (or ignoring?) an
-obscure grayscale format with the following settings:<br/>
+values. However, Paintbrush IV is explicitly implementing (or maybe ignoring)
+an obscure grayscale format with the following settings:<br/>
 ```
   [01h]=version=05h, and [44h]=0002h=grayscale
 ```
-Those settings are used in a file called gmarbles.pcx (which does contain a
+Those settings are used in a file called gmarbles.pcx. That file does contain a
 256-color RGB palette with gray RGB values, ie. one can simply ignore the
-special settings, and display it as normal 256-color image).<br/>
+special settings, and display it as normal 256-color image.<br/>
 
 #### Default 16-color CGA/EGA Palettes
 ```
@@ -857,16 +859,16 @@ Some notes on number of colors:<br/>
  VGA supports many colors (but can mimic CGA/EGA colors, or similar colors)
 ```
 CGA is using a 4pin IRGB1111 signal for up to 16 colors in text mode (max 4
-colors in graphics mode), and CGA monitors contain some circuitry to convert
-"dark yellow" to "brown" (though cheap CGA clones may display it as "dark
-yellow").<br/>
+colors in graphics mode). CGA monitors contain some circuitry to convert "dark
+yellow" to "brown", though cheap CGA clones may display it as "dark
+yellow".<br/>
 EGA can display CGA colors (with all 16 colors in graphics mode).
 EGA-with-special-EGA-monitor uses 6pin RGB222 signals for up to 64 colors (but
 not more than 16 colors at once).<br/>
-Windows is also using those 16 standard colors (when not having any VGA driver
-installed, and also in 256-color VGA mode, in the latter case the 16 standard
-colors are held to always be available (even if different tasks are trying to
-simultaneously display different images with different palettes)).<br/>
+Windows is also using those 16 standard colors when not having any VGA driver
+installed, and also in 256-color VGA mode. In the latter case, the 16 standard
+colors are held to always be available, even if different tasks are trying to
+simultaneously display different images with different palettes.<br/>
 However, Windows has dropped brown, and uses non-pastelized bright colors.<br/>
 
 #### PCX files in PSX games
@@ -898,7 +900,7 @@ with 256-color palette: The official way to find the palette is to step back
 301h bytes from end of file, which won't work with padding. To find the MGS
 palette, one must decompress the whole bitmap, and then expect the 301h-byte
 palette to be located after the compressed data.<br/>
-As an extra oddity, MGS uses non-square ultra-high DPI values.<br/>
+MGS also uses non-square, very high DPI values.<br/>
 
 #### DCX Archives
 DCX archives contain multiple PCX files (eg. multi-page FAX documents). The
@@ -952,17 +954,17 @@ Cell Data:<br/>
   61    Unused                          ; only in Version>=3
   62-63 Sprite Editor TIM Bank          ;/     XXX else hardcoded?
 ```
-This is used in R-Types, CG.1\file3Dh\file00h, but [6,7] are 16bit wide! And
-there are a LOT of ZEROes appended (plus FFh-padding due to CG.1 archive size
-units).<br/>
+This is used in R-Types, CG.1\file3Dh\file00h, but there [6,7] are 16bit wide.
+That file also has a lot of zeroes appended (plus FFh-padding due to CG.1
+archive size units).<br/>
 Used by R-Types (CG.1\file07h\file01h, size 08h\*04h, with 8bit attr)<br/>
 Used by R-Types (CG.1\file07h\file03h, size 10h\*08h, with 16bit attr)<br/>
 Used by R-Types (CG.1\file07h\file05h, size 04h\*04h, with 16bit attr)<br/>
 Used by Tiny Tank (MagDemo23: TINYTANK\TMD05.DSK\\*.CEL, size 08h\*05h)<br/>
 
 #### CEL16: Inofficial CEL hack with 16bit entries and more extra data (R-Types)
-This is an unofficial hack used by R-Types, the game does use both the official
-CEL and unofficial CEL16 format.<br/>
+This is an unofficial hack used by R-Types. The game uses both the official CEL
+and unofficial CEL16 format.<br/>
 ```
   000h 1   File ID (22h)        ;\same as in official CEL version
   001h 1   Version (3)          ;/
@@ -994,8 +996,8 @@ Used by Cardinal Syn (MagDemo03,09: SYN\SONY\KROLOGO.WAD\\\*.BGD)<br/>
 Used by Tiny Tank (MagDemo23: TINYTANK\TMD05.DSK\\\*.BGD, with 8bit entries).<br/>
 
 #### BGD16: Inofficial BGD hack with 16bit entries (R-Types)
-This is an unofficial hack used by R-Types, the game does use both the official
-BGD and unofficial BGD16 format. Apparently invented to support bigger BG Map
+This is an unofficial hack used by R-Types. The game uses both the official BGD
+and unofficial BGD16 format. Apparently invented to support bigger BG Map
 Widths for huge sidescrolling game maps.<br/>
 ```
   000h 1   File ID (23h)        ;\same as in official BGD version
@@ -1090,9 +1092,9 @@ CLUT Group entries:<br/>
   00Ah 2  Clut Height
   00Ch .. CLUT entries (16bit per entry, Width*Height*2 bytes)
 ```
-Note: ALICE.PAC\MENU.PAC\CON00.ANM has NumSequences=0 and NumSpriteGroups=2Dh
-(unknown if/how that is animated, maybe it has 2Dh static groups? or the groups
-are played in order 0..2Ch with display time 1 frame each?).<br/>
+Note: ALICE.PAC\MENU.PAC\CON00.ANM has NumSequences=0 and NumSpriteGroups=2Dh.
+It is unknown if/how that is animated. Maybe it has 2Dh static groups, or the
+groups are played in order 0..2Ch with display time 1 frame each.<br/>
 Used by Alice in Cyberland (ALICE.PAC\\*.ANM) (ANM v3)<br/>
 Unknown if there are any other games using that format.<br/>
 
@@ -1201,7 +1203,7 @@ Packet Data (for Rectangle/Sprites)<br/>
            content is the same as a normal sprite."
 ```
 Note: Objects should usually contain Primitives and Vertices (and optionally
-Normals), however, N2O\SHIP.TMD does contain some dummy Objects with Number of
+Normals). However, N2O\SHIP.TMD does contain some dummy Objects with Number of
 Vertices/Normals/Primitives all set to zero.<br/>
 Used by Playstation Logo (in sector 5..11 on all PSX discs, 3278h bytes)<br/>
 Used by ...???model???... (MagDemo54: MODEL\\\*.BIN\\\*.TMD)<br/>
@@ -1278,8 +1280,9 @@ Packet entries, when Type.bit3=1 (shared vertex):<br/>
   00Ch 4   Offset to Shared Vertex3    ;aka from "Packet+04h" ?
   010h (4) Offset to Shared Vertex4          ;<-- only when Type.bit0=1(quad)
 ```
-Unknown if/how Texture/Light is implemented... without TexCoords/Normals?<br/>
-Unknown if/how Gouraud is implemented... with ONE color and without Normals?<br/>
+It is unknown if/how Texture/Light is implemented without TexCoords/Normals.<br/>
+It is unknown if/how Gouraud is implemented with one color and without
+Normals.<br/>
 Used only by a few games:<br/>
 ```
   Cool Boarders 2 (MagDemo02: CB2\DATA3\*.PMD)

@@ -87,7 +87,12 @@ All three boards (H2000, H2500, H2700) have a built-in debug stub in the board's
 
 In mode 1, the BIOS then calls the stub's entry points to initialize it and enters the DECI handler. The built-in stub provides basic DECI functionality (memory read/write, register access, program launch).
 
-SNPATCH is an upgraded replacement for the built-in stub. It provides improved kernel patching (fixing cache coherency bugs in the older PATCHX), PCDRV host file system support, and the full DECI debug protocol. On H2500/H2700, the upgraded stub can be stored in flash memory (initialized once via the `FLASH` utility) so it persists across resets. On H2000, SNPATCH is optional and not needed for basic DECI; it is lost at a reset, so it must be uploaded again after every reset.
+SNPATCH is an upgraded replacement for the built-in stub. It provides improved
+kernel patching (fixing cache coherency bugs in the older PATCHX), PCDRV host
+file system support, and the full DECI debug protocol. On H2000, SNPATCH is
+optional and not needed for basic DECI. For how it is stored, and when it must be
+uploaded again, see
+[SNPATCH - Debug Stub Installation](#snpatch-debug-stub-installation).
 
 #### Connection Sequence
 ```
@@ -147,7 +152,12 @@ To send a DECI command:
      (buffer size / 2 words, reading two bytes at a time from the buffer)
   3. Enter result polling loop (see below)
 ```
-Note: no trigger write to port base+4 is needed to initiate a DECI command, and no pending flag is set on port base+5. The act of writing the complete command buffer to port base+2 is itself sufficient to trigger the command. DEXBIOS uses `REP OUTSW` to blast the buffer in a single instruction, then immediately polls for the result. This differs from the connection sequence, which does use the pending flag on port base+5.
+Note: no trigger write to port base+4 is needed to initiate a DECI command, and
+no pending flag is set on port base+5. Writing the complete command buffer to
+port base+2 is itself sufficient to trigger the command. DEXBIOS uses
+`REP OUTSW` to write the buffer in a single instruction, then immediately polls
+for the result. This differs from the connection sequence, which does use the
+pending flag on port base+5.
 
 The host then repeatedly polls for the command complete flag and reads the result byte:
 ```
@@ -159,7 +169,19 @@ The host then repeatedly polls for the command complete flag and reads the resul
 ```
 Note: the built-in debug stub accepts any number of commands on one connection, until a command has byte 1 bit 7 set. After that it waits for a new 0x04 connection byte. After a timeout, reconnect (repeat the connection sequence) or perform a full reset. The stub's state machine is fragile - if a command leaves the stub in an unexpected state, a full reset may be required before the next command will be accepted.
 
-Read-path caveat (observed on H2700, mechanism not yet pinned): a read command (DECI 0x21) issued after other commands within the same connection can return its payload shifted by one 16-bit word - an apparent leading 0x0000 with the trailing word truncated - as if a stale word from the prior command's tail were consumed as the first data word. After every command the stub puts two words on the data port (results 3 and 7 below). A host that does not read these two words leaves them queued in front of the next read's data, which would explain the shift (not tested). A read performed immediately after a fresh reset+connect returns cleanly. Tooling that reads target memory back mid-session should account for this (drain/resynchronize before the read, or cross-check against a fresh-connection read); a load-and-run path that never reads memory back is unaffected.
+Read-path caveat: a read command (DECI 0x21) issued after other commands within
+the same connection can return its payload shifted by one 16-bit word. The data
+then starts with an apparent 0x0000 and the trailing word is truncated, as if a
+stale word from the prior command's tail were consumed as the first data word.
+This was observed on the H2700, and the mechanism is not yet known. After every
+command the stub puts two words on the data port (results 3 and 7 below). A host
+that does not read these two words leaves them queued in front of the next read's
+data, which would explain the shift (not tested).
+
+A read performed immediately after a fresh reset and connect is not shifted.
+Tools that read target memory back mid-session should account for this. They can
+drain/resynchronize before the read, or cross-check against a fresh-connection
+read. A load-and-run path that never reads memory back is unaffected.
 
 Result codes:
 ```
@@ -269,7 +291,27 @@ The BIOS boot sequence in mode 1 calls three entry points in the stub:
 After these calls, the BIOS flushes the instruction cache and executes `BREAK 0x101`, where the debug stub takes over. A `BREAK 0x406` follows, which is reached only if the stub resumes the BIOS. In mode 2 (console) these calls are not made, so the stub is not initialized, although the H2000 BIOS has still copied it to SRAM.
 
 #### Target Execution and the Saved Register Block
-Launching a loaded program does not use a "jump to address" command - no opcode carries a target start address. The entry point and the rest of the initial CPU context are established beforehand. The host loads the program image with write-memory commands (DECI 0x20, BIOS opcode 0x1a), then writes the target's register context - including the program counter - into a saved-register block the debug stub maintains in RAM. The block is not at a fixed address - it lives in the debug stub's per-target data at a constant offset from the stub's global pointer (gp + 0x7c on the H2700), so its absolute location changes between resets. The host finds it by issuing DECI 0x04 (BIOS op 0x14): the command's response carries a pointer to the saved-register block. The host then reads the block with DECI 0x21 to capture the current context, patches it (the PC at least), and writes it back with DECI 0x20 - both addressed at the returned pointer. The program counter occupies offset 0x90 within the block. This is the same 0x90 used as the register number in a CPE Set-Value record (see CPE Executable Format below) - so a CPE "set register 0x90" record is literally an instruction to patch the saved PC slot. The PC correspondence is confirmed on silicon; whether every CPE register number equals its block offset is a reasonable inference, but only the PC has been checked.
+Launching a loaded program does not use a "jump to address" command: no opcode
+carries a target start address. The entry point and the rest of the initial CPU
+context are established beforehand. The host loads the program image with
+write-memory commands (DECI 0x20, BIOS opcode 0x1a). It then writes the target's
+register context, including the program counter, into a saved-register block that
+the debug stub maintains in RAM.
+
+The block is not at a fixed address. It lives in the debug stub's per-target data
+at a constant offset from the stub's global pointer (gp + 0x7c on the H2700), so
+its absolute location changes between resets. The host finds it by issuing DECI
+0x04 (BIOS op 0x14): the command's response carries a pointer to the
+saved-register block. The host then reads the block at that pointer with DECI
+0x21 to capture the current context, patches it (the PC at least), and writes it
+back to the same pointer with DECI 0x20.
+
+The program counter occupies offset 0x90 within the block. This is the same 0x90
+used as the register number in a CPE Set-Value record (see CPE Executable Format
+below). So a CPE "set register 0x90" record is literally an instruction to patch
+the saved PC slot. The PC correspondence is confirmed on silicon. Whether every
+CPE register number equals its block offset is a reasonable inference, but only
+the PC has been checked.
 
 Launch is two distinct commands, confirmed on DTL-H2700 silicon:
 ```
@@ -285,7 +327,11 @@ Launch is two distinct commands, confirmed on DTL-H2700 silicon:
 ```
 On an x86 host, the first word of the go command is `outw(0x8001)`. The stub also carries a run-mode flag with "run" and "break on entry" variants (the latter stops at the entry point under debugger control); RUN.exe's plain launch path runs. This restore-and-exception-return is the same mechanism the ROM monitor's `go` and `call` commands use.
 
-The practical shape of "load and run" is: load image -> write the register block with PC at offset 0x90 -> commit (0x0D) -> go (0x01 with byte 1 = 0x80). RUN.exe automates it - a CPE record setting register 0x90 arms the target, and after all records are processed RUN commits and launches each armed target (0x0C instead of 0x0D for /h, halt-load).
+In short, "load and run" is: load image -> write the register block with PC at
+offset 0x90 -> commit (0x0D) -> go (0x01 with byte 1 = 0x80). RUN.exe automates
+it. A CPE record setting register 0x90 arms the target. After all records are
+processed, RUN commits and launches each armed target (0x0C instead of 0x0D for
+/h, halt-load).
 
 Confirmed on DTL-H2700 silicon: a sentinel program uploaded and launched by this exact sequence executed on the CPU, verified by an unforgeable value the running code wrote to scratchpad RAM.
 
@@ -320,11 +366,17 @@ CPE is the SN Systems / PSY-Q executable and command-script format used by the d
 
   All scalars are little-endian on the wire.
 ```
-The format is byte-compatible across loaders, but interpretation varies: a full debugger loader (RUN.exe) acts on every record including register sets and target selection, while a minimal loader that only needs to load-and-run one program may treat the register records (other than the PC) and the target-select record as no-ops. The record stream stays in sync either way because every record's payload length is fixed by its type.
+The format is byte-compatible across loaders, but interpretation varies. A full
+debugger loader (RUN.exe) acts on every record, including register sets and
+target selection. A minimal loader that only needs to load-and-run one program
+may treat the register records (other than the PC) and the target-select record
+as no-ops. The record stream stays in sync either way because every record's
+payload length is fixed by its type.
 
 Record types 0x02-0x06 are all "set register" variants differing only in value width; this lets a CPE encode register values compactly. SNPATCH.CPE, for example, uses a type-0x03 record to set register 0x90 (PC) to its main-RAM entry point, several type-0x01 records that load the image into main RAM, and a type-0x00 record to terminate.
 
-The reason the format is shaped this way is that its record vocabulary maps directly onto the DECI load-and-run sequence (see Target Execution above). Loading a CPE is nothing more than replaying its records onto the board in order:
+The format is shaped this way because its record types map directly onto the DECI
+load-and-run sequence (see Target Execution above):
 ```
   CPE record                  DECI side
   0x01 Load (addr, data)   -> write-memory (0x20): write data to addr
@@ -333,7 +385,12 @@ The reason the format is shaped this way is that its record vocabulary maps dire
   0x00 End of file         -> commit (0x0D), then launch (0x01 with byte 1 =
                               0x80; or 0x0C instead of 0x0D for halt-load)
 ```
-A loader walks the records in order: each Load becomes a memory write, the Set-Value records become patches to the saved-register block (the block is read once with 0x21, the patches applied, then written back with 0x20), and end-of-file triggers the commit and launch. Nothing program-specific is required - the CPE file already encodes the exact operation order the protocol has to perform. That is why RUN.exe, and any minimal load-and-run path, can replay an arbitrary CPE without bespoke per-program logic: the format and the protocol are the same sequence of steps.
+A loader walks the records in order. Each Load becomes a memory write. The
+Set-Value records become patches to the saved-register block: the block is read
+once with 0x21, the patches applied, then written back with 0x20. End-of-file
+triggers the commit and launch. The CPE file already encodes the exact operation
+order the protocol has to perform, so RUN.exe, and any minimal load-and-run path,
+can replay an arbitrary CPE without program-specific logic.
 
 #### Console Mode (Mode 2)
 When the board boots in mode 2, the PlayStation runs the ROM monitor - an interactive text console. Console I/O uses a byte-at-a-time protocol through port base+1, distinct from the DECI command protocol:
@@ -607,8 +664,8 @@ The PA software (PA32.EXE + LIBPA.DLL) decodes the raw frames into several analy
   Waveform Signals      - Five digital signal traces (see above)
 ```
 In addition to the bus-activity views above, LIBPA derives several
-performance-penalty views - the PA's actual purpose, locating where cycles
-are lost. Each is a per-cycle decoder run over the same raw frames:
+performance-penalty views. They serve the PA's actual purpose: locating where
+cycles are lost. Each is a per-cycle decoder run over the same raw frames:
 ```
   Read/Write Penalty    - Duplicate reads: data re-read from main RAM within a
                           window (default 256 cycles) with no write between.
@@ -626,10 +683,15 @@ are lost. Each is a per-cycle decoder run over the same raw frames:
 ```
 Penalty values are held on screen for a fixed number of frames after the
 triggering event, so a penalty trace appears wider than the instantaneous
-stall. These views, like the bus views, are decoded by LIBPA from the raw
-frames; the classification is not stored in the capture.
+stall.
 
-The bus type classification is not stored in the capture data. It is derived at display time by multi-frame state machines in LIBPA.DLL that track RAM RAS/CAS sequences, chip select transitions, and write enable patterns across consecutive frames. Instruction fetches are only identified as such when they are cache line fills ("Inst Burst Read"); a single uncached fetch looks the same as a data read in the raw frame.
+These views, like the bus views, are decoded by LIBPA from the raw frames. The
+classification is not stored in the capture data. The bus type is derived at
+display time by multi-frame state machines in LIBPA.DLL that track RAM RAS/CAS
+sequences, chip select transitions, and write enable patterns across consecutive
+frames. Instruction fetches are only identified as such when they are cache line
+fills ("Inst Burst Read"). A single uncached fetch looks the same as a data read
+in the raw frame.
 
 #### PA Not Yet Documented
 The following aspects of the PA hardware and software have not been reverse-engineered:

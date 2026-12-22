@@ -49,12 +49,21 @@
 On power-up, the controllers are in digital mode (with analog inputs disabled).
 Analog mode can be (de-)activated manually by pushing the Analog button.
 Alternately, analog mode can be (de-)activated by software via rumble
-configuration commands (though that's supported only on newer pads; those with
-two rumble motors). It is essential that emulators and any third-party hardware have a way of manually toggling analog mode, similar to original analog controllers, as certain games like Gran Turismo 1 will not attempt to enter analog mode on their own, even if they support analog controls and detect an analog controller.<br/>
-Since analog pads boot in digital mode and will return the same ID byte as digital controllers, the most common way of distinguishing between the 2 is to send a Dualshock-only command (Typically command 43h - enter/exit config mode) and see how the controller responds to it. That finds only pads with config commands: an SCPH-1180 in digital mode stops acknowledging after the ID byte, so it is not recognized as an analog pad.<br/>
-The analog sticks are mechanically restricted to a "circular field of motion"
-(most joypads can reach "min/max" values only in "straight" horizontal or
-vertical directions, but not in "diagonal" directions).<br/>
+configuration commands. That's supported only on newer pads, those with two
+rumble motors.<br/>
+It is essential that emulators and any third-party hardware have a way of
+manually toggling analog mode, similar to original analog controllers. Certain
+games like Gran Turismo 1 will not attempt to enter analog mode on their own,
+even if they support analog controls and detect an analog controller.<br/>
+Analog pads boot in digital mode and will return the same ID byte as digital
+controllers. So the most common way of distinguishing between the 2 is to send
+a Dualshock-only command and see how the controller responds to it. This is
+typically command 43h (enter/exit config mode). That finds only pads with
+config commands: an SCPH-1180 in digital mode stops acknowledging after the ID
+byte, so it is not recognized as an analog pad.<br/>
+The analog sticks are mechanically restricted to a "circular field of motion".
+Most joypads can reach "min/max" values only in "straight" horizontal or
+vertical directions, but not in "diagonal" directions.<br/>
 
 #### Analog Joypad Range
 ```
@@ -101,15 +110,15 @@ Basically the same as normal analog LED=Red mode, with the following differences
   Some buttons are re-arranged: bit9=L1 bit10=[] bit11=/\ bit12=R1 bit15=R2
 ```
 Concerning the button names, the real analog-stick does NOT have re-arranged
-buttons (eg. its L1 button is in bit10), however, concerning the button
-locations, the analog stick's buttons are arranged completely differently than on
-analog pads (so it might be rather uncomfortable to play analog stick games on
-analog pads in LED=Red mode; the LED=Green mode is intended to solve that
-problem).<br/>
-Might be useful for a few analog-stick games like MechWarrior 2, Ace Combat 2,
-Descent Maximum, and Colony Wars. In most other cases the feature is rather
-confusing (that's probably why the LED=Green mode wasn't implemented on the
-Dual Shock).<br/>
+buttons. For example, its L1 button is in bit10. Concerning the button
+locations, however, the analog stick's buttons are arranged completely
+differently than on analog pads. So it might be rather uncomfortable to play
+analog stick games on analog pads in LED=Red mode. The LED=Green mode is
+intended to solve that problem.<br/>
+It might be useful for a few analog-stick games like MechWarrior 2, Ace Combat
+2, Descent Maximum, and Colony Wars. In most other cases the feature is rather
+confusing. That's probably why the LED=Green mode wasn't implemented on the
+Dual Shock.<br/>
 
 #### See also
 [Component List and Chipset Pin-Outs for Digital Joypad, SCPH-1080](../../pinouts/component-list-and-chipset-pin-outs-for-digital-joypad-scph-1080.md#component-list-and-chipset-pin-outs-for-digital-joypad-scph-1080)<br/>

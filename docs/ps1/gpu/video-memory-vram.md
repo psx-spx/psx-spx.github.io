@@ -10,9 +10,9 @@ The GPU supports 10 resolutions, with 16bit or 24bit per pixel.<br/>
   512x240     240Kbytes  360Kbytes  |  512x480     480Kbytes  720Kbytes
   640x240     300Kbytes  450Kbytes  |  640x480     600Kbytes  900Kbytes
 ```
-Note: In most cases, you'll need TWO framebuffers (one being displayed, and
-one used as rendering target) (unless you are able to draw the whole new image
-during vblank, or unless using single-layer 2D graphics). So, resolutions
+Note: In most cases, you'll need two framebuffers: one being displayed, and one
+used as rendering target. The exceptions are when you are able to draw the whole
+new image during vblank, or when using single-layer 2D graphics. So, resolutions
 that occupy more than 512K would exceed the available 1MB VRAM when using 2
 buffers. Also, high resolutions mean higher rendering load, and less texture
 memory.<br/>
@@ -51,11 +51,11 @@ stored in 3 different modes:<br/>
   8-11  Palette index for 3rd pixel (middle/right)
   12-15 Palette index for 4th pixel (right)
 ```
-A Texture Page is a 256x256 texel region in VRAM (the Polygon rendering
-commands are using Texcoords with 8bit X,Y coordinates, so polygons cannot use
-textures bigger than 256x256) (the Rectangle rendering commands with
-width/height parameters could theoretically use larger textures, but the
-hardware clips their texture coordinates to 8bit, too).<br/>
+A Texture Page is a 256x256 texel region in VRAM. The Polygon rendering commands
+use Texcoords with 8bit X,Y coordinates, so polygons cannot use textures bigger
+than 256x256. The Rectangle rendering commands with width/height parameters could
+theoretically use larger textures, but the hardware clips their texture
+coordinates to 8bit, too.<br/>
 The GP0(E2h) Texture Window (aka Texture Repeat) command can be used to reduce
 the texture size to less than 256x256 texels.<br/>
 The Texture Pages can be located in the frame buffer on X multiples of 64
@@ -77,15 +77,14 @@ The clut data can be arranged in the frame buffer at X multiples of 16
 present).<br/>
 
 #### Texture Color Black Limitations
-On the PSX, texture color 0000h is fully-transparent, that means textures
-cannot contain Black pixels. However, in some cases, Color 8000h (Black with
+On the PSX, texture color 0000h is fully-transparent. That means textures cannot
+contain Black pixels. However, in some cases, Color 8000h (Black with
 semi-transparent flag) can be used, depending on the rendering command:<br/>
 ```
   opaque command, eg. GP0(24h)      --> 8000h = Non-Transparent Black
   semi-transp command, eg. GP0(26h) --> 8000h = Semi-Transparent Black
 ```
 So, with semi-transparent rendering commands, it isn't possible to use
-Non-Transparent Black pixels in textures, the only workaround is to use colors
+Non-Transparent Black pixels in textures. The only workaround is to use colors
 like 0001h (dark red) or 0400h (dark blue). However, on some monitors with
-particularly high gamma, these colors might be clearly visible to be brighter
-than black.<br/>
+particularly high gamma, these colors might be clearly brighter than black.<br/>

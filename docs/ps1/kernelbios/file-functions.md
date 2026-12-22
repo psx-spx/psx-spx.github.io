@@ -13,13 +13,12 @@ Opens a file on the target device for io. Accessmode is set like this:<br/>
   bit15    1=Asynchronous mode (memory card only; don't wait for completion)
   bit16-31 Number of memory card blocks for a new file on the memory card
 ```
-The PSX can have a maximum of 16 files open at any time, of which, 2 handles
-are always reserved for std\_io, so only 14 handles are available for actual
-files. Some functions (cd, testdevice, erase, undelete,
-format, firstfile2, rename) are temporarily allocating 1 filehandle
-(rename tries to use 2 filehandles, but, it does accidentally use only 1
-handle, too). So, for example, erase would fail if more than 13 file
-handles are opened by the game.<br/>
+The PSX can have a maximum of 16 files open at any time. 2 handles are always
+reserved for std\_io, so only 14 handles are available for actual files. Some
+functions (cd, testdevice, erase, undelete, format, firstfile2, rename)
+temporarily allocate 1 filehandle. rename tries to use 2 filehandles, but it
+accidentally uses only 1 handle, too. So, for example, erase would fail if more
+than 13 file handles are opened by the game.<br/>
 
 #### A(01h) or B(33h) - lseek(fd, offset, seektype) - Move the file pointer
 `int lseek(int fd, int offset, int seektype);`<br/>
@@ -58,9 +57,9 @@ Returns r2=fd (or r2=-1 if failed).<br/>
 ```
   out: R2=character (sign-expanded) or FFFFFFFFh=error
 ```
-Internally redirects to "read(fd,tempbuf,1)". For some strange reason, the
-returned character is sign-expanded; so, a return value of FFFFFFFFh could mean
-either character FFh, or error.<br/>
+Internally redirects to "read(fd,tempbuf,1)". The returned character is
+sign-expanded, so a return value of FFFFFFFFh could mean either character FFh,
+or error.<br/>
 
 #### A(09h) or B(3Bh) - putc(char,fd) - write one byte to file
 `void putc(int c, int fd);`<br/>
@@ -75,30 +74,33 @@ Internally redirects to "write(fd,tempbuf,1)".<br/>
 Prototype read from the retail BIOS (SCPH-7001 v4.1): one argument, int return.<br/>
 Changes the current directory on the specified device, which should be "cdrom:"
 (memory cards don't support directories). The PSX supports only a current
-directory, but NOT a current device (ie. after cd, the directory name may be
-omitted from filenames, but the device name must be still included in all
-filenames).<br/>
+directory, but NOT a current device. After cd, the directory name may be omitted
+from filenames, but the device name must be still included in all
+filenames.<br/>
 ```
   in:  A0  Pointer to new directory path (eg. "cdrom:\path")
 ```
 Returns 1=okay, or 0=failed.<br/>
-The function doesn't verify if the directory exists. Caution: For cdrom, the
-function does always load the path table from the disk (even if it was already
-stored in RAM, so cd is causing useless SLOW read/seek delays).<br/>
+The function doesn't verify if the directory exists.<br/>
+Caution: For cdrom, the function always loads the path table from the disk, even
+if it was already stored in RAM. So cd causes useless slow read/seek
+delays.<br/>
 
 #### B(42h) - firstfile2(filename,direntry) - Find first file to match the name
 `struct DirEntry *firstfile2(const char *filename, struct DirEntry *direntry);`<br/>
 Returns r2=direntry (or r2=0 if no matching files).<br/>
-Searches for the first file to match the specified filename; the filename may
-contain "?" and "\*" wildcards. "\*" means to ignore ALL following characters;
-accordingly one cannot specify any further characters after the "\*" (eg.
+Searches for the first file to match the specified filename. The filename may
+contain "?" and "\*" wildcards. "\*" means to ignore ALL following characters.
+Accordingly, one cannot specify any further characters after the "\*" (eg.
 "DATA\*" would work, but "\*.DAT" won't work). "?" is meant to ignore a single
-character cell. Note: The "?" wildcards (but not "\*") can be used also in all
-other file functions; causing the function to use the first matching name (eg.
-erase "????" would erase the first matching file, not all matching files).<br/>
-Start the name with the device you want to address. (ie. pcdrv:) Different
-drives can be accessed as normal by their drive names (a:, c:, huh?). If path
-is omitted after the device, the current directory will be used.<br/>
+character cell.<br/>
+Note: The "?" wildcards (but not "\*") can be used also in all other file
+functions, causing the function to use the first matching name. For example,
+erase "????" would erase the first matching file, not all matching files.<br/>
+Start the name with the device you want to address (ie. pcdrv:). It is not
+certain if different drives can be accessed as normal by their drive names (a:,
+c:). If path is omitted after the device, the current directory will be
+used.<br/>
 A direntry structure looks like this:<br/>
 ```
   00h 14h Filename, terminated with 00h
@@ -111,18 +113,17 @@ A direntry structure looks like this:<br/>
 BUG: If "?" matches the ending 00h byte of a name, then any further characters
 in the search expression are ignored (eg. "FILE?.DAT" would match to
 "FILE2.DAT", but accidentally also to "FILE").<br/>
-BUG: For CDROM, the BIOS includes some code that is intended to realize disk
-changes during firstfile2/nextfile operations, however, that code is so bugged
-that it does rather ensure that the BIOS does NOT realize new disks being
-inserted during firstfile2/nextfile.<br/>
-BUG: firstfile2/nextfile is internally using an FCB. On the first call to
-firstfile2, the BIOS is searching for a free FCB, and does apply that as "search
-fcb", but it doesn't mark that FCB as allocated, so other file functions may
-accidentally use the same FCB. Moreover, the BIOS does memorize that "search
-fcb", and, even when starting a new search via another call to firstfile2, it
-keeps using that FCB for search (without checking if the FCB is still free). A
-possible workaround is not to have any files opened during firstfile2/nextfile
-operations.<br/>
+BUG: For CDROM, the BIOS includes some code that is intended to detect disk
+changes during firstfile2/nextfile operations. That code is so bugged that it
+rather ensures that the BIOS does NOT detect new disks being inserted during
+firstfile2/nextfile.<br/>
+BUG: firstfile2/nextfile internally uses an FCB. On the first call to
+firstfile2, the BIOS searches for a free FCB, and uses it as "search fcb". It
+doesn't mark that FCB as allocated, so other file functions may accidentally use
+the same FCB. Moreover, the BIOS memorizes that "search fcb". Even when starting
+a new search via another call to firstfile2, it keeps using that FCB for search,
+without checking if the FCB is still free. A possible workaround is not to have
+any files opened during firstfile2/nextfile operations.<br/>
 
 #### B(43h) - nextfile(direntry) - Searches for the next file to match the name
 `struct DirEntry *nextfile(struct DirEntry *direntry);`<br/>
@@ -160,10 +161,10 @@ _get_errno(). See below list of File Error Numbers for more info.<br/>
 #### B(55h) - \_get\_error(fd)
 `int _get_error(/* ? */ int fd);`<br/>
 Prototype read from the retail BIOS (SCPH-7001 v4.1): one argument (passed straight to the handle lookup), int return.<br/>
-Basically the same as B(54h), but allowing to specify a file handle for which error
-information is to be received; accordingly it doesn't work for functions that
-do use 'hidden' internal file handles (eg. erase, or unsuccessful
-open). Returns FCB[18h], or FFFFFFFFh if the handle is invalid/unused.<br/>
+Basically the same as B(54h), but allows to specify the file handle for which
+error information is to be received. Accordingly, it doesn't work for functions
+that use 'hidden' internal file handles (eg. erase, or unsuccessful open).
+Returns FCB[18h], or FFFFFFFFh if the handle is invalid/unused.<br/>
 
 #### A(05h) or B(37h) - ioctl(fd,cmd,arg)
 `int ioctl(int fd, int cmd, int arg);`<br/>
@@ -177,10 +178,10 @@ is cleared for Dummy/TTY, Memory Card, and CDROM.<br/>
 #### B(59h) - testdevice(devicename)
 `int testdevice(const char *devicename);`<br/>
 Prototype read from the retail BIOS (SCPH-7001 v4.1): one argument, int return.<br/>
-Whatever. Checks the devicename, and if it's accepted, calls a device specific
-function. For the existing devices (cdrom,bu,tty) that specific function simply
-returns without doing anything. Maybe other devices (like printers or modems)
-would do something more interesting.<br/>
+Checks the devicename, and if it's accepted, calls a device specific function.
+For the existing devices (cdrom,bu,tty) that specific function simply returns
+without doing anything. Maybe other devices (like printers or modems) would do
+something more useful.<br/>
 
 #### File Error Numbers for B(54h) and B(55h)
 ```

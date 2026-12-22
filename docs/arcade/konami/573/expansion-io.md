@@ -770,11 +770,13 @@ forming a header and the last 10 carrying the byte:
 
 The receiver samples the bus once per cell, 6 cycles into it. It aligns itself
 to the falling edge at the start of the header and again at the start bit of
-the data byte, which may arrive up to 51 cycles late; the cells within each of
+the data byte, which may arrive up to 51 cycles late. The cells within each of
 the two parts are then timed from that edge alone, so the receiver only
-tolerates a few percent of clock mismatch between nodes. A frame is discarded if
-cell 0 or 1 is wrong, if any of the three node ID pairs is not made up of a bit
-followed by its inverse, if the start bit is not 0 or if the parity is wrong.
+tolerates a few percent of clock mismatch between nodes.
+
+A frame is discarded if cell 0 or 1 is wrong, if any of the three node ID pairs
+is not made up of a bit followed by its inverse, if the start bit is not 0 or if
+the parity is wrong.
 Cells 8 and 9 are ignored. Any cells sent after the parity bit are ignored as
 well, so each frame can only ever carry a single byte.
 
@@ -799,11 +801,12 @@ frame ends with a parity bit of 1 (a byte with an odd number of set bits).
 After a byte with an even number of set bits the receivers contend with the
 value they had before that frame. A receiver that was still at `0xa0` then
 competes with the sender at the same level and can lose, letting the sender
-transmit two frames in a row, so nodes do not strictly take turns. While
-sending the header (cells 0-8), the transmitter compares the bus against what
-it is driving 6 and 15 cycles into each cell; on any mismatch it stops, waits
-for the bus to become idle again and retries the same byte later. The data byte
-itself is not checked.
+transmit two frames in a row, so nodes do not strictly take turns.
+
+While sending the header (cells 0-8), the transmitter compares the bus against
+what it is driving 6 and 15 cycles into each cell. On any mismatch it stops,
+waits for the bus to become idle again and retries the same byte later. The data
+byte itself is not checked.
 
 The TX and RX FIFOs are stored in the board's SRAM as 16-bit words, high byte
 first, at the following locations:
