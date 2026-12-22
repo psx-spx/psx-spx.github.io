@@ -40,28 +40,15 @@ material quoted or paraphrased from Sony's documentation and from other people's
 and Martin's notes on that material. The notes are usually the parentheses.
 
 A parenthesis ending in a question mark marks doubt, and nothing more. It is not a
-notation, and its form tells you nothing about what kind of doubt it is. These pages
-carry several hundred of them in almost as many distinct phrasings, plus 75 occurrences
-of a bare `(?)` with no wording at all. Two from the GTE page do unrelated jobs:
+notation, and its form tells you nothing about what kind of doubt it is. For example,
+in the list of GP1(10h) indexes, "(lightgun?)" is a guess about what index 08h is for.
+Other passages say in words that something is uncertain, or was not measured. Most of
+the doubts that are left are on the pages about file formats and hardware numbers.
 
-```
-#### Background Color (BK) (Input?, R/W?)
-```
-
-asks something a short test program on a console can answer, while
-
-```
-- Event handlers or interrupts (sounds like nonsense?) (need push/pop though)
-```
-
-argues with guidance quoted from Sony, and settling it means deciding who was right.
-
-The annotations are staying. Which claims someone doubted, and when, is part of how
-this document was built. They come out one at a time by being answered: the parenthesis
-is replaced with the answer and with how it was measured. The open ones are filed as
-[issues](https://github.com/psx-spx/psx-spx.github.io/issues), and the ones tagged
-[good first issue](https://github.com/psx-spx/psx-spx.github.io/labels/good%20first%20issue)
-can be closed with a short program on a real console.
+A doubt goes away by being answered: the parenthesis is replaced with the answer and,
+where it matters, with the consoles it was measured on. If you can answer one with a
+short program on a real console, open an
+[issue](https://github.com/psx-spx/psx-spx.github.io/issues) or a pull request.
 
 ## The pages
 
