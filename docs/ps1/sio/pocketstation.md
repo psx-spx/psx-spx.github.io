@@ -81,10 +81,10 @@ Thanks to Exophase, Orion, Fezzik, Dr.Hell for Pocketstation info.<br/>
   02000000h FLASH1     Flash ROM (virtual file-mapped addresses in this region)
   04000000h BIOS_ROM      Kernel and GUI (16KB)
   06000000h F_CTRL        Control of Flash ROM
-  06000004h F_STAT        Unknown?
+  06000004h F_STAT        Flash Remap Status (R)
   06000008h F_BANK_FLG    FLASH virtual bank mapping enable flags(16 bits)(R/W)
   0600000Ch F_WAIT1       waitstates...?
-  06000010h F_WAIT2       waitstates, and FLASH-Write-Control-and-Status...?
+  06000010h F_WAIT2       Flash Control (waitstate, write enable, busy flag) (R/W)
   06000100h F_BANK_VAL    FLASH virtual bank mapping addresses (16 words) (R/W)
   06000300h F_EXTRA       Extra FLASH (256 bytes, including below F_SN, F_CAL)
   06000300h F_SN_LO       Extra FLASH Serial Number LSBs (nocash: 6BE7h)
@@ -127,7 +127,7 @@ Thanks to Exophase, Orion, Fezzik, Dr.Hell for Pocketstation info.<br/>
 #### Communication Ports, Audio/Video
 ```
   0C000000h COM_MODE      Com Mode
-  0C000004h COM_STAT1     Com Status Register 1 (Bit1=Error)
+  0C000004h COM_STAT1     Com Status Register 1 (byte transferred, /SEL level)
   0C000008h COM_DATA      Com RX Data (R) and TX Data (W)
   0C000010h COM_CTRL1     Com Control Register 1
   0C000014h COM_STAT2     Com Status Register 2 (Bit0=Ready)
@@ -139,17 +139,17 @@ Thanks to Exophase, Orion, Fezzik, Dr.Hell for Pocketstation info.<br/>
   0D000004h LCD_CAL       Video Calibration (?)
   0D000100h LCD_VRAM      Video RAM (80h bytes; 32x32bit) (R/W)
   0D800000h IOP_CTRL      IOP control
-  0D800004h IOP_STAT      Read Current Start/Stop bits? (R)
-  0D800004h IOP_STOP      Stop bits? (W)
-  0D800008h IOP_START     Start bits? (W)
-  0D80000Ch IOP_DATA      IOP data?   (not used by bios)
+  0D800004h IOP_STAT      Seems to be always zero (R)
+  0D800004h IOP_STOP      Set IOP_DATA bits (W)
+  0D800008h IOP_START     Clear IOP_DATA bits (W)
+  0D80000Ch IOP_DATA      Read IOP bits (R) (not used by bios)
   0D800010h DAC_CTRL      DAC Control (R/W)
   0D800014h DAC_DATA      DAC data
   0D800020h BATT_CTRL     Battery Monitor Control
 ```
 BIOS and FLASH can be read only in 16bit and 32bit units (not 8bit).<br/>
 Upon reset, BIOS ROM is mirrored to address 00000000h (instead of RAM).<br/>
-For most I/O ports, it is unknown if they are (R), (W), or (R/W).<br/>
+See the official register names below for which I/O ports are (R), (W), or (R/W).<br/>
 I/O ports are usually accessed at 32bit width. Some ports are occasionally
 accessed at 16bit width instead. The F\_SN registers are a special case: they
 seem to require 16bit access (not 32bit).<br/>
@@ -159,7 +159,7 @@ Memory Access Time for Opcode Fetch:<br/>
 ```
   WRAM        1 cycle (for ARM and THUMB)
   FLASH       2 cycles (for ARM), or 1 cycle (for THUMB)
-  BIOS        ?
+  BIOS        2 cycles (for ARM), or 1 cycle (for THUMB), same as FLASH
 ```
 Memory Access Time for Data Read/Write:<br/>
 ```
@@ -478,20 +478,20 @@ the wait cycle bit for FLASH, and doesn't mention F\_WAIT1. SWI 04h writes
 ##   Pocketstation IO Video and Audio
 #### 0D000000h - LCD\_MODE - LCD control word (R/W)
 ```
-  0-2  Draw mode; seems to turn off bits of the screen;
+  0-2  Draw mode; turns off parts of the screen (for reducing power consumption);
          0: All 32 rows on      ;\
          1: First 8 rows on     ;
          2: Second 8 rows on    ;
-         3: Third 8 rows on     ; (these are not necessarily all correct?)
+         3: Third 8 rows on     ;
          4: Fourth 8 rows on    ;
          5: First 16 rows on    ;
          6: Middle 16 rows on   ;
          7: Bottom 16 rows on   ;/
-  3    CPEN      (0=Does some weird fade out of the screen, 1=Normal)
+  3    CPEN      (0=LCD power off, screen fades out, 1=Normal)
   4-5  Refresh rate
          0: Makes a single blue (yes, blue, yes, on a black/white display)
             line appear at the top or middle of the screen - don't use!
-         1: 64Hz? (might be 32Hz too, like 2)
+         1: 64Hz (official)
          2: 32Hz
          3: 16Hz (results in less intensity on black pixels)
   6    Display active                (0=Off, 1=On)
@@ -520,8 +520,8 @@ The separate scanlines consist of 32bit each,<br/>
 The upper-left pixel is [D000100h].Bit0 if the Rotate bit in LCD\_MODE.7 is set
 up in the conventional way. If it is set the opposite way, then the upper-left
 pixel is [D00017Ch].Bit31.<br/>
-The LCD\_VRAM area is reportedly mirrored, but it is unknown to which
-locations.<br/>
+The LCD\_VRAM area isn't mirrored within 0D000180h..0D7FFFFFh (that region reads
+as zero).<br/>
 
 #### 0D800010h - DAC\_CTRL - Audio Control (R/W)
 ```
@@ -529,8 +529,9 @@ locations.<br/>
   1-31  Unknown, usually zero
 ```
 Note: Aside from the bit in DAC\_CTRL, audio must be also enabled/disabled via
-IOP\_STOP/IOP\_START bit5. It is unknown if those two bits have different
-purposes, and which.<br/>
+IOP\_STOP/IOP\_START bit5. According to the official Sony hardware specification,
+DAC\_CTRL.0 is the stand-by bit of the D/A converter, and IOP bit5 is the separate
+stand-by bit of the speaker.<br/>
 
 #### 0D800014h - DAC\_DATA - Audio D/A Converter
 The official Sony devref names this register DACData and defines the output as a
@@ -550,8 +551,9 @@ handler doesn't need to push r8-r12.<br/>
 For example, to produce a 1kHz square wave, the register must be toggled
 high/low at 2kHz rate. If desired, multiple channels can be mixed by software.
 High frequencies and multiple voices may require high CPU speed settings, and
-thus increase battery consumption. Battery consumption is probably also increased
-whenever the speaker is enabled.<br/>
+thus increase battery consumption. According to the official Sony hardware
+specification, the audio unit itself needs another 10.5mA (about twice as much as
+the CPU at 4MHz).<br/>
 
 
 
@@ -564,13 +566,13 @@ whenever the speaker is enabled.<br/>
   2     IRQ     Button Left     (0=Released, 1=Pressed)
   3     IRQ     Button Down     (0=Released, 1=Pressed)
   4     IRQ     Button Up       (0=Released, 1=Pressed)
-  5     ?       Unknown?        (?)
-  6     FIQ (!) COM              ;for the COM_registers?      (via /SEL Pin?)
+  5     -       Not used
+  6     FIQ (!) COM             (Byte transferred, or /SEL went low, see COM_CTRL1)
   7     IRQ     Timer 0
   8     IRQ     Timer 1
   9     IRQ     RTC (square wave) (usually 1Hz) (when RTC paused: 4096Hz)
   10    IRQ     Battery Low     (0=Normal, 1=Battery Low)
-  11    IRQ     Docked ("IOP")  (0=Undocked, 1=Docked to PSX) (via VCC Pin?)
+  11    IRQ     Docked ("IOP")  (0=Undocked, 1=Docked to PSX) (via VCC Pin)
   12    IRQ     Infrared Rx
   13    FIQ (!) Timer 2
   14-15 N/A     Not used
@@ -579,9 +581,9 @@ The buttons are usually read directly from this register, rather than being
 configured to trigger IRQs. The exception is Sleep mode, where the Fire Button
 IRQ is usually used to wake up. Bit9-11 are also often read from this
 register.<br/>
-The direction keys seem to be separate buttons. Unlike on a joystick or DPAD,
-Left/Right (and Up/Down) can then be pressed simultaneously, but this is
-uncertain.<br/>
+According to the official Sony hardware specification, the direction keys are
+separate, independent buttons. So, unlike on a joystick or DPAD, Left/Right (and
+Up/Down) can probably be pressed simultaneously.<br/>
 
 #### 0A000008h - INT\_MASK\_SET - Set Interrupt Mask (W)
 #### 0A00000Ch - INT\_MASK\_CLR - Clear Interrupt Mask (W)
@@ -603,22 +605,20 @@ The locations of the separate bits are the same as in INT\_INPUT (see there).<br
 The official Sony hardware specification gives the trigger type of each source.
 The buttons (bit0-4) and the unused bit5 are level-triggered: buttons request an interrupt for as long
 as the button is held. Bit6-10 and bit13 are triggered on the rising edge. Bit11
-(Docked) and bit12 (IR) are triggered on both edges. It is unknown if the request
-bits get set when the corresponding interrupt is disabled in INT\_MASK.<br/>
+(Docked) and bit12 (IR) are triggered on both edges.<br/>
+The Timer and RTC request bits do also get set when the corresponding interrupt
+is disabled in INT\_MASK, and stay set until they are acknowledged.<br/>
+The button bits are not latched: They are set in INT\_LATCH only while the button
+is held down and its interrupt is enabled. Releasing the button, or disabling the
+interrupt, clears the bit without acknowledge. Acknowledging doesn't clear it
+while the button is held down.<br/>
 
-It is uncertain if INT\_LATCH keeps a button bit after the button is released:<br/>
-
-- The GUI doesn't acknowledge Fire Button interrupts on wakeup. This suggests
-  that they are not latched, and that the button bits in INT\_LATCH are just an
-  unlatched mirror of the INT\_INPUT bits. That might also apply for some other
-  interrupts.
-- However, the GUI does disable the Fire Button interrupt after wakeup. Maybe
-  that automatically acknowledges it. In that case it might be latched.
-
-Reading outside the readable region seems to mirror to 0A000008h. It is uncertain
-where exactly that region is.<br/>
-Enabling IRQs for the buttons seems to make it impossible to poll them, but this
-is uncertain.<br/>
+Reading at 0A000014h and up mirrors to 0A000008h.<br/>
+When enabling IRQs for the buttons, the IRQ handler gets executed again and again
+for as long as the button is held down (the main program is stuck during that
+time). To avoid that, games do disable the interrupt of the pressed button in the
+IRQ handler, and re-enable it later on (eg. once per frame). INT\_INPUT can be
+still used for polling the buttons.<br/>
 
 
 
@@ -637,14 +637,15 @@ is uncertain.<br/>
 ```
   0-15  Reload Value (when timer becomes less than zero)
 ```
-Writes to this register are ignored if the timer isn't stopped, but this is
-uncertain.<br/>
+Writes to this register are ignored if the timer isn't stopped (according to the
+official Sony hardware specification). Games do stop the timer, set the reload
+value, and then restart the timer.<br/>
 
 #### 0A800004h - T0\_COUNT - Timer 0 Current value
 #### 0A800014h - T1\_COUNT - Timer 1 Current value
 #### 0A800024h - T2\_COUNT - Timer 2 Current value
 ```
-  0-15  Current value (decrementing)
+  0-15  Current value (decrementing) (read only, writes are ignored)
 ```
 Timer interrupts: The timers automatically raise interrupts if they're enabled.
 There's no need to set any other bit for IRQs, but the respective interrupts must
@@ -678,14 +679,15 @@ The selection bits can be:<br/>
   04h = Day           ;
   05h = Month         ;
   06h = Year          ;/
-  07h = Unknown       ;-usually used when RTC isn't paused
+  07h = None          ;-usually used when RTC isn't paused
 ```
 When paused, the RTC IRQ bit in INT\_INPUT.9 runs at 4096Hz (instead of 1Hz).<br/>
 
 #### 0B800004h - RTC\_ADJUST - Modify value (write only)
-Writing a value here seems to increment the parameter that is currently selected
-in RTC\_MODE. Perhaps one has to wait for the RTC interrupt signal to go low
-before writing to this, but this is uncertain.<br/>
+Increments the parameter that is currently selected in RTC\_MODE. According to the
+official Sony hardware specification, the value 00000001h must be written twice to
+increment the parameter once. The BIOS does it that way, and waits until
+INT\_INPUT.9 is high before each such pair of writes.<br/>
 
 #### 0B800008h - RTC\_TIME - Real-Time Clock Time (read only) (R)
 ```
@@ -694,20 +696,19 @@ before writing to this, but this is uncertain.<br/>
   16-23 Hours       (00h..23h, BCD)
   24-31 Day of week (1=Sunday, ..., 7=Saturday)
 ```
-Reading RTC\_TIME seems to be somewhat unstable: the BIOS uses a read/retry
-loop, until it has read the same value twice. It does so although it reads the
-whole 32bit at once by an LDR opcode. Maybe the data is passed through an 8bit or
-16bit bus, so that the LSBs might be a few clock cycles older than the MSBs, but
-this is uncertain.<br/>
+According to the official Sony hardware specification, reading RTC\_TIME can return
+wrong values if the RTC gets incremented at the same time. The specification
+recommends to repeat reading until the same value was read twice, and the BIOS does
+that.<br/>
 
 #### 0B80000Ch - RTC\_DATE - Real-Time Clock Date (read only) (R)
 ```
   0-7   Day     (01h..31h, BCD)
-  8-11  Month   (01h..12h, BCD)
+  8-12  Month   (01h..12h, BCD)
   16-23 Year    (00h..99h, BCD)
   24-31 Unknown? (this is NOT used as century)
 ```
-Reading RTC\_DATE seems to require the same read/retry method as RTC\_TIME (see
+Reading RTC\_DATE requires the same read/retry method as RTC\_TIME (see
 there). Note: The century is stored in battery-backed RAM (in the reserved
 kernel RAM region) rather than in the RTC\_DATE register. The whole date,
 including century, can be read via SWI 0Dh, GetBcdDate().<br/>
@@ -749,10 +750,10 @@ pulses. A long pulse is usually twice as long as a short one.<br/>
 Unknown? Reportedly reserved.<br/>
 
 #### INT\_INPUT.12 - IRQ - Infrared RX Interrupt
-Seems to get triggered on rising or falling (?) edges of incoming data. The
-interrupt handler seems to read the current counter value from one of the
-timers (usually Timer 2, with reload=FFFFh) to determine the length of the
-incoming IR pulse.<br/>
+Triggered on both rising and falling edges of incoming data. The interrupt
+handler usually reads the current counter value from one of the timers (Timer 0,
+1, or 2, depending on the game) to determine the length of the incoming IR
+pulse.<br/>
 
 #### IR Notes
 IR hardware usually adapts itself to the normal light conditions. If it receives
@@ -763,10 +764,12 @@ ON-OFF-ON-OFF pulses, instead of a single long ON pulse:<br/>
    ___------------------___  One HIGH bit sent as SINGLE-LONG-ON pulse   (BAD)
    ___-_-_-_-_-_-_-_-_-____  One HIGH bit sent as MULTIPLE-ON-OFF pulses (OK)
 ```
-Maybe the hardware does that automatically, but this is uncertain.<br/>
+According to the official Sony hardware specification, the hardware does that
+automatically when IRDA\_MODE.Bit2=0 (with 40KHz, or with 1/25 of the system clock
+if that is less than 1MHz).<br/>
 
-Reportedly, Bit4 of Port 0D80000Ch (IOP\_DATA) is also somewhat IR related, but
-this is uncertain. See IOP\_DATA in
+Bit4 of Port 0D80000Ch (IOP\_DATA) isn't IR related, it's the docking flag. See
+IOP\_DATA in
 [Pocketstation IO Power Control](#pocketstation-io-power-control).<br/>
 
 
@@ -788,9 +791,10 @@ Written values are:<br/>
 Per the official Sony devref these are bit0 GENREM (RAM-remap) and bit1 FLASHVIR
 (virtual flash enable), so 02h enables virtual flash mapping and 03h additionally
 remaps RAM over the ROM vectors at 00000000h.<br/>
-The GUI additionally reads from this register, and hangs in an endless loop if
-bit0 was zero. It is unknown if ROM can be re-enabled at location 00000000h by
-writing any other values to this register.<br/>
+The GUI additionally reads from this register (after writing 02h), and hangs in an
+endless loop if bit0 was zero. That works because writing bit0=0 has no effect.
+According to the official Sony hardware specification, switching back to ROM at
+00000000h isn't supported (except by Reset).<br/>
 
 #### 06000004h F\_STAT - Flash Remap Status (official: FLASHREMAPStatus) (R)
 ```
@@ -833,24 +837,28 @@ RAM or BIOS ROM). Normally it is set to the following values:<br/>
   F_WAIT1=00000010h when CPU Speed = 08h..0Fh
 ```
 Note: The kernel's Docking/Undocking IRQ-11 handler additionally does this:
-"F\_WAIT1=max(08h,(CLK\_MODE AND 0Fh))". That is a bug. What it actually wants to
-do is to read the current F\_WAIT.Bit4 setting.<br/>
+"F\_WAIT1=min(08h,(CLK\_MODE AND 0Fh))" (in the "110" version). That is a bug. What
+it actually wants to do is to read the current F\_WAIT.Bit4 setting.<br/>
+Reading F\_WAIT1 returned 00000004h after the kernel had written 00000000h, ie.
+the same value as when reading F\_WAIT2.<br/>
 
-#### 06000010h F\_WAIT2     ;waitstates, and FLASH-Write-Control-and-Status...?
+<a id="06000010h-f_wait2-waitstates-and-flash-write-control-and-status"></a>
+
+#### 06000010h F\_WAIT2     ;FLASH control/status (official: FLASHDataController) (R/W)
 ```
-  0      no effect? but that bit is used in some cases! maybe write-enable?
-  1      hangs hardware?
-  2      no effect?           READ: indicates 0=write-busy, 1=ready?  (R)
-  3      hangs hardware?
-  4      makes FLASH slower?
-  5      makes WRAM and F_xxx as slow as other memory (0=1 cycle, 1=2 cycles)
-  6      hangs hardware? but that bit is used in some cases!
+  0      ENPRG    Flash write enable     (0=Disable, 1=Enable)
+  1      LOCK     Write protect          (0=Normal, 1=Protect) (hangs hardware?)
+  2      BUSY     Write status           (0=Busy, 1=Ready)     (R)
+  3      STDBY    Flash stand-by         (0=Normal, 1=Stand-by) (hangs hardware?)
+                   (needs 10ms for resuming normal operation)
+  4      WAIT     Flash waitstate        (0=None, 1=One; should be 1 at 8MHz)
+  5      LOADPAGE Sector write enable    (0=Disable, 1=Enable)
+                   (makes WRAM and F_xxx as slow as other memory; 0=1 cycle, 1=2 cycles)
+  6      LOADSGN  Serial number write enable (0=Disable, 1=Enable) (hangs hardware?)
   7      no effect?
   8..31  Unknown/not tested
 ```
-Unknown, seems to control some kind of memory waitstates. It may be for another
-memory region than F\_WAIT1, or maybe F\_WAIT2 is for writing and F\_WAIT1 for
-reading. Normally it is set to the following values:<br/>
+Normally it is set to the following values:<br/>
 ```
   F_WAIT2=00000000h when CPU Speed = 00h..07h  ;\same as F_WAIT1
   F_WAIT2=00000010h when CPU Speed = 08h..0Fh  ;/
@@ -889,7 +897,7 @@ data (or header values) is:<br/>
   then, wait until F_WAIT2.Bit2=1               ;/
   F_WAIT2=00000000h                             ;-write disable or so
 ```
-During the write operation, one can probably not read data or opcodes from FLASH
+During the write operation, one must not read data or opcodes from FLASH
 memory. The above code must therefore be executed either in RAM, or in BIOS ROM
 (see SWI 03h, SWI 0Fh, SWI 10h).<br/>
 
@@ -902,9 +910,9 @@ memory. The above code must therefore be executed either in RAM, or in BIOS ROM
 This seems to be an additional "header" region of the FLASH memory (in addition
 to the 128K of data).<br/>
 
-- The F\_SN registers seem to contain a serial number. Its purpose is unknown.
-  Maybe it is intended as some kind of "IP" address for more complex infrared
-  network applications. The two LO/HI registers must be read by separate 16bit
+- The F\_SN registers contain a serial number, which is unique for each
+  Pocketstation (according to the official Sony hardware specification).
+  The two LO/HI registers must be read by separate 16bit
   LDRH opcodes, not by a single 32bit LDR opcode.
 - The F\_CAL register contains a 6bit calibration value for LCD\_CAL. It is
   uncertain if that is the contrast.
@@ -921,9 +929,10 @@ The physical bank number (p) is used as array index, and the virtual bank number
 (v) is stored in that location, ie. table[p]=v. This is the reverse of what one
 may expect. For example, on an 80386 CPU it would be table[v]=p.<br/>
 Due to the table[p]=v assignment, a physical block cannot be mirrored to
-multiple virtual blocks. Instead, multiple physical blocks can be mapped to the
-same virtual block. It is unknown what happens in that case, maybe the data
-becomes ANDed together.<br/>
+multiple virtual blocks. Mapping multiple physical blocks to the same virtual
+block isn't possible: According to the official Sony hardware specification, the
+hardware does then reject the whole mapping, ie. it clears F\_CTRL.Bit1, and sets
+F\_STAT.Bit0.<br/>
 
 
 
@@ -939,78 +948,80 @@ becomes ANDed together.<br/>
 #### 0C000008h - COM\_DATA - Com RX/TX Data
 ```
   0-7   Data (Write: to be transmitted to PSX, Read: received from PSX)
-  8-31  Unknown
+  8-31  Not used (zero when reading)
 ```
 
-#### 0C000004h - COM\_STAT1 - Com Status Register 1 (Bit1=Error)
+<a id="0c000004h-com_stat1-com-status-register-1-bit1error"></a>
+
+#### 0C000004h - COM\_STAT1 - Com Status Register 1
 ```
-  0     Unknown
-  1     Error flag or so (0=Okay, 1=Error)
+  0     Byte transferred (1=Yes) (cleared when /SEL goes high, and also somehow
+                         before the next byte, without using COM_CTRL2)
+  1     /SEL Level       (0=Selected, 1=Not selected)
   2-31  Unknown
 ```
-Bit1 seems to indicate an error. It is uncertain which one: maybe /SEL disabled
-during transfer, a timeout, a parity error, or something else. The meaning of the
-other bits is unknown.<br/>
-Aside from checking the error flag, the kernel issues a dummy read at the end of
-each transfer. Maybe that acknowledges something, or maybe the hardware simply
-resets the error bit after reading. However, the kernel doesn't handle the bit
-that way when receiving the 1st command byte.<br/>
+The kernel aborts the transfer if Bit1 becomes set. And, at the end of each
+command, it waits until Bit1 is set (or until undocking).<br/>
+Aside from that, the kernel issues a dummy read at the end of each command, the
+purpose of that is unknown. When receiving the 1st command byte, the kernel
+doesn't abort immediately, but retries up to 30 times.<br/>
 Aside from the above error flag, one should check if INT\_INPUT.11 becomes zero
 during transfer (which indicates undocking).<br/>
 
 #### 0C000014h - COM\_STAT2 - Com Status Register 2 (Bit0=Ready)
 ```
-  0     Ready flag (0=Busy, 1=Ready) (when 8bits have been transferred)
-  1-31  Unknown
+  0     Ready flag    (0=Busy, 1=Ready) (when 8bits have been transferred)
+  1     Selected flag (0=No, 1=/SEL went low)
+  2-31  Unknown
 ```
+Each flag reads as zero when it is disabled in COM\_CTRL1. The flags stay set
+until they are acknowledged via COM\_CTRL2 (reading COM\_DATA doesn't clear
+them).<br/>
 
 #### 0C000010h - COM\_CTRL1 - Com Control Register 1
 ```
-  0     Unknown (should be set AT BEGIN OF A NEW command...?)
-  1     Unknown (0=Disable something, 1=Enable something)
+  0     Enable Ready flag    (COM_STAT2.0) and its interrupt (INT_INPUT.6)
+  1     Enable Selected flag (COM_STAT2.1) and its interrupt (INT_INPUT.6)
   2-31  Unknown (should be zero)
 ```
 Used values are:<br/>
 ```
-  00000000h = unknown?  disable
-  00000002h = unknown?  enable
-  00000003h = unknown?  at BEGIN of a new command
+  00000000h = Both disabled
+  00000002h = Interrupt when /SEL goes low    ;used when waiting for a new command
+  00000003h = Both enabled                    ;used during a command
 ```
-The purpose of both bits is uncertain. For enabling, Bit1 should perhaps be set to 0
-and then to 1. Bit0 might enable the data shift register. Bit1 might be a master
-enable and master acknowledge for the COM interrupt, or something else.<br/>
 
 #### 0C000018h - COM\_CTRL2 - Com Control Register 2
 ```
-  0     Unknown (should be set, probably starts or acknowledges something)
-  1     Unknown (should be set when expecting a NEW command...?)
+  0     Acknowledge Ready flag    (COM_STAT2.0) (1=Acknowledge)
+  1     Acknowledge Selected flag (COM_STAT2.1) (1=Acknowledge)
   2-31  Unknown (should be zero)
 ```
 Used values are:<br/>
 ```
-  00000001h = unknown?  used before AND after each byte-transfer
-  00000003h = unknown?  used after LAST byte of command (and when init/reset)
+  00000001h = used before AND after each byte-transfer
+  00000003h = used after LAST byte of command (and when init/reset)
 ```
-Maybe those two bits acknowledge the ready/error bits, but this is uncertain.<br/>
 
-#### INT\_INPUT.6  FIQ (!) COM    for the COM\_registers?      (via /SEL Pin?)
+<a id="int_input6-fiq-com-for-the-com_registers-via-sel-pin"></a>
+
+#### INT\_INPUT.6  FIQ (!) COM    (Byte transferred, or /SEL went low, see COM\_CTRL1)
 ```
   (via FIQ vector, not IRQ vector)
 ```
 
 #### INT\_INPUT.11 IRQ Docked ("IOP")  (0=Undocked, 1=Docked to PSX)
-Probably senses the voltage on the cartridge slot's VCC Pin. Becomes zero when
-Undocked (and probably also when the PSX is switched off).<br/>
-The Kernel uses IRQ-11 for sensing both docking and undocking, ie. as if the
-IRQ would be triggered on both 0-to-1 and 1-to-0 transitions. Maybe that feature
-just relies on switch bounce. The IRQ-11 handler performs a delay before it
+Senses the supply voltage from the PSX. Becomes zero when Undocked (and also when
+the PSX is switched off).<br/>
+The IRQ is triggered on both 0-to-1 and 1-to-0 transitions, the Kernel uses it for
+sensing both docking and undocking. The IRQ-11 handler performs a delay before it
 checks the new INT\_INPUT.11 setting. The delay skips the unstable switch bounce
 period, and allows the signal to stabilize.<br/>
-
 #### IOP\_START/IOP\_STOP.Bit1
-The BIOS adjusts this bit somehow in relation to communication. The libmcx
-function McxSetLED uses it to switch the red LED (IOP\_START=On,
-IOP\_STOP=Off), see BU Command 5Ch. For details on IOP\_START/IOP\_STOP see
+Red LED (IOP\_START=On, IOP\_STOP=Off). The GUI switches the LED on during the
+transfer notified by BU Command 5Dh, and off when it is finished. The kernel
+switches it off upon docking/undocking. The libmcx function McxSetLED does also
+control the LED, see BU Command 5Ch. For details on IOP\_START/IOP\_STOP see
 [Pocketstation IO Power Control](#pocketstation-io-power-control).<br/>
 
 #### Opcode E6000010h (The Undefined Instruction) - Write chr(r0) to TTY
@@ -1029,9 +1040,9 @@ instruction vector at [04h] in Kernel RAM. It can do that in two ways:<br/>
 An uninitialized FUNC3 accidentally destroys [04h], so first init the FUNC3
 handler via SWI 17h, before trying to change [04h]. SWI 05h may reset FUNC3,
 causing the problem to reappear.<br/>
-It would be much more stable to write TTY characters to an unused I/O port.
-However, it is still unknown which I/O ports are unused, ie. which neither trap
-data aborts, nor mirror to existing ports.<br/>
+It would be much more stable to write TTY characters to an unused I/O port, eg.
+06000014h..060000FFh or 0D000008h..0D0000FFh (these addresses do neither trap
+data aborts, nor mirror to existing ports).<br/>
 
 
 
@@ -1045,7 +1056,7 @@ data aborts, nor mirror to existing ports.<br/>
 Changes the CPU clock and the Timer clock. The Timer clock is usually one half of
 the CPU clock, or less, depending on the Timer Divider. Possible values are:<br/>
 ```
-  00h = hangs hardware    ;-don't use
+  00h = 0.032768 MHz      ;-official (used by a few games) (don't use with SWI 04h)
   01h = 0.063488 MHz      ;\
   02h = 0.126976 MHz      ;
   03h = 0.253952 MHz      ; 31*8000h / 1,2,4,8,16
@@ -1071,8 +1082,12 @@ for 1-2 seconds. This applies only in handheld mode, not when docked to the PSX,
 where it's using the PSX power supply instead of the battery.<br/>
 ```
   0    Stop Clock (1=Stop)
-  1-15 ?
+  1-31 Not used
 ```
+Reading this address returned 00000017h with CLK\_MODE=07h, ie. apparently the
+CLK\_MODE value. According to the
+official Sony hardware specification, wakeup is possible only by IRQ-0 (Fire
+Button), IRQ-9 (RTC), IRQ-10 (Battery Low), and IRQ-11 (Docking).<br/>
 Wakeup is usually done by IRQ-0 (Fire Button) and IRQ-11 (Docking). If alarm is
 enabled, then the GUI also enables IRQ-9 (RTC), and compares RTC\_TIME against
 the alarm setting each time when it wakes up.<br/>
@@ -1081,42 +1096,44 @@ Before writing to CLK\_STOP, one should do:<br/>
   DAC_CTRL=0                         ;\disable sound
   IOP_STOP=20h                       ;/
   LCD_MODE=0                         ;-disable video
-  IRDA=whatever                      ;-disable infrared (if it was used)
-  BATT_CTRL=BATT_CTRL AND FFFFFFFCh  ;-do whatever
+  IRDA_MODE=2                        ;-disable infrared (if it was used)
+  BATT_CTRL=BATT_CTRL AND FFFFFFFCh  ;-as done by GUI (most games use BATT_CTRL=4)
   INT_MASK_SET=801h                  ;-enable Docking/Fire wakeup interrupts
 ```
 The GUI uses CLK\_STOP only for Standby purposes, not for waiting for its 30Hz
-"frame rate" timer 0 interrupt. Maybe that isn't possible: CLK\_STOP probably
-disables the system clock completely, and thus stops Timer0-2, but this is
-uncertain.<br/>
+"frame rate" timer 0 interrupt. That isn't possible: CLK\_STOP disables the system
+clock completely, and thus stops Timer0-2 (only the RTC and LCD keep
+running).<br/>
 
-#### 0D800000h - IOP\_CTRL - Configures whatever...? (R/W)
+<a id="0d800000h-iop_ctrl-configures-whatever-rw"></a>
+
+#### 0D800000h - IOP\_CTRL - IOP Direction (official: PIOControl) (R/W)
 ```
-  0-3  Probably Direction for IOP_DATA bit0..3 (0=Input, 1=Output)
+  0-3  Direction for IOP_DATA bit0..3 (0=Input, 1=Output)
   4-31 Unknown/Unused (seems to be always zero)
 ```
-Unknown. Set to 0000000Fh by BIOS upon reset. Aside from that, the BIOS does
-never use that register.<br/>
+Set to 0000000Fh by BIOS upon reset. Aside from that, the BIOS does never use that
+register. Many games set it to 00000002h (only LED as output) before entering
+sleep mode.<br/>
 
 #### 0D800004h - IOP\_STAT (R) - Read Current bits? -- No, seems to be always 0
 #### 0D800004h - IOP\_STOP (W) - Set IOP\_DATA Bits
 #### 0D800008h - IOP\_START (W) - Clear IOP\_DATA Bits
-These two ports are probably accessing a single register. Writing "1" bits to
+These two ports are accessing a single register. Writing "1" bits to
 IOP\_STOP sets bits in that register, and writing "1" bits to IOP\_START clears
-bits. It might also be vice-versa. Writing "0" bits to either port seems to leave
-those bits unchanged. The meaning of most bits is still unknown:<br/>
+bits. Writing "0" bits to either port leaves those bits unchanged:<br/>
 ```
-  0    Unknown, STARTED by Kernel upon reset
-  1    Red LED, Communication related (START=On, STOP=Off)
-  2    Unknown, STARTED by Kernel upon reset
-  3    Unknown, STARTED by Kernel upon reset
-  4    Never STARTED nor STOPPED by BIOS (maybe an INPUT, read via IOP_DATA)
-  5    Sound Enable (START=On, STOP=Off)
-  6    Unknown, STOPPED by Kernel upon reset
-  7-31 Unknown, never STARTED nor STOPPED by BIOS
+  0    Not connected, STARTED by Kernel upon reset
+  1    Red LED (START=On, STOP=Off)
+  2    Not connected, STARTED by Kernel upon reset
+  3    Not connected, STARTED by Kernel upon reset
+  4    Docking flag (input, read via IOP_DATA)
+  5    Speaker Enable (START=On, STOP=Off)
+  6    Infrared mode (START=40KHz/Remote control, STOP=IrDA), STOPPED by Kernel upon reset
+  7-31 Not used
 ```
-Aside from Bit1, it's probably not necessary to change the unknown bits, but this
-is uncertain.<br/>
+The connected devices are as listed in the official Sony hardware specification.
+Only Bit1, Bit5, and Bit6 need to be changed.<br/>
 Sound is usually disabled by setting IOP\_STOP=00000020h. IOP\_STAT is rarely
 used. However, one piece of code in the BIOS disables sound by setting
 IOP\_STOP=IOP\_STAT OR 00000020h. That is probably nonsense. It was probably
@@ -1128,15 +1145,15 @@ However, the official Sony hardware specification lists 0D800004h
 
 #### 0D80000Ch - IOP\_DATA (R)
 ```
-  0    ?
+  0    Not connected
   1    Red LED (0=On, 1=Off)
-  2    ?
-  3    ?
-  4    Official: PIO4, 1=Docked to a powered PSX (observed: seems to be always 1)
-  5-31 Unknown/Unused (seems to be always zero)
+  2    Not connected
+  3    Not connected
+  4    Docked (0=No, or PSX switched off, 1=Docked to a powered PSX)
+  5-31 Not used (seems to be always zero)
 ```
-Unknown. Not used by the BIOS. This register is read by Rewrite ID, and by
-Harvest Moon.<br/>
+Not used by the BIOS. Many games use Bit4 to sense if the Pocketstation is
+docked.<br/>
 Bit4 was once reported as an IR connection flag. The official Sony hardware
 specification says that PIO4 is the power line from the PSX, so the bit is 1
 while the Pocketstation is docked in a powered PSX.<br/>
@@ -1151,18 +1168,25 @@ The official Sony devref names this LVDControl (reset value 00000003h):<br/>
 ```
 Upon reset, and upon leaving sleep mode, the BIOS sets BATT\_CTRL=00000000h.
 Before entering sleep mode, it sets BATT\_CTRL=BATT\_CTRL AND FFFFFFFCh. That
-clears BGSTBY and COMPSTBY while leaving AUTCNT untouched. The purpose is
-unclear: the bit list above gives 1=stand-by for both bits, so clearing them
-should not suspend the band-gap and comparator to save power.<br/>
+leaves the value at 00000000h, ie. it doesn't reduce the power consumption. Most
+games do instead set BATT\_CTRL=00000004h (or 00000007h) before entering sleep
+mode, ie. the battery is checked only once per second.<br/>
 
 #### Battery Low Interrupt
 ```
   INT_INPUT.10    IRQ     Battery Low     (0=Normal, 1=Battery Low)
 ```
 Can be used to sense if the battery is low. If so, one may disable sound output
-and/or reduce the CPU speed to increase the remaining battery lifetime. It is
-unknown how long the battery lasts, and how much the lifetime is affected by
-audio, video, infrared, cpu speed, and sleep mode.<br/>
+and/or reduce the CPU speed to increase the remaining battery lifetime. Official
+battery lifetimes (for continuous use, with LCD enabled) are:<br/>
+```
+  Sleep mode   0.15mA   1000 hours
+  0.032MHz     0.46mA   330 hours
+  1MHz         2.10mA   45 hours
+  2MHz         3.20mA   19 hours
+  4MHz         5.50mA   4 hours
+  Extra consumption: Audio 10.5mA, LED 4mA, IR transmit 3mA (IrDA) or 25mA (Remote)
+```
 The pocketstation can be also powered through the VCC pin, ie. when docked to the
 PSX. It then works even if the battery is empty, or without battery.<br/>
 
@@ -1217,11 +1241,10 @@ PMFrequency.FREQ = 0 directly instead.<br/>
 #### Official PDA status buffer (swi 6) (kernel spec v1.5)
 
 This is the official layout of the status word whose address swi 6 returns. It
-differs from the reverse-engineered "ComFlags" layout documented under
-[SWI 06h](#pocketstation-swi-communication-functions) below. The two likely reflect
-different BIOS versions: this one is from kernel spec 1.5, and the
-reverse-engineered view is from retail C061/C110. So neither supersedes the
-other.<br/>
+is the same word as the reverse-engineered "ComFlags" documented under
+[SWI 06h](#pocketstation-swi-communication-functions) below, with the same meaning
+of the bits. The reverse-engineered view does additionally describe bits that are
+missing in the official specification.<br/>
 ```
   0   Write to flash memory         (0=Enabled, 1=Disabled)
   1   Speaker output                (0=Enabled, 1=Disabled)
@@ -1343,7 +1366,7 @@ Normally that is no problem:<br/>
   r0=0  Set SWI 02h callback               (r1=proc, or r1=0=reset/default)
   r0=1  Set IRQ callback                   (r1=proc, or r1=0=none/default)
   r0=2  Set FIQ callback                   (r1=proc, or r1=0=none/default)
-  r0=3  Set Download Notification callback (r1=proc, or r1=0=bugged/default)
+  r0=3  Set Download Notification callback (r1=proc, or r1=0=none/default) (J110)
 ```
 All callbacks are called via BX opcodes (ie. proc.bit0 can be set for THUMB
 code). SetCallbacks returns the old proc value (usually zero). The callbacks
@@ -1390,10 +1413,9 @@ registers r8..r12 for a FIQ based sound engine. That usually isn't possible
 otherwise, because the main program runs in non-privileged user mode.<br/>
 
 #### SWI 04h - SetCpuSpeed(speed)              out: old\_speed
-Changes the CPU speed. The BIOS uses it with values in range 01h..07h. It is
-unknown if value 00h can also be used. The function also handles values bigger
-than 07h. Some pieces of BIOS code look as if 08h would be the maximum value,
-but this is uncertain.<br/>
+Changes the CPU speed. The BIOS uses it with values in range 01h..07h. Value 00h
+must not be used here (see official note above). Values 08h..0Fh do all select
+8MHz.<br/>
 Before setting the new speed, the function sets F\_WAIT1 and F\_WAIT2 to
 00000000h (or to 00000010h if speed.bit3=1). After changing the speed (by
 writing the parameter to CLK\_MODE) it does wait until the new speed is applied
@@ -1433,7 +1455,10 @@ communication related flags. The flags are modified either upon
 docking/undocking, or upon receiving certain bu\_cmd's. The ComFlags word
 consists of the following bits:<br/>
 ```
-  0-3   Whatever (set/cleared when docked/undocked, and modified by bu_cmd's)
+  0     FLASH writing disabled     ;\set when docked, cleared when undocked,
+  1     Speaker disabled           ; and modified by BU Commands 5Eh/5Fh
+  2     LED disabled               ;
+  3     Infrared transmit disabled ;/
   4-7   Not used (should be zero)
   8     IRQ-11 (IOP) occurred  (set by irq handler, checked/cleared by SWI 05h)
   9     Communication Enabled And Docked (0=No, 1=Yes; prevents DoExecute)
@@ -1484,8 +1509,9 @@ does the following:<br/>
   SetComOnOff(1), which sets/clears ComFlags.9.
 
 The function returns garbage (r0=whatever).<br/>
-The GUI is calling SWI 05h once per frame. The overall purpose is unknown. It's
-a good idea to reset FUNC3 and to enable communication, although that'd be
+The GUI is calling SWI 05h once per frame. The official purpose is to make the
+Pocketstation ready for memory card communication when it was inserted in the PSX.
+It's a good idea to reset FUNC3 and to enable communication, although that'd be
 required only when docked, not when undocked. However, SWI 05h is doing that
 only on (un-)docking transitions, not when it was already docked. In general,
 it'd make more sense to do proper initializations via SWI 11h and SWI 17h than
@@ -1522,7 +1548,9 @@ dir\_index should be 0=GUI, or 1..15=First block of game. When calling
 DoExecute, param is passed to the entrypoint of the game or GUI in r0 register
 (see notes on GUI &lt;param\> values below). For games, param may be
 interpreted in whatever way.<br/>
-When flag=0, the function simply returns the old dir\_index value. When flag=1,
+When flag=0, the function simply returns the dir\_index value that was stored by an
+earlier call (or zero if there was none since the last DoExecute), not the
+currently executed file (checked in the "110" version). When flag=1,
 the new dir\_index and param values are stored in Kernel RAM, for being used by
 DoExecute. The values are stored only if dir\_index=0 (GUI), or if dir\_index
 belongs to a file with "SC" and "MCX0" or "MCX1" IDs in its title sector. If
@@ -1597,13 +1625,15 @@ If the new file (specified in dir\_index) contains load-able snapshot data, then
 the BIOS starts the saved snapshot data, instead of restarting the executable at
 its entrypoint. The data is load-able if the file has "SC" and "MCX1" IDs in the
 title sector, and the 01h,00h,"SE" ID in the snapshot region.<br/>
-It is not certain that this feature really works. The snapshot loader seems to
-have two problems:<br/>
+The snapshot loader is bugged (at least in the "110" version):<br/>
 
-- It seems to load User RAM from the wrong sectors.
-- It seems to jump directly to the User Mode return address, without removing
-  registers that are still stored on the SWI stack. This may cause the SWI stack
-  to underflow after loading one or two snapshots, but this is uncertain.
+- It loads User RAM from the wrong sectors: User RAM is saved to offset
+  200h..7FFh of the snapshot region, but gets loaded from offset 000h..5FFh. So
+  the data is moved by 200h bytes, and the old content of 600h..7FFh (including
+  the user stack) is lost.
+- It jumps directly to the User Mode return address without resetting the SWI
+  stack. When loading the snapshot from within the GUI, 34h bytes (of 74h bytes)
+  remain allocated on that stack until starting another file or the GUI.
 
 
 
@@ -1616,7 +1646,7 @@ garbage (r0=RTC\_DATE/10000h).<br/>
 #### SWI 0Dh - GetBcdDate()
 ```
   0-7   Day     (01h..31h, BCD)
-  8-11  Month   (01h..12h, BCD)
+  8-12  Month   (01h..12h, BCD)
   16-31 Year    (0000h..9999h, BCD)
 ```
 Returns the current date. The lower 24bit are read from RTC\_DATE. The century
@@ -1690,15 +1720,15 @@ details).<br/>
 #### SWI 0Fh - FlashWriteSerial(serial\_number)    ;old BIOS only!
 Changes the 32bit F\_SN value in the "header" region of the FLASH memory. The
 function also rewrites the F\_CAL value, but it simply rewrites the old value,
-so it's left unchanged. The function isn't used by the BIOS. It is unknown if it
-is used by any games. No return value (always returns r0=0).<br/>
+so it's left unchanged. The function isn't used by the BIOS, and no game was found
+that uses it. No return value (always returns r0=0).<br/>
 This function is supported by the old "061" version BIOS only. On the newer
 "110" version, the function is padded with jump opcodes which hang the CPU in
 endless loops.<br/>
 
 #### SWI 18h - FlashReadWhateverByte(sector)
 Returns [8000000h+sector\*80h+7Eh] AND 00FFh. In the directory sectors, that
-byte is usually zero; it is probably the application/data ID flag set by libmcx
+byte is usually zero; it is the application/data ID flag set by libmcx
 McxExecFlag (see BU Command 57h).<br/>
 
 
@@ -1899,7 +1929,8 @@ see SWI 0Bh aka ClearComFlagsBit10(), and BU Command 5Dh.<br/>
   50h  FLAG  Send Command 50h
   VAL  00h   Send new [0CAh], receive length of following data (00h)
 ```
-Might be somehow related to FUNC 03h, but this is uncertain.<br/>
+SWI 05h resets that value together with the FUNC 03h address, but the kernel and
+GUI never read it (in the "110" version), so the command has no effect.<br/>
 Not sent by any libmcx function.<br/>
 
 #### BU Command 58h (Probe PDA connection status)
@@ -2086,7 +2117,7 @@ execution is like so:<br/>
 In the GUI, the bu\_cmd\_5dh\_hook/callback handles parameter bits like so (and
 games should probably handle those bits in the same fashion, too):<br/>
 ```
-  bit0-7  download duration   (in whatever units... 30Hz, RTC, seconds...?)
+  bit0-7  download duration   (in seconds)
   bit8    download finished   (0=no, 1=yes, cancel any old/busy duration)
   bit9-23 not used by gui
 ```
@@ -2129,8 +2160,8 @@ LEN2 is variable (using the 5th byte of the above parameters):<br/>
 Can be used to write to RAM. When you know what you are doing, it can possibly
 also be used to write to I/O ports. In the read direction it can read almost
 anything: RAM, BIOS ROM, I/O Ports, Physical and Virtual FLASH memory.<br/>
-Trying to read unmapped Virtual FLASH probably causes a Data Abort exception and
-crashes the Pocketstation, but this is uncertain. So that region may be read only if
+Trying to read unmapped Virtual FLASH causes a Data Abort exception, and the
+kernel's abort handler hangs in an endless loop. So that region may be read only if
 a file is loaded. Check via BU Command 5Ah that dir\_index isn't zero, and take
 care not to exceed the filesize of that file.<br/>
 BUG: When sending more than 2 data bytes in the PSX-to-Pocketstation direction,
@@ -2204,7 +2235,9 @@ memory (see Pocketstation File Header for details).<br/>
 ```
 Before using FUNC 80h..FFh one must somehow ensure that the desired file is
 loaded, ie. that the function table with the desired functions is mapped to
-flash memory. Otherwise the pocketstation would crash.<br/>
+flash memory. The kernel (at least the "110" version) aborts the command if no
+file is loaded (dir\_index=0), but doesn't check if the table of the loaded file has
+that function, the pocketstation would probably crash in that case.<br/>
 
 #### First Function Call (Pre-Data)
 Incoming parameters on 1st Function Call:<br/>
@@ -2314,8 +2347,8 @@ snapshots only once: After loading a snapshot, it forcefully changes the ID to
   200h  Copy of user RAM at 200h..7FFh
 ```
 For MCX1 files, snapshots can be automatically loaded and saved via the SWI
-09h, DoExecute function. The snapshot handling seems to be bugged though, see
-the Snapshot Notes in
+09h, DoExecute function. The snapshot handling is bugged though, see the Snapshot
+Notes in
 [SWI Execute Functions](#pocketstation-swi-execute-functions) for details.<br/>
 
 #### Function Table (FUNC 80h..FFh)
@@ -2430,9 +2463,10 @@ beginning of the file. The stub would need valid headers, and a small executable
 that remaps the "SN" data to 02000000h via the F\_BANK\_VAL registers.<br/>
 Other notes on "SN" files:<br/>
 
-- They seem to access RAM at 01000000h and up. It is unknown if RAM is mirrored
-  to that location on real hardware. Reportedly that region is unused and doesn't
-  contain RAM, but this is uncertain.
+- They seem to access RAM at 01000000h and up. According to the official Sony
+  hardware specification, RAM is mapped to that location only after reset, until
+  F\_CTRL.Bit0 gets set. The BIOS sets that bit right after reset, and accessing
+  that region does then cause data aborts.
 - Some games use The Undefined Instruction for TTY Output.
 - Most games do unusual 8bit writes to LCD\_MODE+0 and LCD\_MODE+1.
 - The games usually don't allow to return to the GUI (except by Reset).
