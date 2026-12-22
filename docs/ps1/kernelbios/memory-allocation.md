@@ -28,10 +28,13 @@ address of the memory block (or zero if failed).<br/>
 `void *realloc(void *old_buf, size_t new_size);`<br/>
 If "old\_buf" is zero, executes malloc(new\_size), and returns r2=new\_buf (or
 0=failed). Else, if "new\_size" is zero, executes free(old\_buf), and returns
-r2=garbage. Else, executes malloc(new\_size), bcopy(old\_buf,new\_buf,new\_size),
-and free(old\_buf), and returns r2=new\_buf (or 0=failed).<br/>
-Caution: The bcopy function is SLOW, and realloc does accidently copy
-"new\_size" bytes from old\_buf, so, if the old\_size was smaller than new\_size
+r2=garbage. Else, if the block is already big enough, or if there is enough free
+memory right behind it, resizes the block in place, and returns r2=old\_buf. Else,
+executes malloc(new\_size), bcopy(old\_buf,new\_buf,new\_size), and
+free(old\_buf), and returns r2=new\_buf (or 0=failed, with old\_buf still
+allocated).<br/>
+Caution: The bcopy function is SLOW, and when realloc moves the block, it does
+accidently copy "new\_size" bytes from old\_buf, so, if the old\_size was smaller than new\_size
 then it'll copy whatever garbage data - in worst case, if it exceeds the top of
 the 2MB RAM region, it may crash with a locked memory exception, although
 that'd happen only if SetMem(2) was used to restrict RAM to 2MBs.<br/>
