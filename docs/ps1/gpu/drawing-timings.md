@@ -39,16 +39,16 @@ where rows and pixels are the rows and pixels actually drawn.<br/>
   Quad, gouraud, semi                     335       12       3.06
   Quad, textured, cached                  215       12       1.02
   Quad, textured, cached, semi            215       12       3.06
-  Quad, textured gouraud, cached          465       12       1.02
+  Quad, textured gouraud, cached          490       12       1.02
   Quad, textured 4bpp, uncached           220       13       1.86
   Quad, textured 8bpp, uncached           460       13       2.68
   Quad, textured 15bpp, uncached          215       11       4.33
   Quad, tex 15bpp, uncached, semi         215       11       6.37
   Quad, tex 4bpp, uncached, semi          220       13       3.90
   Quad, tex 8bpp, uncached, semi          460       13       4.72
-  Quad, tex gouraud, cached, semi         465       12       3.06
-  Quad, tex gouraud 4bpp, uncached        465       13       1.86
-  Quad, tex gouraud 15bpp, uncached       465       11       4.34
+  Quad, tex gouraud, cached, semi         490       12       3.06
+  Quad, tex gouraud 4bpp, uncached        470       13       1.86
+  Quad, tex gouraud 15bpp, uncached       470       11       4.34
   Rectangle, flat                          50        6       0.51
   Rectangle, flat, semi                    50        6       1.53
   Rectangle, textured, cached              50        6       0.51
@@ -64,10 +64,10 @@ where rows and pixels are the rows and pixels actually drawn.<br/>
   Line (single segment)                 Setup            Per pixel
   Line, horizontal                         60                 1.02
   Line, horizontal, semi                   60                 3.00
-  Line, slope 1:2 (x-major)                60                 3.92
-  Line, slope 1:2, semi                    60                 6.17
-  Line, vertical or slope 2:1 (y-major)    60                 7.18
-  Line, vertical or slope 2:1, semi        60                 9.21
+  Line, slope 2:1 (x-major)                60                 3.92
+  Line, slope 2:1, semi                    60                 6.17
+  Line, vertical or slope 1:2 (y-major)    60                 7.18
+  Line, vertical or slope 1:2, semi        60                 9.21
 ```
 ```
   Transfer                              Setup  Per row  Per pixel
@@ -102,16 +102,16 @@ where rows and pixels are the rows and pixels actually drawn.<br/>
   Quad, gouraud, semi                     335        6       1.04
   Quad, textured, cached                  215        3       1.02
   Quad, textured, cached, semi            215        6       1.04
-  Quad, textured gouraud, cached          495        4       1.01
+  Quad, textured gouraud, cached          490        4       1.01
   Quad, textured 4bpp, uncached           220        9       1.69
   Quad, textured 8bpp, uncached           470        9       2.31
   Quad, textured 15bpp, uncached          215        9       3.49
   Quad, tex 15bpp, uncached, semi         215       14       3.90
   Quad, tex 4bpp, uncached, semi          220       10       1.88
   Quad, tex 8bpp, uncached, semi          470       12       2.64
-  Quad, tex gouraud, cached, semi         495        6       1.04
-  Quad, tex gouraud 4bpp, uncached        495        9       1.69
-  Quad, tex gouraud 15bpp, uncached       495        9       3.49
+  Quad, tex gouraud, cached, semi         490        6       1.04
+  Quad, tex gouraud 4bpp, uncached        470        9       1.69
+  Quad, tex gouraud 15bpp, uncached       470        9       3.49
   Rectangle, flat                          50        2       0.53
   Rectangle, flat, semi                    50        8       0.78
   Rectangle, textured, cached              50        2       0.53
@@ -127,16 +127,16 @@ where rows and pixels are the rows and pixels actually drawn.<br/>
   Line (single segment)                 Setup            Per pixel
   Line, horizontal                         60                 1.02
   Line, horizontal, semi                   60                 0.95 (?)
-  Line, slope 1:2 (x-major)                60                 3.09
-  Line, slope 1:2, semi                    60                 4.35
+  Line, slope 2:1 (x-major)                60                 3.09
+  Line, slope 2:1, semi                    60                 4.35
   Line, vertical                           60                 4.86
   Line, vertical, semi                     60                 7.62
-  Line, slope 2:1 (y-major)                60                 5.01
-  Line, slope 2:1, semi                    60                 8.19
+  Line, slope 1:2 (y-major)                60                 5.01
+  Line, slope 1:2, semi                    60                 8.19
 ```
 ```
   Transfer                              Setup  Per row  Per pixel
-  GP0(02h) fill                            10        5       0.08
+  GP0(02h) fill                            30        5       0.07
   GP0(80h) VRAM to VRAM                    80       24       1.11
   GP0(A0h) by DMA, 16-word blocks          80        1       0.87
   GP0(C0h) by DMA, 16-word blocks          40        2       1.09
@@ -180,14 +180,15 @@ where rows and pixels are the rows and pixels actually drawn.<br/>
   semi-transparent), and on the v2 GPU an enlarged semi-transparent quad pays
   more per miss, about 12.6 to 14 cycles.
 - A quad is drawn as two triangles, so its per-row cost is about twice a
-  triangle's and its setup is higher.
+  triangle's and, unless it is flat and untextured, its setup is higher.
 - The setup of untextured and cached primitives is the same on both GPUs. Setup
   figures are accurate to about 30 cycles. Per-row and per-pixel figures come
   from the same primitive drawn in eight shapes from 240x16 to 16x240, at two
   pixel counts. Two v2 consoles agree on them within 0.3 cycles per row.
 - A primitive entirely outside the drawing area still costs its setup plus
-  0.7 to 1.3 cycles for each row it would have covered. A rectangle of width 0 costs
-  the same; one of height 0 costs only its setup. A triangle entirely outside
+  0.6 to 1.3 cycles for each row it would have covered (0 to 0.7 for gouraud and
+  textured quads). A rectangle of width 0 costs as much as one outside the drawing
+  area; one of height 0 costs only its setup. A triangle entirely outside
   can cost its setup alone (about 45 cycles): of three flat triangles above and
   left of the drawing area, the one listed (64,64) (192,64) (64,192) walked its
   rows, the same one listed (64,192) (192,64) (64,64) and a triangle (192,64)
@@ -218,12 +219,16 @@ where rows and pixels are the rows and pixels actually drawn.<br/>
   one such page open: rows in the formula are the rows times the width rounded
   up to a multiple of 128. The first page of a row is not cheaper: at widths
   128, 256, 384 and 512 and heights 1 to 128, each 128 pixels of width adds the
-  same 165 (v2) or 209 (v0) cycles per row. The v2 figures fit within about 900
-  cycles, narrow copies taking a few percent less than they predict. The cost steps
+  same 165 (v2) or 209 (v0) cycles per row. The v2 figures fit within about 1000
+  cycles up to 16384 pixels. A 240x240 copy takes 5% more than they predict, copies
+  of 64 to 1000 pixels up to about 30% less, and smaller ones up to two thirds
+  less. The cost steps
   up at widths 129, 257 and 385: by about 16 cycles per row on the v0 GPU and
   25 to 37 on the v2 GPU. The 128 pixels are
   counted from the copy's own left edge: source and destination X (0, 1, 32, 64,
-  96, 127 or 128) do not change the cost. On the v0 GPU a 256x16 copy and a
+  96, 127 or 128) do not change the cost at widths of 64 and more. At widths 16 to
+  32, source X=1 costs the same as 0 on the v0 GPU; on the v2 GPU it makes a 17x240
+  copy about 4% and a 32x128 copy about 3% slower. On the v0 GPU a 256x16 copy and a
   128x32 one take the same time and a 16x256 copy of the same 4096 pixels is
   about 37% slower. On the v2 GPU 256x16 and 128x32 also match, and 16x256 is
   about 95% slower.
@@ -240,8 +245,8 @@ where rows and pixels are the rows and pixels actually drawn.<br/>
   extra: exactly 1 cycle per pixel on the v0 GPU, and on the v2 GPU about 0.25
   cycles per pixel for rows of 64 pixels or more (5 to 7 cycles for a row of 8
   to 32 pixels), paid for every row copied.
-- Large untextured primitives on the v2 GPU vary by up to about 5% between
-  identical draws, the v0 GPU by well under 1% (?).
+- Large untextured primitives on the v2 GPU vary by up to about 9% between
+  identical draws, on the v0 GPU by up to about 2%.
 - Fully transparent texels (0000h) are skipped but not free. A raw 15bpp
   64x64 rectangle whose texels are all 0000h draws about 0.08 cycles per pixel
   faster than one with visible texels on the v0 GPU and 0.02 faster on the v2
@@ -259,10 +264,13 @@ where rows and pixels are the rows and pixels actually drawn.<br/>
   rows it crosses: on the v0 GPU each pixel of a vertical line opens a new VRAM
   row, while a horizontal line keeps one row open, so the per-pixel figures
   above include the per-scanline cost of the slope they were measured at. Read
-  as 2 cycles per pixel plus a per-scanline cost, the v0 x-major 1:2 slope gives
-  about 3.8 cycles per scanline (4.3 when semi-transparent), and the v2 x-major
-  1:2 slope about 2.2 (4.7 when semi-transparent). Other slopes were not measured.
-  Poly-lines were not fitted.
+  as 2 cycles per pixel plus a per-scanline cost, the v0 x-major 2:1 slope gives
+  about 3.8 cycles per scanline (4 cycles per pixel plus about 4.3 per scanline
+  when semi-transparent), and the v2 x-major
+  2:1 slope about 2.2 (4.7 when semi-transparent). At 45 degrees a 64-pixel flat
+  line takes about 500 cycles on the v0 GPU and 340 to 370 on the v2 GPU. Other
+  slopes were not measured.
+  Poly-lines of 2 to 16 segments were timed but not fitted.
 - A line cut by the drawing area pays for the hidden pixels it passes before
   reaching the visible part: about 1 cycle per hidden pixel for horizontal and
   vertical lines, 1.5 for 2:1 and 1:2 slopes and 2 at 45 degrees, on both GPUs,
@@ -279,7 +287,8 @@ where rows and pixels are the rows and pixels actually drawn.<br/>
 - On the v2 GPU the horizontal semi-transparent line fits between 0.89 and 1.09
   cycles per pixel depending on the blend mode, which is within the scatter of
   that GPU's 16-pixel chunks.
-- DMA transfers in 16-word blocks take about the same time on both GPUs. Larger
+- GP0(A0h) uploads by DMA in 16-word blocks take about the same time on both GPUs;
+  GP0(C0h) downloads of 32x32 and more take 27 to 34% less time on the v2 GPU. Larger
   blocks are faster, so the block size sets the rate.
 - The 4bpp uncached quad and rectangle rows fit their eight shapes only to within
   about 600 cycles: they cost more at 120x128 and less at 240x64 than rows and
@@ -291,7 +300,7 @@ where rows and pixels are the rows and pixels actually drawn.<br/>
   and uncached textured rectangles take half their bit-10-set time plus 0 to 1.7
   cycles per skipped line, in either field. The drawn lines cost as usual. Both
   GPUs.
-- Not measured: PAL consoles, poly-lines, texture windows other than 16x16, and
+- Not measured: PAL consoles, texture windows other than 16x16, and
   lines with GP0(E6h) bits set.
 
 The figures are produced by the gpu-timing test in

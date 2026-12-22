@@ -109,6 +109,8 @@ to this formula (Assuming all channels are 8-bit).<br/>
 ```glsl
   finalChannel.rgb = (texel.rgb * vertexColour.rgb) / vec3(128.0)
 ```
+The v0 GPU drops the low 3 bits of the vertex colour first, so 81h to 87h act
+like 80h there, see [Shaded Textures](versions.md#shaded-textures).<br/>
 Using modulation, one can either decrease (if the vertex colour channel value is
 < 128) or increase (if it's > 128) the intensity of each colour channel of the
 texel, which is helpful for implementing things such as brightness effects.<br/>
@@ -137,7 +139,8 @@ instead, so a fill starting at y=0 with parity 0 skipped writes rows 0, 3, 5 and
 so on. From the third row on the skipping is normal, and a fill whose first row
 has the kept parity is unaffected. This was seen on an SCPH-1000 at widths 16 and
 640, starting at lines 0 and 40, in either field; the v2 GPU (SCPH-1001) does not
-do it. Whether rectangles and polygons do the same on v0 is not known.<br/>
+do it. A flat rectangle's first row is skipped normally on the SCPH-1000 too;
+whether polygons do the same as fills on v0 is not known.<br/>
 The behaviour above was observed with the drawing confined to the display area,
 in NTSC. What happens to rows outside the display area, in PAL, and in 240-line
 modes is not known.<br/>
