@@ -756,10 +756,10 @@ The separate 128-byte portions consist of a 16-byte header,<br/>
   05h       Header for 2nd Block/Mono, or 1st Block/Right
   06h       Header for 3rd Block/Mono, or 2nd Block/Left
   07h       Header for 4th Block/Mono, or 2nd Block/Right
-  08h       Header for 5th Block/Mono, or 3rd Block/Left  ;\unknown/unused
-  09h       Header for 6th Block/Mono, or 3rd Block/Right ; for 8bit ADPCM
-  0Ah       Header for 7th Block/Mono, or 4th Block/Left  ; (maybe 0, or maybe
-  0Bh       Header for 8th Block/Mono, or 4th Block/Right ;/copy of above)
+  08h       Header for 5th Block/Mono, or 3rd Block/Left  ;\for 8bit ADPCM:
+  09h       Header for 6th Block/Mono, or 3rd Block/Right ; two more copies
+  0Ah       Header for 7th Block/Mono, or 4th Block/Left  ; of the bytes at
+  0Bh       Header for 8th Block/Mono, or 4th Block/Right ;/00h..03h
   0Ch..0Fh  Copy of above 4 bytes (at 08h..0Bh)
 ```
 followed by twentyeight data words (4x28-bytes),<br/>
@@ -771,12 +771,17 @@ followed by twentyeight data words (4x28-bytes),<br/>
   7Ch..7Fh  28th Data Word (packed 28th samples for 2-8 blocks)
 ```
 and then followed by the next 128-byte portion.<br/>
-The "Copy" bytes are allowing to repair faulty headers (ie. if the CDROM
-controller has sensed a read-error in the header then it can eventually replace
-it by the copy of the header).<br/>
-For 8bit ADPCM, when bytes 00h..07h hold other values than bytes 08h..0Fh, an SCPH-7001
-decodes all blocks as if the header was 00h. That was seen after a portion with an all-zero
-header, so it might also be the last header with matching copies that is used.<br/>
+The "Copy" bytes allow the decoder to detect and repair faulty headers. On an
+SCPH-7001, a block uses its header only when copies of it agree:<br/>
+```
+  4bit  Two copies, at N and N+4. If they differ: use the previous block's header
+  8bit  Four copies, at N, N+4, N+8, N+0Ch. Use a value that two or more copies have.
+        If there is none, or if they are two pairs: use the previous block's header
+```
+The previous block's header is the one that was used for the block before, in the
+order that blocks are stored (so in a chain of faulty headers they all use the
+last good one). For 8bit, the pairs tried were N with N+4, and N+8 with N+0Ch.
+What stereo does with the previous block of the other channel is unknown.<br/>
 
 #### XA-ADPCM Header Bytes
 ```
@@ -786,8 +791,8 @@ header, so it might also be the last header with matching copies that is used.<b
 ```
 Note: The 4bit (or 8bit) samples are expanded to 16bit by left-shifting them by
 12 (or 8), that 16bit value is then right-shifted by the selected 'shift'
-amount. For 8bit ADPCM shift should be 0..8 (values 9..12 will cut-off the
-LSB(s) of the 8bit value, this works, but isn't useful).<br/>
+amount. For 8bit ADPCM shift should be 0..8 (with 9..12 the LSB(s) of the 8bit
+value only survive in the old/older values, this isn't useful).<br/>
 Reserved shift values 13..15 replace the shifted sample by its sign: -40h for a
 negative nibble, 0 otherwise. The filter is still applied. SPU-ADPCM has the same
 effect with -80h instead of -40h.<br/>
@@ -846,8 +851,9 @@ or, for 8bit ADPCM format:<br/>
 ```
 The old/older values have six fractional bits, which are dropped only when a
 sample leaves the decoder. All right shifts round towards minus infinity, the two
-products are shifted separately. Rounding old/older to 16bit instead ends up a few
-LSBs away from the hardware with filters 1..3.<br/>
+products are shifted separately. Rounding old/older to 16bit instead drifts away from the
+hardware by up to tens of LSBs with filters 1..3.<br/>
+For 8bit ADPCM, the header is src[4+blk], and t is signed8bit(src[16+blk+j*4]) SHL 8.<br/>
 
 #### Pos/neg Tables
 ```
@@ -924,13 +930,14 @@ The ATV values are the four volume registers (80h=100%). All "SAR" shifts round
 towards minus infinity, and each product is shifted before it is added. The ring
 sizes above are arbitrary, only the last 14 samples and the last 47 steps matter.<br/>
 The coefficients of both filters are 1/256 units, and add up to less than 100h, so the
-combined gain is about 0.907: a signal held at +7FFFh comes out as 29729 at 100%
-volume. With higher volumes the held level stops at 31870, because the second filter alone has a
-gain of 249/256.<br/>
+combined gain is about 0.906: with these formulas, a signal held at +7FFFh comes out as
+29670..29729 at 37800Hz and 100% volume. From volume 8Ah up it stays at 31870, because the
+second filter alone has a gain of 249/256.<br/>
 The values are saturated to 16bit three times: after the first filter, after the
 volume matrix, and after the second filter. Samples near full scale overshoot between the
-original samples, and volumes above 80h amplify the signal, so the first two do occur.
-Combining both filters into one set of seven 29-point tables (one per 44100Hz output)
+original samples, and volumes above 80h amplify the signal, so all three occur. Sums of more
+than double volume are untested here, see the notes on ATV0..ATV3.<br/>
+Combining both filters into one set of seven 29-point tables (for 37800Hz, one per 44100Hz output)
 gives the same result, apart from rounding, only as long as nothing is saturated in between.<br/>
 
 #### XA-ADPCM Emphasis
@@ -950,7 +957,7 @@ audio, applied to the 132300Hz steps, before the volume matrix:<br/>
     sum = ((new*90) SAR 3) + ((old_in*(-54)) SAR 3) + ((old_out*220) SAR 3)
     old_in=new, old_out=MinMax(sum SAR 5,-8000h,+7FFFh), return old_out
 ```
-Whether CD-DA tracks with pre-emphasis go through the same filter is unknown.<br/>
+This was measured with mono sectors. Whether CD-DA tracks with pre-emphasis go through the same filter is unknown.<br/>
 Note: The Emphasis feature isn't used by any known PSX games.<br/>
 
 #### Uninitialized Six-step Counter
