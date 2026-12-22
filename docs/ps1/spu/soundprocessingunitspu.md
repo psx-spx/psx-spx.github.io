@@ -764,10 +764,10 @@ Changes to bit0-5 aren't applied immediately; after writing to ATTR, it'd be
 usually recommended to wait until the LSBs of STATX are updated accordingly.
 Before setting a new Transfer Mode, it'd be recommended first to set the "Stop"
 mode (and, again, wait until Stop is applied in STATX).<br/>
-Bit14=0 silences the voices after their envelope and before their volume, and
-switches off and on from one sample to the next. The voices keep playing, and
-the capture buffers still receive voice 1 and 3. Muted voices do not feed the
-reverb either, but reverb that is already sounding plays on.<br/>
+Bit14=0 silences the voices after their envelope, and takes full effect within
+one sample, as does setting it again. The voices keep playing, and the capture
+buffer of voice 1 still receives it (voice 3 was not tested). Muted voices do
+not feed the reverb either, but the reverb output itself is not muted.<br/>
 
 #### `0x1f801dae`: `STATX` (status register, read-only)
 ```
