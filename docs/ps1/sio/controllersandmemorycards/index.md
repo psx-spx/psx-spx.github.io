@@ -19,6 +19,7 @@
 [Densha de Go! / Jet de Go! Controllers](controllers-densha-de-go-jet-de-go-controllers.md#densha-de-go-jet-de-go-controllers)<br/>
 [Fishing Controllers](controllers-fishing-controllers.md#fishing-controllers)<br/>
 [PS2 DVD Remote](controllers-ps2-dvd-remote.md#ps2-dvd-remote)<br/>
+[Keyboards](controllers-keyboards.md#keyboards)<br/>
 [I-Mode Adaptor (Mobile Internet)](controllers-i-mode-adaptor-mobile-internet.md#i-mode-adaptor-mobile-internet)<br/>
 [Additional Inputs](controllers-additional-inputs.md#additional-inputs)<br/>
 [Misc](controllers-misc.md#misc)<br/>
