@@ -2829,9 +2829,9 @@ For the human-written reference, see the <a href="/">stable version</a>.
 </li>
       
         <li class="md-nav__item">
-  <a href="#a56h-or-a72h-_96_remove-does-not-work-due-to-sysdeqintrp-bug" class="md-nav__link">
+  <a href="#a56h-or-a72h-_96_remove" class="md-nav__link">
     <span class="md-ellipsis">
-      A(56h) or A(72h) - _96_remove() ;does NOT work due to SysDeqIntRP bug
+      A(56h) or A(72h) - _96_remove()
     </span>
   </a>
   
@@ -2901,9 +2901,9 @@ For the human-written reference, see the <a href="/">stable version</a>.
 </li>
       
         <li class="md-nav__item">
-  <a href="#aa3h-dequeuecdintr-does-not-work-due-to-sysdeqintrp-bug" class="md-nav__link">
+  <a href="#aa3h-dequeuecdintr" class="md-nav__link">
     <span class="md-ellipsis">
-      A(A3h) - DequeueCdIntr() ;does NOT work due to SysDeqIntRP bug
+      A(A3h) - DequeueCdIntr()
     </span>
   </a>
   
@@ -4563,9 +4563,9 @@ For the human-written reference, see the <a href="/">stable version</a>.
 </li>
       
         <li class="md-nav__item">
-  <a href="#a56h-or-a72h-_96_remove-does-not-work-due-to-sysdeqintrp-bug" class="md-nav__link">
+  <a href="#a56h-or-a72h-_96_remove" class="md-nav__link">
     <span class="md-ellipsis">
-      A(56h) or A(72h) - _96_remove() ;does NOT work due to SysDeqIntRP bug
+      A(56h) or A(72h) - _96_remove()
     </span>
   </a>
   
@@ -4635,9 +4635,9 @@ For the human-written reference, see the <a href="/">stable version</a>.
 </li>
       
         <li class="md-nav__item">
-  <a href="#aa3h-dequeuecdintr-does-not-work-due-to-sysdeqintrp-bug" class="md-nav__link">
+  <a href="#aa3h-dequeuecdintr" class="md-nav__link">
     <span class="md-ellipsis">
-      A(A3h) - DequeueCdIntr() ;does NOT work due to SysDeqIntRP bug
+      A(A3h) - DequeueCdIntr()
     </span>
   </a>
   
@@ -4740,9 +4740,12 @@ Returns the first two response bytes from the most recent INT5 error:
 [dst1]=status, [dst2]=errorcode. The BIOS doesn't reset these values in case of
 successful completion, so the values are quite useless.<br/></p>
 <h4 id="a54h-or-a71h-_96_init">A(54h) or A(71h) - _96_init()</h4>
-<p><code>void _96_init(void);</code><br/></p>
-<h4 id="a56h-or-a72h-_96_remove-does-not-work-due-to-sysdeqintrp-bug">A(56h) or A(72h) - _96_remove()  ;does NOT work due to SysDeqIntRP bug</h4>
-<p><code>void _96_remove(void);</code><br/></p>
+<p><code>void _96_init(void);</code><br/>
+<a id="a56h-or-a72h-_96_remove-does-not-work-due-to-sysdeqintrp-bug"></a></p>
+<h4 id="a56h-or-a72h-_96_remove">A(56h) or A(72h) - _96_remove()</h4>
+<p><code>void _96_remove(void);</code><br/>
+Removes the CDROM IRQ handlers (the opposite of _96_init). Read from the ROM,
+not run on hardware here.<br/></p>
 <h4 id="a90h-cdromioirqfunc1">A(90h) - CdromIoIrqFunc1()</h4>
 <p><code>int CdromIoIrqFunc1(void);</code><br/></p>
 <h4 id="a91h-cdromdmairqfunc1">A(91h) - CdromDmaIrqFunc1()</h4>
@@ -4756,8 +4759,9 @@ successful completion, so the values are quite useless.<br/></p>
 <h4 id="a9eh-setcdromirqautoaborttypeflag">A(9Eh) - SetCdromIrqAutoAbort(type,flag)</h4>
 <p><code>int SetCdromIrqAutoAbort(int type, int flag);</code><br/></p>
 <h4 id="aa2h-enqueuecdintr-with-prio0-fixed">A(A2h) - EnqueueCdIntr()  ;with prio=0 (fixed)</h4>
-<p><code>void EnqueueCdIntr(void);</code><br/></p>
-<h4 id="aa3h-dequeuecdintr-does-not-work-due-to-sysdeqintrp-bug">A(A3h) - DequeueCdIntr()  ;does NOT work due to SysDeqIntRP bug</h4>
+<p><code>void EnqueueCdIntr(void);</code><br/>
+<a id="aa3h-dequeuecdintr-does-not-work-due-to-sysdeqintrp-bug"></a></p>
+<h4 id="aa3h-dequeuecdintr">A(A3h) - DequeueCdIntr()</h4>
 <p><code>void DequeueCdIntr(void);</code><br/>
 Internally used CDROM functions for initialization and IRQ handling.<br/></p>
 

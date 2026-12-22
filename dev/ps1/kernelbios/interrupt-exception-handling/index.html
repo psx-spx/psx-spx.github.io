@@ -2808,18 +2808,18 @@ For the human-written reference, see the <a href="/">stable version</a>.
 </li>
       
         <li class="md-nav__item">
-  <a href="#c02h-sysenqintrpprioritystruc-bugged-use-with-care" class="md-nav__link">
+  <a href="#c02h-sysenqintrpprioritystruc" class="md-nav__link">
     <span class="md-ellipsis">
-      C(02h) - SysEnqIntRP(priority,struc) ;bugged, use with care
+      C(02h) - SysEnqIntRP(priority,struc)
     </span>
   </a>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#c03h-sysdeqintrpprioritystruc-bugged-use-with-care" class="md-nav__link">
+  <a href="#c03h-sysdeqintrpprioritystruc" class="md-nav__link">
     <span class="md-ellipsis">
-      C(03h) - SysDeqIntRP(priority,struc) ;bugged, use with care
+      C(03h) - SysDeqIntRP(priority,struc)
     </span>
   </a>
   
@@ -4455,18 +4455,18 @@ For the human-written reference, see the <a href="/">stable version</a>.
 </li>
       
         <li class="md-nav__item">
-  <a href="#c02h-sysenqintrpprioritystruc-bugged-use-with-care" class="md-nav__link">
+  <a href="#c02h-sysenqintrpprioritystruc" class="md-nav__link">
     <span class="md-ellipsis">
-      C(02h) - SysEnqIntRP(priority,struc) ;bugged, use with care
+      C(02h) - SysEnqIntRP(priority,struc)
     </span>
   </a>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#c03h-sysdeqintrpprioritystruc-bugged-use-with-care" class="md-nav__link">
+  <a href="#c03h-sysdeqintrpprioritystruc" class="md-nav__link">
     <span class="md-ellipsis">
-      C(03h) - SysDeqIntRP(priority,struc) ;bugged, use with care
+      C(03h) - SysDeqIntRP(priority,struc)
     </span>
   </a>
   
@@ -4619,32 +4619,16 @@ if the hook address was recorded with setjmp, where it "returns" to the
 setjmp caller, with r2 as "return value").<br/></p>
 <h4 id="priority-chains">Priority Chains</h4>
 <p>The Kernel's exception handler has four priority chains, each may contain one
-or more Interrupt or Exception handlers. The default handlers are:<br/></p>
-<div class="psx-figure">
-<svg xmlns="http://www.w3.org/2000/svg" width="673" height="312" viewBox="0 0 673 312" role="img" aria-label="register bit layout">
-<rect x="581" y="15" width="91" height="296" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="626.5" y="163" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,626.5,163)" class="pf-fill-fg">CdromDmaIrq, CdromIoIrq, SyscallException</text>
-<text x="581" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">0</text>
-<rect x="485" y="15" width="91" height="296" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="530.5" y="163" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,530.5,163)" class="pf-fill-fg">CardSpecificIrq, VblankIrq, Timer2Irq...</text>
-<text x="485" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">1</text>
-<rect x="389" y="15" width="91" height="296" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="434.5" y="163" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,434.5,163)" class="pf-fill-fg">PadCardIrq</text>
-<text x="389" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">2</text>
-<rect x="293" y="15" width="91" height="296" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="338.5" y="163" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,338.5,163)" class="pf-fill-fg">DefInt</text>
-<text x="293" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">3</text>
-<rect x="5" y="15" width="283" height="296" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="5" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">7</text>
-<text x="288" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="end" class="pf-fill-fg">4</text>
-</svg>
-</div>
-<p><div class="highlight"><pre><span></span><code>  Prio Chain Content
+or more Interrupt or Exception handlers. The default handlers are:<br/>
+<div class="highlight"><pre><span></span><code>  Prio Chain Content
   0    CdromDmaIrq, CdromIoIrq, SyscallException
-  1    CardSpecificIrq, VblankIrq, Timer2Irq, Timer1Irq, Timer0Irq
-  2    PadCardIrq
+  1    VblankIrq, Timer2Irq, Timer1Irq, Timer0Irq
+  2    (empty)
   3    DefInt
 </code></pre></div>
+CardSpecificIrq is in the priority 1 chain only while a memory card access runs.
+PadCardIrq is put in the priority 2 chain by PAD_init2, StartPAD2 or StartCARD2,
+and taken out by the matching stop function.<br/>
 The exception handler calls all handlers, starting with the first element in
 the priority 0 chain (ie. usually CdromDmaIrq). The separate handlers must
 check if they want to process the IRQ (eg. CdromDmaIrq would process only CDROM
@@ -4654,7 +4638,8 @@ handlers of lower priority to be skipped (if there are still other
 unacknowledge IRQs pending, then the hardware will re-enter the exception
 handler as soon as the RFE opcode in ReturnFromException does re-enable
 interrupts).<br/></p>
-<h4 id="c02h-sysenqintrpprioritystruc-bugged-use-with-care">C(02h) - SysEnqIntRP(priority,struc)  ;bugged, use with care</h4>
+<p><a id="c02h-sysenqintrpprioritystruc-bugged-use-with-care"></a></p>
+<h4 id="c02h-sysenqintrpprioritystruc">C(02h) - SysEnqIntRP(priority,struc)</h4>
 <p><code>int SysEnqIntRP(int priority, struct HandlerInfo *struc);</code><br/>
 Inserts a new element in the specified priority chain. The new element is
 inserted at the begin of the chain, so (within that priority chain) the new
@@ -4664,26 +4649,17 @@ element has highest priority.<br/>
   08h 4  pointer to FIRST  function (0=none)  ;executed first
   0Ch 4  Not used (usually zero)
 </code></pre></div>
-BUG: SysDeqIntRP can remove only the first element in the chain (see there for
-details), so adding new chain elements may cause OTHER functions to be unable
-to remove their chain elements. The BIOS seems to be occassionally
-adding/removing the "CardSpecificIrq" and "PadCardIrq" (with priority 1 and 2),
-so using that priorities may cause the BIOS to be unable to remove that IRQ
-handlers. Using priority 0 and 3 should work (as long as the software takes
-care to remove only the newest elements) (but there should be no conflicts with
-the BIOS which does never remove priority 0 and 3 elements) (leaving apart that
-DequeueCdIntr and _96_remove try to remove priority 0 elements, but that
-functions won't work anyways; due to the same bug).<br/></p>
-<h4 id="c03h-sysdeqintrpprioritystruc-bugged-use-with-care">C(03h) - SysDeqIntRP(priority,struc)  ;bugged, use with care</h4>
+Do not add an element that is already in the same chain: its next-element pointer
+is then made to point at itself, and walking the chain never ends. The return
+value is 0.<br/></p>
+<p><a id="c03h-sysdeqintrpprioritystruc-bugged-use-with-care"></a></p>
+<h4 id="c03h-sysdeqintrpprioritystruc">C(03h) - SysDeqIntRP(priority,struc)</h4>
 <p><code>int SysDeqIntRP(int priority, struct HandlerInfo *struc);</code><br/>
-Removes the specified element from the specified priority chain.<br/>
-BUG: The function tries to search the whole chain (and to remove the element if
-it finds it). However, it does only check the first element properly, and,
-thereafter it reads a garbage value from an uninitialized stack location, and
-acts more or less unpredictable. So, it can remove only the first element in
-the chain, ie. it should be called only if you are SURE that there's no newer
-element in the chain, and only if you are SURE that the element IS in the
-chain.<br/></p>
+Removes the specified element from the specified priority chain, wherever it is in
+the chain. Returns the element, or 0 if it was not in the chain (tested on
+SCPH-1000, SCPH-1001, SCPH-5501 and SCPH-7001; the retail BIOS versions from 1.0
+to 4.5 all have the same code for it). The code has two paths that would use an
+uninitialized stack value, but they are never reached.<br/></p>
 <h4 id="sys01h-entercriticalsection-syscall-with-r401h">SYS(01h) - EnterCriticalSection()  ;syscall with r4=01h</h4>
 <p>Disables interrupts by clearing SR (cop0r12) Bit 2 and 10 (of which, Bit2 gets
 copied to Bit0 once when returning from the syscall exception). Returns 1 if
@@ -4742,7 +4718,6 @@ Do not enable IRQs, and don't trap other exceptions (like break or syscall
 opcodes, or memory or overlow errors) during exception handling.<br/>
 Note: The execption stack has a fixed size of 1000h bytes (and is located
 somewhere in the first 64Kbytes of memory).<br/></p>
-<!-- psx-figure -->
 
 
 
