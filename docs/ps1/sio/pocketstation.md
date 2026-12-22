@@ -306,7 +306,8 @@ All five registers share one bit layout (interrupt "source numbers"):<br/>
 Docking (BATIRQ) and infrared (IFIRQ) are double-edged hardware interrupt
 sources: by design, they fire on both the rising and the falling transition. The
 kernel uses IRQ-11 to detect both docking and undocking. This confirms that it
-relies on a real hardware feature, not on switch bounce.<br/>
+relies on a real hardware feature, not on switch bounce as the INT\_INPUT.11
+description below speculates.<br/>
 
 #### Counters / timers (three channels)
 
@@ -420,7 +421,7 @@ The first 200h bytes of RAM are reserved for the kernel.<br/>
   0000180h 80h  FIQ stack (stacktop at 200h)
 ```
 One can modify that memory, but usually shouldn't. If one does, one must at least
-backup the old values, and restore them before returning control to the GUI or to
+back up the old values, and restore them before returning control to the GUI or to
 other executables. Otherwise, the only way to restore the original values would
 be to press the Reset button, which would erase the RTC time/date.<br/>
 
@@ -1145,10 +1146,9 @@ The official Sony devref names this LVDControl (reset value 00000003h):<br/>
 ```
 Upon reset, and upon leaving sleep mode, the BIOS sets BATT\_CTRL=00000000h.
 Before entering sleep mode, it sets BATT\_CTRL=BATT\_CTRL AND FFFFFFFCh. That
-clears BGSTBY and COMPSTBY while leaving AUTCNT untouched. The bit list gives
-1=stand-by for BGSTBY and COMPSTBY, so clearing them takes the band-gap and
-comparator out of stand-by rather than suspending them. The purpose is
-unclear.<br/>
+clears BGSTBY and COMPSTBY while leaving AUTCNT untouched. The purpose is
+unclear: the bit list above gives 1=stand-by for both bits, so clearing them
+should not suspend the band-gap and comparator to save power.<br/>
 
 #### Battery Low Interrupt
 ```
@@ -1674,9 +1674,9 @@ Returns 0=okay, or 1=failed.<br/>
 The sector number (0..3FFh) is a virtual sector number (originated at
 02000000h). The function uses the F\_BANK\_VAL settings to translate it to a
 physical sector number, and then writes the 80h-bytes at src to that location
-(via the FlashWritePhysical function). Returns 0=okay, or 1=failed. It fails if
-the write failed, or if the sector number exceeded the filesize aka the
-virtually mapped memory region.<br/>
+(via the FlashWritePhysical function). Returns 0=okay, or 1=failed. The return
+value is 1 if the write failed, or if the sector number exceeded the filesize aka
+the virtually mapped memory region.<br/>
 
 #### SWI 0Ah - FlashReadSerial()
 Returns the 32bit value from the two 16bit F\_SN registers (see F\_SN for
@@ -2121,9 +2121,9 @@ LEN2 is variable (using the 5th byte of the above parameters):<br/>
 ```
   ...   Get or Send LEN2 Data byte(s), max 80h bytes
 ```
-Can be used to write to RAM, and possibly also to I/O ports, when you know what
-you are doing. In the read direction it can read almost anything: RAM, BIOS ROM,
-I/O Ports, Physical and Virtual FLASH memory.<br/>
+Can be used to write to RAM. When you know what you are doing, it can possibly
+also be used to write to I/O ports. In the read direction it can read almost
+anything: RAM, BIOS ROM, I/O Ports, Physical and Virtual FLASH memory.<br/>
 Trying to read unmapped Virtual FLASH probably causes a Data Abort exception and
 crashes the Pocketstation, but this is unsure. So that region may be read only if
 a file is loaded. Check via BU Command 5Ah that dir\_index isn't zero, and take
@@ -2383,7 +2383,7 @@ Games should always include a way to return to the GUI, eg. an option in the
 game over screen, a key combination, a watchdog timer, and/or the docking
 signal. Conventionally, games should prompt Exit/Continue when holding Fire
 pressed for 5 seconds.<br/>
-Without such a way, the only way to start other games would be to push the Reset
+Without an exit to the GUI, other games could be started only by pushing the Reset
 button. That is not a good idea, since the BIOS reset handler does reset the RTC
 time.<br/>
 The kernel doesn't pass any return address to the entrypoint (neither in R14,

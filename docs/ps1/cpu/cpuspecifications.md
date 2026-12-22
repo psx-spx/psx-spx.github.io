@@ -215,7 +215,7 @@ DRAM refresh cycles occasionally collide with a read and stall it for a few
 extra cycles, so a tight read loop averages a little above 7 cycles.<br/>
 The BIOS ROM figure depends on the memory-control registers. It is 27 cycles with
 DEV2 at 0013243Fh and COM\_DELAY at 00031125h. It is 33 cycles once the BIOS
-CD-ROM read code has set COM\_DELAY to 0000132Ch, because the floating period
+CD-ROM read code has set COM\_DELAY to 0000132Ch, because its floating period
 then goes from 1 to 3 cycles between the four bytes.<br/>
 
 #### Load Shadow
@@ -391,7 +391,7 @@ The hardware does NOT generate exceptions on SHL overflows.<br/>
   mthi   rs              hi=rs  ;move to hi
   mtlo   rs              lo=rs  ;move to lo
 ```
-The mul/div opcodes only start the multiply/divide operation, which takes a
+The mul/div opcodes start the multiply/divide operation. Starting it takes only a
 single clock cycle. Trying to read the result from the hi/lo registers while the
 operation is busy will halt the CPU until the mul/div has completed. For
 multiply, the execution time depends on rs only, rt has no effect. For example,
