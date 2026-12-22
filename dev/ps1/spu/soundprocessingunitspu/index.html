@@ -1843,6 +1843,15 @@ For the human-written reference, see the <a href="/">stable version</a>.
 </li>
         
           <li class="md-nav__item">
+  <a href="#transfer-speed" class="md-nav__link">
+    <span class="md-ellipsis">
+      Transfer Speed
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#0x1f801dac-ram_ctrl-spu-ram-size-control" class="md-nav__link">
     <span class="md-ellipsis">
       0x1f801dac: RAM_CTRL? (SPU RAM size control)
@@ -6031,6 +6040,15 @@ For the human-written reference, see the <a href="/">stable version</a>.
 </li>
         
           <li class="md-nav__item">
+  <a href="#transfer-speed" class="md-nav__link">
+    <span class="md-ellipsis">
+      Transfer Speed
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#0x1f801dac-ram_ctrl-spu-ram-size-control" class="md-nav__link">
     <span class="md-ellipsis">
       0x1f801dac: RAM_CTRL? (SPU RAM size control)
@@ -7410,10 +7428,15 @@ which can then be used with any desired sample rate(s).<br/></p>
   1     I2SB (PIO)    Input Enable  (0=Off, 1=On)
   0     I2SA (CD-ROM) Input Enable  (0=Off, 1=On) (for CD-DA and XA-ADPCM)
 </code></pre></div>
-Changes to bit0-5 aren't applied immediately. After writing to ATTR, it is
-usually recommended to wait until the LSBs of STATX are updated accordingly.
+STATX shows a change to bit0-5 from the next 44.1kHz cycle on. After writing to
+ATTR, it is usually recommended to wait until the LSBs of STATX are updated
+accordingly.
 Before setting a new Transfer Mode, it is recommended to set the "Stop" mode
 first, and again to wait until Stop is applied in STATX.<br/>
+Every write to ATTR with Transfer Mode 1 starts a manual write of what is in the
+Fifo, even if the mode was 1 already. Setting "Stop" doesn't end a manual write
+that is running. Transfer Modes 2 and 3 discard the contents of the Fifo, and
+ignore writes to it.<br/>
 Bit14=0 silences the voices after their envelope, and takes full effect within
 one sample, as does setting it again. The voices keep playing, and the capture
 buffer of voice 1 still receives it (voice 3 was not tested). Muted voices do
@@ -7456,7 +7479,7 @@ current pitch. These also continue while Bit15=0:<br/></p>
 <text x="266.5" y="166.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,266.5,166.5)" class="pf-fill-fg">Data Transfer DMA Write Request</text>
 <text x="245" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">9</text>
 <rect x="197" y="15" width="43" height="303" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="218.5" y="166.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,218.5,166.5)" class="pf-fill-fg">Data Transfer Busy Flag</text>
+<text x="218.5" y="166.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,218.5,166.5)" class="pf-fill-fg">Manual Write Busy Flag</text>
 <text x="197" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">10</text>
 <rect x="149" y="15" width="43" height="303" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
 <text x="170.5" y="166.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,170.5,166.5)" class="pf-fill-fg">Writing to First/Second half of Capture...</text>
@@ -7469,16 +7492,20 @@ current pitch. These also continue while Bit15=0:<br/></p>
 </div>
 <p><div class="highlight"><pre><span></span><code>  15-12 Unknown/Unused (seems to be usually zero)
   11    Writing to First/Second half of Capture Buffers (0=First, 1=Second)
-  10    Data Transfer Busy Flag          (0=Ready, 1=Busy)
+  10    Manual Write Busy Flag           (0=Ready, 1=Busy)
   9     Data Transfer DMA Write Request  (0=No, 1=Yes)
   8     Data Transfer DMA Read Request   (0=No, 1=Yes)
-  7     Data Transfer DMA Read/Write Request ;seems to be same as ATTR.Bit5
+  7     Data Transfer DMA Read/Write Request (Bit8 or Bit9)
   6     IRQ9 Flag                        (0=No, 1=Interrupt Request)
   5-0   Current SPU Mode   (same as ATTR.Bit5-0, but, applied a bit delayed)
 </code></pre></div>
+The register is updated once per 44.1kHz cycle. Anything shorter than that
+may not show at all, such as the busy flag of a short manual write.<br/>
 When switching ATTR to DMA-read mode, status bit8 and bit7 aren't set
-immediately. Apparently the SPU first collects the data internally in the Fifo,
-before transferring it.<br/>
+immediately. The SPU first fills the Fifo with 32 halfwords, and the bits show two
+or three 44.1kHz cycles after the ATTR write. When switching directly from
+DMA-write mode, bit7 stays set. In DMA-write mode, bit9 and bit7 show together with
+the mode.<br/>
 In DMA-write mode the opposite happens at the end of a transfer. When the DMA
 channel reports completion (CHCR bit24 clear), the last 50-60 bytes of the
 block have not been written to Sound RAM yet. Bits 7 and 9 fall once data is in
@@ -7486,14 +7513,14 @@ the Fifo. They rise together roughly 1150-2000 CPU cycles after CHCR goes idle,
 once the last write to Sound RAM is done. Leaving transfer mode (writing ATTR
 bits 5-4) before that loses the tail of the block: those bytes are never
 written, and the old contents remain.<br/>
-Bit10 does not change at any point of a DMA write, so it cannot be used to wait
-for the end of one. Polling bit7 right after CHCR goes idle can also fail for a
-short block, which can finish on the DMA side before bits 7 and 9 have fallen
-(a 32-halfword block can clear CHCR within about 40 cycles). The poll may then
-pass at once and lose most of the block. Wait for bit7 to read 0 and then 1. For
-a block of 128 halfwords, polling bit7 after CHCR goes idle keeps every byte. A
-polling loop should have an upper bound, as emulators may never set the
-bit.<br/>
+Bit10 is for manual writes only. It does not change at any point of a DMA write,
+so it cannot be used to wait for the end of one. Polling bit7 right after CHCR
+goes idle can also fail for a short block, which can finish on the DMA side
+before bits 7 and 9 have fallen (a 32-halfword block can clear CHCR within about
+40 cycles). The poll may then pass at once and lose most of the block. Wait for
+bit7 to read 0 and then 1. For a block of 128 halfwords, polling bit7 after CHCR
+goes idle keeps every byte. A polling loop should have an upper bound, as
+emulators may never set the bit.<br/>
 Bit11 indicates if data is currently written to the first or second half of the
 four 1K-byte capture buffers (for CD Audio left/right, and voice 1/3). Note:
 Bit11 stops changing with most invalid RAM sizes in Port 1F801DACh, see there.<br/>
@@ -7511,10 +7538,31 @@ increments during transfers, but the 1F801DA6h value does not.<br/></p>
 <h4 id="0x1f801da8-data-data-write-fifo"><code>0x1f801da8</code>: <code>DATA?</code> (data write FIFO)</h4>
 <p><div class="highlight"><pre><span></span><code>  15-0  Data (max 32 halfwords)
 </code></pre></div>
-Used for manual write. It is not certain whether it can also be used for manual
-read.<br/>
-When the Fifo already holds 32 halfwords, further writes are ignored (measured on
-SCPH-1001, SCPH-5501, SCPH-7001).<br/></p>
+Used for manual write. Halfwords written here stay in the Fifo until ATTR is
+written with Transfer Mode 1, which transfers them, or with 2 or 3, which discards
+them. If the mode was set first, and the data is written
+after that, nothing is transferred. Halfwords written while a transfer is running
+are transferred along with it. Writing TSA doesn't clear the Fifo. The TSA value
+at the time of the transfer counts, even when TSA is changed during the
+transfer.<br/>
+When the Fifo already holds 32 halfwords, further writes are ignored.<br/>
+Reading returns the last halfword that the CPU has written here, in any Transfer
+Mode. It doesn't read SPU RAM.<br/>
+Measured on SCPH-1001, SCPH-5501, SCPH-7001.<br/></p>
+<h4 id="transfer-speed">Transfer Speed</h4>
+<p>In each 44.1kHz cycle (300h clock cycles), the SPU handles the 24 voices one after
+another, 24 clock cycles each, and then spends 192 clock cycles on other things.
+Along with each voice it can transfer one halfword to or from SPU RAM. That's up
+to 24 halfwords per 44.1kHz cycle, for manual writes and for DMA.<br/>
+A DMA block of 10h words fills the whole Fifo. The SPU requests the next block
+when the Fifo is empty (write) or full (read), so it transfers nothing while the
+CPU side moves the block. With the usual DEV4 settings, long
+transfers take about 1110 clock cycles per block for writes, and about 1160 for
+reads.<br/>
+The Fifo has no room for blocks of more than 10h words. When writing, only the
+first 10h words of each block arrive in SPU RAM. When reading, the last halfword
+from the Fifo is repeated.<br/>
+Measured on SCPH-1001, SCPH-5501, SCPH-7001.<br/></p>
 <h4 id="0x1f801dac-ram_ctrl-spu-ram-size-control"><code>0x1f801dac</code>: <code>RAM_CTRL?</code> (SPU RAM size control)</h4>
 <!-- psx-figure --><div class="psx-figure">
 <svg xmlns="http://www.w3.org/2000/svg" width="337" height="226" viewBox="0 0 337 226" role="img" aria-label="register bit layout">
@@ -7574,10 +7622,12 @@ additional chip selects and address lines required for this modification.<br/></
 <li>After that wait, also wait until Transfer Busy in STATX goes off<br/></li>
 </ul>
 <p>For multi-block transfers, repeat the last three steps above. Games rarely do
-that, but the BIOS intro does. Waiting for the ATTR write to be applied in STATX
-does not work in that case, since ATTR was already in manual write mode from the
-previous block. One must instead use a hardcoded delay of at least 300h cycles.
-The BIOS uses a much longer delay.<br/></p>
+that, but the BIOS intro does. ATTR must be written again for each block, although
+its value doesn't change. Waiting for the ATTR write to be applied in STATX does
+not work in that case, since ATTR was already in manual write mode from the
+previous block. The busy flag may also not be set yet, or never be set if the
+block is short. One must instead use a hardcoded delay. 900h cycles are enough for
+32 halfwords. The BIOS uses a much longer delay.<br/></p>
 <h4 id="spu-ram-dma-write">SPU RAM DMA-Write</h4>
 <ul>
 <li>Be sure that SPU.RAM_CTRL is set to 0004h<br/></li>
@@ -7588,7 +7638,7 @@ The BIOS uses a much longer delay.<br/></p>
 <li>Wait until DMA4 finishes (at CPU side)<br/></li>
 </ul>
 <h4 id="spu-ram-manual-read">SPU RAM Manual-Read</h4>
-<p>As of now, there's no known method for reading SPU RAM without using DMA.<br/></p>
+<p>SPU RAM can only be read by DMA. Reading DATA doesn't work, see there.<br/></p>
 <h4 id="spu-ram-dma-read-stable-reading-with-dev4_ctrlbit24-27-nonzero">SPU RAM DMA-Read (stable reading, with DEV4_CTRL.bit24-27 = nonzero)</h4>
 <ul>
 <li>Be sure that DEV4_CTRL is set to 220931E1h (bit24-27 MUST be nonzero)<br/></li>
@@ -7723,8 +7773,22 @@ is written. Reverb accesses match only one of the four halfwords in the 8-byte
 unit the IRQ address register selects. While the access lasts, the flag comes
 back immediately after an acknowledge, for about one 44100Hz cycle.<br/></p>
 <h4 id="data-transfers">Data Transfers</h4>
-<p>Data transfers to/from SPU-RAM (usually via DMA4) also trigger SPU
-interrupts.<br/></p>
+<p>Transfers to/from SPU RAM also trigger SPU interrupts, by DMA4 as well as by
+manual write. The SPU compares the IRQ address with its current transfer address
+all the time, even when nothing is being transferred:<br/></p>
+<ul>
+<li>Writing the IRQ address to TSA triggers an IRQ, and so does the reverse, or
+  enabling IRQ9 later on while the two are the same.</li>
+<li>After a write, the transfer address stays at the end of the transferred data. An
+  IRQ address right after that data triggers an IRQ, too.</li>
+<li>DMA reads run 32 halfwords ahead, even before DMA4 is started, and the transfer
+  address stays there. IRQs come for up to 40h bytes after the data that was read.</li>
+<li>While the transfer address is at the IRQ address, the IRQ comes back after each
+  acknowledge. Set TSA to another address to stop that.</li>
+</ul>
+<p>The transfer address must be exactly the IRQ address, not only in the same 8 bytes.
+STATX shows the IRQ9 flag at the end of the 44.1kHz cycle. Measured on SCPH-1001,
+SCPH-5501 and SCPH-7001.<br/></p>
 <h4 id="note_1">Note</h4>
 <p>SPU interrupts are most frequently used for SPU-ADPCM streaming (overwriting
 chunks of an endlessly looping sample in-place) and somewhat less commonly to
