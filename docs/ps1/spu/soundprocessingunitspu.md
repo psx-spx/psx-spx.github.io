@@ -513,13 +513,16 @@ the ability to convert stereo CD output to mono, or to swap left/right channels)
 #### Envelope Operation depending on Shift/Step/Mode/Direction
 ```
   ; Precalculation, can be cached on phase begin.
+  ; StepValue is 0 for Decay and Release.
   AdsrStep = 7 - StepValue
-  IF Decreasing XOR PhaseNegative THEN
+  IF (Decreasing AND exponential) OR (Decreasing XOR PhaseNegative) THEN
     AdsrStep = NOT AdsrStep ; +7,+6,+5,+4 => -8,-7,-6,-5
   AdsrStep = AdsrStep SHL Max(0,11-ShiftValue)
   CounterIncrement = 8000h SHR Max(0,ShiftValue-11) 
   IF exponential AND increase AND AdsrLevel>=6000h THEN
-    IF ShiftValue < 10 THEN
+    IF ShiftValue >= 30 THEN
+      CounterIncrement = 8000h SHR (ShiftValue-25)  ;hardware glitch, see below
+    ELSE IF ShiftValue < 10 THEN
       AdsrStep /= 4 ; SHR 2
     ELSE IF ShiftValue >= 11 THEN
       CounterIncrement /= 4 ; SHR 2
@@ -527,9 +530,11 @@ the ability to convert stereo CD output to mono, or to swap left/right channels)
       AdsrStep /= 2 ; SHR 1
       CounterIncrement /= 2 ; SHR 1
   ELSE IF exponential AND decrease THEN
-    AdsrStep=AdsrStep*AdsrLevel/8000h
+    AdsrStep = (AdsrStep*AdsrLevel) SAR 15  ;rounds down
 
-  IF (StepValue | (ShiftValue SHL 2)) != ALL_BITS THEN
+  IF all Shift and Step bits are 1 THEN     ;7Fh, or 1Fh for Release (it has no Step bits)
+    CounterIncrement = 0
+  ELSE
     CounterIncrement = MAX(CounterIncrement, 1)
 
   ; Runs once per 44.1kHz clock.
@@ -569,12 +574,14 @@ Phase invert causes the step to be positive in decreasing mode, otherwise
 negative.
 
 Using a step value of all-ones causes the volume to never step, and
-additionally never saturate. i.e. 0x7f, or 0x1f for decay/release.
+additionally never saturate. i.e. 0x7f, or 0x1f for release.
 
-The step counter was initially documented as
-`AdsrCycles = 1 SHL Max(0,ShiftValue-11)`. However, this is incorrect for shift
-values above 26. Hardware tests show that a rate of 0x76 behaves like 0x6A. This
-seems to depend on the Bit15=1.
+Rates that step at all do so at least every 8000h samples (0.74 seconds): shift
+values 26 to 31 all have that period, and differ only in the step value. The
+exception is Exponential Increase at 6000h and above with a shift value of 30 or
+31, which steps every 32 samples (30) or every 64 samples (31), with the normal
+step of +7,+6,+5,+4. Measured on SCPH-5501 and SCPH-7001 for ADSR and for voice
+volume sweeps with positive phase, and the exception on SCPH-1000 as well.
 
 Phase invert behaves as follows. If the volume is positive, it will decrease to
 zero, then increase back to maximum negative (inverted) volume. The exception is
@@ -663,9 +670,9 @@ in the dry sum is assumed to work the same way as in "Mix".<br/>
 Starts the ADSR Envelope, and automatically initializes ADSR Volume to zero.<br/>
 
 #### Key On latency
-KON writes are not acted on immediately. Key On is serviced on a 2-sample grid
-(one opportunity every 1536 CPU cycles), so a write can wait up to 2 samples
-before it is picked up. For a write made right
+KON writes are not acted on immediately. The SPU looks at KON and KOFF once every
+2 samples (1536 CPU cycles), so a write can wait up to 2 samples before it is
+picked up. For a write made right
 at a STATX.Bit11 edge, ENVX becomes nonzero 6 or 7 samples later.<br/>
 The phase of that grid relative to the capture buffer write position (see
 STATX.Bit11) is fixed for a given power-on, but differs from one power-on to the
@@ -699,6 +706,31 @@ However, it can be issued at any time, for example to abort Attack, skip the
 Decay and Sustain periods, and switch immediately to Release.<br/>
 A keyed-off voice keeps advancing through the sample data and applying
 Loop-Start-Bits to LSAX, whether or not the SPU IRQ is enabled.<br/>
+
+#### KON and KOFF writes close together
+The SPU looks at the four registers KON0, KON1, KOF0 and KOF1 once every 2
+samples. It takes their current values, and does not act on a register again
+until that register is written again. So if a register is written twice between
+two looks, only the second write counts:<br/>
+```
+  KON0=0002h, then KON0=0004h     ;only Voice 2 starts, Voice 1 doesn't
+  KON0=0002h, then KON0=0000h     ;nothing starts
+  KOF0=0002h, then KOF0=0000h     ;nothing is released
+  KON0=0002h, then KON1=0001h     ;Voice 1 and Voice 16 both start
+```
+To start several voices, collect their bits and write each register once, or
+leave at least 1536 cycles between two writes to the same register.<br/>
+At the first look after its Key On, a voice ignores its KON and KOFF bits. They
+are dropped, not delayed: a Key Off written right after the Key On is lost, and
+the note keeps playing. A Key Off less than 2 samples after the KON write is
+always lost, and one 4 or more samples after it always works. In between, it
+depends on where the writes fall on the 2-sample grid. So leave at least 3072
+cycles between Key On and Key Off of the same voice.<br/>
+If a voice has both bits set at the same look, it is keyed on, whichever was
+written first. A Key Off followed right away by a Key On restarts the voice.<br/>
+Release starts on the same 2-sample grid. A Key Off that comes before the Attack
+phase has started leaves the voice silent.<br/>
+Measured on SCPH-1000, SCPH-5501 and SCPH-7001 with Voice 1, 2, 16 and 17.<br/>
 
 #### `0x1f801d9c`: `ENDX0` (voice 0..15 end reached, read-only)
 ```
