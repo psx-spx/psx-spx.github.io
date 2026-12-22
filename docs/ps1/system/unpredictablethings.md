@@ -29,8 +29,8 @@ SPU's asymmetric `/WR0` vs `/WR1` strobe behavior.<br/>
   1F801110h-1F80111Bh   Timer 1         (w32)   (w32)   OK
   1F801120h-1F80112Bh   Timer 2         (w32)   (w32)   OK
   1F801800h-1F801803h   CDROM           OK      ?       ?
-  1F801810h-1F801813h   GPU.GP0         (w32)   ?       OK
-  1F801814h-1F801817h   GPU.GP1         (w32)   ?       OK
+  1F801810h-1F801813h   GPU.GP0         (w32)   (w32)   OK
+  1F801814h-1F801817h   GPU.GP1         (w32)   (w32)   OK
   1F801820h-1F801823h   MDEC.CMD/DTA    (w32)   (w32)   OK
   1F801824h-1F801827h   MDEC.CTRL       ?       ?       OK
   1F801C00h-1F801E7Fh   SPU             (i16)   OK      OK        (may lose lower 16bit)
@@ -50,7 +50,6 @@ Whereas,<br/>
 ```
 It's somewhat "legit" to use 16bit writes on 16bit registers like DRAM\_CTRL,
 I\_STAT, I\_MASK, and Timer 0-2.<br/>
-The GPU.GP0 and GPU.GP1 8bit entries were measured at address+3 only.<br/>
 Non-4-byte aligned 8bit/16bit writes to DRAM\_CTRL do crash (probably because
 the "(w32)" effect is left-shifting the value, so lower 8bit become zero).<br/>
 For unaligned I/O port writes (via SWL/SWR opcodes), see
@@ -62,8 +61,11 @@ The SPU can miss the lower halfword of a 32bit write, see
 In most cases, I/O ports can be read in 8bit, 16bit, or 32bit units, regardless
 of their size. Among other things, this allows reading two 16bit ports at once
 with a single 32bit read. If there's only one 16bit port within a 32bit region,
-then 32bit reads often return garbage in the unused 16bits. Also, 8bit or 16bit
-VRAM data reads via GPUREAD probably won't work, but that is uncertain. The DEV8
+then 32bit reads often return garbage in the unused 16bits. An 8bit or 16bit read of
+VRAM data from GPUREAD takes a whole 32bit word out of the transfer and returns only
+the byte or halfword at its address, so the rest of that word is lost: `lhu` at +0
+and then at +2 gives the lower half of one word and the upper half of the next.
+GP1(10h) results and GPUSTAT can be read in 8bit and 16bit units without a problem. The DEV8
 region can be read in 8bit, 16bit or 32bit units without an exception, whether it
 is configured to 8bit or 16bit databus width (measured with nothing
 connected).<br/>
