@@ -19,8 +19,9 @@ bugs on the software side).<br/>
 There are also a lot of unlicensed lightguns which are either IRQ10-based, or
 Cinch-based, or do support both.<br/>
 For example, the Blaze Scorpion supports both IRQ10 and Cinch, and it also has
-a rumble/vibration function. It is unknown how that rumble feature is accessed,
-and which games support it.<br/>
+a rumble/vibration function. According to a review of the gun, it vibrates by
+itself when fired, and has an on/off switch for that. No game that controls the
+rumble is known.<br/>
 
 #### Lightgun Games
 Some games are working only with IRQ10 or only with Cinch, some games support

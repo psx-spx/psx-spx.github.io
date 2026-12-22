@@ -8,8 +8,9 @@ returns 0 in that case).<br/>
 
 #### A(16h) - strncat(dst, src, maxlen)
 `char *strncat(char *dst, const char *src, size_t maxlen);`<br/>
-Same as "strcat", but clipped to "MaxSrc=(min(0,maxlen)+1)" characters, ie. the
-total length is max "length(dst)+min(0,maxlen)+1". If src is longer than or equal to
+Same as "strcat", but clipped to "MaxSrc=(max(0,maxlen)+1)" characters, ie. the
+total length is max "length(dst)+max(0,maxlen)+1" (including the ending 00h byte).
+If src is longer than or equal to
 "MaxSrc", then only the first "MaxSrc" chars are copied (with the last byte
 being replaced by 00h). If src is shorter, then everything up to the ending 00h
 byte gets copied, but without additional padding (unlike in "strncpy").<br/>

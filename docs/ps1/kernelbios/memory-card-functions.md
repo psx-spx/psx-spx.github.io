@@ -29,15 +29,17 @@ two sectors.
 To make matters worse, the BIOS accesses Slot 1 only on each second frame, and
 Slot 2 only on each other frame. In 99% of all cases only one slot is accessed
 at once, so the access rate drops to 0.5 sectors per frame.<br/>
-Moreover, the memory card id, directory, and broken sector list occupy 26
+Moreover, the memory card id, directory, and broken sector list occupy 36
 sectors, although the whole information would fit into 4 or 5 sectors. A
 workaround would be to read only the first few bytes, and to skip the additional
 unused bytes. That would also mean to skip the checksums, which are
 unfortunately stored at the end of the sector.<br/>
 And, anytime when opening a file (in synchronous mode), the BIOS additionally
-reads sector 0, which is totally useless. This gets especially slow when opening
-a bunch of files, eg. when extracting the title/icon from all available files on
-the card.<br/>
+reads sector 0 (that is where it notices if the card was changed). This gets
+especially slow when opening a bunch of files, eg. when extracting the title/icon
+from all available files on the card. The same applies to firstfile2, rename,
+erase, and undelete, but not to nextfile, and not to opening an existing file in
+asynchronous mode.<br/>
 
 #### Asynchronous Access
 The BIOS supports synchronous and asynchronous memory card access.<br/>
@@ -54,10 +56,12 @@ function can be used to tell the BIOS to load the directory entries and broken
 sector list to its internal RAM buffers. For example, a game can do this during
 its title screen, so the BIOS doesn't need to load that data when the game
 enters its memory card menu.<br/>
-All other functions like erase or format always act synchronously. The
-open/findfirst/findnext functions normally complete immediately without
-accessing the card at all. If the directory wasn't yet read, then they load the
-directory in synchronous fashion.<br/>
+All other functions like erase or format always act synchronously. Opening an
+existing file with accessmode bit15 set, and nextfile, complete immediately
+without accessing the card at all (so open works only if the directory is already
+loaded). firstfile2 reads sector 0. If the directory wasn't yet
+read, or if the card was changed, then open and firstfile2 load the directory in
+synchronous fashion.<br/>
 Unfortunately, the asynchronous response doesn't rely on a single callback
 event, but rather on a bunch of different events which must be all allocated and
 tested by the game. One of these events is delivered on completion. Which one
@@ -119,14 +123,21 @@ function to acknowledge the card change flag.<br/>
 #### B(4Fh) - \_card\_read(port,sector,dst)
 `int _card_read(int port, int sector, uint8_t *dst);`<br/>
 Invokes asynchronous reading/writing of a single sector. The function returns
-1=okay, or 0=failed (on invalid sector numbers). The actual I/O is done on IRQ
+1=okay, or 0=failed (on invalid sector numbers, or if the previous command for
+that slot is still busy). The actual I/O is done on IRQ
 level. Completion of the I/O command transmission can be checked, among others,
 via get/wait\_card\_status(slot) functions (with slot=port/10h).<br/>
+Completion is also delivered as event (class=F0000011h). Caution: The BIOS
+undelivers these events on each Vblank after StartCARD2 (except spec=8001h). So
+TestEvent works only if it is called before the next Vblank, otherwise the event
+is lost (taken from the BIOS code, not tested).<br/>
 In case of the write function, completion of the transmission does NOT mean that
 the actual writing has completed. Instead, write errors are indicated upon
-completion of the read/write transmission for the next sector. If there are no
-further sectors to be accessed, one can use \_card\_info to verify completion of
-the last written sector.<br/>
+completion of the write transmission for the next sector (event F0000011h with
+spec=8001h, the card status is 01h=ready in that case). \_card\_read does not
+report such errors. If there are no further sectors to be written, one can use
+\_card\_info to verify completion of the last written sector (taken from the BIOS
+code, not tested).<br/>
 The sector number should be in range of 0..3FFh. The function also accepts
 sector 400h, which is probably a BUG. The specified sector number is directly
 accessed (it is NOT parsed through the broken sector replacement list).<br/>
@@ -162,8 +173,8 @@ BIOS functions about (un-)successful completion of memory card I/O commands.<br/
 
 #### B(58h) - \_card\_chan()
 `int _card_chan(void);`<br/>
-This is a subfunction for the five bufs\_cb_\_xxx functions (indicating
-whether the callback occurred for a slot1 or slot2 access).<br/>
+This is a subfunction for the five bufs\_cb_\_xxx functions. Returns the port
+number of the most recently completed command (eg. 00h=slot1, 10h=slot2).<br/>
 
 #### A(ACh) - \_card\_load(port)
 `int _card_load(int port);`<br/>
@@ -177,7 +188,8 @@ reading.<br/>
 Can be used to enable/disable auto format (0=off, 1=on). The \_bu\_init function
 initializes auto format as disabled. If auto format is enabled, then the BIOS
 automatically formats memory cards if it has failed to read the "MC" ID bytes on
-sector 0.<br/>
+sector 0. That applies to synchronous functions (like open and firstfile2), but
+not to \_card\_load. Returns the old flag.<br/>
 Although potentially useful, activating this feature is rather destructive. For
 example, read errors on sector 0 might occur accidentally due to improperly
 inserted cards with dirty contacts. So it would be better to prompt the user
@@ -191,3 +203,5 @@ Allows to get/set the card find mode (0=normal, 1=find deleted files). The mode
 setting affects only the firstfile2/nextfile functions. All other file functions
 use fixed mode settings (always mode=0 for open, rename, erase, and mode=1 for
 undelete).<br/>
+Caution: Using open, rename, erase, or undelete on a memory card resets the card
+find mode to 0.<br/>

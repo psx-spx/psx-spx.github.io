@@ -19,34 +19,62 @@ functions (cd, testdevice, erase, undelete, format, firstfile2, rename)
 temporarily allocate 1 filehandle. rename tries to use 2 filehandles, but it
 accidentally uses only 1 handle, too. So, for example, erase would fail if more
 than 13 file handles are opened by the game.<br/>
+Caution: If there is no free handle, then the functions do not return an error
+to the caller. Instead, they call \_ioabort, which jumps to the address in
+the ioabortbuffer.<br/>
 
 #### A(01h) or B(33h) - lseek(fd, offset, seektype) - Move the file pointer
 `int lseek(int fd, int offset, int seektype);`<br/>
 ```
    seektype 0 = from start of file        (with positive offset)
             1 = from current file pointer (with positive/negative offset)
-            2 = Bugs. Should be from end of file.
+            2 = No effect (should be from end of file)
+  out: V0  New file position, or -1 if failed (bad fd, or seektype>2)
 ```
 Moves the file pointer the number of bytes in A1, relative to the location
-specified by A2. Movement from the eof is incorrect. Also, movement beyond the
-end of the file is not checked.<br/>
+specified by A2. For seektype 2, the BIOS ignores the offset, and returns the
+unchanged file position without error. Movement beyond the end of the file is
+not checked.<br/>
 
 #### A(02h) or B(34h) - read(fd, dst, length) - Read data from an open file
 `int read(int fd, void *dst, int length);`<br/>
 ```
-  out: V0  Number of bytes actually read, -1 if failed.
+  out: V0  Number of bytes actually read, negative if failed.
 ```
-Reads the number of bytes from the specified open file. If length is not
-specified an error is returned. Read per $0080 bytes from memory card (bu:) and
-per $0800 from cdrom (cdrom:).<br/>
+Reads the number of bytes from the specified open file. The file position and
+length must be multiples of 80h for memory card (bu:), and multiples of 800h for
+cdrom (cdrom:).<br/>
+For cdrom: Returns -1 if failed (also if length=0). At the end of the file, the
+return value is clipped to the filesize, but the buffer still receives whole
+800h-byte sectors.<br/>
+For memory cards: Returns -1=failed, -2=timeout (eg. no card inserted), or
+-3=card was changed. The error code in \_get\_errno() is 16h for a wrong file
+position, 10h if another access is still in progress, or 0 if the error occurred
+during the transfer. If
+length isn't a multiple of 80h, then only the whole sectors are read, and the
+return value is 0 (or an old error value, if an earlier access has failed). In
+asynchronous mode, the return value is 0 (or -1 if the request was
+rejected).<br/>
+BUG: The memory card functions check only the start position against the
+filesize. If read or write crosses the end of the file, then no error is
+returned. In synchronous mode, the first sector after the end is sector 24h (the
+first unused entry of the broken sector replacement area), and the next ones are
+sector 0,1,2,etc. So writing more than 80h bytes past the end of the file
+overwrites the card ID and the directory. In asynchronous mode, all sectors after
+the end are accessed at sector 24h (taken from the BIOS code, not tested).<br/>
+BUG: After reading N sectors from memory card in asynchronous mode, the file
+position is increased by only N-1 sectors. So use lseek before the next
+asynchronous read. Asynchronous writes aren't affected (taken from the BIOS code,
+not tested).<br/>
 
 #### A(03h) or B(35h) - write(fd, src, length) - Write data to an open file
 `int write(int fd, const void *src, int length);`<br/>
 ```
   out: V0  Number of bytes written.
 ```
-Writes the number of bytes to the specified open file. Write to the memory card
-per $0080 bytes. Writing to the cdrom returns 0.<br/>
+Writes the number of bytes to the specified open file. For memory cards, the
+same rules and return values as for "read" apply. Writing to the cdrom returns
+0.<br/>
 
 #### A(04h) or B(36h) - close(fd) - Close an open file
 `int close(int fd);`<br/>
@@ -59,10 +87,11 @@ Returns r2=fd (or r2=-1 if failed).<br/>
 ```
 Internally redirects to "read(fd,tempbuf,1)". The returned character is
 sign-expanded, so a return value of FFFFFFFFh could mean either character FFh,
-or error.<br/>
+or error. This works only for TTY: cdrom and memory cards cannot read single
+bytes, so for them the function always returns FFFFFFFFh.<br/>
 
 #### A(09h) or B(3Bh) - putc(char,fd) - write one byte to file
-`void putc(int c, int fd);`<br/>
+`int putc(int c, int fd);`<br/>
 Observe that "fd" is the 2nd parameter (not the 1st parameter as usual).<br/>
 ```
   out:  R2=Number of bytes actually written, -1 if failed
@@ -80,7 +109,9 @@ filenames.<br/>
 ```
   in:  A0  Pointer to new directory path (eg. "cdrom:\path")
 ```
-Returns 1=okay, or 0=failed.<br/>
+BUG: For cdrom, the return value is accidentally reversed: 0=okay, or 1=failed
+to load the path table. For memory cards and unknown devices, it is 0 (taken from
+the BIOS code, tested on a console only for unknown devices).<br/>
 The function doesn't verify if the directory exists.<br/>
 Caution: For cdrom, the function always loads the path table from the disk, even
 if it was already stored in RAM. So cd causes useless slow read/seek
@@ -92,8 +123,8 @@ Returns r2=direntry (or r2=0 if no matching files).<br/>
 Searches for the first file to match the specified filename. The filename may
 contain "?" and "\*" wildcards. "\*" means to ignore ALL following characters.
 Accordingly, one cannot specify any further characters after the "\*" (eg.
-"DATA\*" would work, but "\*.DAT" won't work). "?" is meant to ignore a single
-character cell.<br/>
+"DATA\*" would work, but "\*.DAT" matches all files). "?" is meant to ignore a
+single character cell.<br/>
 Note: The "?" wildcards (but not "\*") can be used also in all other file
 functions, causing the function to use the first matching name. For example,
 erase "????" would erase the first matching file, not all matching files.<br/>
@@ -106,17 +137,21 @@ A direntry structure looks like this:<br/>
   00h 14h Filename, terminated with 00h
   14h 4   File attribute (always 0 for cdrom) (50h=norm or A0h=del for card)
   18h 4   File size
-  1Ch 4   Pointer to next direntry? (not used?)
+  1Ch 4   Not used (not written by the cdrom and memory card functions)
   20h 4   First Sector Number
-  24h 4   Reserved (not used)
+  24h 4   Not used (not written by the cdrom and memory card functions)
 ```
 BUG: If "?" matches the ending 00h byte of a name, then any further characters
 in the search expression are ignored (eg. "FILE?.DAT" would match to
 "FILE2.DAT", but accidentally also to "FILE").<br/>
 BUG: For CDROM, the BIOS includes some code that is intended to detect disk
-changes during firstfile2/nextfile operations. That code is so bugged that it
-rather ensures that the BIOS does NOT detect new disks being inserted during
-firstfile2/nextfile.<br/>
+changes during firstfile2/nextfile operations. If the disk was changed, then
+nextfile loads the new path table and returns 0, but it accidentally restores the
+ID value of the old disk. So file handles that were opened on the old disk are
+still accepted, and read data from the new disk. (Without nextfile, using such
+handles returns error 10h.) The ID value is made from the volume size and the
+path table, so disks with same values cannot be distinguished anyways (taken from
+the BIOS code, not tested).<br/>
 BUG: firstfile2/nextfile internally uses an FCB. On the first call to
 firstfile2, the BIOS searches for a free FCB, and uses it as "search fcb". It
 doesn't mark that FCB as allocated, so other file functions may accidentally use
@@ -147,6 +182,11 @@ Returns 1=okay, or 0=failed.<br/>
 `int format(const char *devicename);`<br/>
 Erases all files on the device (ie. for formatting memory cards).<br/>
 Returns 1=okay, or 0=failed.<br/>
+BUG: The function doesn't check if writing to the memory card has worked. It
+returns 1 even if there is no card inserted (taken from the BIOS code, not
+tested).<br/>
+Note: For cdrom, the functions rename, erase, undelete, and format do nothing,
+and return 1.<br/>
 
 #### B(54h) - \_get\_errno()
 `int _get_errno(void);`<br/>
@@ -156,7 +196,8 @@ lseek, read, write, close, _get_error, ioctl, cd,
 testdevice, erase, undelete, format, rename). Use
 _get_errno() ONLY if an error has occurred (the error code isn't reset to zero
 by functions that are passing okay). firstfile2/nextfile do NOT affect
-_get_errno(). See below list of File Error Numbers for more info.<br/>
+_get_errno() (except firstfile2 with an unknown device name, error 13h). See
+below list of File Error Numbers for more info.<br/>
 
 #### B(55h) - \_get\_error(fd)
 `int _get_error(/* ? */ int fd);`<br/>
@@ -182,6 +223,9 @@ Checks the devicename, and if it's accepted, calls a device specific function.
 For the existing devices (cdrom,bu,tty) that specific function simply returns
 without doing anything. Maybe other devices (like printers or modems) would do
 something more useful.<br/>
+Returns 1=okay (cdrom,tty), or 0=failed (unknown device). For memory cards it
+accidentally returns 0, too (because the function for bu doesn't set a return
+value).<br/>
 
 #### File Error Numbers for B(54h) and B(55h)
 ```

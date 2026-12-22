@@ -131,9 +131,9 @@ Halfword 0 is parsed (by the BIOS) as usual, ie. the LSB is moved to MSB, and
 LSB is replaced by status byte. So ID 5A80h becomes 8000h=Multitap/okay, or
 xxFFh=bad.<br/>
 Halfwords 1,5,9,13 are NOT parsed, neither by the BIOS nor by the Multitap
-hardware. However, some info on the internet hints that Sony's libraries might
-be parsing these IDs too. For example, 5A41h would then become
-4100h=DigitalPad/okay, or xxFFh=bad.<br/>
+hardware. Sony's libtap does parse them, and returns a status byte and an ID byte
+for each of the four slots. For example, 5A41h becomes 4100h=DigitalPad/okay. A
+nonzero status byte means bad.<br/>
 
 #### Power Supply
 The Multitap is powered by the PSX controller port. Sony's libpad limits the

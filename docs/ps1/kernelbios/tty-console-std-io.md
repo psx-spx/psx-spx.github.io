@@ -22,13 +22,14 @@ Additionally, the following prefixes (inserted between "%" and escape code):<br/
 ```
   + or SPC  show leading plus or space character in positive signed numbers
   NNN       fixed width (for padding or so) (first digit must be 1..9) (not 0)
-  .NNN      fixed width (for clipping or so)
+  .NNN      max length (strings), or min number of digits (numbers)
   *         variable width (using one of the parameters) (negative=ending_spc)
   .*        variable width
   -         force ending space padding (in case of width being specified)
-  #         show leading "0x" or "0X" (hex), or ensure 1 leading zero (octal)
+  #         show leading "0x" or "0X" (x,X, unless zero), or ensure 1 leading
+            zero (octal)
   0         show leading zeros
-  L         unknown/no effect?
+  L         no effect
   h,l       force 16bit (h=halfword), or 32bit (l=long/word)
 ```
 The force32bit codes (D,U,O,p,l) are of little use, since the PSX defaults to
@@ -38,6 +39,9 @@ parameters have garbage in upper 16bit. For unsigned 16bit parameters it doesn't
 work at all: It accidentally sign-expands 16bit to 32bit, and then displays that
 signed 32bit value as giant unsigned value. Printf supports only octal, decimal,
 and hex (but not binary).<br/>
+If a "%s" parameter is 00000000h, then "(null)" is output. Unknown escape codes
+output the character after the "%". The return value (and the "%n" value) counts
+only the characters that were output by escape codes, not the normal text.<br/>
 
 #### A(3Eh) or B(3Fh) - puts(src) - Write string to TTY
 `void puts(const char *src);`<br/>
@@ -64,7 +68,7 @@ or LF) terminate the input: They append 00h to the buffer, send 0Ah to the TTY
 (which is expanded to 0Dh,0Ah by the std\_out\_putc function), and then return
 from the gets function.<br/>
 The sequence 16h,NNh forces NNh to be stored in the buffer (even if NNh is a
-special character like 00h..1Fh or 7Fh). If the buffer is full (circa max 125
+special character like 00h..1Fh or 7Fh). If the buffer is full (max 125
 chars, plus one extra byte for the ending 00h), or if an unknown control code
 in the range of 00h..1Fh is received without the 16h prefix, then 07h (BELL) is
 sent to the TTY.<br/>
@@ -80,7 +84,8 @@ this function).<br/>
 `void putchar(int c);`<br/>
 Writes the character to the TTY console, by internally redirecting to
 "write(1,tempbuf,1)". Char 09h (TAB) is expanded to one or more SPC
-characters, until reaching the next tabulation boundary (every 8 characters).
+characters, until reaching the next tabulation boundary (every 8 characters). The
+BIOS counts the printed characters since the last LF, and ignores CR and BS.
 Char 0Ah (LF) is expanded to 0Dh,0Ah (CR,LF). Other special characters (which
 should be handled at the remote terminal side) are 08h (BS, backspace, move
 cursor one position to the left), and 07h (BELL, produce a short beep sound).<br/>
@@ -96,7 +101,9 @@ mount the real DUART-TTY device (r4=1), or a Dummy-TTY device (r4=0). The latter
 one sends any std\_out to nowhere. Values other than r4=0 or r4=1 remove the
 device, but do not re-mount it (which might result in problems).<br/>
 Caution: Trying to use r4=1 on a PSX that does not have the DUART hardware
-installed causes the BIOS to hang. So one should first detect the DUART
+installed causes the BIOS to hang (or almost so: the BIOS code waits with a
+timeout for each output character, which is up to several million opcodes, and
+input waits forever). So one should first detect the DUART
 hardware, eg. by writing two different bytes to Port 1F802020h.1st/2nd access,
 and then read and verify those two bytes.<br/>
 

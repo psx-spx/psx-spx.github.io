@@ -2,7 +2,7 @@
 #### A(45h) - init\_a0\_b0\_c0\_vectors
 `void init_a0_b0_c0_vectors(void);`<br/>
 Copies the three default four-opcode handlers for the A(NNh),B(NNh),C(NNh)
-functions to A00000A0h..A00000CFh.<br/>
+functions to 000000A0h..000000CFh.<br/>
 
 #### C(07h) - InstallExceptionHandlers()  ;destroys/uses k0/k1
 `void InstallExceptionHandlers(void);`<br/>

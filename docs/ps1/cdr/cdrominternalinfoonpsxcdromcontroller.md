@@ -475,8 +475,10 @@ Reading this register returns A0h (on PSX/PSone with 52pin chips).<br/>
 
 #### HC05 Port 1Eh - OC2 - Timer 2 Output Compare Register (R/W)
 ```
-  0-7  Compare Value ("Transferred to buffer on certain events?")
+  0-7  Compare Value
 ```
+Writes don't take effect at once. The value is transferred to the internal
+compare buffer on writes to TCNT2, on compare matches, and on reset.<br/>
 
 #### HC05 Port 1Fh - TCNT2 - Timer 2 Counter Register (R) (W=Set Counter to 01h)
 ```

@@ -95,7 +95,7 @@ Thanks to Exophase, Orion, Fezzik, Dr.Hell for Pocketstation info.<br/>
   0600030Ah F_UNUSED2     Extra FLASH Unused halfword    (nocash: FFFFh)
   0600030Ch F_?           Extra FLASH Unknown ?          (nocash: 0010h)
   0600030Eh F_UNUSED3     Extra FLASH Unused halfword    (nocash: FFFFh)
-  06000310h F_UNUSED4     Extra FLASH Unused (310..3FFh) (nocash: FFFFh-filled)
+  06000310h F_UNUSED4     Extra FLASH (310..3FFh) (FFFFh-filled or mostly zero)
   08000000h FLASH2        Flash ROM (128KB) (physical addresses in this region)
   08002A54h F_KEY1        Flash Unlock Address 1 (W)
   080055AAh F_KEY2        Flash Unlock Address 2 (W)
@@ -139,7 +139,7 @@ Thanks to Exophase, Orion, Fezzik, Dr.Hell for Pocketstation info.<br/>
   0D000004h LCD_CAL       Video Calibration (?)
   0D000100h LCD_VRAM      Video RAM (80h bytes; 32x32bit) (R/W)
   0D800000h IOP_CTRL      IOP control
-  0D800004h IOP_STAT      Seems to be always zero (R)
+  0D800004h IOP_STAT      Reads as zero (R)
   0D800004h IOP_STOP      Set IOP_DATA bits (W)
   0D800008h IOP_START     Clear IOP_DATA bits (W)
   0D80000Ch IOP_DATA      Read IOP bits (R) (not used by bios)
@@ -187,20 +187,20 @@ F\_WAIT1.<br/>
   07000000h-07FFFFFFh  Invalid (read causes data abort) (unused 16MB area)
   08020000h-08FFFFFFh  Mirrors of 08000000h-0801FFFFh (128K Physical FLASH)
   09000000h-09FFFFFFh  Invalid (read causes data abort) (unused 16MB area)
-  0A000014h-0A7FFFFFh  Mirrors of 0A000008h-0A00000Bh (INT_MASK_READ) (I_xxx)
+  0A00000Ch-0A7FFFFFh  Mirrors of 0A000008h-0A00000Bh (INT_MASK_READ) (I_xxx)
   0A80000Ch            Mirror of 0A800000h-0A800003h (T0_RELOAD) (T0_xxx)
   0A80001Ch            Mirror of 0A800000h-0A800003h (T0_RELOAD) (T1_xxx)
   0A80002Ch            Mirror of 0A800000h-0A800003h (T0_RELOAD) (T2_xxx)
   0A800030h-0AFFFFFFh  Mirrors of 0A800000h-0A800003h (T0_RELOAD) (T_xxx)
-  0B000008h-0B7FFFFFh  Mirrors of .... ? (CLK_xxx)
+  0B000004h-0B7FFFFFh  Mirrors of 0B000000h-0B000003h (CLK_MODE) (CLK_xxx)
   0B800010h-0BFFFFFFh  Mirrors of 0B800008h-0B80000Bh (RTC_TIME)
   0C00000Ch-0C00000Fh  Reads 00000002h during a card transfer (COM_xxx)
   0C00001Ch-0C7FFFFFh  Reads 00000002h during a card transfer, as 0C00000Ch (COM_xxx)
-  0C800008h-0CFFFFFFh   ? (IRDA_xxx)
-  0D000008h-0D0000FFh  No register (reads zero, keeps no written value) (LCD_xxx)
-  0D000180h-0D7FFFFFh  No register (reads zero, keeps no written value) (LCD_xxx)
-  0D800018h             ? (DAC_xxx)
-  0D80001Ch             ? (DAC_xxx)
+  0C800008h-0CFFFFFFh  Mirrors of 0C800000h-0C800007h (IRDA_MODE, IRDA_DATA)
+  0D000008h-0D0000FFh  No register (reads last word read from LCD_VRAM) (LCD_xxx)
+  0D000180h-0D7FFFFFh  No register (reads last word read from LCD_VRAM) (LCD_xxx)
+  0D800018h            Reads zero, at least while DAC_CTRL is zero (DAC_xxx)
+  0D80001Ch            Reads zero, at least while DAC_CTRL is zero (DAC_xxx)
   0D800024h-0DFFFFFFh  No register (reads zero, keeps no written value) (BATT_xxx)
   0E000000h-FFFFFFFFh  Invalid (read causes data abort) (unused 3872MB area)
 ```
@@ -219,6 +219,9 @@ F\_WAIT1.<br/>
 ```
   0B800002h-0BFFFFFEh RTC area, odd addresses (with A1=1) mirror to 0B80000Ah
 ```
+For example, BU Command 5Bh with FUNC 01h sends memory by 16bit reads. So for
+RTC\_DATE, it returns the upper halfword of RTC\_TIME in bit16-31. Use FUNC 00h to
+get the date.<br/>
 
 #### garbage\_byte (for unsupported 8bit reads)
 The "garbage\_byte" depends on the LSBs of the read address, prefetched opcodes,
@@ -520,8 +523,11 @@ The separate scanlines consist of 32bit each,<br/>
 The upper-left pixel is [D000100h].Bit0 if the Rotate bit in LCD\_MODE.7 is set
 up in the conventional way. If it is set the opposite way, then the upper-left
 pixel is [D00017Ch].Bit31.<br/>
-The LCD\_VRAM area isn't mirrored within 0D000180h..0D7FFFFFh (that region reads
-as zero).<br/>
+The LCD\_VRAM area isn't mirrored within 0D000180h..0D7FFFFFh. Reading that
+region, or 0D000008h..0D0000FFh, returns the last word that was read from
+LCD\_VRAM. Bit16-31 of LCD\_MODE and LCD\_CAL do also return bit16-31 of that word,
+so software should ignore them (seen with 16bit reads, not tested with 32bit
+reads).<br/>
 
 #### 0D800010h - DAC\_CTRL - Audio Control (R/W)
 ```
@@ -613,7 +619,7 @@ is held down and its interrupt is enabled. Releasing the button, or disabling th
 interrupt, clears the bit without acknowledge. Acknowledging doesn't clear it
 while the button is held down.<br/>
 
-Reading at 0A000014h and up mirrors to 0A000008h.<br/>
+Reading at 0A00000Ch and up mirrors to 0A000008h.<br/>
 When enabling IRQs for the buttons, the IRQ handler gets executed again and again
 for as long as the button is held down (the main program is stuck during that
 time). To avoid that, games do disable the interrupt of the pressed button in the
@@ -637,9 +643,9 @@ still used for polling the buttons.<br/>
 ```
   0-15  Reload Value (when timer becomes less than zero)
 ```
-Writes to this register are ignored if the timer isn't stopped (according to the
-official Sony hardware specification). Games do stop the timer, set the reload
-value, and then restart the timer.<br/>
+Writes to this register are ignored if the timer isn't stopped. If it is stopped,
+then the write does also set the current value (Tx\_COUNT). Games do stop the
+timer, set the reload value, and then restart the timer.<br/>
 
 #### 0A800004h - T0\_COUNT - Timer 0 Current value
 #### 0A800014h - T1\_COUNT - Timer 1 Current value
@@ -747,7 +753,9 @@ Bits are usually encoded as long or short ON pulses, separated by short OFF
 pulses. A long pulse is usually twice as long as a short one.<br/>
 
 #### 0C80000Ch - IRDA\_MISC
-Unknown? Reportedly reserved.<br/>
+Reportedly reserved. Reading 0C800008h and up returns the values of IRDA\_MODE and
+IRDA\_DATA, repeated every 8 bytes, so this address probably mirrors
+IRDA\_DATA.<br/>
 
 #### INT\_INPUT.12 - IRQ - Infrared RX Interrupt
 Triggered on both rising and falling edges of incoming data. The interrupt
@@ -917,9 +925,10 @@ to the 128K of data).<br/>
 - The F\_CAL register contains a 6bit calibration value for LCD\_CAL. It is
   uncertain if that is the contrast.
 
-The BIOS uses only the above 3 halfwords. However, the "header" is unlikely to be
-only 6 bytes in size. Probably there are more "header" locations at 06000300h and
-up, but their number is uncertain.<br/>
+The BIOS uses only the above 3 halfwords. The whole region is 100h bytes in size
+(06000300h..060003FFh). Aside from the serial number and F\_CAL, one unit has a few
+more nonzero halfwords: 0611h at 304h, 0010h at 30Ch, 5400h at 37Eh, 0052h at
+380h, 0007h at 388h, and 5500h at 3FEh. Their meaning is unknown.<br/>
 Note: Metal Gear Solid Integral uses F\_SN as some kind of copy protection. The
 game refuses to run and displays "No copy" if F\_SN is different from when the
 pocketstation file was initially created.<br/>
@@ -1042,7 +1051,7 @@ handler via SWI 17h, before trying to change [04h]. SWI 05h may reset FUNC3,
 causing the problem to reappear.<br/>
 It would be much more stable to write TTY characters to an unused I/O port, eg.
 06000014h..060000FFh or 0D000008h..0D0000FFh (these addresses do neither trap
-data aborts, nor mirror to existing ports).<br/>
+data aborts, nor do writes reach existing ports).<br/>
 
 
 
@@ -1051,7 +1060,7 @@ data aborts, nor mirror to existing ports).<br/>
 ```
   0-3  Clock Ratio (01h..08h, see below) (usually 7 = 3.99MHz)    (R/W)
   4    Clock Change State (0=Busy, 1=Ready)                       (Read-only)
-  5-15 ?
+  5-31 Not used (zero when reading)
 ```
 Changes the CPU clock and the Timer clock. The Timer clock is usually one half of
 the CPU clock, or less, depending on the Timer Divider. Possible values are:<br/>
@@ -1140,8 +1149,8 @@ IOP\_STOP=IOP\_STAT OR 00000020h. That is probably nonsense. It was probably
 intended to keep bits stopped if they are already stopped, which would happen
 anyway.<br/>
 That code reads as if 0D800004h returned the current status of the register.
-However, the official Sony hardware specification lists 0D800004h
-(PIOSetOutputData) as write-only, which fits reads returning zero.<br/>
+However, 0D800004h and 0D800008h both read as zero, also while the LED bit is
+set. The official Sony hardware specification lists them as write-only.<br/>
 
 #### 0D80000Ch - IOP\_DATA (R)
 ```
