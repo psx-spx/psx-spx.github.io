@@ -89,7 +89,7 @@ successful completion, so the values are quite useless.<br/>
 
 #### A(54h) or A(71h) - \_96\_init()
 `void _96_init(void);`<br/>
-#### A(56h) or A(72h) - \_96\_remove()  ;does NOT work due to SysDeqIntRP bug
+#### A(56h) or A(72h) - \_96\_remove()
 `void _96_remove(void);`<br/>
 #### A(90h) - CdromIoIrqFunc1()
 `int CdromIoIrqFunc1(void);`<br/>
@@ -105,6 +105,6 @@ successful completion, so the values are quite useless.<br/>
 `int SetCdromIrqAutoAbort(int type, int flag);`<br/>
 #### A(A2h) - EnqueueCdIntr()  ;with prio=0 (fixed)
 `void EnqueueCdIntr(void);`<br/>
-#### A(A3h) - DequeueCdIntr()  ;does NOT work due to SysDeqIntRP bug
+#### A(A3h) - DequeueCdIntr()
 `void DequeueCdIntr(void);`<br/>
 Internally used CDROM functions for initialization and IRQ handling.<br/>

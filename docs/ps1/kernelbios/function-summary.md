@@ -102,7 +102,7 @@ The return value (if any) is stored in R2 register.<br/>
   A(53h) SystemError           ;PS2: set_ioabort_handler(src)
   A(54h) or A(71h) _96_init()
   A(55h) or A(70h) _bu_init()
-  A(56h) or A(72h) _96_remove()  ;does NOT work due to SysDeqIntRP bug
+  A(56h) or A(72h) _96_remove()
   A(57h) return 0
   A(58h) return 0
   A(59h) return 0
@@ -130,7 +130,7 @@ The return value (if any) is stored in R2 register.<br/>
   A(6Fh) ?   ;card ;[r4+18h]=00000000h  ;card_clear_error(fcb) or so
   A(70h) or A(55h) _bu_init()
   A(71h) or A(54h) _96_init()
-  A(72h) or A(56h) _96_remove()   ;does NOT work due to SysDeqIntRP bug
+  A(72h) or A(56h) _96_remove()
   A(73h) return 0
   A(74h) return 0
   A(75h) return 0
@@ -182,7 +182,7 @@ Below functions A(A0h..B4h) not supported on pre-retail DTL-H2000 devboard:<br/>
   A(A0h) _boot()
   A(A1h) SystemError(type,errorcode)
   A(A2h) EnqueueCdIntr()  ;with prio=0 (fixed)
-  A(A3h) DequeueCdIntr()  ;does NOT work due to SysDeqIntRP bug
+  A(A3h) DequeueCdIntr()
   A(A4h) CdGetLbn(filename) ;get 1st sector number (or garbage when not found)
   A(A5h) CdReadSector(count,sector,buffer)
   A(A6h) CdGetStatus()
@@ -310,8 +310,8 @@ Below functions B(4Ah..5Dh) not supported on pre-retail DTL-H2000 devboard:<br/>
 ```
   C(00h) EnqueueTimerAndVblankIrqs(priority) ;used with prio=1
   C(01h) EnqueueSyscallHandler(priority)     ;used with prio=0
-  C(02h) SysEnqIntRP(priority,struc)  ;bugged, use with care
-  C(03h) SysDeqIntRP(priority,struc)  ;bugged, use with care
+  C(02h) SysEnqIntRP(priority,struc)
+  C(03h) SysDeqIntRP(priority,struc)
   C(04h) get_free_EvCB_slot()
   C(05h) get_free_TCB_slot()
   C(06h) ExceptionHandler()
