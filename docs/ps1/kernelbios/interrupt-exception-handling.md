@@ -86,9 +86,8 @@ element has highest priority.<br/>
   08h 4  pointer to FIRST  function (0=none)  ;executed first
   0Ch 4  Not used (usually zero)
 ```
-Do not add an element that is already in the same chain: its next-element pointer
-is then made to point at itself, and walking the chain never ends. The return
-value is 0.<br/>
+Do not add an element that is already in the same chain: the chain then becomes a
+loop, and walking it never ends. The return value is 0.<br/>
 
 <a id="c03h-sysdeqintrpprioritystruc-bugged-use-with-care"></a>
 

@@ -93,8 +93,8 @@ successful completion, so the values are quite useless.<br/>
 
 #### A(56h) or A(72h) - \_96\_remove()
 `void _96_remove(void);`<br/>
-Removes the CDROM IRQ handlers (the opposite of \_96\_init). Read from the ROM,
-not run on hardware here.<br/>
+Closes the five CDROM events that \_96\_init has opened, and removes the CDROM IRQ
+handlers with DequeueCdIntr (taken from the BIOS code, not tested).<br/>
 #### A(90h) - CdromIoIrqFunc1()
 `int CdromIoIrqFunc1(void);`<br/>
 #### A(91h) - CdromDmaIrqFunc1()
