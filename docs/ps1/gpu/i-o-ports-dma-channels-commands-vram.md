@@ -155,7 +155,7 @@ Not every GP0 command takes up space in the FIFO. GP0(00h), GP0(04h..1Eh), GP0(E
 GP0(E3h..E5h) and GP0(E7h..EFh) do not take up space in it, even while the GPU
 is busy. GP0(01h), GP0(1Fh), GP0(E1h), GP0(E2h), GP0(E6h) and all drawing and
 transfer commands are queued. GP0(03h) is queued on v2 GPUs only. GP0(E3h..E5h) still
-take effect in order with the rectangles queued before them. See
+take effect in order with the rectangles, polygons and lines queued before them. See
 [Other Commands](other-commands.md).<br/>
 
 #### GPU Command Summary

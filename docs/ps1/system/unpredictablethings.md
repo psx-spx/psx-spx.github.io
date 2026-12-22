@@ -110,7 +110,8 @@ The write buffer is also used for the I/O area at 1F801000h: a load through KUSE
 or KSEG0 can be performed before an earlier store to an I/O register in another
 64-byte block. Loads through KSEG1 wait for it, see
 [Write queue](memorymap.md#write-queue).<br/>
-Stores to the Expansion I/O region at 1F802000h were not measured. After writing to
+Stores to the Expansion I/O region at 1F802000h are queued in the same way, in every
+segment (measured with halfword stores to 1F802050h, an unused address). After writing to
 1F802041h, the BIOS issues 4 dummy writes to RAM, apparently in order to flush the
 write buffer (unsure). The Expansion Memory region at 1F000000h might be
 write-buffered as well. Usually that region would contain ROM though, so it

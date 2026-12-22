@@ -43,6 +43,8 @@ Because the reset includes GP1(04h)=0, a DMA2 transfer still running stays
 stalled after it: CHCR bit 24 stays set and nothing times out (no change in 3
 seconds), even though GPUSTAT bit 28 reads 1. It carries on once GP1(04h)
 selects a DMA direction again.<br/>
+GP1(00h) can also lose the last words of a DMA upload that has just ended, so wait
+for GPUSTAT.26 first, as for GP1(01h).<br/>
 
 #### GP1(01h) - Reset Command Buffer
 ```
@@ -61,8 +63,10 @@ It ends a pending CPU-to-VRAM transfer as well, and the next GP0 word is a comma
 again. The pixels already sent stay in VRAM: on the v2 GPU, which holds the words
 of an unfinished row, GP1(01h) writes them out, where GP1(00h) discards them (see
 [CPU to VRAM blitting](memory-transfer-commands.md#cpu-to-vram-blitting-command-5-101)).
-Words still in the FIFO are lost. This can hit the last block of a DMA upload that
-has just ended (seen on a v0 GPU), so wait for GPUSTAT.26 before GP1(01h).<br/>
+Words still in the FIFO are lost. This can hit the last words of a DMA upload that
+has just ended (seen on v0 and v2 GPUs, see
+[Versions](versions.md#summary-of-gpu-differences)), so wait for GPUSTAT.26 before
+GP1(01h).<br/>
 
 #### GP1(02h) - Acknowledge GPU Interrupt (IRQ1)
 ```

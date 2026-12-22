@@ -236,8 +236,15 @@ The Sony code uses KUSEG for all hardware registers, and writes 4 dummy values
 somewhere to push the earlier stores out of the queue. The SN debugger uses KSEG1
 for all hardware registers, so its loads always wait for the queue.<br/>
 
-How instruction fetches from KSEG1, as for code running in the BIOS ROM, and the
-queue affect each other was not measured.<br/>
+Instruction fetches from KSEG1 do not flush the queue at once, but they give it time
+to drain: the measured times fit about one queued store being written per opcode
+fetched from RAM. If a routine in RAM is called through KSEG1 and its first opcode is a
+load through KUSEG, that load can still overtake the last store when four or five other
+stores are queued in front of it. With one NOP before the load, it came after all of
+them. After a call through KSEG1 to a routine of two opcodes (JR RA and NOP) in the BIOS
+ROM, the queue was empty. After the same call through 9FCxxxxxh, with the routine in the
+i-cache, it was not. A call that first has to fill a cache line from RAM does not flush
+the queue either. This was measured with up to six stores to I/O registers.<br/>
 
 #### More Memory Info
 For Info on Exception vectors, Unused/Garbage memory locations, I/O Ports,

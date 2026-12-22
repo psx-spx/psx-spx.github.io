@@ -176,5 +176,5 @@ This setting is used in games such as Metal Gear Solid and Silent Hill.
 
 #### Note
 GP0(E3h..E5h) do not take up space in the FIFO, but still take effect in order: a
-queued rectangle before them is drawn with the old area or offset. Polygons and lines
-were not measured.<br/>
+queued rectangle, polygon or line before them is drawn with the old area or
+offset.<br/>
