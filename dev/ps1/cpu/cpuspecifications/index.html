@@ -6714,7 +6714,7 @@ multiply, the execution time depends on rs only, rt has no effect. For example,
 </code></pre></div>
 For example, when executing "multu 123h,12345678h" and "mflo r1", one can
 insert up to six (cached) ALU opcodes, or read one value from PSX Main RAM
-(which has 6 cycle access time) between the "multu" and "mflo" opcodes without
+(which takes 7 cycles, see Load Timing) between the "multu" and "mflo" opcodes without
 additional slowdown.<br/>
 Starting a mul/div while the previous one is still busy doesn't wait for it:
 the new operation replaces the old one, and hi/lo are ready after the new
@@ -6772,7 +6772,8 @@ without executing the following opcode).<br/>
   break    imm20        generates a breakpoint exception
 </code></pre></div>
 The 20bit immediate doesn't affect the CPU (however, the exception handler may
-interpret it by software; by examining the opcode bits at [epc-4]).<br/></p>
+interpret it by software; by examining the opcode bits at [epc], or at [epc+4]
+when Cause.BD is set).<br/></p>
 <h2 id="cpu-coprocessor-opcodes">CPU Coprocessor Opcodes</h2>
 <h4 id="coprocessor-instructions-cop0cop3">Coprocessor Instructions (COP0..COP3)</h4>
 <p><div class="highlight"><pre><span></span><code>  mfc# rt,rd       ;rt = cop#datRd ;data regs
@@ -7060,8 +7061,9 @@ Psy-Q assembler.<br/></p>
   in the jump's delay slot.</li>
 </ul>
 </li>
-<li>BT: when BD is set, BT determines whether the branch is taken. The Target
-  Address Register holds the return address.</li>
+<li>BT: when BD is set, BT determines whether the branch is taken. If BT is set,
+  too, the Target Address Register holds the destination address of the branch,
+  which is where execution continues after the delay slot.</li>
 <li>BD: is set when EPC points to the branch instruction instead of the
   instruction in the branch delay slot, where the exception occurred.</li>
 </ul>

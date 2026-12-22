@@ -4545,8 +4545,9 @@ where rows and pixels are the rows and pixels actually drawn.<br/></p>
   GPU draws, fills and copies at the same speed in every display mode.</li>
 <li>A GP0(80h) copy opens one VRAM page for every 128 pixels of width in each row it
   writes (seen on the v0 GPU's VRAM bus). The per-row figure above is the cost of
-  one such page open: rows in the formula are the rows times the width rounded
-  up to a multiple of 128. The first page of a row is not cheaper: at widths
+  one such page open: rows in the formula are the rows times the number of
+  128-pixel pieces in the width (the width divided by 128, rounded up). The first
+  page of a row is not cheaper: at widths
   128, 256, 384 and 512 and heights 1 to 128, each 128 pixels of width adds the
   same 165 (v2) or 209 (v0) cycles per row. The v2 figures fit within about 1000
   cycles up to 16384 pixels. A 240x240 copy takes 5% more than they predict, copies

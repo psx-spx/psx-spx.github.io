@@ -10413,7 +10413,7 @@ Compression codes are:<br/>
   80h..BFh  Use old fillbyte and fill 0..3Fh bytes (initial fillbyte=00h)
   C0h..FFh  Copy 0..3Fh bytes with constant value in upper 4bit
 </code></pre></div>
-decompress_bpe:<br/>
+decompress_rle:<br/>
 <div class="highlight"><pre><span></span><code>  method=BigEndian16bit[src], src=src+2
   if (method AND 00FFh)=31h then dst_size=BigEndian16bit[src], src=src+2
   if (method AND 00FFh)&lt;&gt;31h then dst_size=BigEndian24bit[src], src=src+3
@@ -12112,8 +12112,9 @@ Ascii/hex CPIO Chunk format:<br/>
   ...  ..  binary File data (Filesize bytes)
   ...  ..  binary Zeropadding to 4-byte boundary
 </code></pre></div>
-CPIO numeric values are octal ASCII strings (eg. 6-byte "000123"), but, unlike
-TAR, without extra oddities like spaces or end-bytes.<br/>
+In the Ascii/octal variant, numeric values are octal ASCII strings (eg. 6-byte
+"000123"), and in the Ascii/hex variant they are hexadecimal ASCII
+strings (8 digits, or 6 digits for the ID). Unlike TAR, both have no extra oddities like spaces or end-bytes.<br/>
 <a href="https://www.systutorials.com/docs/linux/man/5-cpio/">https://www.systutorials.com/docs/linux/man/5-cpio/</a></p>
 <h4 id="rpm-format-1997-big-endian">RPM Format (1997) (BIG-ENDIAN)</h4>
 <p>RPM files contain Linux installation packages. The RPM does basically contain a

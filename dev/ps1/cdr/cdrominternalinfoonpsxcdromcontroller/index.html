@@ -8521,7 +8521,7 @@ SPI-bus, or as Timer input/output).<br/>
 <p><div class="highlight"><pre><span></span><code>  DDRX.0-7  DDRXn Port X Data Direction Bit0..7 (0=Input, 1=Output) (R/W)
 </code></pre></div>
 Officially, there are no DDRB and DDRF registers, and Port B and F are always
-Inputs. However, Motorola's Bootstrap RAM does manipulate DDRF.<br/></p>
+Inputs. However, Motorola's Bootstrap ROM does manipulate DDRF.<br/></p>
 <h4 id="hc05-port-optm108h-rcr1-resistor-control-register-1-rw">HC05 Port OPTM=1:08h - RCR1 - Resistor Control Register 1 (R/W)</h4>
 <h4 id="hc05-port-optm109h-rcr2-resistor-control-register-2-rw">HC05 Port OPTM=1:09h - RCR2 - Resistor Control Register 2 (R/W)</h4>
 <div class="highlight"><pre><span></span><code>  RCR1.0    RAL   Port A.Bit0-3 Pullup Resistors (0=Off, 1=On)
@@ -9129,7 +9129,7 @@ uses the lower 3bits of Port G (instead of Port C) for the SPI signals.<br/></p>
   DDRx    - data directions for Port A-F (as listed above)
 </code></pre></div>
 Note: The HC05 is clocked via a 4.00MHz oscillator on older boards, or via a
-4.3MHz signal from the SPU on newer boards. Internally, the HC05 is clocked at
+4.2336MHz signal from the SPU on newer boards. Internally, the HC05 is clocked at
 half of those frequencies (ie. around 2 MHz).<br/></p>
 <h2 id="cdrom-internal-hc05-motorola-selftest-mode">CDROM Internal HC05 Motorola Selftest Mode</h2>
 <h4 id="52-pin-hc05-chips-newer-psx-cdrom-controllers">52-pin HC05 chips (newer psx cdrom controllers)</h4>
@@ -9958,7 +9958,7 @@ Trying to read these registers on a PSone returns Data=C0h for 06h, 09h, 10h,
 <h4 id="08h13h-15h18h1ah1ch-1fh-reserved-w">08h,13h-15h,18h,1Ah,1Ch-1Fh - Reserved (W)</h4>
 <p><div class="highlight"><pre><span></span><code>  0-7  Reserved (should be 00h) (or don&#39;t write at all)
 </code></pre></div>
-Of these, 09h,13h-15h,18h,1Ah are officially unused/reserved. And addresses
+Of these, 08h,13h-15h,18h,1Ah are officially unused/reserved. And addresses
 1Ch-1Fh aren't officially mentioned to exist at all.<br/></p>
 <h2 id="cdrom-internal-commands-cx0x3x-cxa1782br-servo-amplifier">CDROM Internal Commands CX(0x..3x) - CXA1782BR Servo Amplifier</h2>
 <h4 id="cxa1782br-cx0x-focus-servo-control-fzc-focuszerocross-at-sens-pin">CXA1782BR - CX(0x) - Focus Servo Control - "FZC" FocusZeroCross at SENS pin</h4>
@@ -11283,7 +11283,7 @@ Note: for vC2, some CX(38xxxx) values may differ depending on
 For vC2, CX(Dx) and CX(Ex) should officially be zero-padded to CX(Dx00) and
 CX(Ex00), but the vC2 BIOS doesn't do that. It still uses the short 8bit
 form.<br/>
-For vC2, CX(Dx) and CX(Ex) should be apparently zero-padded to CX(Dx0000) and
+For vC3, CX(Dx) and CX(Ex) should be apparently zero-padded to CX(Dx0000) and
 CX(Ex0000), at least, the vC3 BIOS is doing so (except on some test commands
 that do still use the CX(Ex) short form).<br/></p>
 <h4 id="used-sense-values">Used Sense Values</h4>

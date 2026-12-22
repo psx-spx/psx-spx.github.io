@@ -4422,7 +4422,8 @@ Copies data within framebuffer. The transfer is affected by Mask setting.<br/>
 The copy runs row by row from the top, and each row from left to right in pieces
 of 128 pixels, each piece read before it is written. A copy whose destination
 overlaps its source therefore comes out right when it moves the data up or to
-the left, and not otherwise. Moved down by one row, every destination row
+the left. It comes out wrong when it moves the data down, and when it moves the
+data right along the same rows and is wider than 128 pixels. Moved down by one row, every destination row
 repeats the source's top row. When a copy moves right along the same rows by N
 pixels (1 to 128), the first 128 pixels of each row are right. In every later
 piece of 128, the first N pixels come from pixels the copy has already
