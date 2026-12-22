@@ -21,8 +21,9 @@ The first line specifies the executable to load:<br/>
   copied to address 00000180h, where it may be interpreted by the executable.
   Most or all games don't use that feature.
 
-Each line in the file should be terminated by 0Dh,0Ah characters. It is not
-known if only 0Dh, or only 0Ah, works too.<br/>
+Each line in the file should be terminated by 0Dh,0Ah characters. Some retail
+discs have only 0Ah (eg. Final Fantasy IX France), so that does work, too. It is
+not known if only 0Dh works.<br/>
 
 #### ABCD\_123.45
 This is a normal executable, exactly as for the .EXE files described below. Its
@@ -32,15 +33,15 @@ the 8-letter filename limit, the last two characters are stored in the
 extension region.<br/>
 That "XXXX\_NNN.NN" naming convention seems to apply for all officially licensed
 PSX games. Wild Arms does unconventionally have the file in a separate folder,
-"EXE\SCUS\_946.06".<br/>
+"EXE\SCUS\_946.08".<br/>
 
 #### PSX.EXE (Boot-Executable) (default filename when SYSTEM.CNF doesn't exist)
 #### XXXX\_NNN.NN (Boot-Executable) (with filename as specified in SYSTEM.CNF)
 #### FILENAME.EXE (General-Purpose Executable)
 PSX executables have an 800h-byte header, followed by the code/data.<br/>
 ```
-  000h-007h ASCII ID "PS-X EXE"
-  008h-00Fh Zerofilled
+  000h-007h ASCII ID "PS-X EXE" (or "SCE EXE",00h, eg. Motor Toon GP 1+2 Japan)
+  008h-00Fh Zerofilled (or 800h and File Offset of Data section, or garbage)
   010h      Initial PC                   (usually 80010000h, or higher)
   014h      Initial GP/R28               (usually 0)
   018h      Destination Address in RAM   (usually 80010000h, or higher)
@@ -93,8 +94,17 @@ calling the "SystemErrorBootOrDiskFailure" function.<br/>
 
 #### Relocatable EXE
 Fade to Black (CINE.EXR) contains ID "PS-X EXR" (instead of "PS-X EXE") and
-string "PSX Relocable File - Delphine Software Int.". This is supposedly some
-custom relocatable exe file. It is unsupported by the PSX kernel.<br/>
+string "PSX Relocable File - Delphine Software Int.". This is a custom
+relocatable exe file. It is unsupported by the PSX kernel.<br/>
+```
+  000h-04Bh As in PS-X EXE (but with addresses relative to begin of Code/Data)
+  04Ch      ASCII string (see above)
+  088h      Number of Relocations (N)
+  08Ch      Unknown (BSS Start+BSS Size+27FDh)
+  800h N*4  Relocation Table (word index in Code/Data, ie. offset/4) (increasing)
+  ...  ..   Padding to 800h-byte boundary
+  ...  ..   Code/Data
+```
 
 #### MSDOS.EXE and WINDOWS.EXE Files
 Some PSX discs contain DOS or Windows .EXE files (with "MZ" headers), eg.
@@ -198,8 +208,8 @@ The files are occasionally also found on PSX CDROMs:<br/>
 
 ##### Chunk 01h: Symbol (Immediate, eg. memsize, or membase)
 ##### Chunk 02h: Symbol (Function Address for Internal &amp; External Functions)
-##### Chunk 05h: Symbol (?)
-##### Chunk 06h: Symbol (?)
+##### Chunk 05h: Symbol (Local Immediate, eg. structure offsets in .ASM files)
+##### Chunk 06h: Symbol (Local Address, ie. for static functions/variables)
 ```
   00h 4   Address/Value
   04h 1   Chunk ID (01h/02h/05h/06h)
@@ -219,28 +229,28 @@ The files are occasionally also found on PSX CDROMs:<br/>
 ```
   00h 4   Address (for N lines, starting at current line)
   04h 1   Chunk ID (82h)
-  05h 1   Number of Lines (00h=None, or 02h and up?)
+  05h 1   Number of Lines (00h=None, or 02h and up)
 ```
 
 ##### Chunk 84h: Source Code Line Numbers: Address for NN Lines (16bit)
 ```
   00h 4   Address (for N lines, starting at current line)
   04h 1   Chunk ID (84h)
-  05h 2   Number of Lines (?)
+  05h 2   Number of Lines (0100h and up)
 ```
 
-##### Chunk 86h: Source Code Line Numbers: Address for Line NNN (32bit?)
+##### Chunk 86h: Source Code Line Numbers: Address for Line NNN (32bit)
 ```
   00h 4   Address (for 1 line, starting at newly assigned current line)
   04h 1   Chunk ID (86h)
-  05h 4   Absolute Line Number (rather than number of lines) (?)
+  05h 4   Absolute Line Number (rather than number of lines)
 ```
 
 ##### Chunk 88h: Source Code Line Numbers: Start with Filename
 ```
   00h 4   Address (start address)
   04h 1   Chunk ID (88h=Filename)
-  05h 4   First Line Number (after comments/definitions) (32bit?)
+  05h 4   First Line Number (after comments/definitions) (32bit)
   09h 1   Filename Length (LEN)
   0Ah LEN Filename (eg. "C:\path\main.c")
 ```
@@ -257,11 +267,12 @@ The files are occasionally also found on PSX CDROMs:<br/>
 ```
   00h 4    Address
   04h 1    Chunk ID (8Ch)
-  05h 4    Whatever (1Eh,00h,20h,00h)  ;or 1Eh,00h,18h,00h
-  09h 4    Whatever (00h,00h,1Fh,00h)
-  0Dh 4    Whatever (00h,00h,00h,C0h)
-  11h 4    Whatever (FCh,FFh,FFh,FFh)  ;mask? neg.offset?
-  15h 4    Whatever (10h,00h,00h,00h)  <-- line number (32bit?)
+  05h 2    Frame Pointer Register   (eg. 1Eh=R30, or 1Dh=R29)
+  07h 4    Stack Frame Size         (eg. 20h, or 18h)
+  0Bh 2    Return Address Register  (1Fh=R31)
+  0Dh 4    Mask of saved Registers  (eg. C0000000h=R30,R31)
+  11h 4    Offset to saved Registers (0 or negative) (eg. -4)
+  15h 4    Line Number (32bit)
   19h 1    Filename Length (LEN1)
   1Ah LEN1 Filename (eg. "C:\path\main.c")
   xxh 1    Symbol Length (LEN2)
@@ -272,38 +283,53 @@ The files are occasionally also found on PSX CDROMs:<br/>
 ```
   00h 4   Address
   04h 1   Chunk ID (8Eh)
-  05h 4   Line Number                 <-- line number (32bit?)
+  05h 4   Line Number (32bit)
 ```
 
-##### Chunk 90h: Internal Function:Whatever90h... first instruction in main func?
-##### Chunk 92h: Internal Function:Whatever92h... last instruction in main func?
-These are maybe line numbers, or the end of definitions for incoming
-parameters.<br/>
+##### Chunk 90h: Internal Function: Block Start (opening bracket in C)
+##### Chunk 92h: Internal Function: Block End (closing bracket in C)
+The blocks can be nested, and local variables are defined between them.<br/>
 ```
   00h 4   Address
   04h 1   Chunk ID (90h/92h)
-  05h 4   Whatever (1Fh,00h,00h,00h)  <-- line number relative to main.start?
+  05h 4   Line Number (relative to function start, 1=same line as function)
+```
+
+#### Overlay Chunks (in files with overlays)
+
+##### Chunk 98h: Overlay Definition
+```
+  00h 4   Address
+  04h 1   Chunk ID (98h)
+  05h 4   Size in Bytes
+  09h 4   Overlay ID
+```
+
+##### Chunk 9Ah: Overlay Select (for the following chunks)
+```
+  00h 4   Overlay ID (or 0=None)
+  04h 1   Chunk ID (9Ah)
 ```
 
 #### Class/Type Chunks
 
-##### Chunk 94h: Type/Symbol (Simple Types?)
+##### Chunk 94h: Type/Symbol (without Array Dimensions and Struct Name)
 ```
   00h 4   Offset (when used within a structure, or stack-N, or otherwise zero)
   04h 1   Chunk ID (94h)
   05h 2   Class (000Dh=Type.alias, 000Ah=Address, 0001h=Stack, 0002h=Addr)
-  07h 2   Type (XX = 8bit,16bit,signed,etc.?)
+  07h 2   Type (XX = 8bit,16bit,signed,etc.)
   09h 4   Zero, or Size in Bytes (for "memblocks")
   0xh 1   Symbol Name Length (LEN)
   0xh LEN Symbol Name (eg. "size_t")
 ```
 
-##### Chunk 96h: Type/Symbol (Complex Structures/Arrays?)
+##### Chunk 96h: Type/Symbol (Complex Structures/Arrays)
 ```
   00h 4   Offset (when used within a structure, otherwise zero)
   04h 1   Chunk ID (96h)
   05h 2   Class (02h=Array,08h=RefToStruct,0Dh=DefineAlias,66h=StructEnd)
-  07h 2   Type (0xh=Small, 3xh=WithArrayStuff?) (same/similar as in chunk 94h)
+  07h 2   Type (same as in chunk 94h)
   09h 4     Struct Size in Bytes
   0Dh 2     Array Dimensions (DIM) (0=none) ;eg. [3][4] --> 0002h
   0Fh DIM*4 Array Entries per Dimension     ;eg. [3][4] --> 00000003h,00000004h
@@ -322,38 +348,37 @@ These look same/similar as the C\_xxx class values in COFF files.<br/>
   0002h = Global variable or Function (with Offset = address)
   0008h = Item in Structure           (with Offset = offset within struct)
   0009h = Incoming Function param     (with Offset = index; 0,4,8,etc.)
-  000Ah = Type address / struc start? (with Offset = zero)
+  000Ah = Structure start             (with Offset = zero, Size = struct size)
   000Dh = Type alias                  (with Offset = zero)
 ```
 
 ##### Type definition (in chunk 94h/96h)
-Maybe the lower 4bit are the type, and the next 4bit are the usage/variant.<br/>
+Bit0-3 are the base type, Bit4-5, Bit6-7, Bit8-9, etc. are derived types
+(0=None, 1=Pointer to, 2=Function returning, 3=Array of).<br/>
 These look same/similar as the T\_xxx type values in COFF files.<br/>
 ```
-  0000h =
-  0001h =
-  0002h =
-  0003h =                (16bit signed?)
-  0004h = int            (32bit signed?)
-  0005h =
-  0006h =
-  0007h =
-  0008h = (address)      (32bit unsigned?) (with Definition=000Ah)
-  0009h =
-  000Ah =
-  000Bh =
-  000Ch = u_char         (8bit unsigned?)
-  000Dh = u_short,ushort (16bit unsigned?)
-  000Eh = u_int          (32bit unsigned?)
-  000Fh = u_long         (64bit unsigned?) (or rather SAME as above?)
-  0021h = function with 0 params, and/or return="nothing"?
-  0024h = main function with 2 params, and/or return="int"?
-  0052h = argv           (string maybe?)
-  0038h = GsOT           (huh?)
-  00F8h = GsOT_TAG       (huh?)
-  00FCh = PACKET         (huh?)
-  ??    = float,bool,string,ptr,packet,(un-)signed8/16/32/64bit,etc
-  ??    = custom type/struct (using value 000xh plus "fake" name, or so?)
+  0000h = none
+  0001h = void
+  0002h = char           (8bit signed)
+  0003h = short          (16bit signed)
+  0004h = int            (32bit signed)
+  0005h = long           (32bit signed)
+  0006h = float
+  0007h = double
+  0008h = struct         (with name in chunk 96h, eg. ".1fake" when unnamed)
+  0009h = union
+  000Ah = enum
+  000Bh = enum member    (with Class=0010h)
+  000Ch = u_char         (8bit unsigned)
+  000Dh = u_short,ushort (16bit unsigned)
+  000Eh = u_int          (32bit unsigned)
+  000Fh = u_long         (32bit unsigned)
+  0021h = function returning void
+  0024h = function returning int      (eg. main)
+  0052h = pointer to pointer to char  (eg. argv)
+  0038h = array of struct             (eg. GsOT)
+  00F8h = 2-dimensional array of struct (eg. GsOT_TAG)
+  00FCh = 2-dimensional array of u_char (eg. PACKET)
 ```
 
 #### .MAP File
