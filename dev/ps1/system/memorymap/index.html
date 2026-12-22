@@ -4623,7 +4623,8 @@ what you'd get with an automatic d-Cache system where parts of the table would b
 while reading the data to compute the CRC of. Unlike an automatic d-Cache system however, 
 there is no row burst reads, so memory throughput is still much lower than if a d-Cache was present.<br/>
 Note that the scratchpad is NOT executable. Attempts to jump to this region will cause
-a bus error on the first instruction fetch. Attemping to force the scratchpad to be 
+a bus error on the first instruction fetch (Cause.ExcCode=6, and EPC pointing into the
+scratchpad). Attemping to force the scratchpad to be 
 executable using the bit 17 "Swap cache mode" in cop0 r12/SR do not work, and 
 a bus error will still occur.<br/></p>
 <h4 id="memory-mirrors">Memory Mirrors</h4>
@@ -4645,8 +4646,16 @@ The Scratchpad is mirrored only in KUSEG and KSEG0, but not in KSEG1.<br/></p>
                (unless RAM/BIOS/Expansion mirrors are mapped to &quot;unused&quot; area)
 </code></pre></div>
 Any CPU load or store that hits an unused region raises a data bus error:
-Cause.ExcCode=7 (Cause=0000001Ch), EPC = address of the access instruction + 4,
-and BadVaddr is not updated. A store that faults has no effect.<br/>
+Cause.ExcCode=7, and BadVaddr is not updated. A store that faults has no effect.
+The error is reported late: EPC is the address of the access instruction + 4 in
+uncached code, and + 8 when the code is in the instruction cache (or + 4 with BD
+set, if a branch opcode directly follows the access). When the code
+after the access still has to be loaded into the cache, EPC was anywhere from the
+access itself to 16 bytes after it.<br/>
+If the access is in the delay slot of a taken branch, then BD is not set, and EPC
+is the branch target (uncached code), the target + 4 (code already in the cache),
+or up to 12 bytes after the target (code still being loaded into the cache), so
+the handler cannot find the faulting opcode from EPC.<br/>
 The scratchpad is exactly 1KB: 1F800400h-1F800FFFh bus-errors, and so does
 BF800000h (the scratchpad is not reachable through KSEG1).<br/>
 In the I/O region, these bus-error: 1F801024h, 1F801064h, 1F801200h, 1F801830h
