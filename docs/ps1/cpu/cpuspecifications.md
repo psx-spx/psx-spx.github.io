@@ -946,8 +946,8 @@ and in their LR33300/LR33310 datasheet, chapter 4.
 | 26    | DR  | Data Read Enable | 0=No, 1=Break/when Bit25=1 | R/W
 | 27    | DW  | Data Write Enable | 0=No, 1=Break/when Bit25=1 | R/W
 | 28    | TE  | Trace Enable | 0=No, 1=Break on branch/jump/call/etc., taken or not | R/W
-| 29    | KD  | Kernel Debug Enable | 0=Disabled, 1=Break if PC is in KSEG0/KSEG1 (see note) | R/W
-| 30    | UD  | User Debug Enable | 0=Disabled, 1=Break if PC is in KUSEG (see note) | R/W
+| 29    | KD  | Kernel Debug Enable | 0=Disabled, 1=Break if the address is in KSEG0/KSEG1 (see note) | R/W
+| 30    | UD  | User Debug Enable | 0=Disabled, 1=Break if the address is in KUSEG (see note) | R/W
 | 31    | TR  | Trap Enable | 0=Only set status bits, 1=Jump to debug vector | R/W
 
 When a breakpoint address match occurs the PSX jumps to 80000040h, not to
@@ -956,8 +956,18 @@ to 09h (same as BREAK opcode), and EPC contains the return address, as usual. Fo
 program counter and trace breaks, that is the opcode that has caused the break,
 which has not been executed yet. For a program counter break in a delay slot, it
 is the branch opcode, with BD set.<br/>
-Note: Bits 29-30 were tested with program counter breaks in kernel mode only. It is
-unknown if they do also depend on the CPU mode, and how they affect data breaks.<br/>
+For a data break, EPC points to the load or store. If the program counter break and
+the data break are on the same opcode, the program counter break comes first, before
+the opcode has run, and the data break follows when the opcode is run again. If the
+program counter break is on one of the next three opcodes, the exception for the
+load or store (EPC points to it) already has the status bits of both breaks set in
+DCIC, although the CPU has not got to the second address. Whether the program counter
+break hits again if it is left enabled was not measured.<br/>
+Note: Bits 29-30 go by the address only, not by the CPU mode: for program counter
+breaks the segment of the opcode, for data breaks the segment of the address that is
+loaded or stored, wherever the code runs. In user mode, KUSEG addresses still need
+UD. An access to KSEG0/KSEG1 from user mode causes an address error and no
+break.<br/>
 One of the first things to be done in the exception handler is to
 disable breakpoints (e.g. if "trace" break is enabled, then it must be
 disabled BEFORE jumping from 80000040h to the actual exception handler).

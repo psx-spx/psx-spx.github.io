@@ -44,7 +44,8 @@ The practical upshot is that idioms like "write one byte of a
 register" do not work for hardware registers, and an `sw` to a
 16-bit SPU register also writes the neighboring register.
 
-All numbers below are hardware-verified on a single SCPH-5501,
+All numbers below are hardware-verified, with the same results on
+an SCPH-1000 and an SCPH-5501,
 except where noted. The SBUS rules below were measured against
 SPU registers only; behavior at CD-ROM and BIOS ROM
 (8-bit-configured) is expected to differ in the number of bus
@@ -328,9 +329,9 @@ rule above.
 
 ##   Caveats
 
-- The results for IMASK, DPCR and the SPU come from a single retail
-  SCPH-5501. The ones for the other on-die registers come from
-  SCPH-1001, SCPH-5501 and SCPH-7001 or more consoles. Only the
+- The results for IMASK, DPCR and the SPU come from an SCPH-1000 and
+  an SCPH-5501. The ones for the other on-die registers come from
+  SCPH-1001, SCPH-5501 and SCPH-7001 or more consoles. The
   dropped `sb +1` and the `sw` behavior on the SPU were also
   measured on SCPH-1001, on the reverb and voice 0 ADSR
   registers. The on-die MMIO behavior

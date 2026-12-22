@@ -197,7 +197,8 @@ at zero, so SPU DMA writes run at 1 cycle per strobe with 1 cycle between.
 Trying to access addresses that exceed the selected size causes a bus exception.
 Maximum size would be DEV0 = 17h (8MB), DEV2 = 16h (4MB), DEV8 = 0Dh (8KB),
 DEV1 = 15h (2MB). Trying to select larger sizes would overlap the internal I/O
-ports, and crash the PSX. The Size bits seem to be ignored for SPU/CDROM. The
+ports, and crash the PSX. The Size bits are ignored for SPU and CDROM: all
+registers stay accessible with any size. The
 SPU timings seem to be applied to both the 200h-byte SPU region at 1F801C00h
 and to the 200h-byte unknown region at 1F801E00h.<br/>
 

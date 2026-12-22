@@ -215,7 +215,7 @@ additionally, IRQ3 must be acknowledged via I\_STAT).<br/>
 #### 1F8010F8h - unknown (R)
 ```
   0-23  Updated when a transfer ends, meaning unknown
-  24-31 Changes while a transfer is running, meaning unknown
+  24-31 Depends on the priorities in DPCR, and changes while a transfer is running
 ```
 Reads 0BFAC688h after boot. The low 24 bits do not move while a transfer runs
 and are not the address or the remaining length: they change only when a
@@ -237,15 +237,14 @@ same on every console tried:
 ```
 A second transfer on the same channel right after the first leaves the value as
 it is.<br/>
-Bits 24-31 read 0Bh when idle. While DMA2 moves data they read 23h (bit 27
+Bits 24-31 depend on the priorities in DPCR while idle: 0Bh with the usual
+07654321h, 7Fh when all channels have the same priority. While DMA2 moves data they read 23h (bit 27
 clear, bit 29 set), with some reads in the gaps of a chopped transfer back at
 0Bh, and they return to 0Bh one read after D2\_CHCR bit 24 clears. The first
 read after starting DMA6 gives 0Ah (bit 24 clear), after starting DMA4 09h (bit
 25 clear) and after starting DMA0 03h (bit 27 clear). A DMA6 transfer or an
 unchopped DMA2 SyncMode 0 transfer cannot be sampled mid-way, because the CPU
 waits on its bus read until the transfer is done.<br/>
-The values 7FFAC68Bh and 7FE358D1h listed here before have 7Fh in bits 24-31,
-a top byte no console tried has shown.<br/>
 
 #### 1F8010FCh - unknown (R)
 Holds a fixed value that differs between consoles and that no transfer on
@@ -285,8 +284,12 @@ normal end marker is when all bits of the address are set, aka FFFFFFh. On a
 console with its default memory settings, any address above 8MB is invalid,
 so it is possible to stop a transfer by toggling the high bit to 1. This will
 trigger a DMA error, reflected in the DICR register. Some games might use
-this to end a DMA chain instead of the normal FFFFFFh marker, which obviously
-can't work when the memory settings of the console are set to 16MB.<br/>
+this to end a DMA chain instead of the normal FFFFFFh marker, which can't work
+when the memory settings of the console are set to 16MB (DRAM_CTRL bits 8-11 all
+set): the DMA then takes 800000h as the address of another node and raises no
+error. On consoles without RAM there, the list then ended normally, with D2\_MADR at
+FFFFFFh. The node probably reads as FFFFFFFFh from the open bus, which would send
+255 words of FFFFFFFFh to the GPU (these words were not checked).<br/>
 While the list runs, D2_MADR holds the address of the next node to fetch. The
 DMA reads a node header only when the GPU is not holding its DMA request and at
 most one word is queued in the GP0 FIFO; see
