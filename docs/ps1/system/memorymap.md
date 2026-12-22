@@ -80,14 +80,17 @@ valid bits were already set: a miss at word 0 replaces all 4 code words and sets
 valid to 0Fh. Consecutive fills to the same line (with matching tags) OR into
 the valid bits, progressively filling the line. A tag-matching miss at word 1
 reads words 1 to 3 only, the same as a miss on another tag: measured with only
-word 3 valid, the bus shows a three-word burst and word 0 is not read. Misses at
-word 2 or 3 of a
-matching tag have not been tested.<br/>
+word 3 valid, the bus shows a three-word burst and word 0 is not read. A miss at
+word 2 or 3 of a matching tag leaves the valid words before it as they are
+(tested with words 0 and 1 valid).<br/>
 On the bus a refill is a single DRAM page-mode burst: one /RAS cycle, with the
 column advancing by one word per clock, from the accessed word to the last word
 of the line. Since the valid bits are per word, code entered in the middle of a
 line leaves the words before it invalid, and a later jump back to them misses
 again.<br/>
+Code in the BIOS ROM is cached as well when it runs through KSEG0. Tested with one
+routine, a jump at word 0: only the jump and its delay slot were filled (valid
+= 03h), where the same code in RAM fills all four words.<br/>
 
 ##### Isolation and self-modifying code
 Store instructions (SW etc.) to RAM addresses do **not** affect the i-cache.
@@ -132,7 +135,7 @@ As described above, the 512Mbyte KUSEG, KSEG0, and KSEG1 regions are mirrors of
 each other. Additional mirrors within these 512MB regions are:<br/>
 ```
   2MB RAM can be mirrored to the first 8MB (strangely, enabled by default)
-  512K BIOS ROM can be mirrored to the last 4MB (disabled by default)
+  512K BIOS ROM can be mirrored to the last 4MB (disabled by default, set DEV2 size to 16h)
   Expansion hardware (if any) may be mirrored within expansion region
   The seven DMA Control Registers at 1F8010x8h are mirrored to 1F8010xCh
 ```
