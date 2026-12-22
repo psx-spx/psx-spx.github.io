@@ -1,5 +1,5 @@
 #   CLK Pinouts
-The "should-be" CPU clock is 33.868800 Hz (ie. the 44100Hz CDROM/Audio clock,
+The "should-be" CPU clock is 33.868800 MHz (ie. the 44100Hz CDROM/Audio clock,
 multiplied by 300h). However, the different PSX/PSone boards are using
 different oscillators, multipliers and dividers, which aren't exactly reaching
 that "should-be" value. The PSone are using a single oscillator for producing

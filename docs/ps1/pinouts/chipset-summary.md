@@ -112,7 +112,7 @@ Note: The PM-41(2) board has on-chip RAM in the SPU (no external memory chip)<br
 
 #### Oscillators and Clock Multiplier/Divider
 ```
-  X101 - 4pin - "67.737" (NTSC, presumably)         ;PU-7 .. PU-20
+  X101 - 4pin - "67.737" (PAL and NTSC)             ;PU-7 .. PU-20
   X201 - 2pin - "17.734" (PAL) or "14.318" (NTSC)   ;PU-22 .. PM-41(2)
   IC204 - 8pin - "CY2081SL-500T" (NTSC) or "CY2081SL-509T" (PAL, marked "2294A") ;PU-22 .. PM-41(2)
 ```
