@@ -164,7 +164,7 @@ the pitch or on whether the first block has a Loop-Start-Bit.<br/>
 #### Sample Data (BRR/SPU-ADPCM)
 Samples consist of one or more 16-byte blocks:<br/>
 ```
-  00h       Shift/Filter (reportedly same as for CD-XA) (see there)
+  00h       Shift (bit0-3) and Filter (bit4-7) (see Decoding below)
   01h       Flag Bits (see below)
   02h       Compressed Data (LSBs=1st Sample, MSBs=2nd Sample)
   03h       Compressed Data (LSBs=3rd Sample, MSBs=4th Sample)
@@ -172,6 +172,28 @@ Samples consist of one or more 16-byte blocks:<br/>
   ...       ...
   0Fh       Compressed Data (LSBs=27th Sample, MSBs=28th Sample)
 ```
+
+#### Decoding
+```
+  t = signed4bit(nibble) * 1000h
+  if shift<=12 then s = t SAR shift
+  if shift>=13 then s = -80h if the nibble is negative, else 0
+  s = s + (((old*f0 SAR 5) + (older*f1 SAR 5)) SAR 1)
+  s = MinMax(s,-8000h,+7FFFh)
+  older=old, old=s
+```
+```
+  Filter     0    1    2    3    4    5..15
+  f0         0   +60  +115 +98  +122  0
+  f1         0    0   -52  -55  -60   0
+```
+Each of the two products is rounded down with one more bit than the result
+needs, and their sum is then rounded down again. Rounding each product to a whole
+number, or rounding only the sum, gives results that drift away from the
+hardware by tens of units over a few blocks.<br/>
+The old/older values are not reset by Key On. The first block of a new sample
+starts with values left by whatever the voice was decoding before, unless that
+block uses filter 0 (or 5..15).<br/>
 
 #### Flag Bits (in 2nd byte of ADPCM Header)
 ```
@@ -203,8 +225,9 @@ The PSX supports two BRR formats: SPU-ADPCM (as described above), and XA-ADPCM.
 XA-ADPCM is decompressed by the CDROM Controller, and sent directly to the sound
 mixer, without needing to store the data in SPU RAM, nor needing to use a Voice
 channel.<br/>
-The actual decompression algorithm is the same for both formats. However, the
-XA nibbles are arranged in different order, and XA uses 2x28 nibbles per block
+The compression method is the same for both formats, but the rounding given for
+XA-ADPCM and its reserved shift values do not apply to SPU-ADPCM (see Decoding
+above). Also, the XA nibbles are arranged in different order, and XA uses 2x28 nibbles per block
 (instead of 2x14), XA blocks can contain mono or stereo data, XA supports only
 two sample rates, and, XA doesn't support looping.<br/>
 
@@ -274,10 +297,11 @@ Interpolation is applied on the 4 most recent 16bit ADPCM samples
 (new,old,older,oldest), using bit4-11 of the pitch counter as 8bit
 interpolation index (i=00h..FFh):<br/>
 ```
-  out =       ((gauss[0FFh-i] * oldest) SAR 15)
-  out = out + ((gauss[1FFh-i] * older)  SAR 15)
-  out = out + ((gauss[100h+i] * old)    SAR 15)
-  out = out + ((gauss[000h+i] * new)    SAR 15)
+  out =       ((gauss[0FFh-i] * oldest) SAR 14)
+  out = out + ((gauss[1FFh-i] * older)  SAR 14)
+  out = out + ((gauss[100h+i] * old)    SAR 14)
+  out = out + ((gauss[000h+i] * new)    SAR 14)
+  out = out SAR 1
 ```
 The Gauss table contains the following values (in hex):<br/>
 ```
@@ -451,7 +475,7 @@ The current level can be read back from VOLXL/VOLXR (1F801E00h+N\*4). Sweep
 steps at the same rate as an ADSR envelope with the same Shift value: with
 Shift=12 the step is applied every other sample, with Shift=16 every 32nd
 sample (tested for shift values 12, 13 and 16). Step sizes, the linear
-saturation points and the Exponential Increase slowdown above 6000h are as in
+saturation points and the Exponential Increase slowdown from 6000h are as in
 the envelope pseudo code below.<br/>
 Negative Phase with Increase moves the volume towards -8000h using the
 decrease step sizes (-8..-5), from either a positive or a negative start
@@ -483,7 +507,7 @@ ability to convert stereo CD output to mono, or to swap left/right channels).<br
     AdsrStep = NOT AdsrStep ; +7,+6,+5,+4 => -8,-7,-6,-5
   AdsrStep = AdsrStep SHL Max(0,11-ShiftValue)
   CounterIncrement = 8000h SHR Max(0,ShiftValue-11) 
-  IF exponential AND increase AND AdsrLevel>6000h THEN
+  IF exponential AND increase AND AdsrLevel>=6000h THEN
     IF ShiftValue < 10 THEN
       AdsrStep /= 4 ; SHR 2
     ELSE IF ShiftValue >= 11 THEN
@@ -511,6 +535,16 @@ ability to convert stereo CD output to mono, or to swap left/right channels).<br
   ELSE ; decreasing
     AdsrLevel = MAX(AdsrLevel, 0)
 ```
+
+The sustain level is part of the step too: a voice in its Decay phase compares
+AdsrLevel with it only after applying a step, never on the samples in between.
+So even with a sustain level of 0Fh, a Decay takes one step before Sustain
+starts.
+
+The steps of all voices come from one free-running counter that Key On does not
+reset. Two voices with the same rate step on the same samples, whenever each was
+keyed on, and the first step of a slow envelope can come at any time within its
+period. The Counter of the pseudo code above stands for this shared one.
 
 Exponential Increase is a fake (simply changes to a slower linear increase
 rate at higher volume levels).
@@ -604,6 +638,10 @@ first three, it fetches the header of the first block and applies its
 Loop-Start-Bit; ENDX is cleared on the first of them. The Attack phase starts
 on the fifth sample, so ENVX becomes nonzero four samples after ENDX is
 cleared.<br/>
+Playback starts two samples before the Attack phase: the interpolation is loaded
+with the first four ADPCM samples, and the pitch counter then advances twice
+while the voice is still silent. At PITCH=1000h, the first audible sample is
+interpolated from ADPCM samples 2 to 5 (counting from 0).<br/>
 
 #### `0x1f801d8c`: `KOF0` (voice 0..15 key off, write-only)
 ```
