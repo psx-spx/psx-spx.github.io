@@ -475,7 +475,7 @@ The current level can be read back from VOLXL/VOLXR (1F801E00h+N\*4). Sweep
 steps at the same rate as an ADSR envelope with the same Shift value: with
 Shift=12 the step is applied every other sample, with Shift=16 every 32nd
 sample (tested for shift values 12, 13 and 16). Step sizes, the linear
-saturation points and the Exponential Increase slowdown above 6000h are as in
+saturation points and the Exponential Increase slowdown from 6000h are as in
 the envelope pseudo code below.<br/>
 Negative Phase with Increase moves the volume towards -8000h using the
 decrease step sizes (-8..-5), from either a positive or a negative start
@@ -544,7 +544,7 @@ starts.
 The steps of all voices come from one free-running counter that Key On does not
 reset. Two voices with the same rate step on the same samples, whenever each was
 keyed on, and the first step of a slow envelope can come at any time within its
-period.
+period. The Counter of the pseudo code above stands for this shared one.
 
 Exponential Increase is a fake (simply changes to a slower linear increase
 rate at higher volume levels).
