@@ -4655,22 +4655,16 @@ occur on 1st character).<br/></p>
 <p><code>size_t strspn(const char *src, const char *list);</code><br/></p>
 <h4 id="a22h-strcspnsrc-list">A(22h) - strcspn(src, list)</h4>
 <p><code>size_t strcspn(const char *src, const char *list);</code><br/>
-Scans for the first occurence of a character that is (strspn), or that isn't
+Scans for the first occurence of a character that isn't (strspn), or that is
 (strcspn) contained in the list. The list contains whatever desired characters,
 terminated by 00h.<br/>
 Returns the index (relative to src) of that occurence. If there was no
 occurence, then it returns the length of src. That silly return values do not
 actually indicate if an occurence has been found or not (unless one checks for
 [src+index]=00h or so).<br/>
-***<br/>
-"The strcspn() function shall compute the length (in bytes) of the maximum
-initial segment of the string pointed to by s1 which consists entirely of bytes
-not from the string pointed to by s2."<br/>
-"The strspn() function shall compute the length (in bytes) of the maximum
-initial segment of the string pointed to by s1 which consists entirely of bytes
-from the string pointed to by s2."<br/>
-***<br/>
-Hmmmm, that'd be vice-versa?<br/></p>
+<div class="highlight"><pre><span></span><code>  strspn(&quot;aabxaaaa&quot;,&quot;a&quot;)  returns 2
+  strcspn(&quot;aabxaaaa&quot;,&quot;a&quot;) returns 0
+</code></pre></div></p>
 <h4 id="a23h-strtoksrc-list-first-call">A(23h) - strtok(src, list) ;first call</h4>
 <p><code>char *strtok(char *src, const char *list);</code><br/></p>
 <h4 id="a23h-strtok0-list-further-calls">A(23h) - strtok(0, list) ;further call(s)</h4>
@@ -4689,14 +4683,21 @@ The separate fragments are processed by searching the first separator, starting
 at the current buffer address, the separator is then replaced by a 00h byte,
 and the old buffer address is returned to the caller. Moreover, the function
 tries to skip all continously following separators, until reaching a
-non-separator, and does memorize that address for the next call (due to that
-skipping further calls won't return empty fragments, the first call may do so
-though). That skipping seems to be bugged, if list contains two or more
-different characters, then additional separators aren't skipped.<br/>
-<div class="highlight"><pre><span></span><code>  &quot;,,TEXT,,,END&quot; with list=&quot;,&quot;  returns &quot;&quot;, &quot;TEXT&quot;, &quot;END&quot;
-  &quot;,,TEXT,,,END&quot; with list=&quot;,.&quot; returns &quot;&quot;, &quot;&quot;, &quot;TEXT&quot;, &quot;&quot;, &quot;&quot;, &quot;END&quot;
+non-separator, and does memorize that address for the next call.<br/>
+BUG: That skipping is broken. If list contains only one character, then it also
+skips the first character of the next fragment. If list contains two different
+characters, then additional separators aren't skipped, and are returned as empty
+fragments.<br/>
+<div class="highlight"><pre><span></span><code>  &quot;,,TEXT,,,END&quot;   with list=&quot;,&quot;  returns &quot;&quot;, &quot;EXT&quot;, &quot;ND&quot;
+  &quot;a,b,c&quot;          with list=&quot;,&quot;  returns &quot;a&quot;, &quot;&quot;
+  &quot;one two  three&quot; with list=&quot; &quot;  returns &quot;one&quot;, &quot;wo&quot;, &quot;hree&quot;
+  &quot;,,TEXT,,,END&quot;   with list=&quot;,.&quot; returns &quot;&quot;, &quot;&quot;, &quot;TEXT&quot;, &quot;&quot;, &quot;&quot;, &quot;END&quot;
 </code></pre></div>
-Once when there are no more fragments, then 00000000h is returned.<br/></p>
+Once when there are no more fragments, then 00000000h is returned. But the
+function may also run past the end of the string first, and return garbage
+fragments from the memory after it, including leftovers of older strings. Of the
+strings above, the 3rd did so on both tested consoles (SCPH-1000 and SCPH-7001),
+the 1st and 4th only on the SCPH-7001.<br/></p>
 <h4 id="a24h-strstrstr-substr-buggy">A(24h) - strstr(str, substr) - buggy</h4>
 <p><code>char *strstr(const char *str, const char *substr);</code><br/>
 Scans for the first occurence of substr in the string. Returns the memory
@@ -4704,7 +4705,9 @@ address of that occurence (or 0 if it was unable to find an occurence).<br/>
 BUG: After rejecting incomplete matches, the function doesn't fallback to the
 old str address plus 1, but does rather continue at the current str address.
 Eg. it doesn't find substr="aab" in str="aaab" (in that example, it does merely
-realize that "aab"\&lt;&gt;"aaa" and then that "aab"\&lt;&gt;"b").<br/></p>
+realize that "aab"\&lt;&gt;"aaa" and then that "aab"\&lt;&gt;"b").<br/>
+An empty substr is never found (the return value is 0, unlike in the C standard,
+where it'd be str).<br/></p>
 
 
 
