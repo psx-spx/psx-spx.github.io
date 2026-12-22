@@ -12,7 +12,7 @@ configuration commands (and supports two motors).<br/>
   Blaze Scorpion Lightgun with rumble      ;\unknown how to control rumble
   Fishing controllers with rumble          ;/
   SCPH-1180 Analog Pad without rumble      ;-no config commands (43h gets ID byte, then no /ACK)
-  SCPH-1110 Analog Stick without rumble    ;-unknown if there're config commands
+  SCPH-1110 Analog Stick without rumble    ;-no config commands (as per Sony's docs)
 ```
 
 #### Old Method, one motor, no config commands (SCPH-1150, SCPH-1200, SCPH-110)

@@ -40,8 +40,11 @@ Xsiz=401h draws a single column rather than 1024 of them, and Xsiz=7FFh draws
 easy one to hit from software that clamps its own sizes to 1024.<br/>
 
 If using a texture with a rectangle primitive, please note that the texture UV, 
-as well as the texture width must be even. If not, there will be one pixel
-sampling errors in the drawn rectangle every 16 pixels.
+as well as the texture width must be even. If not, some pixels of the rectangle
+show the wrong texel. With an odd start U and a 15bpp texture, every texel whose U
+is a multiple of 4 is replaced by the one to its left: a rectangle starting at U=9
+shows 9,10,11,11,13,14,15,15. That is the same on the v0 and v2 GPUs. For 4bpp and
+8bpp textures, and for an odd width, the errors are said to come every 16 pixels.
 
 #### Texture Origin and X/Y-Flip
 Vertex & Texcoord specify the upper-left edge of the rectangle. And,

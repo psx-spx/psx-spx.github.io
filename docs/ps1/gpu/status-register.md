@@ -35,6 +35,8 @@ for other renamed registers.<br/>
   29-30 DMD   DMA Direction               (0=Off, 1=WFNF, 2=WFEP, 3=RFFL)    ;GP1(04h).0-1
   31    ODE   LSB of the VRAM row being displayed (see below)
 ```
+Bits 0-8 are also changed by the texpage attribute of a textured polygon, bits 9-10
+are not.<br/>
 Bit 31 is the lowest bit of the VRAM row being scanned out, counting the row
 of scanline Y1 as GP1(05h)'s Y. In 240-lines mode that is Y+(scanline-Y1), so
 the bit changes per scanline; in 480-lines mode it is Y plus the field, so it
@@ -114,7 +116,7 @@ long frame on v0 as well.<br/>
 With GP1(08h).5 set but the vertical resolution bit (GP1(08h).2) clear, the
 fields keep alternating in length and bit 13 keeps changing per field, but bit
 31 toggles per scanline as in 240p.<br/>
-The vertical counter is 10 bits wide. Turning interlace on near the end of a
+The vertical counter seems to be 10 bits wide. Turning interlace on near the end of a
 frame can make the counter miss the end of the frame and run on to 1023, about
 700 lines with no vblank IRQ and no display, before the held type starts at line
 0. A write past that window lets the frame finish as a 240p one (314 or 263

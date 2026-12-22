@@ -1031,7 +1031,7 @@ just open bus garbage instead of valid ID values).<br/>
   BFh,08h 128K  128  SST SST29xE010     ;-
   BFh,22h 128K  128  SST SST29EE010A    ;-
   BFh,23h 128K  128  SST SST29xE010A    ;-
-  BFh,10h 256K  128  SST SST29EE020     ;xplorer
+  BFh,10h 256K  128  SST SST29EE020     ;xplorer, datel
   BFh,12h 256K  128  SST SST29xE020     ;xplorer
   BFh,24h 256K  128  SST SST29EE020A    ;-
   BFh,25h 256K  128  SST SST2xEE020A    ;-
@@ -1040,6 +1040,7 @@ just open bus garbage instead of valid ID values).<br/>
   DAh,45h 256K  128  WINBOND W29C020    ;-
   DAh,46h 512K  256  WINBOND W29C040    ;xplorer
   01h,A4h 512K    1  AMD AM29F040       ;nocash psone bios (intact console)
+  01h,20h 128K    1  AMD AM29F010       ;Power Replay
   20h,20h 128K    1  ST M29F010B        ;nocash psone bios (broken console)
   31h,B4h 128K   ??  CATALYST CAT28F010 ;NEEDS VPP=12V !!! ("PS-121 ZISAN")
 ```

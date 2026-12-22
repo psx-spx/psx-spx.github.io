@@ -9,7 +9,7 @@
   1F802000h 9F802000h BF802000h  8K     DEV8 expansion (I/O Ports)
   1FA00000h 9FA00000h BFA00000h  2048K  DEV1 expansion (SRAM BIOS region for DTL cards)
   1FC00000h 9FC00000h BFC00000h  512K   BIOS ROM (Kernel) (4096K max)
-        FFFE0000h (in KSEG2)     0.5K   Internal CPU control registers (Cache Control)
+        FFFE0000h (in KSEG2)     0.3K   Internal CPU control registers (Cache Control)
 ```
 Additionally, there are a number of memory mirrors.<br/>
 
@@ -20,7 +20,7 @@ Additionally, there are a number of memory mirrors.<br/>
   0.5K    CDROM controller RAM (see CDROM Test commands)
   16.5K   CDROM controller ROM (Firmware and Bootstrap for MC68HC05 cpu)
   32K     CDROM Buffer (IC303) (32Kx8) (BUG: only two sectors accessible?)
-  128K    External Memory Card(s) (EEPROMs)
+  128K    External Memory Card(s)
 ```
 
 #### KUSEG,KSEG0,KSEG1,KSEG2 Memory Regions
@@ -115,8 +115,9 @@ with normal kernel operation - the BIOS accesses I/O ports through KUSEG
 (cached) addresses, and activating the d-cache kernel-wide would attempt to
 cache I/O port reads.<br/>
 The purpose of the scratchpad is to have a more flexible cache system available
-to the programmer. Neither the kernel nor the Sony libraries will try to make use
-of it, so it is therefore completely up for grabs to the programmer. A good example
+to the programmer. Neither the kernel nor the Sony libraries use it unless asked to
+(some libgs functions take a work area address, which may be in the scratchpad), so
+it is up for grabs to the programmer. A good example
 would be if you were to write a piece of code that's doing a lot of CRC computation,
 to use the 1KB scratchpad to initially load the CRC lookup table, which incidentally,
 is exactly 1KB large. Doing this will speed up reads from the lookup table,
@@ -147,7 +148,7 @@ The Scratchpad is mirrored only in KUSEG and KSEG0, but not in KSEG1.<br/>
 #### Memory Exceptions
 ```
   Memory Error ------> Misalignments
-               (and probably also KSEG access in User mode)
+               (and KSEG access in User mode)
   Bus Error    ------> Unused Memory Regions (including Gaps in I/O Region)
                (unless RAM/BIOS/Expansion mirrors are mapped to "unused" area)
 ```

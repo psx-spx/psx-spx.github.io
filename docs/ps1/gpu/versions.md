@@ -38,7 +38,7 @@ the same commands as regular v2 GPUs, but the differences between v2b and v2 are
 currently unknown.<br/>
 
 #### Shaded Textures
-The v0 GPU crops 8:8:8 bit gouraud shading color to 5:5:5 bit before multiplying
+The v0 GPU crops the 8:8:8 bit color (flat or gouraud) to 5:5:5 bit before multiplying
 it with the texture color, resulting in rather poor graphics. For example, the
 snow scene in the first level of Tomb Raider I looks a lot smoother on v2 GPUs.
 This bug was presumably already fixed on the v1 prototype GPU (unconfirmed).<br/>
@@ -53,9 +53,9 @@ one for CPU/DMA/rendering access, and one for output to the video DAC). The New
 GPU uses a normal DRAM chip (with a single 32bit databus).<br/>
 Measured drawing and transfer times for both are in
 [Drawing Timings](drawing-timings.md).<br/>
-The v0 GPU might perform better on non-32bit aligned accesses, and on memory
-accesses performed simultaneously with DAC output.<br/>
-On the other hand, the v2 GPU's DRAM seems to be faster in some cases (for
+The v0 GPU performs better on some non-32bit aligned accesses (narrow copies from
+an odd X), and on memory accesses performed simultaneously with DAC output.<br/>
+On the other hand, the v2 GPU's DRAM is faster in some cases (for
 example, during Vblank, it's fast enough to perform DMA's with blksiz\>10h,
 which exceeds the GPU's FIFO size). DMA uploads in blocks of 20h or 40h words
 lose halfwords on both the v0 and the v2 GPU when the transfer starts at certain

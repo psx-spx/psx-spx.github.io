@@ -29,8 +29,8 @@ exception.<br/>
 [DEV8 Nocash Emulation Expansion](#dev8-nocash-emulation-expansion)<br/>
 
 #### DEV1 - Intended to contain RAM
-Not used by BIOS nor by any games. Seems to contain 1Mbyte RAM with 16bit
-databus (ie. 512Kx16) in DTL-H2000.<br/>
+Not used by retail BIOSes, nor by any known games. Seems to contain 1Mbyte RAM with
+16bit databus (ie. 512Kx16) in DTL-H2000, whose BIOS copies code there.<br/>
 
 #### Other Expansions
 Aside from the above, the Expansion regions can be used for whatever purpose,
