@@ -71,7 +71,7 @@ Specifies the location of the CLUT data within VRAM.<br/>
 #### GP0(E1h) - Draw Mode setting (aka "TPage")
 ```
   0-3   TBX   Texture page X Base   (N*64) (ie. in 64-halfword steps)    ;GP1.R.0-3
-  4     TBY   Texture page Y Base 1 (N*256) (ie. 0, 256, 512 or 768)     ;GP1.R.4
+  4     TBY   Texture page Y Base 1 (N*256) (0 or 256, plus bit 11)     ;GP1.R.4
   5-6   ABR   Semi-transparency     (0=B/2+F/2, 1=B+F, 2=B-F, 3=B+F/4)   ;GP1.R.5-6
   7-8   TPF   Texture page colors   (0=4bit, 1=8bit, 2=15bit, 3=Reserved);GP1.R.7-8
   9     DTD   Dither 24bit to 15bit (0=Off/strip LSBs, 1=Dither Enabled) ;GP1.R.9
