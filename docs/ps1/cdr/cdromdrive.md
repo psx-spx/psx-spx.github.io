@@ -267,7 +267,8 @@ When using bigger values, the hardware does have some incomplete saturation
 support; the saturation works up to double volume (eg. overflows that occur on
 "FFh,0,FFh,0" or "80h,80h,80h,80h" are clipped to min/max levels), however, the
 saturation does NOT work properly when exceeding double volume (eg. mono with
-quad-volume "FFh,FFh,FFh,FFh").<br/>
+quad-volume "FFh,FFh,FFh,FFh"): the sum is cut to 17bit before it is saturated, so
+loud samples wrap around to the opposite sign (tested with XA-ADPCM).<br/>
 ```
   0-7  Volume Level (00h..FFh) (00h=Off, FFh=Max/Double, 80h=Default/Normal)
 ```
