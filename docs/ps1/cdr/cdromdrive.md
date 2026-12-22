@@ -615,7 +615,7 @@ Setmode bit 3 or bit 6 is set, whether their file and channel match or not.<br/>
 ```
 Bit4 selects a sector size of 2328 bytes (918h), starting after the subheader. It
 works only for Form 2 sectors on Mode 2 discs, and it overrides Bit5 (measured on
-SCPH-9002).<br/>
+SCPH-9002, with Form 1 and Form 2 sectors of a Mode 2 disc).<br/>
 For all other sectors, the firmware does not set up the transfer address and
 length, but it still sends data ready. The host then gets the buffer area that was
 set up last. So Bit4 has these effects on normal data sectors (measured on
@@ -623,8 +623,9 @@ SCPH-9002):<br/>
 
 - The sector size in Bit5 is ignored. The size is that of the last sector that was
   set up (800h, 924h or 918h). After Init, other sizes were seen, too.
-- The exact Setloc position seems to be ignored. The same old sector is returned
-  again and again, until the drive overwrites that part of the buffer.
+- The exact Setloc position seems to be ignored. The returned sector was one from 4
+  sectors before to 5 sectors after it. The same sector is returned again and again,
+  until the drive overwrites that part of the buffer.
 - The data ready cause returns status.Bit3=set (IdError).
 
 With Bit0 set, ReadN, ReadS and SeekL find their target in audio tracks through
@@ -640,7 +641,8 @@ If an Init command is already in progress (its second response is still pending)
 a new Init command is acknowledged as well (measured on SCPH-5501, SCPH-7001 and
 SCPH-9002). There is only one second response for both, and the spin-up does not
 start again (measured on SCPH-9002).<br/>
-Caution: Init clears BUSYSTS about 0.6 to 1.3 ms before it sends its acknowledge. A
+Caution: Init clears BUSYSTS some time before it sends its acknowledge: about 0.6 ms
+on SCPH-1000, 1.3 ms on SCPH-5501, and 2 ms on SCPH-9002 with the motor stopped. A
 command that is written in that time gets lost, although BUSYSTS says that the
 controller is ready. So after Init, always wait for the acknowledge (measured on
 SCPH-1000 to SCPH-9002).<br/>
@@ -697,7 +699,7 @@ During a seek operation, Pause will fail with
 error(stat,80h). This applies to explicit SeekL/SeekP seeks, and also to the
 implicit seek at the beginning of ReadN/ReadS/Play. It also applies while ReadN
 is trying to read a bad sector again. The error stops when the drive has
-found the target position (measured on SCPH-9002).<br/>
+found the target position (measured on SCPH-9002, except for ReadS).<br/>
 
 #### Data/ADPCM Sector Filtering/Delivery
 The PSX CDROM BIOS first tries to send sectors to the ADPCM decoder. If that
@@ -756,8 +758,8 @@ finds its target through Subchannel Q, and sends the normal second response. Whe
 it is cleared, SeekL waits for a data sector header. The first response is okay,
 but the second response is error(06h,04h), and the drive motor stops. On a
 SCPH-9002, that error came 3.7 to 8.5 seconds after the command (reportedly after
-two seconds or so). ReadN and ReadS fail in the same way, after 4 to 8.5
-seconds.<br/>
+two seconds or so, and not always). ReadN and ReadS fail in the same way, after 4 to
+8.5 seconds.<br/>
 
 #### SeekP - Command 16h --\> acknowledge(stat) --\> complete(stat)
 Seek to Setloc's location in audio mode. This uses the Subchannel Q position
@@ -1152,7 +1154,8 @@ errors replace the complete response (measured on SCPH-9002):<br/>
                        (or error(06h,40h) if the last seek was SeekP)
                       error(04h,40h) after about 10 seconds
 ```
-When playing at the outer tracks before, the timeout came after 17.6 seconds.
+When playing near the end of the disc before, the timeout came after 17.6 seconds
+(one test).
 In the firmware (vC1 to vC3), the timeout is about 10 seconds, and only the time in
 the Lead-In counts. Reportedly the timeout occurs after circa 6 seconds.<br/>
 After the timeout, the command starts playing track 1. If track 1 is a data track,
@@ -1221,7 +1224,7 @@ Turn on audio streaming to SPU (affects both CD-DA and XA-ADPCM). The Demute
 command is needed only if one has formerly used the Mute command. By default,
 the PSX is demuted after power-up, and is demuted after cdrom-booting. The Reset
 command demutes, too. The Init command does not (measured on SCPH-5501, SCPH-7001
-and SCPH-9002).<br/>
+and SCPH-9002, by reading the mute flag in the HC05's RAM, 040h.Bit1).<br/>
 
 #### Play - Command 03h (,track) --\> acknowledge(stat) --\> optional data ready(report bytes)
 Starts CD Audio Playback. The track parameter is optional. For a disk with N
@@ -2183,7 +2186,7 @@ Motor on (disc spinning, SCPH-7001 and SCPH-9002), Nop has a median of
 peaks at 5000..6200.<br/>
 BUSYSTS cleared to acknowledge cause, a constant per model that does not depend
 on the motor, the number of parameters, or which of the two commands is used (for
-Init, it takes about 0.6 to 1.3 ms):<br/>
+Init, it takes about 0.6 to 2 ms):<br/>
 ```
   Model                  Min    Median
   SCPH-1000, SCPH-1001   62.6   62.8..64.0
