@@ -10,8 +10,9 @@ Caution: The BIOS (tries to) initialize the heap size to 0 bytes (actually it
 accidently overwrites that initial setting by garbage during relocation), so
 any call to malloc will fail, unless InitHeap has been used to initialize the
 address/size of the heap.<br/>
-If there is no room left, malloc returns 0 if the last block of the heap is free,
-and FFFFFFFFh if it is in use, so check for both.<br/>
+If there is no room left, malloc returns 0 (last block of the heap is free, or
+nothing was allocated yet) or FFFFFFFFh (last block is in use), so check for
+both.<br/>
 
 #### A(34h) - free(buf)
 `void free(void *buf);`<br/>
@@ -35,18 +36,21 @@ returns r2=old\_buf. Else, tries to grow it in place (see below), and returns
 r2=old\_buf. If that fails, executes malloc(new\_size),
 bcopy(old\_buf,new\_buf,new\_size), and free(old\_buf), and returns
 r2=new\_buf (or 0=failed, with old\_buf still allocated).<br/>
-BUG: If the block behind old\_buf is free, growing in place adds the sizes of the
-two blocks, but not the 4 bytes of the header between them. The kernel then looks
-for the next header 4 bytes too low, inside of the grown block, and the heap is
-broken. Memory at the end of the heap that was never allocated is safe to grow
-into, but that is done only if about four times the added size is left there.<br/>
+BUG: Growing in place adds the size of each free block behind old\_buf, but not
+the 4 bytes of its header, so the kernel then looks for the next header at the
+wrong place, and the heap is broken. That happens even if there is not enough room
+and the block is moved after all.<br/>
+BUG: The last block of the heap can also grow into memory that was never allocated
+(only if about four times the added size is left there), but malloc is not told
+about it: the next malloc that needs more of the heap writes into the grown
+block, and may run off the end of the heap and crash.<br/>
 BUG: malloc may return FFFFFFFFh when it fails (see there), and realloc takes that
 for a valid address.<br/>
 Caution: The bcopy function is SLOW, and when realloc moves the block, it does
-accidently copy "new\_size" bytes from old\_buf, so, if the old\_size was smaller than new\_size
-then it'll copy whatever garbage data - in worst case, if it exceeds the top of
-the 2MB RAM region, it may crash with a locked memory exception, although
-that'd happen only if SetMem(2) was used to restrict RAM to 2MBs.<br/>
+accidently copy "new\_size" bytes from old\_buf, so, if the old\_size was smaller
+than new\_size then it'll copy whatever garbage data - in worst case, if it exceeds
+the top of the 2MB RAM region, it may crash with a locked memory exception,
+although that'd happen only if SetMem(2) was used to restrict RAM to 2MBs.<br/>
 
 #### A(39h) - InitHeap(addr, size)
 `void InitHeap(void *addr, size_t size);`<br/>
