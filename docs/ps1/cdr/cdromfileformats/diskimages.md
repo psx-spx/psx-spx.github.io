@@ -671,7 +671,7 @@ below repeated for each fragment,<br/>
 ```
 
 #### Notes
-Newer/older .NRG files may contain 32bit/64bit values (and use "OLD"/"NEW"
+Older/newer .NRG files contain 32bit/64bit values (and use "OLD"/"NEW"
 chunk names) (as indicated by the "/" slashes).<br/>
 CAUTION: All 16bit/32bit/64bit values are in big endian byte-order.<br/>
 
@@ -1699,7 +1699,7 @@ However, the MDS+MDF format is completely different than the MDX format:<br/>
 Custom format used by PSIO (an SD-card based CDROM-drive emulator connected to
 PSX expansion port). The .CU2 file is somewhat intended to be smaller and
 easier to parse than normal .CUE files. The drawback is that it's somewhat
-non-standard, and doesn't support INDEX and ADSR information. A sample .CUE
+non-standard, and doesn't support INDEX and ADSR information. A sample .CU2
 file looks as so:<br/>
 ```
   ntracks 3

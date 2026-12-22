@@ -818,7 +818,7 @@ or bugged alignment handling, done like this:<br/>
   size=((filesize+3) AND not 3)       ;size entry for curr file (plus 3)
   offs=((filesize+4) AND not 3)+offs  ;offs entry for next file (plus 4 !!!)
 ```
-Odd filesizes (eg. for TXT files in BUDDIES.DAT\00D2h..00D7h) are rounded up to
+Filesizes that aren't a multiple of 4 (eg. for TXT files in BUDDIES.DAT\00D2h..00D7h) are rounded up to
 4-byte boundary. If that rounding has occurred then there is no additional
 4-byte gap. The 4-byte gap appears if the original filesize was already 4-byte
 aligned.<br/>
@@ -1089,7 +1089,8 @@ in the ISO filesystem instead of in HOG archives.<br/>
   008h 4   Number of entries (N)                  ;11h    (big-endian) ;
   00Ch 4   Size of Header (including File List)   ;11Fh   (big-endian) ;
   010h ..  File List                                                   ;/
-  ...  ..  Padding to 1/4/8-byte boundary (optional, before each file) ;\Data   ...  ..  File Data                                                   ;/
+  ...  ..  Padding to 1/4/8-byte boundary (optional, before each file) ;\Data
+  ...  ..  File Data                                                   ;/
 ```
 File List entries (with variable length names, entries aren't 4-byte aligned):<br/>
 ```
@@ -1130,8 +1131,8 @@ Other Electronic Arts file formats (used inside or alongside big archives):<br/>
 File List entries (with variable length names, and unaligned 24bit values):<br/>
 ```
   000h 3   Offset in bytes (increasing)        ;(big-endian, 24bit)
-  004h 3   Size in bytes                       ;(big-endian, 24bit)
-  008h ..  Filename (ASCII, terminated by 00h) ;variable length
+  003h 3   Size in bytes                       ;(big-endian, 24bit)
+  006h ..  Filename (ASCII, terminated by 00h) ;variable length
 ```
 Used by FIFA - Road to World Cup 98 (\*.BIG)<br/>
 Used by Sled Storm (MagDemo24: ART\ZZRIDER.UNI, with 8 files inside)<br/>
@@ -1871,8 +1872,9 @@ extra entry with end-offset for last file):<br/>
 ```
 The files can be detected with three checks. First, check that [004h] is
 4+(N\*4), 4+(N\*4)+Align800h, 4+(N\*4)+4, or 4+(N\*4)+4+Align10h. Second, check
-that the offsets are increasing with correct alignment (Rayman has some empty
-files with same offset), and don't exceed the total filesize. Third, check that
+that the offsets never decrease and have correct alignment (equal offsets must be
+accepted, as Rayman has some empty files with the same offset), and don't exceed
+the total filesize. Third, check that
 the alignment space is zeropadded. In case of R-Types, only the header is
 00h-padded, but files are FFh-padded.<br/>
 The detection could go wrong, especially if the archive contains very few

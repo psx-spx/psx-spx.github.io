@@ -468,7 +468,7 @@ cycle and runs in the background, so it counts like one cached NOP.<br/>
 The count does not depend on the input value: leading-zero and leading-one runs of
 1..32 were swept, with popcount varied at fixed run length, and none of them move
 it. Verified on SCPH-1000, SCPH-1001, SCPH-5501 and SCPH-7001; not verified on PAL
-units. Note the measured unit is opcodes rather than cycles.<br/>
+units.<br/>
 
 
 

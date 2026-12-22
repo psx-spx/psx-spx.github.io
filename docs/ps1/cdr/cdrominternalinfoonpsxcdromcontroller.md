@@ -289,7 +289,7 @@ SPI-bus, or as Timer input/output).<br/>
   DDRX.0-7  DDRXn Port X Data Direction Bit0..7 (0=Input, 1=Output) (R/W)
 ```
 Officially, there are no DDRB and DDRF registers, and Port B and F are always
-Inputs. However, Motorola's Bootstrap RAM does manipulate DDRF.<br/>
+Inputs. However, Motorola's Bootstrap ROM does manipulate DDRF.<br/>
 
 #### HC05 Port OPTM=1:08h - RCR1 - Resistor Control Register 1 (R/W)
 #### HC05 Port OPTM=1:09h - RCR2 - Resistor Control Register 2 (R/W)
@@ -684,7 +684,7 @@ uses the lower 3bits of Port G (instead of Port C) for the SPI signals.<br/>
   DDRx    - data directions for Port A-F (as listed above)
 ```
 Note: The HC05 is clocked via a 4.00MHz oscillator on older boards, or via a
-4.3MHz signal from the SPU on newer boards. Internally, the HC05 is clocked at
+4.2336MHz signal from the SPU on newer boards. Internally, the HC05 is clocked at
 half of those frequencies (ie. around 2 MHz).<br/>
 
 
@@ -1273,7 +1273,7 @@ Trying to read these registers on a PSone returns Data=C0h for 06h, 09h, 10h,
 ```
   0-7  Reserved (should be 00h) (or don't write at all)
 ```
-Of these, 09h,13h-15h,18h,1Ah are officially unused/reserved. And addresses
+Of these, 08h,13h-15h,18h,1Ah are officially unused/reserved. And addresses
 1Ch-1Fh aren't officially mentioned to exist at all.<br/>
 
 
@@ -2040,7 +2040,7 @@ Note: for vC2, some CX(38xxxx) values may differ depending on
 For vC2, CX(Dx) and CX(Ex) should officially be zero-padded to CX(Dx00) and
 CX(Ex00), but the vC2 BIOS doesn't do that. It still uses the short 8bit
 form.<br/>
-For vC2, CX(Dx) and CX(Ex) should be apparently zero-padded to CX(Dx0000) and
+For vC3, CX(Dx) and CX(Ex) should be apparently zero-padded to CX(Dx0000) and
 CX(Ex0000), at least, the vC3 BIOS is doing so (except on some test commands
 that do still use the CX(Ex) short form).<br/>
 

@@ -410,7 +410,7 @@ multiply, the execution time depends on rs only, rt has no effect. For example,
 ```
 For example, when executing "multu 123h,12345678h" and "mflo r1", one can
 insert up to six (cached) ALU opcodes, or read one value from PSX Main RAM
-(which has 6 cycle access time) between the "multu" and "mflo" opcodes without
+(which takes 7 cycles, see Load Timing) between the "multu" and "mflo" opcodes without
 additional slowdown.<br/>
 Starting a mul/div while the previous one is still busy doesn't wait for it:
 the new operation replaces the old one, and hi/lo are ready after the new
@@ -477,7 +477,8 @@ without executing the following opcode).<br/>
   break    imm20        generates a breakpoint exception
 ```
 The 20bit immediate doesn't affect the CPU (however, the exception handler may
-interpret it by software; by examining the opcode bits at [epc-4]).<br/>
+interpret it by software; by examining the opcode bits at [epc], or at [epc+4]
+when Cause.BD is set).<br/>
 
 
 
@@ -647,8 +648,9 @@ Describes the most recently recognised exception.
       those of the opcode executed after the delay slot.
     - A jump to an address that cannot be fetched leaves bits 27-26 of the opcode
       in the jump's delay slot.
-- BT: when BD is set, BT determines whether the branch is taken. The Target
-  Address Register holds the return address.
+- BT: when BD is set, BT determines whether the branch is taken. If BT is set,
+  too, the Target Address Register holds the destination address of the branch,
+  which is where execution continues after the delay slot.
 - BD: is set when EPC points to the branch instruction instead of the
   instruction in the branch delay slot, where the exception occurred.
 
