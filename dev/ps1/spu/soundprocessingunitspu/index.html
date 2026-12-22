@@ -7349,7 +7349,7 @@ polling loop should have an upper bound, as emulators may never set the
 bit.<br/>
 Bit11 indicates if data is currently written to the first or second half of the
 four 1K-byte capture buffers (for CD Audio left/right, and voice 1/3). Note:
-Bit11 works only if Bit2 and/or Bit3 of Port 1F801DACh are set.<br/>
+Bit11 stops changing with most invalid RAM sizes in Port 1F801DACh, see there.<br/>
 The STATX register should be treated as read-only. Writing is possible, but the
 written value can be read back only for a short moment before the hardware
 overwrites it.<br/></p>
@@ -7533,16 +7533,29 @@ voices (which does stop them), or set them to an endlessly looped dummy ADPCM
 block. New VxPitch values, and pitch modulation, are also applied to inaudible
 voices (as measured on SCPH-1000, SCPH-1001, SCPH-5501, SCPH-7001).<br/>
 The IRQ address can select the first or the second half of a 16-byte ADPCM block.
-Both work, with one IRQ each time the voice plays the block.<br/></p>
+The SPU compares it with the address of each halfword it reads. It reads the
+block header again for each 44.1kHz cycle, so the first half (+0) matches as
+long as the voice plays that block: the IRQ comes back as soon as IRQ9 is
+enabled again. The second half (+8) matches only while the voice reads samples
+12 to 15, which are in the halfword at +8. A voice stopped by VxPitch=0000h
+keeps matching the start of the block it stopped in, so the IRQ address must not
+be there. Measured on SCPH-1000, SCPH-1001, SCPH-5501 and SCPH-7001.<br/></p>
 <h4 id="capture-interrupt">Capture Interrupt</h4>
 <p>Setting the IRQ address to 0000h..01FFh (aka byte address 00000h..00FFFh) will
 trigger IRQs on writes to the four capture buffers. Each of the four buffers
 contains 400h bytes (=200h samples), so the IRQ rate will be around 86.13Hz
 (44100Hz/200h).<br/>
 CD-Audio capture is always active, even if CD-Audio output is disabled in ATTR,
-and even if the drive door is open. Voice capture is probably also always
-active, even if the corresponding voice is off.<br/>
-Capture IRQs do NOT occur if 1F801DACh.bit3-2 are both zero.<br/></p>
+and even if the drive door is open. Voice capture is always active too: IRQs
+occur in the buffers of voice 1 and 3 with all voices off, and the buffer of
+voice 1 fills with zeros after ATTR.Bit15=0 has ended the voice.<br/>
+Capture IRQs depend on the RAM size in 1F801DACh. None occurred with 0000h,
+000Ch and 000Eh. With 0002h they occurred only on SCPH-1000, not on SCPH-1001,
+SCPH-5501 and SCPH-7001. With 0006h, 0008h and 000Ah they occur at the same
+rate, but only for lower IRQ addresses. The limits are 100h, 80h and 40h, going
+by the larger address unit; only 80h was pinned down exactly. Changing from a
+larger valid size to a smaller one, such as 000Ah to 0008h, sometimes stopped
+them, and writing 0004h did not always bring them back.<br/></p>
 <h4 id="reverb-interrupt">Reverb Interrupt</h4>
 <p>Reverb also triggers interrupts if the IRQ address is located in the reverb
 buffer area. Every address the reverb formula reads or writes is compared
