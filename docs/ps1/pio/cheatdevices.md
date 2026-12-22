@@ -106,7 +106,9 @@ command(s) can be sent from PC side:<br/>
   Send 32bit LENGTH,   and receive ECHO
   Send DATA[LENGTH],   and receive ECHO
   Send 16bit CHECKSUM, and receive ECHO
-  (for upload/flash and if checksum was good, PSX will now BURN ADDR,LENGTH)
+  (for upload/flash and if checksum was good, PSX will now BURN LENGTH bytes
+   from RAM at ADDRESS to FLASH; in GameShark v2.3: to 1F000000h, and bytes
+   above 128K to 1F040000h)
   Send 16bit DUMMY, and receive "OK"/"BC"/"BF" (okay, bad chksum, bad flash)
   (for upload/exec and if checksum was good, PSX will now CALL ADDR)
   (thereafter, PAR2.0 and up will reboot via jmp BFC00000h)
@@ -127,7 +129,16 @@ with support for additional cheat related commands. At least in Caetla, they
 must also support uploading EXE files with Kernel functions installed.
 The Boot Command Handler at Pre-Boot time can also upload EXE code, but doesn't
 have Kernel installed.<br/>
-Original Datel commands for Menu/Game mode are unknown. The Caetla commands are
+Original Datel commands for Menu/Game mode are mostly unknown. The main menu of
+GameShark v2.3 can receive a new cheat code list:<br/>
+```
+  Send 8bit "I", receive "D", send 8bit "N", receive "O"  (or "i","d","n","o")
+  Send 8bit command 09h, and receive 00h
+  Send 32bit DUMMY and 32bit LENGTH, and receive 00h's
+  Send 8bit DUMMY, and receive 00h
+  Send DATA[LENGTH], and receive 00h's (saved to FLASH at 1F044000h, max 15000h)
+```
+The Caetla commands are
 documented in japanese, and there are also two english translations:<br/>
 <http://www.psxdev.net/forum/viewtopic.php?f=49&t=370> - good (though
 incomplete)<br/>
@@ -308,15 +319,17 @@ unused and the six jumpers aren't installed at all.<br/>
   D6000000 dddd   ;-Buttons/Off If dddd=JoypadButtons then (turn off all codes)
   C0aaaaaa dddd   ;-If/On       If dddd=[aaaaaa] (turn on all codes)
 ```
-#### Below probably v2.41, too (though other doc claims for v2.2)
+#### Below as in GameShark v2.3 and Caetla .38 (other docs claim for v2.2 or v2.41)
 ```
-  5000nnbb dddd   ;\Slide Code aka Patch Code aka Serial Repeater
-  aaaaaaaa ??ee   ;/for i=0 to nn-1, [aaaaaaaa+(i*bb)]=dddd+(i*??ee), next i
+  5000nnbb eeee   ;\Slide Code aka Patch Code aka Serial Repeater
+  aaaaaaaa dddd   ;/for i=0 to nn-1, [aaaaaaaa+(i*bb)]=dddd+(i*eeee), next i
   00000000 0000   ;-Dummy (do nothing?) needed between slides (CD version only)
 ```
 #### Below probably v2.41, too (though other doc claims for ALL versions)
 ```
-  C1000000 nnnn   ;-Delays activation of codes by nnnn (4000-5000 = 20-30 sec)
+  C1000000 nnnn   ;-Delays activation of codes by nnnn (default 1388h=circa 10
+                  ;  seconds, 4000h=circa 30 seconds, but varies per game)
+                  ;  (as described for the Datel CD version)
   C2ssssss nnnn   ;\Copy nnnn bytes from 80ssssss to 80tttttt
   80tttttt 0000   ;/
 ```
@@ -341,9 +354,13 @@ A maximum of 30 increment/decrement codes can be used at a time.<br/>
 A maximum of 60 conditionals can be used at a time (this includes Cx codes).<br/>
 Increment/decrement codes should, or perhaps must, be used with
 conditionals.<br/>
-Unknown if greater/less conditionals are signed or unsigned.<br/>
-Unclear if greater/less compare dddd with [aaaaaa], or vice-versa.<br/>
-Unknown if 16bit codes do require memory alignment.<br/>
+Caetla .38 compares unsigned, and the other way around than shown above: D2/E2
+execute the next code if [aaaaaa]<=dddd, and D3/E3 if [aaaaaa]>dddd. Unknown if
+the Datel cartridges do the same.<br/>
+Codes 80 and D0-D3 ignore bit0 of the address in Caetla .38, but the Datel CD
+versions do not mask it for code 80 (ie. odd addresses cause an exception).<br/>
+The Datel CD versions (v3.3 and v4.2) handle D1-D3 same as D0 (ie. as Equal), and
+handle codes 10, 11, 20, 21, E0-E3 as 8bit write (same as code 30).<br/>
 
 
 
@@ -838,23 +855,24 @@ switch SRAM CE2 (aka A17) high.<br/>
 ```
   3taaaaaa 00dd  ;-8bit write  [aaaaaa]=dd
   8taaaaaa dddd  ;-16bit write [aaaaaa]=dddd
-  00aaaaaa dddd  ;-32bit write [aaaaaa]=0000dddd  <-- not "0taaaaaa dddd" ?
+  0taaaaaa dddd  ;-32bit write [aaaaaa]=0000dddd
   4t000000 000x  ;-Slow Motion (delay "x" whatever/ns,us,ms,frames?)
   7taaaaaa dddd  ;-IF [aaaaaa]=dddd then <execute following code>
   9taaaaaa dddd  ;-IF [aaaaaa]<>dddd then <execute following code>
-  Ftaaaaaa dddd  ;-IF [aaaaaa]=dddd then activate "other selected" codes (uh?)
-  5taaaaaa ?nnn  ;\
-  d0d1d2d3 d4d5  ; write "?nnn" bytes to [aaaaaa]  ;ordered d0,d1,d2... ?
+  Ftaaaaaa dddd  ;-IF [aaaaaa]=dddd then <execute all following codes>
+  5taaaaaa unnn  ;\write "nnn" bytes to [aaaaaa]   ;ordered d0,d1,d2... ?
+  d0d1d2d3 d4d5  ; (u=encryption type for the d0,d1,d2.. lines, 0=none)
   d6d7d8.. ....  ;/
-  6t000000 nnnn  ;\COP0 hardware breakpoint
+  6t00000u nnnn  ;\COP0 hardware breakpoint (u=encryption for following lines)
   aaaaaaaa cccc  ; aaaaaaaa=break_address, mmmmmmmm=break_mask
   mmmmmmmm d0d1  ; nnnn=num_bytes (d0,d1,d2,etc.), cccc=break_type (see below)
   d2d3d4.. ....  ;/
-  B?nnbbbb eeee  ;\Slide/Patch Code, with unclear end: "end=?nn+/-1" ?
-  10aaaaaa dddd  ;/for i=0 to end, [aaaaaa+(i*bbbb)]=dddd+(i*eeee), next i
-  C0aaaaaa dddd  ;-garbage/mirror of 70aaaaaa dddd ?  ;\or maybe meant to be
-  D0aaaaaa dddd  ;-garbage/mirror of 70aaaaaa dddd ?  ;/same as on GameShark?
+  Btnnbbbb eeee  ;\Slide/Patch Code
+  10aaaaaa dddd  ;/for i=0 to nn-1, [aaaaaa+(i*bbbb)]=dddd+(i*eeee), next i
+  C0aaaaaa dddd  ;\same as 70aaaaaa dddd
+  D0aaaaaa dddd  ;/
 ```
+Details on codes 0,5,6,B,C,D,F are from the CD version (Xploder CD9000 v4).<br/>
 The second code digit (t) contains encryption type (bit0-2), and a "default
 on/off" flag (bit3: 0=on, 1=off). What this flag means is unclear. It does
 probably require some action to enable codes that are "off", maybe via the
@@ -868,18 +886,19 @@ Ftaaaaaa dddd code.<br/>
   EA80 (data to be wrtten)           ;<--looks okay
   EF80 (instruction)   ;<-- looks crap, should be probably E180
 ```
-The CPU supports one data breakpoint and one instruction breakpoint. It is
-unknown if the Xplorer does support to use both simultaneously, or if it does
-allow only one of them to be used.<br/>
-If the break\_type/address/mask match up with the CPU's memory access actions,
-then "something" does probably happen. Maybe it executes a sub-function that
-consists of the d0,d1,d2,etc-bytes. If so, maybe at a fixed/unknown memory
-address, or maybe at some random address, which would require relocatable
-code.<br/>
+The CPU supports one data breakpoint and one instruction breakpoint. The CD
+version (Xploder CD9000 v4) sets both to the same address and mask
+(cop0r3=cop0r5=address, and cop0r9=cop0r11=mask), so only one address can be used
+at a time. Unknown if the Xplorer cartridges do the same.<br/>
+The d0,d1,d2,etc-bytes are program code. They are copied to 80000040h (the debug
+exception vector), and get executed when the
+break\_type/address/mask match up with the CPU's memory access actions.<br/>
 
 #### Notes
-The "Slide" code shall be used only with even addresses. It is unknown if other
-16bit/32bit codes do also require aligned addresses.<br/>
+The "Slide" code shall be used only with even addresses. For other codes,
+Xploder CD9000 v4 handles misaligned addresses as so: Code 8 with odd address
+does an 8bit write, code 7 ignores address bit0, and code 0 does a 16bit write
+if the address isn't a multiple of 4 (or an 8bit write if it's odd).<br/>
 
 
 
@@ -917,6 +936,16 @@ The "Slide" code shall be used only with even addresses. It is unknown if other
   else
     error ;(key=1,2,3)
   endif
+```
+In Xploder CD9000 v4, the following lines of code 5 and 6 are using another
+encryption (as selected by the "u" digit, anything else than 6 and 7 is
+unencrypted):<br/>
+```
+  if u=6
+    y[0]=NOT x[1], y[1]=x[0]-34h, y[2]=x[4]-1Bh
+    y[3]=x[3] xor x[1], y[4]=x[5]-55h, y[5]=x[2]-x[0]
+  if u=7
+    for i=0 to 5, y[i]=x[5-i]-55h, next i
 ```
 
 #### decrypt\_xplorer\_fcd\_rom\_image:
