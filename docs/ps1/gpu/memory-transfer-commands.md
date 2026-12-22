@@ -1,8 +1,7 @@
 #   Memory Transfer Commands
 
-The next three commands being described are when the high 3 bits are set to the
-values 4 (100), 5 (101), and 6 (110). For them, the remaining 29 bits are ignored,
-and can be set to any arbitrary value.
+The high 3 bits select the next three commands: 4 (100), 5 (101), and 6 (110).
+For them, the remaining 29 bits are ignored, and can be set to any value.
 
 #### VRAM to VRAM blitting - command 4 (100)
 ```
@@ -16,11 +15,12 @@ The copy runs row by row from the top, and each row from left to right in pieces
 of 128 pixels, each piece read before it is written. A copy whose destination
 overlaps its source therefore comes out right when it moves the data up or to
 the left, and not otherwise. Moved down by one row, every destination row
-repeats the source's top row. Moved right along the same rows by N pixels (1 to
-128), the first 128 pixels of each row are right and, in every later piece of
-128, the first N pixels come from pixels the copy has already overwritten, so a
-copy 128 pixels wide or less comes out right. The v0 and v2 GPUs do the same, and the
-overlap does not change the copy's time (see [Drawing Timings](drawing-timings.md)).<br/>
+repeats the source's top row. When a copy moves right along the same rows by N
+pixels (1 to 128), the first 128 pixels of each row are right. In every later
+piece of 128, the first N pixels come from pixels the copy has already
+overwritten. So a copy 128 pixels wide or less comes out right. The v0 and v2
+GPUs do the same, and the overlap does not change the copy's time (see
+[Drawing Timings](drawing-timings.md)).<br/>
 
 #### CPU to VRAM blitting - command 5 (101)
 ```
@@ -32,14 +32,15 @@ overlap does not change the copy's time (see [Drawing Timings](drawing-timings.m
 Transfers data from CPU to frame buffer. If the number of halfwords to be sent
 is odd, an extra halfword should be sent, as packets consist of 32bit words. The
 transfer is affected by Mask setting.<br/>
-On v2 GPUs the data is written to VRAM one complete row of the rectangle at a time:
-the words of a row that is not finished yet stay inside the GPU until more GP0
-data completes it (waiting does not flush them), and GP1(00h) throws them away. So a
-transfer cut short loses its whole last partial row. GP1(01h) is different: it
-writes the held words of the partial row to VRAM before ending the transfer. The
-v0 GPU writes the words of a partial row to VRAM as they arrive.<br/>
+On v2 GPUs the data is written to VRAM one complete row of the rectangle at a
+time. The words of a row that is not finished yet stay inside the GPU until more
+GP0 data completes it. Waiting does not flush them, and GP1(00h) throws them
+away. So a transfer cut short loses its whole last partial row. GP1(01h) is
+different: it writes the held words of the partial row to VRAM before ending the
+transfer. The v0 GPU writes the words of a partial row to VRAM as they
+arrive.<br/>
 When the width is odd, a row can end in the middle of a word. The halfword that
-starts the next row is then not written until the following word arrives; if the
+starts the next row is then not written until the following word arrives. If the
 transfer is ended there by GP1(01h) or GP1(00h), or left waiting, that pixel stays
 unwritten, on v0 and v2 GPUs alike.<br/>
 Until the last word has arrived, the GPU takes every GP0 word as image data,
