@@ -5112,12 +5112,12 @@ no re-ordering is needed (that works with DMA1 too).<br/></p>
   18-16 ?      Current Block (0..3=Y1..Y4, 4=Cr, 5=Cb) (or for mono: always 4=Y)
   15-0  ?      Number of Parameter Words remaining minus 1  (FFFFh=None)  ;CMD.Bit0-15
 </code></pre></div>
-If there's data in the output fifo, then the Current Block bits are always set
-to the current output block number (ie. Y1..Y4; or Y for mono) (this
-information is apparently passed to the DMA1 controller, so that it knows if
-and how it must re-order the data in RAM). If the output fifo is empty, then
-the bits indicate the currently processsed incoming block (ie. Cr,Cb,Y1..Y4; or
-Y for mono).<br/>
+The Current Block bits name the block that the decoder is working on or waiting
+for (Cr, Cb, Y1..Y4; or always 4 for mono), whether output is waiting or not.
+They do not name the block being read from the output: with one 15bpp macroblock
+decoded and nothing read yet, they are 1 (Y2), while the next word to read
+belongs to Y1. (This information is possibly passed to the DMA1 controller, so
+that it knows if and how it must re-order the data in RAM.)<br/>
 The Data-In FIFO holds 32 words. While the decoder is blocked by an undrained
 output, bit 30 sets on the 32nd word written, and a 33rd word written then is
 lost: it is not counted in bits 0-15, and the command stays busy waiting for
@@ -5150,19 +5150,25 @@ mode).<br/></p>
   28-0  Unknown/Not used - usually zero
 </code></pre></div>
 The data requests are required to be enabled for using DMA (and for reading the
-request status flags by software). The Data-Out request acts a bit strange: It
-gets set when a block is available, but, it gets cleared after reading the
-first some words of that block (nethertheless, one can keep reading the whole
-block, until the fifo-empty flag gets set).<br/>
+request status flags by software).<br/>
+While the decoder still waits for parameters, the Data-Out request gets set once 20h words of output are
+ready, and cleared when 25 words are left; these can still be read, until the
+fifo-empty flag gets set. Once all parameters are used, it is set for any amount
+of output, and cleared for the last word (tested in mono).<br/>
 A write to either MDEC register less than 7 clks after a write with the Reset
 bit set is lost: an enable written right after the reset leaves both requests
 disabled, and a command written right after it is ignored. Writing E0000000h
 (reset and enable at once) leaves the requests disabled as well. From code
 already in the instruction cache, 6 instructions between the two writes, or 2
 reads of 1F801824h, always work, whether the MDEC was idle, decoding, or
-stalled on undrained output. From code not in the cache, the fetches change the
-spacing depending on where the two writes fall in their cache lines, so use one
-of those two forms.<br/></p>
+stalled on undrained output. The 6 instructions are counted with an empty write
+buffer: with earlier stores still waiting in it, a status read after 6
+instructions was once wrong. From code not in
+the cache, the fetches change the spacing depending on where the two writes fall
+in their cache lines, so use one of those two forms.<br/>
+Reading 1F801824h that early returns garbage: a mix with the old status, or
+whatever was on the bus last, such as an opcode. The first two reads after a
+reset can both be wrong, the third was always right.<br/></p>
 <h4 id="dma">DMA</h4>
 <p>MDEC decompression uses a lot of DMA channels,<br/>
 <div class="highlight"><pre><span></span><code>  1) DMA3 (CDROM)    to send compressed data from CDROM to RAM
@@ -5173,7 +5179,8 @@ of those two forms.<br/></p>
 DMA0 and DMA1 should be usually used with a blocksize of 20h words. If
 necessary, the parameters for the MDEC(1) command should be padded with FE00h
 halfwords to match the 20h words (40h halfwords) DMA blocksize.<br/>
-The Data-Out request rises once 20h words of output are ready. DMA1 works with
+While the decoder still waits for parameters, the Data-Out request rises once
+20h words of output are ready. DMA1 works with
 smaller blocksizes, except a blocksize of 1 word, which never completes. With
 mono output and a blocksize of one 8x8 block (8 or 10h words), the last 3
 blocks (4bpp) or 1 block (8bpp) of a decode stay below the 20h-word level and
@@ -5181,16 +5188,26 @@ only leave as the decoder produces further output, 512 clks each. This did not
 happen when the number of parameter words was a multiple of 20h. DMA1 puts the
 8x8 blocks of a colour macroblock in place in RAM (at 24bpp, 6-word rows at a
 12-word stride); mono output is written as it comes.<br/>
-After the last block of a command, the data port and DMA1 go on returning data
-with Status.bit31 clear, so bit 31 does not mark the end of the output: take
-exactly the number of words the command produces. What comes back differs by
-console:</p>
-<ul>
-<li>SCPH-1001, SCPH-5501: repeats of earlier output, with the busy bit staying
-  set, for at least 200 words.</li>
-<li>SCPH-7001, SCPH-9002: data that changes from one power-up to the next, then
-  the MDEC goes idle (Status 8004FFFFh) after a few hundred words.</li>
-</ul>
+After an 8bpp decode with an odd number of blocks, the output of the following
+8bpp decodes comes one block late, starting with an old block, until the MDEC is
+reset (4bpp not tested). Decode an even number of blocks, or reset before the
+next command.<br/>
+When the CPU reads the output slowly at 4bpp, 8bpp or 24bpp, so that the decoder
+has to wait for room, some words can be wrong. DMA1 with a blocksize of 20h words
+does not have this problem. Smaller DMA1 blocks with pauses between them gave
+wrong words too (8 words at 4bpp, 8 and 10h words at 8bpp, SCPH-5501).<br/>
+MDEC(1) takes its parameters 20h words at a time. When their number is a multiple
+of 20h (pad with FE00h halfwords), the output ends after the last block, with
+Status.bit31 set and the busy bit clear. Otherwise the MDEC also decodes the old
+contents of the Data-In FIFO in the place of the missing words: the words sent
+20h words earlier, from this command if it is longer than 20h words, otherwise
+from an earlier one. The result comes out like real data, with Status.bit31
+clear, so take exactly the number of words the command produces.
+Example: 5 parameter words holding five 8bpp blocks gave these five blocks,
+then 27 more from the old contents of the FIFO. In mono the MDEC then goes idle.
+In colour it can stay busy, waiting for the rest of a macroblock (tested with 6
+words at 15bpp). Seen on SCPH-1000, SCPH-1001, SCPH-5501, SCPH-7001 and
+SCPH-9002.<br/></p>
 <h4 id="timing">Timing</h4>
 <p>The MDEC decodes one 8x8 block per 512 clks at every output depth, so a colour
 macroblock takes 3072 clks. The time does not depend on the number of
@@ -5269,7 +5286,9 @@ macroblocks for the whole image are sent at once).<br/></p>
 </code></pre></div>
 The command word is followed by 64 unsigned parameter bytes for the Luminance
 Quant Table (used for Y1..Y4), and if Command.Bit0 was set, by another 64
-unsigned parameter bytes for the Color Quant Table (used for Cb and Cr).<br/></p>
+unsigned parameter bytes for the Color Quant Table (used for Cb and Cr). The
+entries are in the same (zigzag) order as the coefficients in the compressed
+data.<br/></p>
 <h4 id="mdec3-set-scale-table">MDEC(3) - Set Scale Table</h4>
 <p><div class="highlight"><pre><span></span><code>  31-29 Command (3=set_scale)
   28-0  Not used (should be zero)  ;Bit25-28 are copied to STAT.23-26 though
@@ -5279,9 +5298,9 @@ values are normally the standard ones listed under set_scale_table (based on
 the standard JPEG constants). Other values work too: the IDCT is a plain matrix
 multiply by whatever table was uploaded, so a modified or even non-orthogonal
 matrix changes the output accordingly.<br/>
-There is no usable scale matrix until MDEC(3) has been issued: software that
-never sends one decodes to flat mid-grey, so the table is not left in place by
-the BIOS. On the other hand, the Reset bit does NOT clear the scale matrix nor
+Always send MDEC(3) before decoding. Without it, the output was flat mid-grey in
+some runs and not in others; what the matrix holds at power-up is not known. On
+the other hand, the Reset bit does NOT clear the scale matrix nor
 the quant tables, so they only need uploading once, not after every reset.<br/></p>
 <h4 id="mdec0-no-function">MDEC(0) - No function</h4>
 <p>This command has no function. Command bits 25-28 are reflected to Status bits
@@ -5312,13 +5331,15 @@ effect, and without actually expecting any parameters).<br/></p>
  @@lop:
   if q_scale=0 then val=signed10bit(n AND 3FFh)*2   ;special mode without qt[k]
   val=minmax(val,-400h,+3FFh)            ;saturate to signed 11bit range
-  val=val*scalezag[i]                    ;&lt;-- for &quot;fast_idct_core&quot; only
+  val=val*scalezag[k]                    ;&lt;-- for &quot;fast_idct_core&quot; only (scalezag[zigzag[k]] if q_scale=0)
   if q_scale&gt;0 then blk[zagzig[k]]=val   ;store entry (normal case)
   if q_scale=0 then blk[k]=val           ;store entry (special, no zigzag)
+  if k=63 then jump @@done               ;block full, no end code needed
   n=[src], src=src+2                     ;get next entry (or FE00h end code)
   k=k+((n SHR 10) AND 3Fh)+1             ;skip zerofilled entries
   val=(signed10bit(n AND 3FFh)*qt[k]*q_scale+4)/8  ;calc value for next entry
   if k&lt;=63 then jump @@lop          ;should end with n=FE00h (that sets k&gt;63)
+ @@done:
   idct_core(blk)
   return (with &quot;src&quot; address advanced)
 </code></pre></div>
@@ -5400,7 +5421,7 @@ least 9 fractional bits: R=1.401..1.404, G/Cr=0.712..0.716, G/Cb=0.342..0.351, a
 Cb=+64. A slightly scaled set of the JPEG constants (gain around 1.001..1.003) fits the same
 data, so the tests do not tell the two apart.<br/></p>
 <h4 id="y_to_mono">y_to_mono</h4>
-<div class="highlight"><pre><span></span><code>  for i=0 to 63
+<p><div class="highlight"><pre><span></span><code>  for i=0 to 63
     Y=[Yblk+i]
     Y=Y AND 1FFh                  ;clip to signed 9bit range
     Y=MinMax(-128,127,Y)          ;saturate from 9bit to signed 8bit range
@@ -5408,6 +5429,9 @@ data, so the tests do not tell the two apart.<br/></p>
     dst[i]=Y
   next i
 </code></pre></div>
+At 4bpp, the 8bit value is rounded to 4 bits, not cut: min(0Fh,(Y+8)/10h) for
+unsigned output. At 15bpp, each colour component is rounded from 8 to 5 bits in
+the same way, min(1Fh,(c+4)/8) (tested on grey).<br/></p>
 <h4 id="set_iqtab-mdec2-command">set_iqtab  ;MDEC(2) command</h4>
 <div class="highlight"><pre><span></span><code>  iqtab_core(iq_y,src), src=src+64       ;luminance quant table
   if command_word.bit0=1
