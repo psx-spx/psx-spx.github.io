@@ -30,8 +30,8 @@ Notes:
   following ones.
 - The kernel's controller driver will time out if /ACK is not pulled low by the
   device within about 104 µs from the end of the first byte, or about 76 µs from
-  the end of the second one (later bytes were not measured, and a few runs gave
-  other times). The driver also clears any pending IRQ7 shortly after writing each
+  the end of a later one (measured for the second to the fifth byte, with no
+  device answering). The driver also clears any pending IRQ7 shortly after writing each
   byte, while that byte is still being shifted out, so an /ACK pulse sent
   before that point is lost.
 - Devices should not respond immediately when /CS is asserted, but should wait
