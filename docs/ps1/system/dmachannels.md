@@ -111,9 +111,11 @@ only one block is forced and the channel then waits for a DREQ that never
 comes.<br/>
 A block forced into the GPU (DMA2) while GP1(04h)=0 still crosses the bus in
 full, one word per cycle, same as a DREQ-paced block, but the GPU keeps only the
-even-numbered words: words 0, 2, 4... of the block reach VRAM, packed, for every
-block size from 1 to 16 words, and MADR still advances by the whole block. With
-GP1(04h)=2 and DREQ-paced blocks, every word is written.<br/>
+words whose RAM address has bit 2 set (addresses ending in 4h or Ch): these reach
+VRAM, packed, at block sizes 1, 2, 3, 4, 8 and 16, stepping forwards or
+backwards, and MADR still advances by the whole block. A one-word block at an
+address ending in 0h or 8h writes nothing. With GP1(04h)=2 and DREQ-paced
+blocks, every word is written.<br/>
 In SyncMode=2 with device to RAM direction, the channel follows the headers in
 RAM until the end marker and finishes, but moves no data either way.<br/>
 Bit 24 is automatically cleared upon completion of the transfer. This bit must
