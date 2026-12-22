@@ -18,9 +18,12 @@ intended.
 | `0x1f400000-0x1f40000f` | [Konami ASIC registers](builtin-io.md#konami-asic-registers)        |
 | `0x1f480000-0x1f48000f` | [IDE register bank 0](#ide-registers)                  |
 | `0x1f4c0000-0x1f4c000f` | [IDE register bank 1](#ide-registers)                  |
+| `0x1f500000`            | [Bank switch, security cartridge](#other-registers)    |
+| `0x1f560000`            | [IDE reset control](#other-registers)                  |
+| `0x1f5c0000`            | [Watchdog clear](#other-registers)                     |
 | `0x1f620000-0x1f623fff` | [RTC registers](#rtc-registers) and battery-backed RAM |
 | `0x1f640000-0x1f6400ff` | [I/O board registers](expansion-io.md#io-boards)                      |
-| `0x1f500000-0x1f6a0001` | [Other registers](#other-registers)                    |
+| `0x1f6a0000`            | [Security cartridge outputs](#other-registers)         |
 
 ### IDE registers
 
