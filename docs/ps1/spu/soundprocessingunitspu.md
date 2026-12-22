@@ -297,10 +297,11 @@ Interpolation is applied on the 4 most recent 16bit ADPCM samples
 (new,old,older,oldest), using bit4-11 of the pitch counter as 8bit
 interpolation index (i=00h..FFh):<br/>
 ```
-  out =       ((gauss[0FFh-i] * oldest) SAR 15)
-  out = out + ((gauss[1FFh-i] * older)  SAR 15)
-  out = out + ((gauss[100h+i] * old)    SAR 15)
-  out = out + ((gauss[000h+i] * new)    SAR 15)
+  out =       ((gauss[0FFh-i] * oldest) SAR 14)
+  out = out + ((gauss[1FFh-i] * older)  SAR 14)
+  out = out + ((gauss[100h+i] * old)    SAR 14)
+  out = out + ((gauss[000h+i] * new)    SAR 14)
+  out = out SAR 1
 ```
 The Gauss table contains the following values (in hex):<br/>
 ```
@@ -506,7 +507,7 @@ ability to convert stereo CD output to mono, or to swap left/right channels).<br
     AdsrStep = NOT AdsrStep ; +7,+6,+5,+4 => -8,-7,-6,-5
   AdsrStep = AdsrStep SHL Max(0,11-ShiftValue)
   CounterIncrement = 8000h SHR Max(0,ShiftValue-11) 
-  IF exponential AND increase AND AdsrLevel>6000h THEN
+  IF exponential AND increase AND AdsrLevel>=6000h THEN
     IF ShiftValue < 10 THEN
       AdsrStep /= 4 ; SHR 2
     ELSE IF ShiftValue >= 11 THEN
@@ -534,6 +535,16 @@ ability to convert stereo CD output to mono, or to swap left/right channels).<br
   ELSE ; decreasing
     AdsrLevel = MAX(AdsrLevel, 0)
 ```
+
+The sustain level is part of the step too: a voice in its Decay phase compares
+AdsrLevel with it only after applying a step, never on the samples in between.
+So even with a sustain level of 0Fh, a Decay takes one step before Sustain
+starts.
+
+The steps of all voices come from one free-running counter that Key On does not
+reset. Two voices with the same rate step on the same samples, whenever each was
+keyed on, and the first step of a slow envelope can come at any time within its
+period.
 
 Exponential Increase is a fake (simply changes to a slower linear increase
 rate at higher volume levels).
