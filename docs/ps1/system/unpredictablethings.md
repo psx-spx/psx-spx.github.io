@@ -102,12 +102,15 @@ Code in the BIOS ROM is cached too when it runs through 9FCxxxxxh; whether
 Expansion regions are cached is not tested.<br/>
 
 #### Writebuffer Problems
-The writebuffer seems to be disabled for the normal I/O area at 1F801000h.
-However, it appears to be enabled for the Expansion I/O region at 1F802000h:
-after writing to 1F802041h, the BIOS issues 4 dummy writes to RAM, apparently in
-order to flush the writebuffer (unsure). The same might apply for the Expansion
-Memory region at 1F000000h. Usually that region would contain ROM though, so it
-wouldn't matter whether it is write-buffered or not.<br/>
+The write buffer is also used for the I/O area at 1F801000h: a load through KUSEG
+or KSEG0 can be performed before an earlier store to an I/O register in another
+64-byte block. Loads through KSEG1 wait for it, see
+[Write queue](memorymap.md#write-queue).<br/>
+Stores to the Expansion I/O region at 1F802000h were not measured. After writing to
+1F802041h, the BIOS issues 4 dummy writes to RAM, apparently in order to flush the
+write buffer (unsure). The Expansion Memory region at 1F000000h might be
+write-buffered as well. Usually that region would contain ROM though, so it
+wouldn't matter.<br/>
 
 #### CPU Load/Store Problems
 See [Load Delay](../cpu/cpuspecifications.md#caution-load-delay).<br/>
