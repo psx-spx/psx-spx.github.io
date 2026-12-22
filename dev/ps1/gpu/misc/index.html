@@ -4517,7 +4517,11 @@ to the pixel or not. If the semi-transparency flag is off, the new pixel is
 written to VRAM as-is.<br/>
 When using additive blending, if a channel's intensity is greater than 255, it
 gets clamped to 255 rather than being masked. Similarly, if using subtractive
-blending and a channel's intensity ends up being &lt; 0, it's clamped to 0.<br/></p>
+blending and a channel's intensity ends up being &lt; 0, it's clamped to 0.<br/>
+On dithered polygons, dithering comes before the blend: the dither offset is
+added to F, F is saturated and divided by 8, and the blend is then done on 5bit
+values, as (B+F)/2, B+F, B-F or B+(F/4), with the divisions rounding down and the
+result clamped to 00h..1Fh. The blended result is not dithered again.<br/></p>
 <h4 id="modulation-also-known-as-texture-blending">Modulation (also known as Texture Blending)</h4>
 <p>Modulation is a colour effect that can be applied to textured primitives.
 For each pixel of the primitive it combines every colour channel of the fetched
