@@ -7298,11 +7298,10 @@ When used for XA-ADPCM audio sectors:<br/></p>
 <text x="674.5" y="77.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,674.5,77.5)" class="pf-fill-fg">Mono/Stereo</text>
 <text x="581" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">1</text>
 <text x="768" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="end" class="pf-fill-fg">0</text>
-<rect x="485" y="15" width="91" height="125" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="530.5" y="77.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,530.5,77.5)" class="pf-fill-fg">Sample Rate</text>
-<text x="485" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">2</text>
-<rect x="389" y="15" width="91" height="125" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<rect x="389" y="15" width="187" height="125" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="482.5" y="77.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,482.5,77.5)" class="pf-fill-fg">Sample Rate</text>
 <text x="389" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">3</text>
+<text x="576" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="end" class="pf-fill-fg">2</text>
 <rect x="197" y="15" width="187" height="125" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
 <text x="290.5" y="77.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,290.5,77.5)" class="pf-fill-fg">Bits per Sample</text>
 <text x="197" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">5</text>
@@ -7316,7 +7315,7 @@ When used for XA-ADPCM audio sectors:<br/></p>
 </svg>
 </div>
 <div class="highlight"><pre><span></span><code>  0-1 Mono/Stereo     (0=Mono, 1=Stereo, 2-3=Reserved)
-  2-2 Sample Rate     (0=37800Hz, 1=18900Hz, 2-3=Reserved)
+  2-3 Sample Rate     (0=37800Hz, 1=18900Hz, 2-3=Reserved)
   4-5 Bits per Sample (0=Normal/4bit, 1=8bit, 2-3=Reserved)
   6   Emphasis        (0=Normal/Off, 1=Emphasis)
   7   Reserved        (0)
@@ -7828,7 +7827,7 @@ size and location of the tables are stored in Volume Descriptor entries
   02h 4       Directory Logical Block Number
   06h 2       Parent Directory Number           (0001h and up)
   08h LEN_DI  Directory Name (d-characters, d1-characters) (or 00h for Root)
-  xxh 0..1    Padding Field (00h) (only if LEN_FI is odd)
+  xxh 0..1    Padding Field (00h) (only if LEN_DI is odd)
 </code></pre></div>
 <p>The first entry (directory number 0001h) is the root directory. The root
 does not have a name nor a parent; the name field contains a 00h byte rather
@@ -7902,7 +7901,7 @@ such file exists on the disk).<br/></p>
 The first 16 bytes are ASCII Date and Time digits (Year, Month, Day, Hour,
 Minute, Second, and 1/100 Seconds). The last byte is Offset from Greenwich Mean
 Time in number of 15-minute steps from -48 (West) to +52 (East); or actually:
-to +56 when recursing Kiribati's new timezone.<br/>
+to +56 when including Kiribati's new timezone.<br/>
 Note: PSX games manufactured in year 2000 were accidentally marked to be created
 in year 0000.<br/></p>
 <h4 id="recording-timestamps">Recording Timestamps</h4>

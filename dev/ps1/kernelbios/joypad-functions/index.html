@@ -4438,7 +4438,7 @@ function). The function uses "buf1/buf2" addresses that are located somewhere
 "hidden" within the BIOS variables region, the only way to read from those
 internal buffers is to use the ugly "PAD_dr()" function. For
 some strange reason it FFh-fills buf1/buf2, and does then call
-InitPAD2(buf1,22h,buf2,22) (which does immediately 00h-fill the previously
+InitPAD2(buf1,22h,buf2,22h) (which does immediately 00h-fill the previously
 FFh-filled buffers), and does then call StartPAD2().<br/>
 Finally, it does memorize the "button_dest" address (see
 PAD_dr() for details on that value). The two unused parameters

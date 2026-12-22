@@ -961,9 +961,9 @@ For the human-written reference, see the <a href="/">stable version</a>.
 </li>
         
           <li class="md-nav__item">
-  <a href="#iqtab_coreiqsrc-src-64-unsigned-paramter-bytes" class="md-nav__link">
+  <a href="#iqtab_coreiqsrc-src-64-unsigned-parameter-bytes" class="md-nav__link">
     <span class="md-ellipsis">
-      iqtab_core(iq,src) ;src = 64 unsigned paramter bytes
+      iqtab_core(iq,src) ;src = 64 unsigned parameter bytes
     </span>
   </a>
   
@@ -988,9 +988,9 @@ For the human-written reference, see the <a href="/">stable version</a>.
 </li>
         
           <li class="md-nav__item">
-  <a href="#scalezag063-precalulated-factors-for-fast_idct_core" class="md-nav__link">
+  <a href="#scalezag063-precalculated-factors-for-fast_idct_core" class="md-nav__link">
     <span class="md-ellipsis">
-      scalezag[0..63] (precalulated factors, for "fast_idct_core")
+      scalezag[0..63] (precalculated factors, for "fast_idct_core")
     </span>
   </a>
   
@@ -4852,9 +4852,9 @@ For the human-written reference, see the <a href="/">stable version</a>.
 </li>
         
           <li class="md-nav__item">
-  <a href="#iqtab_coreiqsrc-src-64-unsigned-paramter-bytes" class="md-nav__link">
+  <a href="#iqtab_coreiqsrc-src-64-unsigned-parameter-bytes" class="md-nav__link">
     <span class="md-ellipsis">
-      iqtab_core(iq,src) ;src = 64 unsigned paramter bytes
+      iqtab_core(iq,src) ;src = 64 unsigned parameter bytes
     </span>
   </a>
   
@@ -4879,9 +4879,9 @@ For the human-written reference, see the <a href="/">stable version</a>.
 </li>
         
           <li class="md-nav__item">
-  <a href="#scalezag063-precalulated-factors-for-fast_idct_core" class="md-nav__link">
+  <a href="#scalezag063-precalculated-factors-for-fast_idct_core" class="md-nav__link">
     <span class="md-ellipsis">
-      scalezag[0..63] (precalulated factors, for "fast_idct_core")
+      scalezag[0..63] (precalculated factors, for "fast_idct_core")
     </span>
   </a>
   
@@ -5447,7 +5447,8 @@ the same way, min(1Fh,(c+4)/8) (tested on grey).<br/></p>
     iqtab_core(iq_uv,src), src=src+64    ;color quant table (optional)
   endif
 </code></pre></div>
-<h4 id="iqtab_coreiqsrc-src-64-unsigned-paramter-bytes">iqtab_core(iq,src)  ;src = 64 unsigned paramter bytes</h4>
+<p><a id="iqtab_coreiqsrc-src-64-unsigned-paramter-bytes"></a></p>
+<h4 id="iqtab_coreiqsrc-src-64-unsigned-parameter-bytes">iqtab_core(iq,src)  ;src = 64 unsigned parameter bytes</h4>
 <p><div class="highlight"><pre><span></span><code>  for i=0 to 63, iq[i]=src[i], next i
 </code></pre></div>
 Note: For "fast_idct_core" one could precalc "iq[i]=src[i]*scalezag[i]", but
@@ -5467,7 +5468,8 @@ aren't actually required, so a very-fast decoder could omit them).<br/></p>
   21,34,37,47,50,56,59,61,
   35,36,48,49,57,58,62,63
 </code></pre></div>
-<h4 id="scalezag063-precalulated-factors-for-fast_idct_core">scalezag[0..63] (precalulated factors, for "fast_idct_core")</h4>
+<p><a id="scalezag063-precalulated-factors-for-fast_idct_core"></a></p>
+<h4 id="scalezag063-precalculated-factors-for-fast_idct_core">scalezag[0..63] (precalculated factors, for "fast_idct_core")</h4>
 <div class="highlight"><pre><span></span><code>  for y=0 to 7
    for x=0 to 7
     scalezag[zigzag[x+y*8]] = scalefactor[x] * scalefactor[y] / 8

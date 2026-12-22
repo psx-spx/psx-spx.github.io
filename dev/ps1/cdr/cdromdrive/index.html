@@ -8571,7 +8571,7 @@ which works on both Audio and Data disks).<br/>
 After the seek, the disk stays on the seeked location forever (namely: when
 seeking sector N, it does stay at around N-9..N-1 in single speed mode, or at
 around N-2..N in double speed mode). This command will stop any current or pending ReadN or ReadS. <br/>
-Note: Some older docs claim that SeekP would recurse only "MM:SS" of the
+Note: Some older docs claim that SeekP would use only "MM:SS" of the
 "MM:SS:FF" position from Setloc - that is wrong, it does seek to MM:SS:FF
 (verified on a PSone).<br/>
 After the seek, status is stat.bit7=0 (ie. audio playback off), until sending a

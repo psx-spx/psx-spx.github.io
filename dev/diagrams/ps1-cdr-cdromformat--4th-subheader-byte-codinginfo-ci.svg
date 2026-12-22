@@ -3,11 +3,10 @@
 <text x="674.5" y="77.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,674.5,77.5)">Mono/Stereo</text>
 <text x="581" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start">1</text>
 <text x="768" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="end">0</text>
-<rect x="485" y="15" width="91" height="125" fill="#efefef" stroke="black" stroke-width="1"/>
-<text x="530.5" y="77.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,530.5,77.5)">Sample Rate</text>
-<text x="485" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start">2</text>
-<rect x="389" y="15" width="91" height="125" fill="#efefef" stroke="black" stroke-width="1"/>
+<rect x="389" y="15" width="187" height="125" fill="#efefef" stroke="black" stroke-width="1"/>
+<text x="482.5" y="77.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,482.5,77.5)">Sample Rate</text>
 <text x="389" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start">3</text>
+<text x="576" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="end">2</text>
 <rect x="197" y="15" width="187" height="125" fill="#efefef" stroke="black" stroke-width="1"/>
 <text x="290.5" y="77.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,290.5,77.5)">Bits per Sample</text>
 <text x="197" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start">5</text>

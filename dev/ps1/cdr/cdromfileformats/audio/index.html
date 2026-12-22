@@ -1560,9 +1560,9 @@ For the human-written reference, see the <a href="/">stable version</a>.
 </li>
         
           <li class="md-nav__item">
-  <a href="#vag-endiannes" class="md-nav__link">
+  <a href="#vag-endianness" class="md-nav__link">
     <span class="md-ellipsis">
-      VAG Endiannes
+      VAG Endianness
     </span>
   </a>
   
@@ -1695,13 +1695,13 @@ For the human-written reference, see the <a href="/">stable version</a>.
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#sq-hd-hd-sssqsshd" class="md-nav__link">
+  <a href="#sq-hd-bd-sssqsshd" class="md-nav__link">
     <span class="md-ellipsis">
-      .SQ .HD .HD (SSsq/SShd)
+      .SQ .HD .BD (SSsq/SShd)
     </span>
   </a>
   
-    <nav class="md-nav" aria-label=".SQ .HD .HD (SSsq/SShd)">
+    <nav class="md-nav" aria-label=".SQ .HD .BD (SSsq/SShd)">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1813,9 +1813,9 @@ For the human-written reference, see the <a href="/">stable version</a>.
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#pmsa-aka-samples-backwaords" class="md-nav__link">
+  <a href="#pmsa-aka-samples-backwards" class="md-nav__link">
     <span class="md-ellipsis">
-      "PMSa" (aka SaMPles backwaords)
+      "PMSa" (aka SaMPles backwards)
     </span>
   </a>
   
@@ -4809,9 +4809,9 @@ For the human-written reference, see the <a href="/">stable version</a>.
 </li>
         
           <li class="md-nav__item">
-  <a href="#vag-endiannes" class="md-nav__link">
+  <a href="#vag-endianness" class="md-nav__link">
     <span class="md-ellipsis">
-      VAG Endiannes
+      VAG Endianness
     </span>
   </a>
   
@@ -4944,13 +4944,13 @@ For the human-written reference, see the <a href="/">stable version</a>.
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#sq-hd-hd-sssqsshd" class="md-nav__link">
+  <a href="#sq-hd-bd-sssqsshd" class="md-nav__link">
     <span class="md-ellipsis">
-      .SQ .HD .HD (SSsq/SShd)
+      .SQ .HD .BD (SSsq/SShd)
     </span>
   </a>
   
-    <nav class="md-nav" aria-label=".SQ .HD .HD (SSsq/SShd)">
+    <nav class="md-nav" aria-label=".SQ .HD .BD (SSsq/SShd)">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -5062,9 +5062,9 @@ For the human-written reference, see the <a href="/">stable version</a>.
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#pmsa-aka-samples-backwaords" class="md-nav__link">
+  <a href="#pmsa-aka-samples-backwards" class="md-nav__link">
     <span class="md-ellipsis">
-      "PMSa" (aka SaMPles backwaords)
+      "PMSa" (aka SaMPles backwards)
     </span>
   </a>
   
@@ -5258,18 +5258,19 @@ to avoid problems with Version=00000002h, and maybe never happens in
 Version=00000003h and up)?<br/></p>
 <h4 id="vag-adpcm-data">VAG ADPCM Data</h4>
 <p>The ADPCM data uses PSX SPU-ADPCM encoding (even on PS2 and up, except PS4 with
-Version=0002001h or Version=00030000h, which do use HEVAG encoding).<br/>
+Version=00020001h or Version=00030000h, which do use HEVAG encoding).<br/>
 <a href="../../../spu/soundprocessingunitspu/#spu-adpcm-samples">SPU ADPCM Samples</a><br/>
 The data does usually start at offset 0030h (except, some files have extra
 header data or padding at that location).<br/>
 The first 10h-byte ADPCM block is usually all zero (used to initialize the
 SPU).<br/>
 2-channel (stereo) files are usually interleaved in some way.<br/></p>
-<h4 id="vag-endiannes">VAG Endiannes</h4>
+<p><a id="vag-endiannes"></a></p>
+<h4 id="vag-endianness">VAG Endianness</h4>
 <p>The file header entries are almost always big-endian (even so when used on
 little endian consoles). There are a few exceptions:<br/>
 ID="VAG1" has little endian [008h]=Interleave (remaining header is big-endian).<br/>
-ID="pVAG" has (some?) header entries in little endian.<br/>
+ID="pGAV" has (some?) header entries in little endian.<br/>
 Version=40000000h has most or all header entries in little endian (perhaps
 including the version being meant to be 00000040h).<br/></p>
 <h4 id="vag-channels">VAG Channels</h4>
@@ -5285,7 +5286,7 @@ file).<br/></p>
   1000h      when ID=&quot;pGAV&quot; and [020h]=&quot;Ster&quot; and this or that
   2000h      when ID=&quot;pGAV&quot; and [020h]=&quot;Ster&quot; and that or this
   10h        when filename extension=&quot;.vig&quot;
-  10h        when Version=0002001h or Version=00030000h (and channels=2)
+  10h        when Version=00020001h or Version=00030000h (and channels=2)
   filesize/2 when filename extension=&quot;.swag&quot;
   6000h      when [6000h]=&quot;VAGp&quot; (eg. PSX The Simpsons Wrestling)
   1000h      when [1000h]=&quot;VAGp&quot; (eg. PS2 Sikigami no Shiro)
@@ -5415,7 +5416,8 @@ Used by Monkey Hero (MagDemo17: MONKEY\BIGFILE.PSX}*.SEP)<br/>
 Used by Pitfall 3D<br/>
 Used by Blue's Clues: Blue's Big Musical (SEPD chunks in *.TXD)<br/></p>
 <h2 id="cdrom-file-audio-other-formats">CDROM File Audio Other Formats</h2>
-<h4 id="sq-hd-hd-sssqsshd">.SQ .HD .HD (SSsq/SShd)</h4>
+<p><a id="sq-hd-hd-sssqsshd"></a></p>
+<h4 id="sq-hd-bd-sssqsshd">.SQ .HD .BD (SSsq/SShd)</h4>
 <p>This is a newer Sony format from 1999 (resembling the older .SEQ .VH .VB
 format).<br/>
 Used by Alundra 2, Ape Escape, Arc the Lad 3, Koukidou Gensou - Gunparade
@@ -5429,7 +5431,7 @@ March, Omega Boost, PoPoLoCrois Monogatari II, The Legend of Dragoon, Wild Arms
 <div class="highlight"><pre><span></span><code>  000h 2       Sequence Volume (0 .. 127, Always 64??)
   002h 2       Ticks per Quarter Note (always 1E0h)
   004h 2       Tempo
-  005h 6       Zerofilled
+  006h 6       Zerofilled
   00Ch 4       ID &quot;SSsq&quot;
   010h 10h*10h Channels
   110h ..      Sequence
@@ -5528,7 +5530,8 @@ Used by several games (usually inside of BIGFILE.DAT):<br/>
   Walt Disney World Racing Tour (MagDemo35: GK\BIGFILE.DAT\*) (DNSa,PMSa)
 </code></pre></div>
 Note: The exact file format does reportedly differ in each game.<br/></p>
-<h5 id="pmsa-aka-samples-backwaords">"PMSa"  (aka SaMPles backwaords)</h5>
+<p><a id="pmsa-aka-samples-backwaords"></a></p>
+<h5 id="pmsa-aka-samples-backwards">"PMSa"  (aka SaMPles backwards)</h5>
 <div class="highlight"><pre><span></span><code>  000h 4     ID &quot;PMSa&quot;
   004h 4     Total Filesize
   008h 8     Zerofilled

@@ -7669,8 +7669,8 @@ contains Left samples, and the other half Right samples (ie. the data is
 L,L,L,L,... R,R,R,R,...; it is NOT interlaced like L,R,L,R,...), during
 operation, when the buffer address increases, the Left half will overwrite the
 older samples of the Right half, and vice-versa.<br/>
-The reverb hardware spends one 44100h cycle on left calculations, and the next
-44100h cycle on right calculations (unlike what is shown in the above formula, where
+The reverb hardware spends one 44100Hz cycle on left calculations, and the next
+44100Hz cycle on right calculations (unlike what is shown in the above formula, where
 left/right are shown simultaneously at 22050Hz).<br/></p>
 <h4 id="reverb-disable">Reverb Disable</h4>
 <p>ATTR.bit7 disables writes to reverb buffer, but reads from reverb buffer do

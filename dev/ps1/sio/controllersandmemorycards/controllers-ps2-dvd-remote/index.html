@@ -4712,7 +4712,7 @@ matrix codes assigned. For those the remote alternates between both codes (see
 below).<br/></p>
 <h4 id="low-level-ir-protocol">Low-level IR protocol</h4>
 <p>The remote emits IR pulses modulated with a 38 kHz carrier, as most remotes do.
-Codes are sent as a 2460 µs "preamble" pulse followed by 24 data pulses, each of
+Codes are sent as a 2460 µs "preamble" pulse followed by 20 data pulses, each of
 which can be either 1250 µs (if the respective bit is 1) or 650 µs (if the
 respective bit is 0) long. After each pulse including the preamble, the remote
 waits 530 µs before sending the next pulse.<br/>

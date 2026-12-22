@@ -2835,9 +2835,9 @@ For the human-written reference, see the <a href="/">stable version</a>.
 </li>
       
         <li class="md-nav__item">
-  <a href="#bug-unitialized-sr-register" class="md-nav__link">
+  <a href="#bug-uninitialized-sr-register" class="md-nav__link">
     <span class="md-ellipsis">
-      BUG - Unitialized SR Register
+      BUG - Uninitialized SR Register
     </span>
   </a>
   
@@ -4329,9 +4329,9 @@ For the human-written reference, see the <a href="/">stable version</a>.
 </li>
       
         <li class="md-nav__item">
-  <a href="#bug-unitialized-sr-register" class="md-nav__link">
+  <a href="#bug-uninitialized-sr-register" class="md-nav__link">
     <span class="md-ellipsis">
-      BUG - Unitialized SR Register
+      BUG - Uninitialized SR Register
     </span>
   </a>
   
@@ -4406,7 +4406,8 @@ new thread.<br/>
 Note: The desired max number of TCBs can be specified in the SYSTEM.CNF boot
 file (the default is "TCB = 4", one initially used for the boot executable,
 plus 3 free threads).<br/></p>
-<h4 id="bug-unitialized-sr-register">BUG - Unitialized SR Register</h4>
+<p><a id="bug-unitialized-sr-register"></a></p>
+<h4 id="bug-uninitialized-sr-register">BUG - Uninitialized SR Register</h4>
 <p>OpenTh does NOT initialize the SR register (cop0r12) of the new thread.
 Upon powerup, the bootcode zerofills the TCB memory (so, the SR of new threads
 will be initially zero; ie. Kernel Mode, IRQ's disabled, and COP2 disabled).
