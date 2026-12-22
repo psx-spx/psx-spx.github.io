@@ -52,7 +52,7 @@ Megacom Power Replay III Game Enhancer<br/>
   1F000000h-1F01FFFFh R/W Flash (first 128K)
   1F020010h           R   Comms Link STB pin state (bit0)
   1F020018h           R   Switch Setting (bit0: 0=Off, 1=On)
-  1F040000h-1F05FFFFh R/W Flash (second 128K) + feedback area (see below)
+  1F040000h-1F05FFFFh R/W Flash (second 128K)
   1F060000h           R   Comms Link data in (byte)
   1F060008h           W   Comms Link data out (byte, pulses ACK to Comms Link)
 ```
@@ -316,7 +316,7 @@ ununsed and the six jumpers aren't installed at all).<br/>
 #### Below probably v2.41, too (though other doc claims for ALL versions)
 ```
   C1000000 nnnn   ;-Delays activation of codes by nnnn (4000-5000 = 20-30 sec)
-  C2ssssss nnnn   ;\Copy ssss bytes from 80ssssss to 80tttttt
+  C2ssssss nnnn   ;\Copy nnnn bytes from 80ssssss to 80tttttt
   80tttttt 0000   ;/
 ```
 #### Below from Caetla .341 release notes
@@ -1000,20 +1000,20 @@ cases:<br/>
   If cart=xplorer AND 1st_chip=256K --> might have a 2nd 256K chip
   If cart=datel   AND 1st_chip=128K --> might have a 2nd 128K chip
 ```
-In both cases, the 2nd chip would be mapped at 1F400000h, and one can test the
+In both cases, the 2nd chip would be mapped at 1F040000h, and one can test the
 following four combinations:<br/>
 ```
-  Enter Chip ID (at 1F000000h) and Enter Chip ID (at 1F400000h) ;id1+id2
-  Exit  Chip ID (at 1F000000h) and Enter Chip ID (at 1F400000h) ;id2
-  Exit  Chip ID (at 1F400000h) and Enter Chip ID (at 1F000000h) ;id1
-  Exit  Chip ID (at 1F400000h) and Exit  Chip ID (at 1F000000h) ;none
+  Enter Chip ID (at 1F000000h) and Enter Chip ID (at 1F040000h) ;id1+id2
+  Exit  Chip ID (at 1F000000h) and Enter Chip ID (at 1F040000h) ;id2
+  Exit  Chip ID (at 1F040000h) and Enter Chip ID (at 1F000000h) ;id1
+  Exit  Chip ID (at 1F040000h) and Exit  Chip ID (at 1F000000h) ;none
 ```
-For each combination compare 400h bytes at 1F000000h vs 1F400000h.<br/>
+For each combination compare 400h bytes at 1F000000h vs 1F040000h.<br/>
 ```
   If they are all same --> there is only one chip (mirrored to both areas)
-  If different --> 1F400000h is either garbage, or a 2nd chip
+  If different --> 1F040000h is either garbage, or a 2nd chip
 ```
-In the latter case, do Chip ID detection at 1F400000h to see if there's really
+In the latter case, do Chip ID detection at 1F040000h to see if there's really
 another chip there, and which type it is (if present, then it should be usually
 the same type as the 1st chip; and if it's not present, then there might be
 just open bus garbage instead of valid ID values).<br/>

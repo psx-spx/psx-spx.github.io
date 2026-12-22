@@ -225,7 +225,7 @@ names are suffixed with a question mark.
   1F802002h  1    DTL-H2000: ATCONS DATA (R and W)
   1F802004h  2    DTL-H2000: ATCONS DATA16 (R and W) (DECI command/bulk data words)
   1F802030h  1/4  DTL-H2000: Secondary IRQ10 Flags
-  1F802032h  1    DTL-H2000: Whatever IRQ Control ?
+  1F802032h  1    DTL-H2000: Secondary IRQ10 Enable
   1F802040h  1    DTL-H2000: Bootmode "Dip switches" (R)
   1F802041h  1    PSX: POST (external 7 segment display, indicate BIOS boot status)
   1F802042h  1    DTL-H2000: POST/LED (similar to POST) (other addr, 2-digit wide)
