@@ -7253,7 +7253,11 @@ RAM, which can be then used with any desired sample rate(s).<br/></p>
 Changes to bit0-5 aren't applied immediately; after writing to ATTR, it'd be
 usually recommended to wait until the LSBs of STATX are updated accordingly.
 Before setting a new Transfer Mode, it'd be recommended first to set the "Stop"
-mode (and, again, wait until Stop is applied in STATX).<br/></p>
+mode (and, again, wait until Stop is applied in STATX).<br/>
+Bit14=0 silences the voices after their envelope, and takes full effect within
+one sample, as does setting it again. The voices keep playing, and the capture
+buffer of voice 1 still receives it (voice 3 was not tested). Muted voices do
+not feed the reverb either, but the reverb output itself is not muted.<br/></p>
 <h4 id="0x1f801dae-statx-status-register-read-only"><code>0x1f801dae</code>: <code>STATX</code> (status register, read-only)</h4>
 <!-- psx-figure --><div class="psx-figure">
 <svg xmlns="http://www.w3.org/2000/svg" width="721" height="319" viewBox="0 0 721 319" role="img" aria-label="register bit layout">
