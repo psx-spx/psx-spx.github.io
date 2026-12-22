@@ -79,7 +79,7 @@ the television set). VBlank IRQ0 keeps coming every frame with the display off.<
 ```
   0-1  DMD  DMA Direction (0=Off, 1=WFNF, 2=WFEP, 3=RFFL) ;GP1.R.29-30
               0 ---> DMA requests off
-              1 ---> DMA request on GP0 write FIFO not full
+              1 ---> DMA request on GP0 write FIFO not full (off at 9 words, see below)
               2 ---> DMA request on GP0 write FIFO empty
               3 ---> DMA request while GPUREAD data is ready
   2-23      Not used (zero)
@@ -87,6 +87,9 @@ the television set). VBlank IRQ0 keeps coming every frame with the display off.<
 Notes: Manually sending/reading data by software (non-DMA) is ALWAYS possible,
 regardless of the GP1(04h) setting. The GP1(04h) setting does affect the
 meaning of GP1.R.DREQ.<br/>
+With GP1(04h)=1 the request drops once 9 words are counted in the FIFO, though it
+holds 16. Behind a quad's first triangle fewer new words fit, see
+[GP0 write FIFO](i-o-ports-dma-channels-commands-vram.md#gp0-write-fifo).<br/>
 
 #### Display start/end
 Specifies where the display area is positioned on the screen, and how much data
@@ -127,14 +130,17 @@ resolutions other than 320 pixels it may be necessary to fine adjust the value
 to obtain an exact match (eg. X2=X1+pixels\*cycles\_per\_pix).<br/>
 The number of displayed pixels per line is "(((X2-X1)/cycles\_per\_pix)+2) AND
 NOT 3" (ie. the hardware is rounding the width up/down to a multiple of 4
-pixels).<br/>
+pixels), with the division rounded up: at 7 clocks per pixel, X2-X1=2555 shows
+364 pixels and 2556 shows 368 (one SCPH-1001; the rounding of the division is not
+measured at other clocks per pixel).<br/>
 Most games are using a width equal to the horizontal resolution (ie. 256, 320,
 368, 512, 640 pixels). A few games are using slightly smaller widths (probably
 due to programming bugs). Pandemonium 2 is using a bigger "overscan" width
 (ensuring an intact picture without borders even on mis-calibrated TV sets).<br/>
 The 260h value is the first visible pixel on normal TV Sets, this value is used
-by MOST NTSC games, and SOME PAL games (see below notes on Mis-Centered PAL
-games).<br/>
+by MOST NTSC games, and SOME PAL games according to nocash (see below notes on
+Mis-Centered PAL games); the table below, also from official games, has other
+values.<br/>
 Video clock unit used depends on console region, regardless of NTSC/PAL video
 mode set by GP1(08h).3; see section on [nominal video clocks](timings.md#nominal-video-clock)
 for values.<br/>
@@ -155,6 +161,9 @@ The following values are used for the fullscreen range:
 | PAL 512  | 635 | 3195 | 2560  |
 | PAL 640  | 640 | 3200 | 2560  |
 
+The 368 rows are 2688 clocks wide, which is 384 pixels at 7 clocks per pixel;
+the other rows match their width.<br/>
+
 #### GP1(07h) - Vertical Display range (on Screen)
 ```
   0-9   Y1 (NTSC=88h-(240/2), (PAL=A3h-(288/2))  ;\scanline numbers on screen,
@@ -163,8 +172,9 @@ The following values are used for the fullscreen range:
 ```
 Specifies the vertical range within which the display area is displayed. The
 number of lines is Y2-Y1 (unlike as for the width, there's no rounding applied
-to the height). If Y2 is set to a much too large value, then the hardware stops
-to generate vblank interrupts (IRQ0).<br/>
+to the height). If Y2 is past the last scanline of the field (seen with 108h in
+NTSC 480i; the exact limit and PAL are not measured), then the hardware stops to
+generate vblank interrupts (IRQ0).<br/>
 VBlank starts when the scan reaches the line Y2 and ends when it reaches Y1; the
 current line is not compared against the range. So a mid-frame GP1(07h) write
 never raises IRQ0 by itself:<br/>
@@ -241,8 +251,11 @@ On v0 GPUs, the following indices are supported:<br/>
 ```
 On v0, "MSBs=Nothing" means the upper bits keep the previous GP0.read value:
 reading index 03h (E3h=014A3h) right after index 02h returned ABCDEh gives
-814A3h. On v2 the same sequence gives 014A3h.<br/>
-On v2 (and v1?) GPUs, the following indices are supported:<br/>
+814A3h. On v2 the same sequence gives 014A3h, because v2 returns 20 bits for
+indices 03h and 04h; its bits 20-31 keep the previous value in the same way, but
+read 0 after GP1(00h).<br/>
+On v2 GPUs, the following indices are supported (v1 may differ, see
+[GPU Versions](versions.md)):<br/>
 ```
   00h-01h = Returns Nothing (old value in GP0.read remains unchanged)
   02h     = Read Texture Window setting  ;GP0(E2h) ;20bit/MSBs=Nothing
@@ -264,7 +277,7 @@ times, but, the latch isn't automatically updated when changing GP0 registers.<b
   1-23  Unknown (seems to have no effect)
 ```
 Gates whether the upper Y address bit reaches the VRAM address decoder. With
-bit 0 = 0 (the default after a GP1(00h) reset) all Y addressing is masked to
+bit 0 = 0 all Y addressing is masked to
 9 bits, so Y=512..1023 aliases Y=0..511 and the upper half of VRAM reads back
 as a mirror of the lower half. This is also the case on 1 MB retail consoles.
 With bit 0 = 1 the full 10-bit Y range is honored: GP0(E1h).bit11
@@ -277,6 +290,8 @@ system will result in textures disappearing if GP0(E1h).bit11 is also set.
 On a 1 MB v2 console with bit 0 = 1, VRAM transfers to Y=512..1023 are
 dropped and reads from there return FFFFh, while the lower half keeps its
 contents.<br/>
+GP1(00h) does not clear bit 0, so software that needs 1 MB addressing has to
+write GP1(09h)=0 itself (seen on an SCPH-5501).<br/>
 On a DTL-H2700 the upper half mirrored the lower half with either value of
 bit 0, and also after GP1(20h) with 501h or 504h. That board's GPU does not
 answer GP1(10h) index 7, so it is not a v2 GPU; whether its second VRAM half

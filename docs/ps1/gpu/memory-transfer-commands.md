@@ -133,5 +133,5 @@ transfer starts, see [GPU Versions](versions.md).<br/>
 If the Source/Dest starting points plus the width/height value exceed the
 addressable VRAM size, then the Copy/Fill operations wrap to the opposite
 memory edge (without any carry-out from X to Y, nor from Y to X). The
-addressable VRAM size is 1024x512 with GP1(09h).0=0 (the default after a
-GP1(00h) reset), and 1024x1024 on 2 MB systems with GP1(09h).0=1.<br/>
+addressable VRAM size is 1024x512 with GP1(09h).0=0, and 1024x1024 on 2 MB
+systems with GP1(09h).0=1.<br/>
