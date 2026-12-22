@@ -269,6 +269,7 @@ The pitch counter is adjusted at 44100Hz rate as follows:<br/>
   IF PMON.Bit(x)=1 AND (x>0)      ;pitch modulation enable
     Factor = VxOUTX(x-1)          ;range -8000h..+7FFFh (prev voice amplitude)
     Factor = Factor+8000h         ;range +0000h..+FFFFh (factor = 0.00 .. 1.99)
+    Factor = Factor AND FFFEh     ;hardware ignores bit0 of the amplitude
     Step=SignExpand16to32(Step)   ;hardware glitch on VxPitch>7FFFh, make sign
     Step = (Step * Factor) SAR 15 ;range 0..1FFFFh (glitchy if VxPitch>7FFFh)
     Step=Step AND 0000FFFFh       ;hardware glitch on VxPitch>7FFFh, kill sign
