@@ -4623,8 +4623,8 @@ For the human-written reference, see the <a href="/">stable version</a>.
   ?      -    rear hole for cdrom-cable to Blue 40pin connector?
   J70x  98pin ISA Bus Cart-edge (2x31 basic pins, plus 2x18 extended pins)
 </code></pre></div>
-JP715 must be either connected to an external CDROM drive, or to some of
-"terminator" plug (which shortcuts Pin23 and Pin26 with each other; software
+JP715 must be either connected to an external CDROM drive, or to some sort of
+"terminator" plug (which shorts Pin23 and Pin26 with each other; software
 may hang upon certain I/O operations without that terminator).<br/></p>
 <h4 id="sony-dtl-h2500-dev-board-pci-bus">Sony DTL-H2500 Dev board (PCI bus)</h4>
 <p>Newer revision of the DTL-H2000 board. Consists of a single PCI card (plus tiny
@@ -4890,7 +4890,7 @@ board. One theory was that it's related to PSX-based arcade cabinets. The 68pin 
 40pin connector on DTL-H2000 boards.<br/>
 <div class="highlight"><pre><span></span><code>  IC101 100pin SONY CXD2515Q (Signal Processor + Servo Amp)   ;\
   IC102 28pin  BA6297AFP                                      ; on mainboard
-  ICxx  20pin  SONY CXA1571N (RF Amp) (on tiny daughtboard)   ; (HCMK-81X)
+  ICxx  20pin  SONY CXA1571N (RF Amp) (on tiny daughterboard) ; (HCMK-81X)
   CN101 21pin connector to DEX2010.SCH board                  ;
   CN10x 12pin connector to KSS-240A (laser pickup)            ;
   S101   2pin pos0 switch or so?                              ;

@@ -5053,7 +5053,7 @@ transferred via DMA0).<br/></p>
 <h4 id="1f801820hread-mdec-dataresponse-register-r">1F801820h.Read - MDEC Data/Response Register (R)</h4>
 <p><div class="highlight"><pre><span></span><code>  31-0  Macroblock Data (or Garbage if there&#39;s no data available)
 </code></pre></div>
-The data is always output as a 8x8 pixel bitmap, so, when manually reading from
+The data is always output as an 8x8 pixel bitmap, so, when manually reading from
 this register and using colored 16x16 pixel macroblocks, the data from four 8x8
 blocks must be re-ordered accordingly (usually, the data is received via DMA1,
 which is doing the re-ordering automatically). For monochrome 8x8 macroblocks,
@@ -5313,11 +5313,11 @@ the other hand, the Reset bit does NOT clear the scale matrix nor
 the quant tables, so they only need uploading once, not after every reset.<br/></p>
 <h4 id="mdec0-no-function">MDEC(0) - No function</h4>
 <p>This command has no function. Command bits 25-28 are reflected to Status bits
-23-26 as usually. Command bits 0-15 are reflected to Status bits 0-15 (similar
-as the "number of parameter words" for MDEC(1), but without the "minus 1"
+23-26 as usual. Command bits 0-15 are reflected to Status bits 0-15 (similar
+to the "number of parameter words" for MDEC(1), but without the "minus 1"
 effect, and without actually expecting any parameters).<br/></p>
 <h4 id="mdec47-invalid">MDEC(4..7) - Invalid</h4>
-<p>These commands act identical as MDEC(0).<br/></p>
+<p>These commands act identically to MDEC(0).<br/></p>
 <h2 id="mdec-decompression">MDEC Decompression</h2>
 <h4 id="decode_colored_macroblock-mdec1-command-at-15bpp-or-24bpp-depth">decode_colored_macroblock ;MDEC(1) command (at 15bpp or 24bpp depth)</h4>
 <div class="highlight"><pre><span></span><code>  rl_decode_block(Crblk,src,iq_uv)                 ;Cr (low resolution)
@@ -5489,7 +5489,7 @@ aren't actually required, so a very-fast decoder could omit them).<br/></p>
   18F8 B8E3 6A6D 8275 7D8A 9592 471C E707
 </code></pre></div>
 Note that the hardware does actually use only the upper 13bit of those 16bit
-values. The values are choosen like so,<br/>
+values. The values are chosen like so,<br/>
 <div class="highlight"><pre><span></span><code>  +s0  +s0  +s0  +s0  +s0  +s0  +s0  +s0
   +s1  +s3  +s5  +s7  -s7  -s5  -s3  -s1
   +s2  +s6  -s6  -s2  -s2  -s6  +s6  +s2
@@ -5514,38 +5514,38 @@ format.<br/>
    |     |       |     |       |Y3|Y4|         |     |
    &#39;-----&#39;       &#39;-----&#39;       &#39;-----&#39;         &#39;-----&#39;
 </code></pre></div>
-Native PSX files are usually containing vertically arranged Macroblocks (eg.
+Native PSX files usually contain vertically arranged Macroblocks (eg.
 allowing to send them to the GPU as 16x240 portion) (JPEG-style horizontally
 arranged Macroblocks would require to send the data in 16x16 pixel portions to
 the GPU) (something like 320x16 won't work, since that'd require to wrap from
 the bottom of the first macroblock to the top of the next macroblock).<br/></p>
 <h4 id="monochrome-macroblocks-8x8-pixel-in-4bpp-or-8bpp-depth-mode">Monochrome Macroblocks (8x8 pixel) (in 4bpp or 8bpp depth mode)</h4>
-<p>Each macroblock consist of only one block: with luminance (grayscale)
+<p>Each macroblock consists of only one block: with luminance (grayscale)
 information (Y), the data comes out as such (it isn't converted to RGB).<br/>
 <div class="highlight"><pre><span></span><code>   .--.         .--.
    |Y |  ----&gt;  |Y |
    &#39;--&#39;         &#39;--&#39;
 </code></pre></div>
-The output is an 8x8 bitmap (not 16x16), so it'd be send to the GPU as 8x8
+The output is an 8x8 bitmap (not 16x16), so it'd be sent to the GPU as 8x8
 pixel rectangle, or multiple blocks at once as 8x240 pixel rectangle. Since the
 data isn't RGB, it should be written to Texture memory (and then it can be
-forwarded to the frame buffer in form of a texture with monochrome 15bit
+forwarded to the frame buffer in the form of a texture with monochrome 15bit
 palette with 32 grayscales). Alternately, one could convert the 8bpp image to
 24bpp by software (this would allow to use 256 grayscales).<br/></p>
 <h4 id="blocks-8x8-pixels">Blocks (8x8 pixels)</h4>
 <p>An (uncompressed) block consists of 64 values, representing 8x8 pixels. The
 first (upper-left) value is an absolute value (called "DC" value), the
 remaining 63 values are relative to the DC value (called "AC" values). After
-decompression and zig-zag reordering, the data in unfiltered horizontally and
+decompression and zig-zag reordering, the data is unfiltered horizontally and
 vertically (IDCT conversion, ie. the relative "AC" values are converted to
 absolute "DC" values).<br/></p>
 <h4 id="str-files">.STR Files</h4>
-<p>PSX Video files are usually having file extension .STR (for "Streaming").<br/></p>
+<p>PSX Video files usually have the file extension .STR (for "Streaming").<br/></p>
 <h4 id="mdec-vs-jpeg">MDEC vs JPEG</h4>
 <p>The MDEC data format is very similar to the JPEG file format, the main
 difference is that JPEG uses Huffman compressed blocks, whilst MDEC uses
 Run-Length (RL) compressed blocks.<br/>
-The (uncompressed) blocks are same as in JPEGs, using the same zigzag ordering,
+The (uncompressed) blocks are the same as in JPEGs, using the same zigzag ordering,
 AC to DC conversion, and YUV to RGB conversion (ie. the MDEC hardware can be
 also used to decompress JPEGs, when handling the file header and huffman
 decompression by software).<br/>
@@ -5572,18 +5572,18 @@ Contains the absolute DC value (the upper-left value of the 8x8 block).<br/></p>
 </code></pre></div>
 Example: AC values "000h,000h,123h" would be compressed as "(2 shl 10)+123h".<br/></p>
 <h4 id="eob-end-of-block">EOB (End Of Block)</h4>
-<p>Indicates the end of a 8x8 pixel block, causing the rest of the block to be
+<p>Indicates the end of an 8x8 pixel block, causing the rest of the block to be
 padded with zero AC values.<br/>
 <div class="highlight"><pre><span></span><code>  15-0  End-code (Fixed, FE00h)
 </code></pre></div>
-EOB isn't required if the block was already fully defined (up to including
+EOB isn't required if the block was already fully defined (up to and including
 blk[63]), however, most games seem to append EOB to all blocks (although it's
 just acting as dummy/padding value in case of fully defined blocks).<br/></p>
 <h4 id="dummy-halfwords">Dummy halfwords</h4>
 <p>Data is sent in units of words (or, when using DMA, even in units of 32-words),
-which is making it neccessary to send some dummy halfwords (unless the
+which is making it necessary to send some dummy halfwords (unless the
 compressed data size should match up the transfer unit). The value FE00h can be
-used as dummy value: When FE00h appears at the begin of a new block, or after
+used as dummy value: When FE00h appears at the beginning of a new block, or after
 the end of block, then it is simply ignored by the hardware (if it occurs
 elsewhere, then it acts as EOB end code, as described above).<br/></p>
 <!-- psx-figure -->

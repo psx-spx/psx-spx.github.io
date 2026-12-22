@@ -5724,7 +5724,7 @@ For the human-written reference, see the <a href="/">stable version</a>.
 
 
 <h1 id="expansion-port-pio">Expansion Port (PIO)</h1>
-<p>Expansion Port can contain ROM, RAM, I/O Ports, etc. For ROM, the first 256
+<p>The Expansion Port can contain ROM, RAM, I/O Ports, etc. For ROM, the first 256
 bytes would contain the expansion ROM header.</p>
 <ul>
 <li>For DEV0, the CPU outputs a chip select signal (CPU Pin 98).</li>
@@ -5732,7 +5732,7 @@ bytes would contain the expansion ROM header.</p>
   to contain multiple I/O ports, which require an address decoder anyways, that
   address decoder could treat any /RD or /WR with A13=Hi and A23=Hi and A22=Lo
   as access to DEV8 (for /WR, A22 may be ignored; assuming that the BIOS is
-  read-only).</li>
+  read-only)).</li>
 </ul>
 <h4 id="sizebus-width">Size/Bus-Width</h4>
 <p>The BIOS initializes DEV0 to 512Kbyte with 8bit bus, and DEV8 to 128 bytes with
@@ -5766,9 +5766,9 @@ all PSone boards don't have that port. However, the CPU should still output all
 expansion signals, and there should be big soldering points on the board, so
 it'd be easy to upgrade the console.<br/></p>
 <h4 id="latched-address-bus">Latched Address Bus</h4>
-<p>Note that A0..A23 are latched outputs, so they can be used as general purpuse
+<p>Note that A0..A23 are latched outputs, so they can be used as general purpose
 24bit outputs, provided that the system bus isn't used for other purposes (such
-like /BIOS, /SPU, /CD accesses) (A0..A23 are not affected by Main RAM and GPU
+as /BIOS, /SPU, /CD accesses) (A0..A23 are not affected by Main RAM and GPU
 addressing, nor by internal I/O ports like Timer and IRQ registers).<br/></p>
 <h2 id="dev0-expansion-rom-header">DEV0 Expansion ROM Header</h2>
 <h4 id="dev0-rom-header-accessed-with-8bit-databus-setting">DEV0 - ROM Header (accessed with 8bit databus setting)</h4>
@@ -5902,7 +5902,7 @@ Add 0.5 to values shown for 0..7 if channel is programmed for 5 bits/char.<br/><
   3-0  Tx Clock Select  (0..0Ch=See Table, 0Dh=Timer, 0Eh=16xIP, 0Fh=1xIP)
 </code></pre></div>
 The 2681 has some sets of predefined baud rates (set1/set2 selected via ACR.7),
-additionally, in BRG Test Mode, set3/set4 are used instead of set1/set2), the
+additionally, in BRG Test Mode, set3/set4 are used instead of set1/set2, the
 baud rates for selections 00h..0Ch are:<br/>
 <div class="highlight"><pre><span></span><code>  Rate 00h  01h 02h   03h   04h   05h   06h    07h  08h   09h  0Ah   0Bh  0Ch
   Set1 50   110 134.5 200   300   600   1200   1050 2400  4800 7200  9600 38400
@@ -5910,7 +5910,7 @@ baud rates for selections 00h..0Ch are:<br/>
   Set3 4800 880 1076  19200 28800 57600 115200 1050 57600 4800 57600 9600 38400
   Set4 7200 880 1076  14400 28800 57600 115200 2000 57600 4800 14400 9600 19200
 </code></pre></div>
-Selection 0Eh/0Fh are using an external clock source (derived from
+Selections 0Eh/0Fh are using an external clock source (derived from
 IP3,IP4,IP5,IP6 pins; for TxA,RxA,TxB,RxB respectively).<br/></p>
 <h4 id="1f802022hwrite-cra-duart-command-register-a-w">1F802022h/Write - CRA - DUART Command Register A (W)</h4>
 <h4 id="1f80202ahwrite-crb-duart-command-register-b-w">1F80202Ah/Write - CRB - DUART Command Register B (W)</h4>
@@ -6103,7 +6103,7 @@ In Counter Mode, the Counter Ready flag is set on any underflow, and the
 counter wraps to FFFFh and keeps running (but may get stopped by software).<br/>
 In Timer Mode, automatic reload occurs on any underflow, the counter flag
 (which can be output to OP3) is toggled on any underflow, but the Counter Ready
-flag is set only on each 2nd underflow (unlike as in Counter mode).<br/></p>
+flag is set only on each 2nd underflow (unlike in Counter mode).<br/></p>
 <h4 id="1f802024hread-ipcr-duart-input-port-change-register-r">1F802024h/Read - IPCR - DUART Input Port Change Register (R)</h4>
 <p><div class="highlight"><pre><span></span><code>  7-4  IP3..IP0 Change Occurred Flags (0=No, 1=Yes)    ;auto reset after read
   3-0  Current IP3-IP0 Input states  (0=Low, 1=High)  ;Same as IP.3-0
@@ -6113,7 +6113,7 @@ Reading from this register automatically resets IPCR.7-4 and ISR.7.<br/></p>
 <p><div class="highlight"><pre><span></span><code>  7    Not used (always 1)
   6-0  Current IP6-IP0 Input states (0=Low, 1=High)  ;LSBs = Same as IPCR.3-0
 </code></pre></div>
-IP0-6 can be used as general purpose inputs, or for following special purposes:<br/>
+IP0-6 can be used as general purpose inputs, or for the following special purposes:<br/>
 <div class="highlight"><pre><span></span><code>  IP6 External RxB Clock     ;see CSRB.7-4
   IP5 External TxB Clock     ;see CSRB.3-0
   IP4 External RxA Clock     ;see CSRA.7-4
@@ -6167,7 +6167,7 @@ Additionally, the OP0 and OP1 outputs are controlled via MR2A.5 and MR2B.5.<br/>
 <h4 id="1f80202ahread-duart-toggle-1x16x-test-mode-readstrobe">1F80202Ah/Read - - DUART Toggle 1X/16X Test Mode (Read=Strobe)</h4>
 <p><div class="highlight"><pre><span></span><code>  7-0  Not used (just issue a dummy-read to toggle the test mode on/off)
 </code></pre></div>
-BGR Test switches between Baud Rate Set1/Set2 and Set3/Set4.<br/>
+BRG Test switches between Baud Rate Set1/Set2 and Set3/Set4.<br/>
 1X/16X Test switches between whatever...?<br/></p>
 <h4 id="1f80202ehread-ct_start-duart-start-counter-command-readstrobe">1F80202Eh/Read - CT_START - DUART Start Counter Command (Read=Strobe)</h4>
 <h4 id="1f80202fhread-ct_stop-duart-stop-counter-command-readstrobe">1F80202Fh/Read - CT_STOP - DUART Stop Counter Command (Read=Strobe)</h4>
@@ -6182,7 +6182,7 @@ Stop-in-Timer-Mode: Resets ISR.3, but doesn't stop the timer.<br/></p>
 <h4 id="1f802027hwrite-ctlr-duart-countertimer-reload-value-lowerbit7-0-w">1F802027h/Write - CTLR - DUART Counter/Timer Reload Value, Lower/Bit7-0 (W)</h4>
 <p>The CTLR/CTUR reload value is copied to CTL/CTU upon Start Counter Command. In
 Timer mode (not in Counter mode), it is additionally copied automatically when
-the timer undeflows.<br/></p>
+the timer underflows.<br/></p>
 <h4 id="1f80202ch-na-duart-reserved-register-neither-r-nor-w">1F80202Ch - N/A - DUART Reserved Register (neither R nor W)</h4>
 <p>Reserved.<br/></p>
 <h4 id="chip-versions">Chip versions</h4>
@@ -6339,7 +6339,7 @@ The DTL-H2700 has 00002702h there, although it does have the port.<br/>
 Normal consoles don't include Port 1F802030h, and IRQ10 is wired directly to
 the controller port, and the value at [BFC00104h] is always 00000003h.
 Accordingly, one cannot upgrade the console just by plugging a Secondary IRQ10
-controller to the expansion port (instead, one would need to insert the
+controller into the expansion port (instead, one would need to insert the
 controller between the CPU and controller plug, and to install a BIOS with
 [BFC00104h]=00002000h).<br/>
 The DTL-H2000 BIOS accesses 1F802030h with 8bit load/store opcodes, however,

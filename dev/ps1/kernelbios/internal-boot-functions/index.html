@@ -4409,7 +4409,7 @@ have been allocated via B(00h).<br/></p>
 <h4 id="c09h-sysinitkernelvariables">C(09h) - SysInitKernelVariables()</h4>
 <p><code>void SysInitKernelVariables(void);</code><br/>
 Zerofills all Kernel variables; which are usually at [00007460h..0000891Fh].<br/>
-Note: During the boot process, the BIOS accidently overwrites the first opcode
+Note: During the boot process, the BIOS accidentally overwrites the first opcode
 of this function (by the last word of the A0h table), so, thereafter, this
 function won't work anymore (nor would it be of any use).<br/></p>
 <h4 id="c12h-installdevicesttyflag">C(12h) - InstallDevices(ttyflag)</h4>

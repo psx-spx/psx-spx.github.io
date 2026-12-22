@@ -5334,7 +5334,7 @@ flags, but does not acknowledge any pending IRQ when read.</p>
 <h4 id="ide-dma-and-quirks">IDE DMA and quirks</h4>
 <p>DMA channel 5, normally reserved for the expansion port on a PS1, can be used to
 transfer data to/from the IDE bus... with some caveats. The "correct" way to
-connect an IDE drive to the PS1's DMA controller would to be to wire up <code>DMARQ</code>
+connect an IDE drive to the PS1's DMA controller would be to wire up <code>DMARQ</code>
 and <code>/DMACK</code> from the drive directly to the respective pins on the CPU, allowing
 the DMA controller to synchronize transfers to the drive's internal buffer in
 chunked mode.</p>
@@ -5584,7 +5584,7 @@ updated manually when setting the time. Konami games use 1 as Sunday, 2 as
 Monday and so on.</p>
 <p>Bit 4 is a single-bit "counter" that gets toggled each time the year counter
 overflows. It can be frozen by clearing bit 5. Konami games do not use the
-century flag, as they interpret any year counter value in 70-99 range as
+century flag, as they interpret any year counter value in the 70-99 range as
 1970-1999 and all other values as a year after 2000.</p>
 <h4 id="0x1f623ffa-m48t58-register-0x1ffd-day-of-month-battery-state"><code>0x1f623ffa</code> (M48T58 register <code>0x1ffd</code>): <strong>Day of month</strong> / <strong>Battery state</strong></h4>
 <table>

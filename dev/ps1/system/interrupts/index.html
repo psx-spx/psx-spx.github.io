@@ -4495,7 +4495,7 @@ Mask: Read/Write I_MASK (0=Disabled, 1=Enabled)<br/></p>
 <h4 id="secondary-irq10-controller-port-1f802030h">Secondary IRQ10 Controller (Port 1F802030h)</h4>
 <p><a href="../../pio/expansionportpio/#dev8-dtl-h2000-io-ports">DEV8 DTL-H2000 I/O Ports</a><br/></p>
 <h4 id="interrupt-request-execution">Interrupt Request / Execution</h4>
-<p>The interrupt request bits in I_STAT are edge-triggered, ie. the get set ONLY
+<p>The interrupt request bits in I_STAT are edge-triggered, ie. they get set ONLY
 if the corresponding interrupt source changes from "false to true".<br/>
 If one or more interrupts are requested and enabled, ie. if "(I_STAT AND
 I_MASK)=nonzero", then cop0r13.bit10 gets set, and when cop0r12.bit10 and

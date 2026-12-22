@@ -8247,11 +8247,11 @@ For the human-written reference, see the <a href="/">stable version</a>.
 <p>PSX software can access the CDROM via Port 1F801800h..1F801803h (as described
 in the previous chapters). The following chapters describe the inner workings
 of the PSX CDROM controller - this information is here for curiosity only -
-normally PSX software cannot gain control of those lower-level stuff (although
+normally PSX software cannot gain control of that lower-level stuff (although
 some low level registers can be manipulated via Test commands, but that will
 usually conflict with normal operation).<br/></p>
 <h4 id="motorola-mc68hc05-8bit-single-chip-cpu">Motorola MC68HC05 (8bit single-chip CPU)</h4>
-<p>The Playstation CDROM drive is controlled by a MC68HC05 8bit CPU with on-chip
+<p>The Playstation CDROM drive is controlled by an MC68HC05 8bit CPU with on-chip
 I/O ports and on-chip BIOS ROM. There is no way to reprogram that BIOS, nor to
 tweak it to execute custom code in RAM.<br/>
 <a href="#cdrom-internal-hc05-instruction-set">CDROM Internal HC05 Instruction Set</a><br/>
@@ -8277,13 +8277,13 @@ The PSX can read/write the Decoder I/O Ports and SRAM via Test commands:<br/>
 <a href="../cdromdrive/#cdrom-test-commands-readwrite-decoder-ram-and-io-ports">CDROM - Test Commands - Read/Write Decoder RAM and I/O Ports</a><br/>
 The sector buffer used in the PSX is 32Kx8 SRAM. Old PU-7 boards are using
 CXD1199BQ chips, later boards are using CXD1815Q, and even later boards have
-the stuff intergrated in the SPU. Note: The CXD1199BQ/CXD1815Q are about 99%
+the stuff integrated in the SPU. Note: The CXD1199BQ/CXD1815Q are about 99%
 same as described in CXD1199AQ datasheet.<br/></p>
 <h4 id="signal-processor-and-servo-amplifier">Signal Processor and Servo Amplifier</h4>
 <p>Older PSX mainboards are using two separate chips:<br/>
 <a href="#cdrom-internal-commands-cx0x3x-cxa1782br-servo-amplifier">CDROM Internal Commands CX(0x..3x) - CXA1782BR Servo Amplifier</a><br/>
 <a href="#cdrom-internal-commands-cx4xex-cxd2510q-signal-processor">CDROM Internal Commands CX(4x..Ex) - CXD2510Q Signal Processor</a><br/>
-Later PSX mainboards have the above intergrated in a single chip, with some
+Later PSX mainboards have the above integrated in a single chip, with some
 extended features:<br/>
 <a href="#cdrom-internal-commands-cx0xex-cxd2545q-servosignal-combo">CDROM Internal Commands CX(0x..Ex) - CXD2545Q Servo/Signal Combo</a><br/>
 Later version is CXD1817R (Servo/Signal/Decoder Combo).<br/>
@@ -8945,7 +8945,7 @@ The returned openbus value depends on the opcode's memory operand:<br/>
 <h4 id="hc05-port-optm00dh-spcr2-serial-peripheral-control-register-2-rw">HC05 Port OPTM=0:0Dh - SPCR2 - Serial Peripheral Control Register 2 (R/W)</h4>
 <h4 id="hc05-port-optm00eh-spsr2-serial-peripheral-status-register-2-r">HC05 Port OPTM=0:0Eh - SPSR2 - Serial Peripheral Status Register 2 (R)</h4>
 <h4 id="hc05-port-optm00fh-spdr2-serial-peripheral-data-register-2-rw">HC05 Port OPTM=0:0Fh - SPDR2 - Serial Peripheral Data Register 2 (R/W)</h4>
-<p>This is a second SPI channel, works same as first SPI channel, but using the
+<p>This is a second SPI channel, works the same as the first SPI channel, but using the
 lower 3bits of Port G (instead of Port C) for the SPI signals.<br/></p>
 <h4 id="hc05-port-optm006h-portg-port-g-data-register-rw">HC05 Port OPTM=0:06h - PORTG - Port G Data Register (R/W)</h4>
 <h4 id="hc05-port-optm007h-porth-port-h-data-register-rw">HC05 Port OPTM=0:07h - PORTH - Port H Data Register (R/W)</h4>
@@ -9002,8 +9002,8 @@ lower 3bits of Port G (instead of Port C) for the SPI signals.<br/></p>
   7    LCDE  LCD Output Enable BP and FP pins (0=Disable, 1=Enable)
 </code></pre></div>
 <h4 id="hc05-port-21h34h-lcddr120-lcd-data-register-120-rw">HC05 Port 21h..34h - LCDDR1..20 - LCD Data Register 1..20 (R/W)</h4>
-<div class="highlight"><pre><span></span><code>  0-3  First Data Unit  ;\Fourty 4bit LCD values (in the twenty registers)
-  4-7  Second Data Unit ;/(some duties use only the LSBs of that 4bit values)
+<div class="highlight"><pre><span></span><code>  0-3  First Data Unit  ;\Forty 4bit LCD values (in the twenty registers)
+  4-7  Second Data Unit ;/(some duties use only the LSBs of those 4bit values)
 </code></pre></div>
 <h4 id="hc05-port-34h-pwmcr-pwm-pulse-width-modulation-control-register-rw">HC05 Port 34h - PWMCR - PWM Pulse Width Modulation Control Register (R/W)</h4>
 <div class="highlight"><pre><span></span><code>  0-3  CH0-3 PWM Channel 0..3 on Port G.Bit4-7 Enable (0=Disable, 1=Enable)
@@ -9138,7 +9138,7 @@ half of those frequencies (ie. around 2 MHz).<br/></p>
 PU-18 up to PM-41(2).<br/>
 <a href="#cdrom-internal-hc05-motorola-selftest-mode-52pin-chips">CDROM Internal HC05 Motorola Selftest Mode (52pin chips)</a><br/></p>
 <h4 id="80-pin-hc05-chips-older-psx-cdrom-controllers">80-pin HC05 chips (older psx cdrom controllers)</h4>
-<p>80-pin chips are used PU-7, EARLY-PU-8, and PU-9 boards.<br/>
+<p>80-pin chips are used on PU-7, EARLY-PU-8, and PU-9 boards.<br/>
 <a href="#cdrom-internal-hc05-motorola-selftest-mode-80pin-chips">CDROM Internal HC05 Motorola Selftest Mode (80pin chips)</a><br/></p>
 <h4 id="32-pin-hc05-chips-joypadmouse">32-pin HC05 chips (joypad/mouse)</h4>
 <p>Sony's Digital Joypad and Mouse are using 32pin chips (with TQFP-32 package),
@@ -9149,7 +9149,7 @@ chips can be switched into bootstrap/dumping modes.<br/></p>
 <h2 id="cdrom-internal-hc05-motorola-selftest-mode-52pin-chips">CDROM Internal HC05 Motorola Selftest Mode (52pin chips)</h2>
 <h4 id="motorola-bootstrap-rom">Motorola Bootstrap ROM</h4>
 <p>The Motorola MC68HC05 chips are including a small bootstrap ROM which gets
-activated upon /RESET when having two pins strapped to following levels:<br/>
+activated upon /RESET when having two pins strapped to the following levels:<br/>
 <div class="highlight"><pre><span></span><code>  Pin30 PortC.6 (/IRQ2) (/XINT) ----&gt; wire to 3.5V (VCC)
   Pin31 PortC.7 (/IRQ1) (SCOR)  ----&gt; wire to 7V (2xVCC)
 </code></pre></div>
@@ -9163,7 +9163,7 @@ The selectable four modes are:<br/>
   Mode2: Upload 200h bytes to RAM &amp; jump to 0040h (allows fast/custom dumping)
   Mode3: Download ROM as ASCII hexdump (nice, but very slow)
 </code></pre></div>
-The upload/download functions are using following additional pins:<br/>
+The upload/download functions are using the following additional pins:<br/>
 <div class="highlight"><pre><span></span><code>  Pin50 PortF.0 ----&gt; TX output (11bytes: 0Dh,0Ah,&quot; AAAA DD &quot;)
   Pin51 PortF.1 &lt;---- RX input  (1byte: &quot;!&quot; to request next 11 bytes)
   Pin52 PortF.2 ----&gt; RTS output or so (not needed)
@@ -9182,15 +9182,15 @@ transmission (PortF) aren't officially documented.<br/></p>
 <p>This mode is very simple and powerful: After /RESET, you send 200h bytes to the
 RX input (without any response on TX output), the bytes are stored at
 0040h..023Fh in RAM, and the chip jumps to 0040h after transferring the last
-byte. The uploaded program can contain a custum highspeed dumping function, or
+byte. The uploaded program can contain a custom highspeed dumping function, or
 perform hardware tests, etc. A custom dumping function for PSX/PSone can be
 found at:<br/>
 <div class="highlight"><pre><span></span><code>  http://www.psxdev.net/forum/viewtopic.php?f=70&amp;t=557
 </code></pre></div>
-After uploading the 200h-byte dumping function it will respond by send 4540h
+After uploading the 200h-byte dumping function it will respond by sending 4540h
 bytes (containing some ASCII string, the 16.5Kbyte ROM image, plus dumps for
 RAM and (banked) I/O port region, plus openbus tests for unused memory and I/O
-regions.<br/></p>
+regions).<br/></p>
 <h4 id="wiring-for-mode2-on-psxpsone-consoles-with-52-pin-hc05-chips">Wiring for Mode2 on PSX/PSone consoles with 52-pin HC05 chips</h4>
 <p><div class="highlight"><pre><span></span><code>                            .------------ pin31, PC7, SCOR, cut the connection
                    39       |   27               to Signal Processor,
@@ -9222,10 +9222,10 @@ cut that trace (preferably on the PCB between two vias or test points, so you
 can later repair it easily) (better don't try to lift Pin31, it breaks off
 easily)<br/>
 Note: Mode2 also requires Pin16=Low, and Pin30=High (but PSX/PSone boards
-should have those pins at that voltages anyways).<br/></p>
+should have those pins at those voltages anyways).<br/></p>
 <h4 id="mode3-download-rom-as-ascii-hexdump">Mode3: Download ROM as ASCII hexdump</h4>
-<p>This mode is very slow and not too powerful. But it may useful if you can't get
-Mode2 working for whatever reason. Wiring for Mode3 is same as above, plus
+<p>This mode is very slow and not too powerful. But it may be useful if you can't get
+Mode2 working for whatever reason. Wiring for Mode3 is the same as above, plus
 PortB.0=3.5V. In this mode, the chip will send one 0Dh,0Ah," AAAA DD " string
 immediately after /RESET (with 16bit address "AAAA" (initially 1000h), and 8bit
 data "DD"). Thereafter the chip will wait for incoming commands:<br/>
@@ -9293,12 +9293,12 @@ Credits to TriMesh for finding the 80pin chip's bootstrap signals.<br/></p>
 <p>DTL-H100x uses 80pin chip with onchip PROM (chip text "(M) MC68HC705L15",
 instead of "Sony [...] 4246xx"), wiring for serial dumping on that is unknown
 (the bootstrap ROM may be a little different because it should contain PROM
-burning functions). PU-9 boards boards seem to use a similar PROM (with some
+burning functions). PU-9 boards seem to use a similar PROM (with some
 sticker on it).<br/>
 DTL-H2000 uses 80pin CXP82300 chip with socketed piggyback 32pin EPROM - that
 chip is a Sony SPC700 CPU, not a Motorola HC05 CPU. Accordingly there's no
 Motorola Bootstrap mode in it, but of course one can simply dump the EPROM with
-standard eprom utilities, as done by TriMesh).<br/></p>
+standard eprom utilities, as done by TriMesh.<br/></p>
 <h2 id="cdrom-internal-cxd1815q-sub-cpu-configuration-registers">CDROM Internal CXD1815Q Sub-CPU Configuration Registers</h2>
 <h4 id="00h-drvif-drive-interface-w">00h - DRVIF - Drive Interface (W)</h4>
 <!-- psx-figure --><div class="psx-figure">
@@ -9345,7 +9345,7 @@ standard eprom utilities, as done by TriMesh).<br/></p>
 <text x="530.5" y="166.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,530.5,166.5)" class="pf-fill-fg">9BITRAM SRAM Databus width</text>
 <text x="485" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">2</text>
 <rect x="293" y="15" width="187" height="303" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="386.5" y="166.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,386.5,166.5)" class="pf-fill-fg">RAM SZ SRMA Address bus</text>
+<text x="386.5" y="166.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,386.5,166.5)" class="pf-fill-fg">RAM SZ SRAM Address bus</text>
 <text x="293" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">4</text>
 <text x="480" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="end" class="pf-fill-fg">3</text>
 <rect x="197" y="15" width="91" height="303" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
@@ -9362,7 +9362,7 @@ standard eprom utilities, as done by TriMesh).<br/></p>
 <div class="highlight"><pre><span></span><code>  0   HCLKDIS  HCLK Pin Output (0=8.4672MHz, 1=Disable; Fixed Low)
   1   CLKDIS   CLK Pin Output (0=16.9344MHz, 1=Disable; Fixed Low)
   2   9BITRAM  SRAM Databus width (0=8bit/normal, 1=9bit)
-  3-4 RAM SZ   SRMA Address bus (0=32K, 1=64K, 2=128K, 3=Reserved)
+  3-4 RAM SZ   SRAM Address bus (0=32K, 1=64K, 2=128K, 3=Reserved)
   5   PRTYCTL      ... Priority Control
   6   XSLOW    Number of clock cycles per DMA cycle (0=12, 1=4) (for SRAM)
   7   &quot;L&quot;      Reserved (should be 0)
@@ -9396,7 +9396,7 @@ standard eprom utilities, as done by TriMesh).<br/></p>
 </div>
 <div class="highlight"><pre><span></span><code>  0   &quot;L&quot;      Reserved (should be 0)
   1   DACODIS        .... DAC Out Disable
-  2   DAMIXEN  Digital Audio Mixer Enable (0=Attentuator/Mixer for CD-DA, 1=No)
+  2   DAMIXEN  Digital Audio Mixer Enable (0=Attenuator/Mixer for CD-DA, 1=No)
   3   SMBF2    Number of Sound Map Buffer Surfaces (0=Three, 1=Two)
   4   SPMCTL   Sound Parameter Majority Control (0=?)  ;\for ADPCM params
   5   SPECTL   Sound Parameter Error Control    (0=?)  ;/
@@ -9563,7 +9563,7 @@ standard eprom utilities, as done by TriMesh).<br/></p>
 Error flags for current sector are probably stored straight in this register
 (ie. these flags are probably available even without using 9bit SRAM).<br/>
 Or maybe not... if the chip supports receiving newer sectors during
-time-consuming error corrections... then those newer would need to be stored in
+time-consuming error corrections... then those newer ones would need to be stored in
 SRAM, and would thus require 9bit SRAM for the error flags?<br/></p>
 <h4 id="03h-hdr-header-bytes-r">03h - HDR - Header Bytes (R)</h4>
 <div class="highlight"><pre><span></span><code>  1st read: 1st Header byte (MM)
@@ -9606,7 +9606,7 @@ Normally, CMADR should be forwarded to Host:<br/>
   HXFR = length OR 4000h
 </code></pre></div>
 Whereas, offset would be usually 00h, 04h, or 0Ch (to start reading from the
-begin of the sector, or to skip 4-byte MODE1 header, or 12-byte MODE2 header).
+beginning of the sector, or to skip 4-byte MODE1 header, or 12-byte MODE2 header).
 And length would be usually 800h (normal data sector), or 924h (entire sector,
 excluding the leading 12 sync-bytes). Length bit14 is undocumented/reserved,
 but the PSX CDROM BIOS does set that bit for whatever reason.<br/>
@@ -9702,7 +9702,7 @@ from the buffer, the HADRC value is output from MA0 to 16. HADRC is incremented
 each time one byte of data from the drive is read from the buffer (BFRD is
 high) or written into the buffer (BFWR is high)."<br/></p>
 <h4 id="note">Note</h4>
-<p>When reading from SRAM, data seems to go through a 8-byte data fifo, the HXFRC
+<p>When reading from SRAM, data seems to go through an 8-byte data fifo, the HXFRC
 (remain) and HADRC (addr) values aren't aware of that FIFO (ie. if there's data
 in the fifo, then addr will be 8 bigger and remain 8 smaller than what has
 arrived at the host).<br/></p>
@@ -9712,7 +9712,7 @@ arrived at the host).<br/></p>
 the HCHPCTL register high)":<br/>
 <div class="highlight"><pre><span></span><code>  900h is loaded into HXFRC
   and 600Ch, 6A0Ch, or 740Ch is loaded into HADRC
-  (at least, supposedly, above addresses , for cases when using 32K SRAM)
+  (at least, supposedly, above addresses, for cases when using 32K SRAM)
 </code></pre></div>
 "At any other time":<br/>
 <div class="highlight"><pre><span></span><code>  HADR and HXFR are loaded into HADRC and HXFRC
@@ -10018,9 +10018,9 @@ waveform, and SENS will indicate when reaching a good focus voltage).<br/></p>
 </code></pre></div>
 Note: The PSX CDROM BIOS does use the "Undoc" setting (ie. bit17=1), but the
 effect is undoc/unknown?<br/>
-Note: CX(1x) works different on CXD2545Q (some bits are moved around, and the
+Note: CX(1x) works differently on CXD2545Q (some bits are moved around, and the
 "SledKickHeight" bits are renamed to "SledKickLevel" and moved to different/new
-CX(3X) commands.<br/></p>
+CX(3X) commands).<br/></p>
 <h4 id="cxa1782br-cx2x-tracking-and-sled-servo-control-tzc-at-sens-pin">CXA1782BR - CX(2x) - Tracking and Sled Servo Control - "TZC" at SENS pin</h4>
 <!-- psx-figure --><div class="psx-figure">
 <svg xmlns="http://www.w3.org/2000/svg" width="769" height="180" viewBox="0 0 769 180" role="img" aria-label="register bit layout">
@@ -10072,7 +10072,7 @@ CX(3X) commands.<br/></p>
   18-16 3bit  New Balance or Gain value (depending on above bit)
   15-0  16bit Unused (don&#39;t care)
 </code></pre></div>
-Note: CX(3x) is extended and works very different on CXD2545Q.<br/></p>
+Note: CX(3x) is extended and works very differently on CXD2545Q.<br/></p>
 <h4 id="cxa1782br-command-4x7x-high-z-at-sens-pin">CXA1782BR Command 4x..7x - "HIGH-Z" at SENS pin</h4>
 <div class="highlight"><pre><span></span><code>  N-N   4bit  Command (04h..07h)
 </code></pre></div>
@@ -10295,7 +10295,7 @@ Values for AS (Auto Sequence Command):<br/>
   19    1bit  Vari Up   (write 1-then-0 to increase pitch by +0.1%)
   18    1bit  Vari Down (write 1-then-0 to decrease pitch by -0.1%)
   17    1bit  Mute (0=Not muted; unless muted elsewhere, 1=Mute &amp; Peak=0)
-  16    1bit  ATT  (0=Attentuation off, 1=Minus 12 dB)
+  16    1bit  ATT  (0=Attenuation off, 1=Minus 12 dB)
   15-14 2bit  PCT  (0=Normal, 1=LevelMeter, 2=PeakMeter, 3=Normal) (0-1=QuadC2)
   13-12 2bit  Unused (zero)
   11-8  4bit  Unused (don&#39;t care on CXD2510Q, zero on CXD2545Q)
@@ -10311,35 +10311,35 @@ LevelMeter: SQSO outputs recent peak (with bit15 toggled: 0=Right, 1=Left)<br/><
 </code></pre></div>
 <h4 id="cxd2510q-cxcxx-spindle-servo-coefficient-setting">CXD2510Q - CX(Cxx) - Spindle Servo Coefficient Setting</h4>
 <!-- psx-figure --><div class="psx-figure">
-<svg xmlns="http://www.w3.org/2000/svg" width="769" height="325" viewBox="0 0 769 325" role="img" aria-label="register bit layout">
-<rect x="517" y="15" width="251" height="309" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="642.5" y="169.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,642.5,169.5)" class="pf-fill-fg">8bit Unused</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="769" height="226" viewBox="0 0 769 226" role="img" aria-label="register bit layout">
+<rect x="517" y="15" width="251" height="210" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="642.5" y="120" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,642.5,120)" class="pf-fill-fg">8bit Unused</text>
 <text x="517" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">7</text>
 <text x="768" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="end" class="pf-fill-fg">0</text>
-<rect x="389" y="15" width="123" height="309" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="450.5" y="169.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,450.5,169.5)" class="pf-fill-fg">4bit Unused</text>
+<rect x="389" y="15" width="123" height="210" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="450.5" y="120" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,450.5,120)" class="pf-fill-fg">4bit Unused</text>
 <text x="389" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">11</text>
 <text x="512" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="end" class="pf-fill-fg">8</text>
-<rect x="325" y="15" width="59" height="309" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="354.5" y="169.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,354.5,169.5)" class="pf-fill-fg">2bit Unused</text>
+<rect x="325" y="15" width="59" height="210" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="354.5" y="120" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,354.5,120)" class="pf-fill-fg">2bit Unused</text>
 <text x="325" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">13</text>
 <text x="384" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="end" class="pf-fill-fg">12</text>
-<rect x="293" y="15" width="27" height="309" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="306.5" y="169.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,306.5,169.5)" class="pf-fill-fg">1bit Gain DCLV0 overall gain (0=0dB, 1=+6dB</text>
+<rect x="293" y="15" width="27" height="210" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="306.5" y="120" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,306.5,120)" class="pf-fill-fg">1bit Gain DCLV0 overall gain</text>
 <text x="293" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">14</text>
-<rect x="261" y="15" width="27" height="309" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="274.5" y="169.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,274.5,169.5)" class="pf-fill-fg">1bit Zero</text>
+<rect x="261" y="15" width="27" height="210" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="274.5" y="120" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,274.5,120)" class="pf-fill-fg">1bit Zero</text>
 <text x="261" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">15</text>
-<rect x="197" y="15" width="59" height="309" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="226.5" y="169.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,226.5,169.5)" class="pf-fill-fg">2bit Gain MDS for CLVS/CLVP</text>
+<rect x="197" y="15" width="59" height="210" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="226.5" y="120" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,226.5,120)" class="pf-fill-fg">2bit Gain MDS for CLVS/CLVP</text>
 <text x="197" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">17</text>
 <text x="256" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="end" class="pf-fill-fg">16</text>
-<rect x="133" y="15" width="59" height="309" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="162.5" y="169.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,162.5,169.5)" class="pf-fill-fg">2bit Gain MDP for CLVP mode</text>
+<rect x="133" y="15" width="59" height="210" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="162.5" y="120" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,162.5,120)" class="pf-fill-fg">2bit Gain MDP for CLVP mode</text>
 <text x="133" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">19</text>
 <text x="192" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="end" class="pf-fill-fg">18</text>
-<rect x="5" y="15" width="123" height="309" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="66.5" y="169.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,66.5,169.5)" class="pf-fill-fg">4bit Command</text>
+<rect x="5" y="15" width="123" height="210" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="66.5" y="120" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,66.5,120)" class="pf-fill-fg">4bit Command</text>
 <text x="5" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">23</text>
 <text x="128" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="end" class="pf-fill-fg">20</text>
 </svg>
@@ -10348,7 +10348,7 @@ LevelMeter: SQSO outputs recent peak (with bit15 toggled: 0=Right, 1=Left)<br/><
   19-18 2bit  Gain MDP for CLVP mode (0=-6db, 1=0dB, 1=+6dB, 3=Reserved)
   17-16 2bit  Gain MDS for CLVS/CLVP (0=-12dB, 1=-6dB, 2=0dB, 3=Reserved)
   15    1bit  Zero (zero)
-  14    1bit  Gain DCLV0 overall gain (0=0dB, 1=+6dB
+  14    1bit  Gain DCLV0 overall gain (0=0dB, 1=+6dB)
   13-12 2bit  Unused (zero)
   11-8  4bit  Unused (don&#39;t care on CXD2510Q, zero on CXD2545Q)
   7-0   8bit  Unused (don&#39;t care)
@@ -11014,10 +11014,10 @@ Serial Readout Addresses:<br/>
 AVRG measurement.<br/>
 SSTP is output in all other cases.<br/></p>
 <h2 id="cdrom-internal-commands-cx0xex-cxd2938q-servosignalspu-combo">CDROM Internal Commands CX(0x..Ex) - CXD2938Q Servo/Signal/SPU Combo</h2>
-<p>Most commands are same as on CXD2545Q. New/changed commands are:<br/></p>
+<p>Most commands are the same as on CXD2545Q. New/changed commands are:<br/></p>
 <h4 id="cxd2938q-cx349xxxxx-new-scex">CXD2938Q - CX(349xxxxx) - New SCEx</h4>
 <p>Older PSX consoles have received the "SCEx" string at 250 baud via HC05
-PortB.bit1, which allowed modchips to injected faked "SCEx" signals to that
+PortB.bit1, which allowed modchips to inject faked "SCEx" signals to that
 pin. To prevent that, the CXD2938Q contains some new 32bit commands that allow
 to receive somewhat encrypted "SCEx" strings via SPI bus. The used commands
 are:<br/>
@@ -11044,16 +11044,16 @@ All bytes with Flag=1 are ORed together to compute a Character byte (those
 bytes could be all set to 53h for "S", or if more than one flag is set, it
 could be theoretically split to something like 41h and 12h).<br/>
 All bytes with Flag=0 are ORed together to compute a Dummy byte. If the
-Character byte is same as the Dummy byte, then it gets destroyed by setting
+Character byte is the same as the Dummy byte, then it gets destroyed by setting
 Character=00h (to avoid that, one could set all dummies to 00h, or set one or
 more dummies to FFh, for example).<br/>
 Finally, "xy" bit0=0 indicates that the resulting character byte is inverted
 (XORed by FFh), however, the CDROM BIOS does always use bit0=1, so the
 inversion feature is never used.<br/>
 For the whole SCEx string, there must be at least one 00h byte inserted between
-each character (or some Char=Dummy mismatch, which results in Char=00h either),
-and there should be a few more 00h bytes preceeding the first character ("S").<br/>
-Note: Modchips didn't bother to reproduce that new SCEx transfers, instead they
+each character (or some Char=Dummy mismatch, which results in Char=00h too),
+and there should be a few more 00h bytes preceding the first character ("S").<br/>
+Note: Modchips didn't bother to reproduce that new SCEx transfer, instead they
 have simply bypassed it by injecting the 250 baud SCEx string to some analog
 lower level signal.<br/></p>
 <h4 id="cxd2938q-cx3bxxxx-some-changed-bits">CXD2938Q - CX(3Bxxxx) - Some Changed Bits</h4>
@@ -11069,7 +11069,7 @@ include a new mode related to New SCEx.<br/>
   CX(3D)     CX(3C4080) TzcCoutSelectDTZC ;/ &lt;--formerly CX(3D)
 </code></pre></div></p>
 <h4 id="cxd2938q-cx8xxxxx-disc-mode-with-newchanged-extra-bits">CXD2938Q - CX(8xxxxx) - Disc Mode with New/Changed Extra Bits</h4>
-<p>Command CX(8xx) has been 12bit wide on CXD2545Q, and is now expanded 24bit
+<p>Command CX(8xx) has been 12bit wide on CXD2545Q, and is now expanded to 24bit
 width (with some changed/unknown bits).<br/>
 <div class="highlight"><pre><span></span><code>  CXD2545Q   CXD2938Q
   CX(8180)   CX(810408) MODE = Audio (CD-DA)
@@ -11079,12 +11079,12 @@ width (with some changed/unknown bits).<br/>
 </code></pre></div></p>
 <h4 id="cxd2938q-cx9xx000-normaldouble-speed-with-new-extra-bits">CXD2938Q - CX(9xx000) - Normal/Double Speed with New Extra Bits</h4>
 <p>Command CX(9xx) has been 12bit wide on CXD2545Q (with bit12=reserved/zero), and
-is now expanded 24bit width (with bit12=unknown/one and bit11-0=unknown/zero).<br/></p>
+is now expanded to 24bit width (with bit12=unknown/one and bit11-0=unknown/zero).<br/></p>
 <h4 id="cxd2938q-cxdx0000-and-cxex0000-new-zero-padding">CXD2938Q - CX(Dx0000) and CX(Ex0000) - New Zero Padding</h4>
 <p>Commands CX(Dx) and CX(Ex) have been 8bit wide on CXD2545Q, and are now
 zeropadded to 24bit width, ie. CX(Dx0000) and CX(Ex0000). Unknown if the extra
 bits are hiding any extra features. In practice, the CDROM BIOS is always
-setting them zero (except in some test commands which are accidently still
+setting them zero (except in some test commands which are accidentally still
 using the old 8bit form, resulting in garbage in lower 16bits).<br/></p>
 <h2 id="cdrom-internal-commands-cxxx-notes">CDROM Internal Commands CX(xx) - Notes</h2>
 <h4 id="serial-command-transmission-for-signal-processor-and-servo-amplifier">Serial Command Transmission (for Signal Processor and Servo Amplifier)</h4>
@@ -11114,21 +11114,21 @@ windings, and 22.5 sectors on outermost windings (the PSX cdrom bios is
 translating the sector-distance to non-linear track-distance, and emulators
 must undo that translation; otherwise the sled doesn't arrive at the intended
 location; the cdrom bios will retry seeking a couple of times and eventually
-settle down at the desired location - but it will timeout if the sled emulation
+settle down at the desired location - but it will time out if the sled emulation
 is too inaccurate).<br/>
 The PSX hardware uses two mechanisms for moving the Sled:<br/>
 Command CX(4xxx) Forward/Reverse Track Jump: allows to move the sled by
 1..131070 tracks (ie. max 210 millimeters), and the hardware does stop
 automatically after reaching the desired distance.<br/>
-Command CX(2x) Forward/Reverse Fast Sled: moves the sled continously until it
+Command CX(2x) Forward/Reverse Fast Sled: moves the sled continuously until it
 gets stopped by another command (in this mode, software can watch the COUT
 signal, which gets toggled each "N" tracks; whereas "N" can be selected via
 Command CX(Bxxxx), which is configured to N=100h in PSX).<br/>
 The PSX cdrom bios is issuing another Fast Sled command (in opposite direction)
-after Fast Sled commands, emulators must somehow interprete this as "sled
+after Fast Sled commands, emulators must somehow interpret this as "sled
 slowdown" (rather than as actually moving the sled in opposite direction, which
 could move the sled miles away from the target). For some reason vC1 BIOS is
-using a relative short slowdown period, whilst vC2/vC3 are using much longer
+using a relatively short slowdown period, whilst vC2/vC3 are using much longer
 slowdown periods (probably related to different SledKickHeight aka
 SledKickLevel settings and/or to different Sled Move Voltage settings).<br/></p>
 <h4 id="focus-gain-balance">Focus / Gain / Balance</h4>
@@ -11140,7 +11140,7 @@ Focus does obviously refer to moving the lens up/down. Gain does probably refer
 to reflection level/laser intensity. Balance might refer to tracking
 adjustments or so.<br/></p>
 <h2 id="cdrom-internal-commands-cxxx-summary-of-used-cxxx-commands">CDROM Internal Commands CX(xx) - Summary of Used CX(xx) Commands</h2>
-<p>The PSX CDROM BIOS versions vC1, vC2, and vC3 are using following CX()
+<p>The PSX CDROM BIOS versions vC1, vC2, and vC3 are using the following CX()
 commands:<br/>
 <div class="highlight"><pre><span></span><code>&lt;B&gt;  &lt;--vC1--&gt;  &lt;--vC2--&gt;  &lt;--vC3--&gt;&lt;/B&gt;
 &lt;B&gt;  CXD2510Q   CXD2545Q   CXD2938Q&lt;/B&gt;
@@ -11249,8 +11249,8 @@ commands:<br/>
   -          -          CX(898000) MODE = CDROM (Data) (used on RESET)
   CX(9B00)   CX(9B00)!!!CX(9B1000) NormalSpeed
   CX(9F00)   CX(9F00)!!!CX(9F1000) DoubleSpeed
-  CX(A040)   CX(A040)   CX(A040)   Attentuation Off
-  CX(A140)   CX(A140)   CX(A140)   Attentuation -12 dB
+  CX(A040)   CX(A040)   CX(A040)   Attenuation Off
+  CX(A140)   CX(A140)   CX(A140)   Attenuation -12 dB
   CX(B01000) CX(B01000) CX(B01000) TraverseMonitorCounterSetting
   CX(C600)   CX(C600)   CX(C600)   SpindleServoCoefficientSetting
   CX(D7)     CX(D7)     CX(D70000) ClvControl (fixed)
@@ -11276,13 +11276,13 @@ Note: for vC2, some CX(38xxxx) values may differ depending on
 For vC2, CX(Dx) and CX(Ex) should be officially zero-padded to CX(Dx00) and
 CX(Ex00), but the vC2 BIOS doesn't do that, it still uses short 8bit form.<br/>
 For vC2, CX(Dx) and CX(Ex) should be apparently zero-padded to CX(Dx0000) and
-CX(Ex0000), at least, the vC3 BIOS is doing so (except on some test comannds
+CX(Ex0000), at least, the vC3 BIOS is doing so (except on some test commands
 that do still use the CX(Ex) short form).<br/></p>
 <h4 id="used-sense-values">Used Sense Values</h4>
 <div class="highlight"><pre><span></span><code>  sense(30)  SEIN.BAL       ;vC2: SSTP
   sense(38)  SEIN.GAIN      ;vC2: AGOK(AGT/AGF) or XAVEBSY(AVRG) or SSTP(else?)
   sense(40)  XBUSY (low=AutoSeqBusy)
-  sense(50)  FOK   (high=FokusOkay)
+  sense(50)  FOK   (high=FocusOkay)
   sense(A0)  GFS   (high=GoodFrameSync, ie. CorrectPlaybackSpeed)
   sense(C5)  COUT  (toggles each 100h &#39;tracks&#39;) (100h=selected via CX(B01000))
   sense(EA)  /OV64 (low=EFM too long?)
@@ -11290,7 +11290,7 @@ that do still use the CX(Ex) short form).<br/></p>
 <h2 id="cdrom-internal-coefficients-for-cxd2545q">CDROM Internal Coefficients (for CXD2545Q)</h2>
 <p>The CXD2545Q contains Preset Coefficients in internal ROM, which are copied to
 internal Coefficient RAM shortly after Reset. CX(34xxxx) allows to change those
-RAM settings, and CX(39xxxx) allows to readout some of those values serially.<br/></p>
+RAM settings, and CX(39xxxx) allows to read out some of those values serially.<br/></p>
 <h4 id="cxd2545q-coefficient-preset-values">CXD2545Q - Coefficient Preset Values</h4>
 <div class="highlight"><pre><span></span><code>  Addr Val Expl.
   K00  E0  Sled input gain

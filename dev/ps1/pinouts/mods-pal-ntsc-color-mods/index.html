@@ -4375,7 +4375,7 @@ For the human-written reference, see the <a href="/">stable version</a>.
 
 <h1 id="mods-palntsc-color-mods">Mods - PAL/NTSC Color Mods</h1>
 <p>The PSX hardware is more or less capable of generating both PAL and NTSC
-signals. However, it's having the bad habbit to do this automatically depending
+signals. However, it's having the bad habit of doing this automatically depending
 on the game's frame rate. And worse, it's doing it regardless of whether the
 board is having matching oscillators installed (eg. a PAL board in 60Hz mode
 will produce NTSC encoding with faulty NTSC color clock).<br/>
@@ -4415,28 +4415,28 @@ pin 1,7,8,14 numbering):<br/>
   GND (PAL) or VCC (NTSC) ------ CXA1645M.pin7  /PAL
 </code></pre></div>
 Caution: Many mainboards have solder pads for both 53.20MHz and 53.69MHz
-oscillators, the missing oscillator is either GNDed or shortcut with the
+oscillators, the missing oscillator is either GNDed or shorted with the
 installed oscillator (varies from board to board, usually via 0 ohm resistors
 on PCB bottom side). If it's GNDed, remove that connection, and instead have it
-shortcut with the installed oscillator.<br/>
+shorted with the installed oscillator.<br/>
 Alternately, instead of the above mods, one could also install the missing
 oscillator (and remove its 0 ohm resistor), so the board will have both
 53.20MHz and 53.69MHz installed; that will produce perfect PAL and NTSC signals
 in 50Hz and 60Hz mode accordingly, but works only if the TV Set recognizes both
 PAL and NTSC signals.<br/></p>
 <h4 id="notes">Notes</h4>
-<p>External 4.433MHz/3.579MHz osciallors won't be synchronized with the GPU frame
+<p>External 4.433MHz/3.579MHz oscillators won't be synchronized with the GPU frame
 rate (normally you don't want them to be synchronized, but there's some small
 risk that they might get close to running in sync, which could result in static
 or crawling color artifacts).<br/>
 For the CXA1645 chip modded to a different console region, one should also
-change one of the resistors (see datasheet), there's no noticable difference on
+change one of the resistors (see datasheet), there's no noticeable difference on
 the TV picture though.<br/></p>
 <h4 id="region-checks">Region Checks</h4>
-<p>Some kernel versions contain regions checks (additionally to the SCEx check),
-particulary for preventing NTSC games to run on PAL consoles, or non-japanese
+<p>Some kernel versions contain region checks (in addition to the SCEx check),
+particularly for preventing NTSC games from running on PAL consoles, or non-japanese
 games on japanese consoles. Some PAL modchips can bypass that check (by
-patching the region byte in BIOS). Expansions ROMs or nocash kernel clone could
+patching the region byte in BIOS). Expansion ROMs or the nocash kernel clone could
 be also used to avoid such checks.<br/></p>
 
 

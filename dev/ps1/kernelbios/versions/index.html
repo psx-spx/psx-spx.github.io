@@ -4340,7 +4340,7 @@ For the human-written reference, see the <a href="/">stable version</a>.
 <h1 id="versions">Versions</h1>
 <h4 id="kernel-versions">Kernel Versions</h4>
 <p>For the actual kernel, there seem to be only a few different versions. Most
-PSX/PSone's are containing the version from 1995 (which is kept 1:1 the same in
+PSX/PSones are containing the version from 1995 (which is kept 1:1 the same in
 all consoles; without any PAL/NTSC related customizations).<br/>
 <div class="highlight"><pre><span></span><code>  28-Jul-1994  &quot;DTL-H2000&quot;                   ;v0.x (pre-retail devboard)
   22-Sep-1994  &quot;CEX-1000 KT-3  by S.O.&quot;      ;v1.0 through v2.0
@@ -4360,7 +4360,7 @@ consoles fixed that and switched back to the old version from 1995) (aside from
 the different date/version string, the only changed thing is the opcode at
 BFC00000h, which initializes port 1F801010h to BIOS ROM size of 1MB, instead of
 512KB; no idea if that BIOS does actually contain additional data?).<br/>
-The "CEX-3000 KT-3" version is already almost same as "CEX-3000/1001/1002",
+The "CEX-3000 KT-3" version is already almost the same as "CEX-3000/1001/1002",
 aside from version/date, the only differences are at offset BFC00014h..1Fh, and
 BFC003E0h (both related to Port 1F801060h).<br/></p>
 <h4 id="bootmenuintro-versions">Bootmenu/Intro Versions</h4>
@@ -4370,12 +4370,12 @@ SCPH1000 uses uncompressed Bootmenu/Intro code with "&lt;S&gt;" intro, but
 without "PS" intro (or, "PS" is shown only on region matches?), newer versions
 are using selfdecompressing code, with both intro screens. The GUI in older PSX
 models looks like a drawing program for children, the GUI in newer PSX models
-and in PSone's looks more like a modernized bathroom furniture, unknown how the
+and in PSones looks more like modernized bathroom furniture, unknown what the
 PS2 GUI looks like?<br/>
 Games are communicating only with the Kernel, so the differences in the
-Bootmenu/Intro part should have little or effect on compatibility (although
+Bootmenu/Intro part should have little or no effect on compatibility (although
 some I/O ports might be initialized differently, and although some games might
-(accidently) read different (garbage) values from the ROM).<br/>
+(accidentally) read different (garbage) values from the ROM).<br/>
 <div class="highlight"><pre><span></span><code>  Ver  CRC32    Used in                      System ROM Version  Kernel
   0.xj 18D0F7D8 DTL-H2000                    (no version string) dtlh2000
   1.0j 3B601FC8 SCPH-1000 and DTL-H1000      (no version string) cex1000
@@ -4406,7 +4406,7 @@ some I/O ports might be initialized differently, and although some games might
 </code></pre></div>
 The System ROM Version string can be found at BFC7FF32h (except in v1.0).<br/></p>
 <p>v2.2j/a/e use exactly the same GUI as v2.1 (only the kernel was changed). v2.2d
-is almost same as v2.2j (but with some GUI patches or so).<br/>
+is almost the same as v2.2j (but with some GUI patches or so).<br/>
 v4.1 and v4.5 use exactly the same GUI code for "A" and "E" regions (the only
 difference is the last byte of the version string; which does specify whether
 the GUI shall use PAL or NTSC).<br/>
@@ -4420,7 +4420,7 @@ The 8x15 pixel charset with characters 21h..7Fh is included in all BIOSes. In
 the SCPH1000, this region is followed by additional 8x15 punctuation marks at
 char 80h and up, however, this region is missing in PS2 BIOS. Moreover, some
 BIOSes include an incomplete 8x15 japanese character set (which ends abruptly
-at BF7FFFFFh), in newer BIOSes, some of theses chars are replaced by the
+at BF7FFFFFh), in newer BIOSes, some of these chars are replaced by the
 version string at BFC7FF32h, and, the remaining 8x15 japanese chars were
 removed in the PS2 BIOS version.<br/></p>
 

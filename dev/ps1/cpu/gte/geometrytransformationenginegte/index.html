@@ -5609,7 +5609,7 @@ between the command and the read come off it one for one.<br/></p>
 <p><div class="highlight"><pre><span></span><code>  31-25  Must be 0100101b for &quot;COP2 imm25&quot; instructions
   20-24  Fake GTE Command Number (00h..1Fh) (ignored by hardware)
   19     sf - Shift Fraction in IR registers (0=No fraction, 1=12bit fraction)
-  17-18  MVMVA Multiply Matrix    (0=Rotation. 1=Light, 2=Color, 3=Reserved)
+  17-18  MVMVA Multiply Matrix    (0=Rotation, 1=Light, 2=Color, 3=Reserved)
   15-16  MVMVA Multiply Vector    (0=V0, 1=V1, 2=V2, 3=IR/long)
   13-14  MVMVA Translation Vector (0=TR, 1=BK, 2=FC/Bugged, 3=None)
   11-12  Always zero                        (ignored by hardware)
@@ -5649,8 +5649,8 @@ opcodes, changing them might have some effect on some/all opcodes)?<br/></p>
   cop2r53-55 3x 32 RFC,GFC,BFC      Far color           (R,G,B)      ;cnt21-23
   cop2r56-57 2x 32 OFX,OFY          Screen offset       (X,Y)        ;cnt24-25
   cop2r58 BuggyU16 H                Projection plane distance.       ;cnt26
-  cop2r59      S16 DQA              Depth queing parameter A (coeff) ;cnt27
-  cop2r60       32 DQB              Depth queing parameter B (offset);cnt28
+  cop2r59      S16 DQA              Depth cueing parameter A (coeff) ;cnt27
+  cop2r60       32 DQB              Depth cueing parameter B (offset);cnt28
   cop2r61-62 2xS16 ZSF3,ZSF4        Average Z scale factors          ;cnt29-30
   cop2r63      U20 FLAG             Returns any calculation errors   ;cnt31
 </code></pre></div>
@@ -5698,12 +5698,12 @@ Each element is 32bit (1bit sign, 27bit integer, 4bit fraction).<br/></p>
 <p><div class="highlight"><pre><span></span><code>  cop2r56 (cnt24) - OFX - Screen offset X
   cop2r57 (cnt25) - OFY - Screen offset Y
   cop2r58 (cnt26) - H   - Projection plane distance
-  cop2r59 (cnt27) - DQA - Depth queing parameter A.(coeff.)
-  cop2r60 (cnt28) - DQB - Depth queing parameter B.(offset.)
+  cop2r59 (cnt27) - DQA - Depth cueing parameter A.(coeff.)
+  cop2r60 (cnt28) - DQB - Depth cueing parameter B.(offset.)
 </code></pre></div>
 The X and Y values are each 32bit (1bit sign, 15bit integer, 16bit fraction).<br/>
 The H value is 16bit unsigned (0bit sign, 16bit integer, 0bit fraction). BUG:
-When reading the H register, the hardware does accidently &lt;sign-expand&gt;
+When reading the H register, the hardware does accidentally &lt;sign-expand&gt;
 the &lt;unsigned&gt; 16bit value (ie. values +8000h..+FFFFh are returned as
 FFFF8000h..FFFFFFFFh) (this bug applies only to "mov rd,cop2r58" opcodes; the
 actual calculations via RTPS/RTPT opcodes are working okay).<br/>
@@ -5892,10 +5892,10 @@ respect the lm bit).<br/></p>
   0-11 Not used (always zero) (Read only)
 </code></pre></div>
 Bit30-12 are read/write-able, ie. they can be set/reset by software, however,
-that's normally not required - all bits are automatically reset at the begin of
+that's normally not required - all bits are automatically reset at the beginning of
 a new GTE command.<br/>
 Bit31 is apparently intended for RTPS/RTPT commands, since it triggers only on
-flags that are affected by these two commands, but even for that commands it's
+flags that are affected by these two commands, but even for those commands it's
 totally useless since one could as well check if FLAG is nonzero.<br/>
 Note: Writing 32bit values to 16bit GTE registers by software does not trigger
 any overflow/saturation flags (and does not do any saturation), eg. writing
@@ -5904,7 +5904,7 @@ FFFF8900h (negative 16bit).<br/></p>
 <h2 id="gte-opcode-summary">GTE Opcode Summary</h2>
 <h4 id="gte-command-summary-sorted-by-real-opcode-bits-bit0-5">GTE Command Summary (sorted by Real Opcode bits) (bit0-5)</h4>
 <p><div class="highlight"><pre><span></span><code>  Opc  Name   Clk Expl.
-  00h  -          N/A (modifies similar registers than RTPS...)
+  00h  -          N/A (modifies similar registers as RTPS...)
   01h  RTPS   15  Perspective Transformation single
   0xh  -          N/A
   06h  NCLIP  8   Normal clipping
@@ -5915,7 +5915,7 @@ FFFF8900h (negative 16bit).<br/></p>
   11h  INTPL  8   Interpolation of a vector and far color vector
   12h  MVMVA  8   Multiply vector by matrix and add vector (see below)
   13h  NCDS   19  Normal color depth cue single vector
-  14h  CDP    13  Color Depth Que
+  14h  CDP    13  Color Depth Cue
   15h  -          N/A
   16h  NCDT   44  Normal color depth cue triple vectors
   1xh  -          N/A
@@ -5963,7 +5963,7 @@ sorted by their fake numbers gives a more or less well arranged list:<br/>
   0Fh  NCDT   44  Normal color depth cue triple vectors
   10h  NCCS   17  Normal Color Color single vector
   11h  NCCT   39  Normal Color Color triple vector
-  12h  CDP    13  Color Depth Que
+  12h  CDP    13  Color Depth Cue
   13h  CC     11  Color Color
   14h  NCLIP  8   Normal clipping
   15h  AVSZ3  5   Average of three Z values
@@ -6020,7 +6020,7 @@ If the result of the "(((H*20000h/SZ3)+1)/2)" division is greater than 1FFFFh,
 then the division result is saturated to +1FFFFh, and the divide overflow bit
 in the FLAG register gets set; that happens if the vertex is exceeding the
 "near clip plane", ie. if it is very close to the camera (SZ3&lt;=H/2), exactly
-at the camara position (SZ3=0), or behind the camera (negative Z coordinates
+at the camera position (SZ3=0), or behind the camera (negative Z coordinates
 are saturated to SZ3=0). For details on the division, see:<br/>
 <a href="#gte-division-inaccuracy">GTE Division Inaccuracy</a><br/>
 <a href="../gtepipelinetimings/">GTE Pipeline Timings</a><br/>
@@ -6038,7 +6038,7 @@ MAC3 using the lm-dependent range).<br/></p>
 The sign of the result indicates whether the polygon coordinates are arranged
 clockwise or anticlockwise (ie. whether the front side or backside is visible).
 If the result is zero, then it's neither one (ie. the vertices are all arranged
-in a straight line). Note: The GPU probably renders straight lines as invisble
+in a straight line). Note: The GPU probably renders straight lines as invisible
 0 pixel width lines?<br/></p>
 <h4 id="cop2-158002dh-5-cycles-avsz3-average-of-three-z-values-for-triangles">COP2 158002Dh - 5 Cycles - AVSZ3 - Average of three Z values (for Triangles)</h4>
 <h4 id="cop2-168002eh-6-cycles-avsz4-average-of-four-z-values-for-quads">COP2 168002Eh - 6 Cycles - AVSZ4 - Average of four Z values (for Quads)</h4>
@@ -6046,7 +6046,7 @@ in a straight line). Note: The GPU probably renders straight lines as invisble
   MAC0 =  ZSF4*(SZ0+SZ1+SZ2+SZ3)   ;for AVSZ4
   OTZ  =  MAC0/1000h               ;for both (saturated to 0..FFFFh)
 </code></pre></div>
-Adds three or four Z values together and multplies them by a fixed point value.
+Adds three or four Z values together and multiplies them by a fixed point value.
 The result can be used as index in the GPU's Ordering Table (OT).<br/>
 <a href="../../../gpu/depth-ordering/#depth-ordering">Depth Ordering</a><br/>
 The scaling factors would be usually ZSF3=N/30h and ZSF4=N/40h, where "N" is
@@ -6072,7 +6072,7 @@ The GTE also allows selection of the far color vector (FC), but this vector is
 not added correctly by the hardware: The return values are reduced to the last
 two portions of the formula, ie. MAC1=(Mx12*Vx2+Mx13*Vx3) SAR (sf*12), and similar for MAC2
 and MAC3, nevertheless, some bits in the FLAG register seem to be adjusted as
-if the full operation would have been executed. Setting Mx=3 selects a garbage
+if the full operation had been executed. Setting Mx=3 selects a garbage
 matrix (with elements <code>-R*10h, +R*10h, IR0, RT13, RT13, RT13, RT22, RT22, RT22</code>),
 where R is the red component of RGBC (ie. RGBC[0] multiplied by 10h, negated for
 the first element).<br/></p>
@@ -6142,7 +6142,7 @@ RGBC, and, for DCPL, R,G,B=LSBs of RGBC.<br/>
 </code></pre></div>
 DPCT executes thrice, and reads the R,G,B values from RGB0 (ie. reads from the
 Bottom of the Color FIFO, instead of from the RGBC register) (the CODE value is
-kept read from RGBC as usually), so, after DPCT execution, the RGB0,RGB1,RGB2
+kept read from RGBC as usual), so, after DPCT execution, the RGB0,RGB1,RGB2
 Fifo entries are modified.<br/></p>
 <h4 id="cop2-190003dh-5-cycles-gpfsflm-general-purpose-interpolation">COP2 190003Dh - 5 Cycles - GPF(sf,lm) - General purpose Interpolation</h4>
 <h4 id="cop2-1a0003eh-5-cycles-gplsflm-general-interpolation-with-base">COP2 1A0003Eh - 5 Cycles - GPL(sf,lm) - General Interpolation with base</h4>
@@ -6159,7 +6159,7 @@ overflows can occur internally when sf=1.<br/></p>
 </code></pre></div>
 Note: Above "[IR1,IR2,IR3]=(FC-MAC)" is saturated to -8000h..+7FFFh (ie. as if
 lm=0), anyways, further writes to [IR1,IR2,IR3] (within the same command) are
-saturated as usually (ie. depening on lm setting).<br/></p>
+saturated as usual (ie. depending on lm setting).<br/></p>
 <h4 id="details-on-llmv0-sar-sf12-and-bk1000h-lcmir-sar-sf12">Details on "(LLM*V0) SAR (sf*12)" and "(BK*1000h + LCM*IR) SAR (sf*12)"</h4>
 <p>Works like MVMVA command (see there), but with fixed Tx/Vx/Mx parameters, the
 sf/lm bits can be changed and do affect the results (although normally both
@@ -6183,7 +6183,7 @@ scale or scale/translate single vertices).<br/></p>
 <p>Basically, the GTE division does (attempt to) work as so (using 33bit maths):<br/>
 <div class="highlight"><pre><span></span><code>  n = (((H*20000h/SZ3)+1)/2)
 </code></pre></div>
-alternatly, below would give (almost) the same result (using 32bit maths):<br/>
+alternatively, below would give (almost) the same result (using 32bit maths):<br/>
 <div class="highlight"><pre><span></span><code>  n = ((H*10000h+SZ3/2)/SZ3)
 </code></pre></div>
 in both cases, the result is saturated about as so:<br/>
@@ -6201,7 +6201,7 @@ mechanism (based on Unsigned Newton-Raphson (UNR) algorithm):<br/>
     n = min(1FFFFh, (((n*d) + 8000h) SHR 16))    ;n=0..1FFFFh
   else n = 1FFFFh, FLAG.Bit17=1, FLAG.Bit31=1    ;n=1FFFFh plus overflow flag
 </code></pre></div>
-the GTE's unr_table[000h..100h] consists of following values:<br/>
+the GTE's unr_table[000h..100h] consists of the following values:<br/>
 <div class="highlight"><pre><span></span><code>  FFh,FDh,FBh,F9h,F7h,F5h,F3h,F1h,EFh,EEh,ECh,EAh,E8h,E6h,E4h,E3h ;\
   E1h,DFh,DDh,DCh,DAh,D8h,D6h,D5h,D3h,D1h,D0h,CEh,CDh,CBh,C9h,C8h ; 00h..3Fh
   C6h,C5h,C3h,C1h,C0h,BEh,BDh,BBh,BAh,B8h,B7h,B5h,B4h,B2h,B1h,B0h ;

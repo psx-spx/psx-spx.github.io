@@ -4894,7 +4894,7 @@ at <code>0x1F801C00</code>. It is a property of the SBUS path, not of the
 specific register.</p>
 <p>When <code>/WR0</code> strobes, the entire 16-bit SBUS data halfword lands
 in the addressed register, even on <code>sb</code>. With baseline <code>0xFFFF</code>
-and source <code>0xAABBCCDD</code>, an <code>sb +0</code> produces got <code>0xCCDD</code>, not
+and source <code>0xAABBCCDD</code>, an <code>sb +0</code> produces <code>0xCCDD</code>, not
 <code>0xFFDD</code> - the high byte of the register is overwritten by the
 high byte of the bus data, even though the byte-enable was only
 on lane 0. The SPU does not byte-mask within a halfword.</p>

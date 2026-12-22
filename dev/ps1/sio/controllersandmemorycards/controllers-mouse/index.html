@@ -4533,7 +4533,7 @@ Component Side:<br/>
   1x 3pin   &quot;811, T994I&quot;
   2x 3pin   photo transistor (black)  ;\or so, no idea which one is
   2x 2pin   photo diode (transparent) ;/sender and which is sensor
-  1x 2pin   electrolyt capacitor 16V, 10uF
+  1x 2pin   electrolytic capacitor 16V, 10uF
 </code></pre></div>
 Solder/SMD Side:<br/>
 <div class="highlight"><pre><span></span><code>  1x 32pin  &quot;(M), SC442116, FB G22K, JSAA815B&quot;
@@ -4562,13 +4562,13 @@ using the PSX expansion port).<br/>
 <h4 id="rs232-mice">RS232 Mice</h4>
 <p>Below is some info on RS232 serial mice. That info isn't directly PSX related
 as the PSX normally doesn't support those mice.<br/>
-With some efforts, one can upgrade the PSX SIO port to support RS232 voltages,
+With some effort, one can upgrade the PSX SIO port to support RS232 voltages,
 and with such a modded console one could use RS232 mice (in case one wants to
 do that).<br/>
-The nocash PSX bios can map a RS232 mouse to a spare controller slot (thereby
+The nocash PSX bios can map an RS232 mouse to a spare controller slot (thereby
 simulating a Sony mouse), that trick may work with various PSX games.<br/></p>
 <h4 id="standard-serial-mouse">Standard Serial Mouse</h4>
-<p>A serial mouse should be read at 1200 bauds, 7 data bits, no parity, 1 stop bit
+<p>A serial mouse should be read at 1200 baud, 7 data bits, no parity, 1 stop bit
 (7N1) with DTR and RTS on. For best compatibility, the mouse should output 2
 stop bits (so it could be alternately also read as 7N2 or 8N1). When the mouse
 gets moved, or when a button gets pressed/released, the mouse sends 3 or 4
@@ -4592,18 +4592,18 @@ characters:<br/>
   3-0  Wheel  ???
 </code></pre></div>
 Additionally, the mouse outputs a detection character (when switching RTS (or
-DTR?) off and on:<br/>
+DTR?) off and on):<br/>
 <div class="highlight"><pre><span></span><code>  &quot;M&quot; = Two-Button Mouse (aka &quot;Microsoft&quot; mouse)
   &quot;3&quot; = Three-Button Mouse (aka &quot;Logitech&quot; mouse)
   &quot;Z&quot; = Mouse-Wheel
 </code></pre></div>
-Normally, the detection response consist of a single character (usually "M"),
+Normally, the detection response consists of a single character (usually "M"),
 though some mice have the "M" followed by 11 additional characters of garbage
 or version information (these extra characters have bit6=0, so after detection,
 one should ignore all characters until receiving the first data character with
 bit6=1).<br/></p>
 <h4 id="mouse-systems-serial-mouse-rarely-used">Mouse Systems Serial Mouse (rarely used)</h4>
-<p>Accessed at 1200 bauds, just like standard serial mouse, but with 8N1 instead
+<p>Accessed at 1200 baud, just like standard serial mouse, but with 8N1 instead of
 7N1, and with different data bytes.<br/>
 <div class="highlight"><pre><span></span><code>  __First Byte_________________________
   7-3  First Byte Code (10000b)

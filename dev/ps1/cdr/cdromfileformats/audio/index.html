@@ -5203,7 +5203,7 @@ PSX Perfect Assassin, DATA.JFS:\AUDIO\*.VAG and DATA.JFS:\SND\*.VAG<br/>
   ...  ..   ADPCM Data for channel(s) (usually at offset 030h)
 </code></pre></div>
 VAG files are used on PSX, PSP, PS2, PS3, PS4. The overall 1-channel mono
-format is same for consoles. But there are numerous different variants for
+format is the same for consoles. But there are numerous different variants for
 interleaved 2-channel stereo data.<br/></p>
 <h4 id="vag-filename-extensions">VAG Filename Extensions</h4>
 <div class="highlight"><pre><span></span><code>  .vag      default (eg. many PSX games)
@@ -5229,7 +5229,7 @@ interleaved 2-channel stereo data.<br/></p>
   00000020h   v2.0 PC (most common, eg. PSX Perfect Assassin)
   00000004h   ? (later games, uh when/which?)
   00000006h   ? (vagconf, uh when/which?)
-  00020001h   v2.1 (vagconf2)   ;\with HEVAG coding instead SPU-ADPCM
+  00020001h   v2.1 (vagconf2)   ;\with HEVAG coding instead of SPU-ADPCM
   00030000h   v3.0 (vagconf2)   ;/(eg. PS4/Vita)
   40000000h   ? (eg. PS2 Killzone) (1-channel, little endian header)
 </code></pre></div>
@@ -5250,7 +5250,7 @@ interleaved 2-channel stereo data.<br/></p>
 </code></pre></div>
 <h4 id="reserved-header-entries-for-version00020001h-and-version00030000h">Reserved Header entries for Version=00020001h and Version=00030000h</h4>
 <p><div class="highlight"><pre><span></span><code>  01Ch 2  Zero                                      ;if non-zero: force Mono
-  01Eh 1  Number of channels (0 or 1=Mono, 2=Stereo ;if 10h..FFh: force Mono
+  01Eh 1  Number of channels (0/1=Mono, 2=Stereo)   ;if 10h..FFh: force Mono
   01Fh 1  Zero                                      ;if non-zero: force Mono
 </code></pre></div>
 Unknown if the above "force Mono" stuff is really needed (maybe it was intended
@@ -5273,7 +5273,7 @@ ID="pVAG" has (some?) header entries in little endian.<br/>
 Version=40000000h has most or all header entries in little endian (perhaps
 including the version being meant to be 00000040h).<br/></p>
 <h4 id="vag-channels">VAG Channels</h4>
-<p>VAGs can be 1-channel (mono) or 2-channel (stereo). There is no standarized way
+<p>VAGs can be 1-channel (mono) or 2-channel (stereo). There is no standardized way
 to detect the number of channels (it can be implied in the Filename Extension,
 Header ID, in Reserved Header entries, in the Name string at [020h..02Fh], in
 optional stuff at [030h], or in a separate VAG Header in the middle of the
@@ -5365,7 +5365,7 @@ Tone Attributes (20h-byte per Tone, max 10h tones per Program)<br/>
   018h 8      reserved
 </code></pre></div></p>
 <h4 id="vab-binary-vb-adpcm-data-to-be-loaded-to-spu-ram">VAB Binary (VB) (ADPCM data) (to be loaded to SPU RAM)</h4>
-<p>This can contain max 254 "VAG files" (maybe because having two (?) reserved
+<p>This can contain max 254 "VAG files" (maybe because of having two (?) reserved
 8bit numbers?).<br/>
 Sony wants the total size of the ADPCM data to be max 7E000h bytes (which would
 occupy most of the 512Kbyte SPU RAM, leaving little space for the echo buffer
@@ -5387,7 +5387,7 @@ Used by many other games.<br/>
   00Fh ... Score data, uh?    (with many MIDI KeyOn&#39;s: xx,9x,xx,xx)
   ...  3   End of SEQ (2Fh=End of Track)    (FFh,2Fh,00h)
 </code></pre></div>
-The "Score data" seems to be more or less same as in Standard Midi Format (.smf
+The "Score data" seems to be more or less the same as in Standard Midi Format (.smf
 files), ie. containing timing values and MIDI commands/parameters.<br/></p>
 <h4 id="sep-multi-track-sequences">SEP - Multi-Track Sequences</h4>
 <p>This is a simple "archive" with several SEQ-like sequences.<br/>
@@ -5402,7 +5402,7 @@ Sequences:<br/>
   002h 2   Resolution per quarter note      (01h,80h)         ;\
   004h 3   Tempo 24bit                      (07h,27h,0Eh)     ; as in SEQ files
   007h 2   Rhythm (NN/NN)                   (04h,02h)         ;/
-  009h 4   Data size (big endian, from 00Dh up to including End of SEQ(
+  009h 4   Data size (big endian, from 00Dh up to and including End of SEQ)
   00Dh ... Score data, uh?                  (...)             ;\as in SEQ files
   ...  3   End of SEQ (2Fh=End of Track)    (FFh,2Fh,00h)     ;/
 </code></pre></div>
@@ -5492,7 +5492,7 @@ March, Omega Boost, PoPoLoCrois Monogatari II, The Legend of Dragoon, Wild Arms
   002h 1*80h Velocity volumes
 </code></pre></div>
 <h6 id="data-2-breath-waves">Data 2 - Breath waves</h6>
-<div class="highlight"><pre><span></span><code>  000h 2     Beath wave upper bound
+<div class="highlight"><pre><span></span><code>  000h 2     Breath wave upper bound
   002h 2*n   Breath wave offsets
   ...  40h*n Breath waves (Only 60 out of the 64 values are used. And each represents 1 step in a 1 sec cycle at the lowest breath speed)
 </code></pre></div>
@@ -5513,7 +5513,7 @@ March, Omega Boost, PoPoLoCrois Monogatari II, The Legend of Dragoon, Wild Arms
 <div class="highlight"><pre><span></span><code>  000h ..    SPU-ADPCM data (usually starting with zerofilled 10h-byte block)
 </code></pre></div>
 <h4 id="dnsapmsafnsafmsa">DNSa/PMSa/FNSa/FMSa</h4>
-<p>There are four four file types:<br/>
+<p>There are four file types:<br/>
 <div class="highlight"><pre><span></span><code>  &quot;DNSa&quot;  (aka SouND backwards)         ;sequence data
   &quot;PMSa&quot;  (aka SaMPles backwards)       ;samples with small header
   &quot;FMSa&quot;  (aka SaMples-F... backwards)  ;samples with bigger header   ;\Legacy
@@ -5558,7 +5558,7 @@ Note: The exact file format does reportedly differ in each game.<br/></p>
   ...  ..    SPU-ADPCM data (usually starting with zerofilled 10h-byte block)
 </code></pre></div>
 <h4 id="akao">AKAO</h4>
-<p>There a several games that have sound files with ID "AKAO".<br/>
+<p>There are several games that have sound files with ID "AKAO".<br/>
 <div class="highlight"><pre><span></span><code>  XXX does that include different AKAO formats... for Samples and Midi?
 </code></pre></div>
 AKAO is also used in several streaming movies:<br/>
@@ -5575,7 +5575,7 @@ AKAO is also used in several streaming movies:<br/>
 sectors with XA-ADPCM audio sectors (the .STR/.BS headers don't contain any
 audio info; because XA-ADPCM sectors are automatically decoded by the CDROM
 controller).<br/>
-Raw XA-ADPCM files (without video) are usually have .XA file extension.<br/></p>
+Raw XA-ADPCM files (without video) usually have .XA file extension.<br/></p>
 <h2 id="cdrom-file-audio-cd-da-tracks">CDROM File Audio CD-DA Tracks</h2>
 <p>The eleven .SWP files in Wipeout 2097 seem to be CD-DA audio tracks.<br/>
 The one TRACK01.WAV in Alone in the Dark, too?<br/>

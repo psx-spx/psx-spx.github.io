@@ -4474,7 +4474,7 @@ apparently a hardware glitch; note: the LOW duration is circa 46 to 155 clock
 cycles, depending on the device).<br/></p>
 <h4 id="irq10-irq-controller-lightpen-interrupt">/IRQ10 (/IRQ) Controller - Lightpen Interrupt</h4>
 <p>Pin 8 on Controller Port. Routed directly to the Interrupt Controller (at
-1F80107xh). There are no status/enable bits in the SIO0_registers (at
+1F80107xh). There are no status/enable bits in the SIO0 registers (at
 1F80104xh).<br/></p>
 <h4 id="plugging-and-unplugging-cautions">Plugging and Unplugging Cautions</h4>
 <p>During plugging and unplugging, the Serial Data line may be dragged LOW for a
@@ -4501,13 +4501,13 @@ reading and writing files also work without _bu_init),<br/>
 <a href="../../../kernelbios/memory-card-functions/#memory-card-functions">Memory Card Functions</a><br/></p>
 <h4 id="synchronous-io">Synchronous I/O</h4>
 <p>The data is transferred in units of bytes, via separate input and output lines.
-So, when sending byte, the hardware does simultaneously receive a response
+So, when sending a byte, the hardware does simultaneously receive a response
 byte.<br/>
 One exception is the address byte (which selects either the controller,
-or the memory card) until that byte has been sent, neither the controller nor
+or the memory card); until that byte has been sent, neither the controller nor
 memory card are selected (and so the first "response" byte should be ignored;
 probably containing more or less stable high-z levels).<br/>
-The other exception is, when you have send all command bytes, and still want to
+The other exception is, when you have sent all command bytes, and still want to
 receive further data, then you'll need to send dummy command bytes (should be
 usually 00h) to receive the response bytes.<br/></p>
 

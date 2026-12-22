@@ -5265,13 +5265,13 @@ however, the filename/extension is taken from the game code (the "ABCD-12345"
 text that is printed on the CD cover), but, with the minus replaced by an
 underscore, and due to the 8-letter filename limit, the last two characters are
 stored in the extension region.<br/>
-That "XXXX_NNN.NN" naming convention seems to apply for all official licensed
+That "XXXX_NNN.NN" naming convention seems to apply for all officially licensed
 PSX games. Wild Arms does unconventionally have the file in a separate folder,
 "EXE\SCUS_946.06".<br/></p>
 <h4 id="psxexe-boot-executable-default-filename-when-systemcnf-doesnt-exist">PSX.EXE (Boot-Executable) (default filename when SYSTEM.CNF doesn't exist)</h4>
 <h4 id="xxxx_nnnnn-boot-executable-with-filename-as-specified-in-systemcnf">XXXX_NNN.NN (Boot-Executable) (with filename as specified in SYSTEM.CNF)</h4>
 <h4 id="filenameexe-general-purpose-executable">FILENAME.EXE (General-Purpose Executable)</h4>
-<p>PSX executables are having an 800h-byte header, followed by the code/data.<br/>
+<p>PSX executables have an 800h-byte header, followed by the code/data.<br/>
 <div class="highlight"><pre><span></span><code>  000h-007h ASCII ID &quot;PS-X EXE&quot;
   008h-00Fh Zerofilled
   010h      Initial PC                   (usually 80010000h, or higher)
@@ -5295,7 +5295,7 @@ PSX games. Wild Arms does unconventionally have the file in a separate folder,
   800h...   Code/Data                  (loaded to entry[018h] and up)
 </code></pre></div>
 The code/data is simply loaded to the specified destination address, ie. unlike
-as in MSDOS .EXE files, there is no relocation info in the header.<br/>
+in MSDOS .EXE files, there is no relocation info in the header.<br/>
 The BIOS loads exactly [01Ch] bytes, without rounding; anything after that in
 the file is ignored. When booting from CD-ROM, [01Ch] really must be a multiple
 of 800h: the CD-ROM device rejects any read whose length or file position is not
@@ -5308,22 +5308,22 @@ system.cnf). When SP is 0, the unmodified caller's stack is used. In most cases
 (except when manually calling DoExecute), the stack values in the exeheader
 seem to be ignored though (eg. replaced by the SYSTEM.CNF value).<br/>
 The memfill region is zerofilled by a "relative" fast word-by-word fill (so
-address and size must be multiples of 4) (despite of the word-by-word filling,
+address and size must be multiples of 4) (despite the word-by-word filling,
 still it's SLOW because the memfill executes in uncached slow ROM).<br/>
 The reserved region at [038h-04Bh] is internally used by the BIOS to memorize
 the caller's RA,SP,R30,R28,R16 registers (for some bizarre reason, this
 information is saved in the exe header, rather than on the caller's stack).<br/>
-Additionally to the initial PC,R28,SP,R30 values that are contained in the
+In addition to the initial PC,R28,SP,R30 values that are contained in the
 header, two parameter values are passed to the executable (in R4 and R5
-registers) (however, usually that values are simply R4=1 and R5=0).<br/>
+registers) (however, usually those values are simply R4=1 and R5=0).<br/>
 Like normal functions, the executable can return control to the caller by
 jumping to the incoming RA address (provided that it hasn't destroyed the stack
 or other important memory locations, and that it has pushed/popped all
 registers) (returning works only for non-boot executables; if the boot
-executable returns to the BIOS, then the BIOS will simply lockup itself by
-calling the "SystemErrorBootOrDiskFailure" function.<br/></p>
+executable returns to the BIOS, then the BIOS will simply lock itself up by
+calling the "SystemErrorBootOrDiskFailure" function).<br/></p>
 <h4 id="relocatable-exe">Relocatable EXE</h4>
-<p>Fade to Black (CINE.EXR) contains ID "PS-X EXR" (instead "PS-X EXE") and string
+<p>Fade to Black (CINE.EXR) contains ID "PS-X EXR" (instead of "PS-X EXE") and string
 "PSX Relocable File - Delphine Software Int.", this is supposedly some custom
 relocatable exe file (unsupported by the PSX kernel).<br/></p>
 <h4 id="msdosexe-and-windowsexe-files">MSDOS.EXE and WINDOWS.EXE Files</h4>
@@ -5343,7 +5343,7 @@ devkit leftovers, or demos/gimmicks.<br/></p>
   09h LEN Data (binary EXE code/data)
 </code></pre></div>
 Theoretically, this could contain the whole EXE body in a single chunk.
-However, the PsyQ files are usually containing hundreds of small chunks (with
+However, the PsyQ files usually contain hundreds of small chunks (with
 each function and each data item in a separate chunk). For converting CPE to
 EXE, use "ExeOffset = (CpeAddress AND 1FFFFFFFh)-10000h+800h".<br/></p>
 <h4 id="chunk-02h-run-address-whatever-optional-usually-not-used-in-cpe-files">Chunk 02h: Run Address (whatever, optional, usually not used in CPE files)</h4>
@@ -5382,10 +5382,10 @@ Maybe intended to change the default load address (usually 80010000h)?<br/></p>
   9905h 1    End    (00h)
 </code></pre></div>
 <h2 id="cdrom-file-psyq-sym-files-debug-information">CDROM File PsyQ .SYM Files (Debug Information)</h2>
-<p>PsyQ .SYM Files contain debug info, usually bundled with PsyQ .MAP and Psy .CPE
+<p>PsyQ .SYM Files contain debug info, usually bundled with PsyQ .MAP and PsyQ .CPE
 files. Those files are generated by PsyQ tools, which appear to be still in use
 for homebrew PSX titles.<br/>
-The files are occassionally also found on PSX CDROMs:<br/>
+The files are occasionally also found on PSX CDROMs:<br/>
 <div class="highlight"><pre><span></span><code>  Legacy of Kain PAL version (\DEGUG\NTSC\KAIN2.SYM+MAP+CPE)
   RC Revenge (\RELEASE.SYM)
   Twisted Metal: Small Brawl (MagDemo54: TMSB\TM.SYM)
@@ -5494,7 +5494,7 @@ The files are occassionally also found on PSX CDROMs:<br/>
 <p>(looks same/similar as C_xxx class values in COFF files!)<br/>
 <div class="highlight"><pre><span></span><code>  0001h = Local variable              (with Offset = negative stack offset)
   0002h = Global variable or Function (with Offset = address)
-  0008h = Item in Structure           (with Offser = offset within struct)
+  0008h = Item in Structure           (with Offset = offset within struct)
   0009h = Incoming Function param     (with Offset = index; 0,4,8,etc.)
   000Ah = Type address / struc start? (with Offset = zero)
   000Dh = Type alias                  (with Offset = zero)
@@ -5529,7 +5529,7 @@ The files are occassionally also found on PSX CDROMs:<br/>
 </code></pre></div></p>
 <h4 id="map-file">.MAP File</h4>
 <h5 id="psyq-map-file">PsyQ .MAP File</h5>
-<p>The .SYM file is usually bundled with a .MAP file, which is containing a
+<p>The .SYM file is usually bundled with a .MAP file, which contains a
 summary of the symbolic info as ASCII text (but without info on line numbers or
 data types). For example:<br/>
 <div class="highlight"><pre><span></span><code>    Start     Stop   Length      Obj Group            Section name

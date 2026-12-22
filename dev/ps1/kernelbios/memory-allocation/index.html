@@ -4450,11 +4450,11 @@ For the human-written reference, see the <a href="/">stable version</a>.
 <p><code>void *malloc(size_t size);</code><br/>
 Allocates size bytes on the heap, and returns the memory handle (aka the
 address of the allocated memory block). The address of the block is guaranteed
-to by aligned to 4-byte memory boundaries. Size is rounded up to a multiple of
+to be aligned to 4-byte memory boundaries. Size is rounded up to a multiple of
 4 bytes. The address may be in KUSEG, KSEG0, or KSEG1, depending on the address
 passed to InitHeap.<br/>
 Caution: The BIOS (tries to) initialize the heap size to 0 bytes (actually it
-accidently overwrites that initial setting by garbage during relocation), so
+accidentally overwrites that initial setting by garbage during relocation), so
 any call to malloc will fail, unless InitHeap has been used to initialize the
 address/size of the heap.<br/>
 If there is no room left, malloc returns 0 (last block of the heap is free, or
@@ -4491,7 +4491,7 @@ block, and may run off the end of the heap and crash.<br/>
 BUG: malloc may return FFFFFFFFh when it fails (see there), and realloc takes that
 for a valid address.<br/>
 Caution: The bcopy function is SLOW, and when realloc moves the block, it does
-accidently copy "new_size" bytes from old_buf, so, if the old_size was smaller
+accidentally copy "new_size" bytes from old_buf, so, if the old_size was smaller
 than new_size then it'll copy whatever garbage data - in worst case, if it exceeds
 the top of the 2MB RAM region, it may crash with a locked memory exception,
 although that'd happen only if SetMem(2) was used to restrict RAM to 2MBs.<br/></p>
@@ -4499,7 +4499,7 @@ although that'd happen only if SetMem(2) was used to restrict RAM to 2MBs.<br/><
 <p><code>void InitHeap(void *addr, size_t size);</code><br/>
 Initializes the address and size of the heap - the BIOS does not automatically
 do this, so, before using the heap, InitHeap must be called by software.
-Usually, the heap would be memory region between the end of the boot
+Usually, the heap would be the memory region between the end of the boot
 executable, and the bottom of the executable's stack. InitHeap can be also used
 to deallocate all memory handles (eg. when a new exe file has been loaded, it
 may use it to deallocate all old memory).<br/>
@@ -4514,7 +4514,7 @@ memory at A000E000h..A000FFFFh. This region is used by the kernel to allocate
 ExCBs (4x08h bytes), EvCBs (N*1Ch bytes), TCBs (N*0C0h bytes), and the process
 control block (1x04h bytes). Unlike the heap, the BIOS does automatically
 initialize this memory region via SysInitMemory(addr,size), and does
-autimatically allocate the above data (where the number of EvCBs and TCBs is as
+automatically allocate the above data (where the number of EvCBs and TCBs is as
 specified in the SYSTEM.CNF file). Note: FCBs and DCBs are located elsewhere,
 at fixed locations in the kernel variables area.<br/></p>
 <h4 id="scratchpad-note">Scratchpad Note</h4>
@@ -4534,12 +4534,12 @@ There are two known variants of this function:<br/></p>
 </ul>
 <p>The values written to DRAM_CTRL assume bit 11 is already set and will be
 incorrect otherwise.<br/>
-Note: The retail BIOS bootcode accidently sets the RAM value to 2MB (which is
+Note: The retail BIOS bootcode accidentally sets the RAM value to 2MB (which is
 the correct physical memory size), but initializes the I/O port to 8MB (which
 mirrors the physical 2MB within that 8MB region), so the initial values don't
 match up with each other.<br/>
 Caution: Applying the correct size of 2MB may cause the "realloc" function to
-crash (that function may accidently access memory above 2MB).<br/></p>
+crash (that function may accidentally access memory above 2MB).<br/></p>
 
 
 

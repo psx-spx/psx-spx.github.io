@@ -4531,8 +4531,8 @@ For the human-written reference, see the <a href="/">stable version</a>.
 
 <h1 id="memory-control">Memory Control</h1>
 <p>The Memory Control registers are initialized by the BIOS, and, normally
-software doesn't need to change that settings. Some registers are useful for
-expansion hardware (allowing to increase the memory size and bus width).<br/></p>
+software doesn't need to change those settings. Some registers are useful for
+expansion hardware (allowing you to increase the memory size and bus width).<br/></p>
 <h4 id="1f801000h-dev0-base-address-usually-1f000000h">1F801000h - DEV0 Base Address (usually 1F000000h)</h4>
 <p><div class="highlight"><pre><span></span><code>  0-23   Base address       (R/W)
   24-31  Fixed, always 1Fh  (R)
@@ -4646,7 +4646,7 @@ released only after the last one. For example, a 32bit read from the 8bit
 BIOS ROM is one /CS assertion with four /RD pulses.<br/>
 When booting, all these registers are using the maximum cycle delays for both
 reads and writes. Then, the BIOS will immediately select a faster read
-access delay, resulting in a visible speed up after the first few instructions.
+access delay, resulting in a visible speedup after the first few instructions.
 The effects aren't immediate however. The BIOS boots using the following instructions:</p>
 <div class="highlight"><pre><span></span><code>bfc00000<span class="w">    </span><span class="k">lui</span><span class="w">        </span><span class="kt">$t0</span><span class="nb">,</span><span class="w"> </span><span class="kc">0</span>x0013
 bfc00004<span class="w">    </span><span class="k">ori</span><span class="w">        </span><span class="kt">$t0</span><span class="nb">,</span><span class="w"> </span><span class="kc">0</span>x243f
@@ -4661,7 +4661,7 @@ bfc00020<span class="w">    </span>nop
 <p>When using a logic analyzer to monitor the boot sequence, the instruction at
 bfc00014 is still read using the old timings since reset, and then the instruction
 at bfc00018 is finally read using the sped up timings.</p>
-<p>Reads and writes access times aren't symmetrical, and are each controlled with
+<p>Read and write access times aren't symmetrical, and are each controlled with
 their own values. By default, DEV0 will be set to 16 cycles when writing, which
 is the slowest possible. If the programmer wants to write to a flash chip on
 DEV0, or communicate with a computer, speeding up write access is recommended.</p>
@@ -5180,8 +5180,8 @@ at zero, so SPU DMA writes run at 1 cycle per strobe with 1 cycle between.</p>
 Maximum size would be DEV0 = 17h (8MB), DEV2 = 16h (4MB), DEV8 = 0Dh (8KB),
 DEV1 = 15h (2MB). Trying to select larger sizes would overlap the internal I/O
 ports, and crash the PSX. The Size bits seem to be ignored for SPU/CDROM. The
-SPU timings seem to be applied for both the 200h-byte SPU region at 1F801C00h
-and for the 200h-byte unknown region at 1F801E00h.<br/></p>
+SPU timings seem to be applied to both the 200h-byte SPU region at 1F801C00h
+and to the 200h-byte unknown region at 1F801E00h.<br/></p>
 <h4 id="1f801020h-com_delay-common_delay-00031125h-or-0000132ch-or-00001325h">1F801020h - COM_DELAY / COMMON_DELAY (00031125h or 0000132Ch or 00001325h)</h4>
 <p><div class="highlight"><pre><span></span><code>  0-3   COM0 - Recovery period cycles
   4-7   COM1 - Hold period cycles

@@ -4378,7 +4378,7 @@ For the human-written reference, see the <a href="/">stable version</a>.
 <h4 id="ic203-sony-cxd8514q-old-160pin-gpu-for-use-with-dual-ported-vram">IC203 - Sony CXD8514Q - Old 160pin GPU for use with Dual-ported VRAM</h4>
 <p>Unlike the later 208pin GPU's, the old 160pin GPU has less supply pins, and, it
 doesn't have a 24bit RGB output (nor any other video output at all), instead,
-it's used with a RGB D/A converter that reads the video data directly from the
+it's used with an RGB D/A converter that reads the video data directly from the
 Dual-ported VRAM chips (ie. from special RAM chips with two data busses, one
 bus for GPU read/write access, and one for the RGB video output).<br/>
 <div class="highlight"><pre><span></span><code>  1-VCC     21-GND  41-D16  61-D2     81-D12&#39;a  101-GND     121-D7&#39;b 141-GND
@@ -4447,7 +4447,7 @@ the RGB D/A converter (for sequential video output).<br/>
   7-D1      15-D4   23-GND   31-A4    39-/CAS  47-VCC  55-D13   63-/SE
   8-VCC     16-Q5   24-/LWE  32-VCC   40-NC    48-D10  56-Q13   64-SC
 </code></pre></div>
-The 8bit /LWE and /UWE write signals are shortcut with each other and wired to
+The 8bit /LWE and /UWE write signals are shorted with each other and wired to
 the GPU's 16bit /WE write signal.<br/></p>
 <h4 id="ic501-24pin-sony-cxa1645m-analog-rgb-to-composite-older-boards-only">IC501 24pin "SONY CXA1645M" Analog RGB to Composite (older boards only)</h4>
 <p><div class="highlight"><pre><span></span><code>  1-GND1  4-BIN   7-NPIN   10-SYNCIN  13-IREF  16-YOUT   19-VCC2   22-GOUT
@@ -4464,7 +4464,7 @@ color clock, which can be derived from three different sources:<br/>
 </code></pre></div>
 for the color clocks from GPU pins, the GPU does try to automatically generate
 PAL or NTSC clock depending on current frame rate, which is resulting in
-"wrong" color clock when chaning between 50Hz/60Hz mode).<br/></p>
+"wrong" color clock when changing between 50Hz/60Hz modes.<br/></p>
 
 
 

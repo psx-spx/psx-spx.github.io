@@ -4429,19 +4429,19 @@ For the human-written reference, see the <a href="/">stable version</a>.
   __Halfword 3 (Y)_________________________________
   0-15  Scanlines since VSYNC (05h/0Ah=Error, PAL=20h..127h, NTSC=19h..F8h)
 </code></pre></div>
-Caution: The gun should be read only shortly after begin of VBLANK.<br/></p>
+Caution: The gun should be read only shortly after the beginning of VBLANK.<br/></p>
 <h4 id="errorbusy-codes">Error/Busy Codes</h4>
-<p>Coordinates X=0001h, Y=0005h indicates "unexpected light":<br/>
+<p>Coordinates X=0001h, Y=0005h indicate "unexpected light":<br/>
 <div class="highlight"><pre><span></span><code>  ERROR: Sensed light during VSYNC (eg. from a Bulb or Sunlight).
 </code></pre></div>
-Coordinates X=0001h, Y=000Ah indicates "no light", this can mean either:<br/>
+Coordinates X=0001h, Y=000Ah indicate "no light", this can mean either:<br/>
 <div class="highlight"><pre><span></span><code>  ERROR: no light sensed at all (not aimed at screen, or screen too dark).
   BUSY: no light sensed yet (when trying to read gun during rendering).
 </code></pre></div>
-To avoid the BUSY error, one should read the gun shortly after begin of VBLANK
+To avoid the BUSY error, one should read the gun shortly after the beginning of VBLANK
 (ie. AFTER rendering, but still BEFORE vsync). Doing that isn't as simple as
 one might think:<br/>
-On a NTSC console, time between VBLANK and VSYNC is around 30000 cpu clks,
+On an NTSC console, time between VBLANK and VSYNC is around 30000 cpu clks,
 reading the lightgun (or analog joypads) takes around 15000 cpu clks. So,
 reading two controllers within that timeframe may be problematic (and reading
 up to eight controllers via multitaps would be absolutely impossible). As a
@@ -4450,7 +4450,7 @@ joypads at later time). If more than one lightgun is connected, then one may
 need to restrict reading to only one (or maybe: max two) guns per frame.<br/></p>
 <h4 id="minimum-brightness">Minimum Brightness</h4>
 <p>Below are some average minimum brightness values, the gun may be unable to
-return position data near/below that limits (especially coordinates close to
+return position data near/below those limits (especially coordinates close to
 left screen border are most fragile). The exact limits may vary from gun to
 gun, and will also depend on the TV Set's brightness setting.<br/>
 <div class="highlight"><pre><span></span><code>  666666h Minimum Gray
@@ -4468,7 +4468,7 @@ at 50% chance). It's strange... no idea what is causing that effect.<br/></p>
 <p>The coordinates are updated in all frames (as opposed to some lightguns which
 do update them only when pulling the trigger).<br/>
 The absolute min/max coordinates may vary from TV set to TV set (some may show
-a few more pixels than others). The relation of the gun's Screen Coodinates to
+a few more pixels than others). The relation of the gun's Screen Coordinates to
 VRAM Coordinates does (obviously) depend on where the VRAM is located on the
 screen; ie. on the game's GP1(06h) and GP1(07h) settings.<br/>
 Vertical coordinates are counted in scanlines (ie. equal to pixels). Horizontal
