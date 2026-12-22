@@ -301,8 +301,8 @@ node after it: the DMA sends the two as one burst. Around the moment the GPU
 releases the request (a quad's first triangle finishing, or the GPU taking
 queued words after a command) a stop can land between them for some 20 to 200
 cycles. A stop does not cut a multi-word node short (tested with nodes of 15
-words, and of 64 words on SCPH-5501 and SCPH-7001; on SCPH-1000 a list of 64-word
-nodes always ran to its end).<br/>
+words on SCPH-1000, SCPH-5501 and SCPH-7001, and of 64 words on the latter
+two).<br/>
 
 #### DMA Transfer Rates
 ```
