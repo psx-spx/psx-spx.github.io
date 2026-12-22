@@ -4474,10 +4474,14 @@ to RAM, and the exact behavior depends on which bus the target
 register sits on:</p>
 <ul>
 <li><strong>On-die MMIO</strong> (IRQ control at <code>0x1F801070-77h</code>, DMA control
-  registers at <code>0x1F8010F0-F7h</code>, MDEC, etc.) sits on
+  registers at <code>0x1F801080-F7h</code>, timers, MDEC, etc.) sits on
   the 32-bit data fabric internal to the CPU package. Byte enables
   are ignored; partial-word stores latch a shifted source word in
-  full.</li>
+  full. The one exception measured is the DMA2 block count register
+  BCR (<code>0x1F8010A4</code>), which honors the byte enables; the other
+  channels are expected to do the same.</li>
+<li><strong>VBUS</strong> (GPU GP0/GP1) is a separate 32-bit bus to the GPU chip.
+  Only <code>sb +3</code> was measured there, see below.</li>
 <li><strong>SBUS</strong> (SPU, CD-ROM, BIOS ROM, DEV0, DEV8) is an off-die
   system bus whose data path width is per-device, configured via
   bit 12 of each device's Delay/Size register (see
@@ -4523,7 +4527,7 @@ and skips the faulting instruction.</p>
   individual SPU register.</li>
 </ul>
 <h2 id="on-die-mmio-behavior">On-die MMIO behavior</h2>
-<p>For 32-bit on-die registers the CPU drives a shifted source word on
+<p>For 32-bit on-die registers other than BCR the CPU drives a shifted source word on
 the 32-bit data bus and the decoder latches the entire word,
 regardless of which byte enables are asserted.</p>
 <p>The shift is determined by the op and the byte offset:</p>
@@ -4648,7 +4652,7 @@ regardless of which byte enables are asserted.</p>
 </tr>
 </tbody>
 </table>
-<p>In every case the register is fully overwritten with the bus
+<p>In every DPCR case the register is fully overwritten with the bus
 value. The pre-write contents do not contribute - results are
 identical with baselines <code>0x00000000</code>, <code>0xFFFFFFFF</code>, and
 <code>0x11223344</code>. Byte enables do not gate the latch.</p>
@@ -4660,6 +4664,22 @@ take the same shifted bus value, each latching its own 16 bits of it:
 <code>sb +1</code> writes <code>0x1F80105C</code> with <code>src &lt;&lt; 8</code>, and <code>sw</code> at
 <code>0x1F80105C</code> leaves <code>0x1F80105E</code> untouched. See
 <a href="../../sio/serialinterfacessio/">the SIO page</a>.</p>
+<p>These registers ignore the byte enables too (<code>sb</code> and <code>sh</code>, except
+<code>sb</code> only for the CHCR mirror, <code>I_STAT</code>, GP0 and GP1):</p>
+<ul>
+<li>DMA2 MADR and CHCR, including the CHCR mirror at <code>0x1F8010AC</code>.</li>
+<li>DICR. A byte store to any of its lanes rewrites the enable bits 16-23.</li>
+<li>Timer 2 target and mode.</li>
+<li><code>I_STAT</code>: <code>sb +1</code> acknowledges a pending timer 2 interrupt (bit 6),
+  because bits 0-7 of the bus value are 0.</li>
+<li>GP0 and GP1: <code>sb +3</code> with the command byte sends the command with
+  parameter 0.</li>
+<li>MDEC0, for command words. For example, <code>sb +3</code> with <code>0x40</code>, or
+  <code>sh +2</code> with <code>0x4000</code>, sends the command <code>0x40000000</code>.</li>
+</ul>
+<p>DMA2 BCR is different: it changes only the addressed bytes, and keeps the
+others. With <code>0x11223344</code> in it, <code>sb +1</code> of <code>0xAABBCCDD</code> gives
+<code>0x1122DD44</code>, and <code>sh +2</code> gives <code>0xCCDD3344</code>.</p>
 <p>Misaligned <code>sh</code> (<code>+1</code> and <code>+3</code>) traps with <code>cause=0x10000014</code>
 (ExcCode 5, AdES). The exception fires before the bus
 transaction; the register is unchanged.</p>
@@ -4890,7 +4910,7 @@ rule above.</p>
 <tr>
 <th>op</th>
 <th>offset</th>
-<th>on-die 32-bit MMIO</th>
+<th>on-die 32-bit MMIO (not BCR)</th>
 <th>SBUS 16-bit-configured (e.g. SPU)</th>
 </tr>
 </thead>
@@ -4996,7 +5016,8 @@ rule above.</p>
 <h2 id="practical-implications">Practical implications</h2>
 <ul>
 <li>Setting one byte of a 32-bit MMIO register via <code>sb</code> does not
-  work. The whole register is overwritten.</li>
+  work (except for the DMA BCR registers). The whole register is
+  overwritten.</li>
 <li>Read-modify-write idioms like <code>*reg |= mask</code> work as expected
   when <code>reg</code> is typed as <code>volatile uint32_t *</code> for an on-die
   32-bit register, or <code>volatile uint16_t *</code> for an SPU register:
@@ -5005,7 +5026,7 @@ rule above.</p>
   aliasing an MMIO register through a different-width pointer
   (e.g., a <code>volatile uint8_t *</code> to a 32-bit register) - the load
   is harmless but the store becomes an <code>sb</code> and clobbers the
-  entire register per the rules above.</li>
+  entire register per the rules above (except BCR).</li>
 <li><code>sw</code> to a 16-bit SPU register also writes the neighboring
   register, and can lose the low one. Use <code>sh</code> for SPU writes, two
   of them for a register pair.</li>
@@ -5022,8 +5043,9 @@ rule above.</p>
 </ul>
 <h2 id="caveats">Caveats</h2>
 <ul>
-<li>Except for the SIO1 pair, all results come from a single retail
-  SCPH-5501. Only the dropped <code>sb +1</code> and the <code>sw</code> behavior on the
+<li>The results for IMASK, DPCR and the SPU come from a single retail
+  SCPH-5501, the ones for the other on-die registers from SCPH-1001,
+  SCPH-5501 and SCPH-7001 or more consoles. Only the dropped <code>sb +1</code> and the <code>sw</code> behavior on the
   SPU were also measured on SCPH-1001, on the reverb and voice 0
   ADSR registers. The on-die MMIO behavior
   is expected to be identical across revisions; the SBUS
@@ -5031,18 +5053,18 @@ rule above.</p>
   the CPU die and should also be revision-stable, but the
   per-strobe SPU latch behavior may differ on SPU revisions
   shipped in other consoles.</li>
-<li>Only IMASK, DPCR, SPU registers (MAINVOL_L, voice 0 volumes
-  and ADSR, reverb) and SIO1 <code>0x1F80105C</code>/<code>0x1F80105E</code> were tested
-  directly; the SIO1 pair on SCPH-1001, SCPH-5501 and SCPH-7001. The on-die behavior is
-  expected to apply uniformly to all on-die MMIO; the SBUS
+<li>Of the on-die registers, only the ones named above were tested; <code>swl</code>
+  and <code>swr</code> only on IMASK and DPCR. Not tested: CHCR <code>sb +3</code> (start
+  and trigger bits), DICR <code>sh +2</code>, timer 2 target <code>sb +3</code>, timer 2 mode
+  <code>sb +2</code>/<code>+3</code>. DICR was compared in bits 16-23 only. The other DMA
+  channels and timers are expected to behave like DMA2 and timer 2. On
+  the SPU, only MAINVOL_L, the voice 0 volumes and ADSR, and the reverb
+  registers were tested. The SBUS
   behavior is expected to apply to other 16-bit-configured
   SBUS devices but has not been verified there. CD-ROM and
   BIOS ROM are 8-bit-configured (Delay/Size bit 12 = 0) so the
   number of bus cycles per CPU access differs - their write
   semantics were not measured.</li>
-<li>GPU GP0/GP1 (VBUS, 32-bit, single decoded address bit, no
-  byte masking) and timer mode registers (R/W with side
-  effects) were not tested.</li>
 </ul>
 
 
