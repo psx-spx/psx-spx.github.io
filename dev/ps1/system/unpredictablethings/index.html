@@ -4491,8 +4491,8 @@ SPU's asymmetric <code>/WR0</code> vs <code>/WR1</code> strobe behavior.<br/></p
   1F801110h-1F80111Bh   Timer 1         (w32)   (w32)   OK
   1F801120h-1F80112Bh   Timer 2         (w32)   (w32)   OK
   1F801800h-1F801803h   CDROM           OK      ?       ?
-  1F801810h-1F801813h   GPU.GP0         (w32)   ?       OK
-  1F801814h-1F801817h   GPU.GP1         (w32)   ?       OK
+  1F801810h-1F801813h   GPU.GP0         (w32)   (w32)   OK
+  1F801814h-1F801817h   GPU.GP1         (w32)   (w32)   OK
   1F801820h-1F801823h   MDEC.CMD/DTA    (w32)   (w32)   OK
   1F801824h-1F801827h   MDEC.CTRL       ?       ?       OK
   1F801C00h-1F801E7Fh   SPU             (i16)   OK      OK        (may lose lower 16bit)
@@ -4511,7 +4511,6 @@ Whereas,<br/>
 </code></pre></div>
 It's somewhat "legit" to use 16bit writes on 16bit registers like DRAM_CTRL,
 I_STAT, I_MASK, and Timer 0-2.<br/>
-The GPU.GP0 and GPU.GP1 8bit entries were measured at address+3 only.<br/>
 Non-4-byte aligned 8bit/16bit writes to DRAM_CTRL do crash (probably because
 the "(w32)" effect is left-shifting the value, so lower 8bit become zero).<br/>
 For unaligned I/O port writes (via SWL/SWR opcodes), see
@@ -4522,8 +4521,11 @@ The SPU can miss the lower halfword of a 32bit write, see
 <p>In most cases, I/O ports can be read in 8bit, 16bit, or 32bit units, regardless
 of their size. Among other things, this allows reading two 16bit ports at once
 with a single 32bit read. If there's only one 16bit port within a 32bit region,
-then 32bit reads often return garbage in the unused 16bits. Also, 8bit or 16bit
-VRAM data reads via GPUREAD probably won't work, but that is uncertain. The DEV8
+then 32bit reads often return garbage in the unused 16bits. An 8bit or 16bit read of
+VRAM data from GPUREAD takes a whole 32bit word out of the transfer and returns only
+the byte or halfword at its address, so the rest of that word is lost: <code>lhu</code> at +0
+and then at +2 gives the lower half of one word and the upper half of the next.
+GP1(10h) results and GPUSTAT can be read in 8bit and 16bit units without a problem. The DEV8
 region can be read in 8bit, 16bit or 32bit units without an exception, whether it
 is configured to 8bit or 16bit databus width (measured with nothing
 connected).<br/>
@@ -4555,12 +4557,15 @@ running code through a mirror fetches it from RAM again and replaces the line
 Code in the BIOS ROM is cached too when it runs through 9FCxxxxxh; whether
 Expansion regions are cached is not tested.<br/></p>
 <h4 id="writebuffer-problems">Writebuffer Problems</h4>
-<p>The writebuffer seems to be disabled for the normal I/O area at 1F801000h.
-However, it appears to be enabled for the Expansion I/O region at 1F802000h:
-after writing to 1F802041h, the BIOS issues 4 dummy writes to RAM, apparently in
-order to flush the writebuffer (unsure). The same might apply for the Expansion
-Memory region at 1F000000h. Usually that region would contain ROM though, so it
-wouldn't matter whether it is write-buffered or not.<br/></p>
+<p>The write buffer is also used for the I/O area at 1F801000h: a load through KUSEG
+or KSEG0 can be performed before an earlier store to an I/O register in another
+64-byte block. Loads through KSEG1 wait for it, see
+<a href="../memorymap/#write-queue">Write queue</a>.<br/>
+Stores to the Expansion I/O region at 1F802000h were not measured. After writing to
+1F802041h, the BIOS issues 4 dummy writes to RAM, apparently in order to flush the
+write buffer (unsure). The Expansion Memory region at 1F000000h might be
+write-buffered as well. Usually that region would contain ROM though, so it
+wouldn't matter.<br/></p>
 <h4 id="cpu-loadstore-problems">CPU Load/Store Problems</h4>
 <p>See <a href="../../cpu/cpuspecifications/#caution-load-delay">Load Delay</a>.<br/></p>
 <h4 id="cpu-register-problems-r1-at-r26-k0-r29-sp">CPU Register Problems - R1 (AT), R26 (K0), R29 (SP)</h4>

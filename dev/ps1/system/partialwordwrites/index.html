@@ -4481,7 +4481,8 @@ register sits on:</p>
   BCR (<code>0x1F8010A4</code>), which honors the byte enables; the other
   channels are expected to do the same.</li>
 <li><strong>VBUS</strong> (GPU GP0/GP1) is a separate 32-bit bus to the GPU chip.
-  Only <code>sb +3</code> was measured there, see below.</li>
+  <code>sb</code> and <code>sh</code> behave there as on the on-die registers: the GPU gets
+  the shifted source word in full, as one word.</li>
 <li><strong>SBUS</strong> (SPU, CD-ROM, BIOS ROM, DEV0, DEV8) is an off-die
   system bus whose data path width is per-device, configured via
   bit 12 of each device's Delay/Size register (see
@@ -4498,7 +4499,8 @@ register sits on:</p>
 <p>The practical upshot is that idioms like "write one byte of a
 register" do not work for hardware registers, and an <code>sw</code> to a
 16-bit SPU register also writes the neighboring register.</p>
-<p>All numbers below are hardware-verified on a single SCPH-5501,
+<p>All numbers below are hardware-verified, with the same results on
+an SCPH-1000 and an SCPH-5501,
 except where noted. The SBUS rules below were measured against
 SPU registers only; behavior at CD-ROM and BIOS ROM
 (8-bit-configured) is expected to differ in the number of bus
@@ -4667,15 +4669,16 @@ take the same shifted bus value, each latching its own 16 bits of it:
 <code>0x1F80105C</code> leaves <code>0x1F80105E</code> untouched. See
 <a href="../../sio/serialinterfacessio/">the SIO page</a>.</p>
 <p>These registers ignore the byte enables too (<code>sb</code> and <code>sh</code>, except
-<code>sb</code> only for the CHCR mirror, <code>I_STAT</code>, GP0 and GP1):</p>
+<code>sb</code> only for the CHCR mirror and <code>I_STAT</code>):</p>
 <ul>
 <li>DMA2 MADR and CHCR, including the CHCR mirror at <code>0x1F8010AC</code>.</li>
 <li>DICR. A byte store to any of its lanes rewrites the enable bits 16-23.</li>
 <li>Timer 2 target and mode.</li>
 <li><code>I_STAT</code>: <code>sb +1</code> acknowledges a pending timer 2 interrupt (bit 6),
   because bits 0-7 of the bus value are 0.</li>
-<li>GP0 and GP1: <code>sb +3</code> with the command byte sends the command with
-  parameter 0.</li>
+<li>GP0 and GP1: <code>sb +3</code> with the command byte, or <code>sh +2</code> with the
+  command byte in bits 8-15, sends the command with the low parameter
+  bits at 0.</li>
 <li>MDEC0, for command words. For example, <code>sb +3</code> with <code>0x40</code>, or
   <code>sh +2</code> with <code>0x4000</code>, sends the command <code>0x40000000</code>.</li>
 </ul>
@@ -5045,9 +5048,9 @@ rule above.</p>
 </ul>
 <h2 id="caveats">Caveats</h2>
 <ul>
-<li>The results for IMASK, DPCR and the SPU come from a single retail
-  SCPH-5501. The ones for the other on-die registers come from
-  SCPH-1001, SCPH-5501 and SCPH-7001 or more consoles. Only the
+<li>The results for IMASK, DPCR and the SPU come from an SCPH-1000 and
+  an SCPH-5501. The ones for the other on-die registers come from
+  SCPH-1001, SCPH-5501 and SCPH-7001 or more consoles. The
   dropped <code>sb +1</code> and the <code>sw</code> behavior on the SPU were also
   measured on SCPH-1001, on the reverb and voice 0 ADSR
   registers. The on-die MMIO behavior

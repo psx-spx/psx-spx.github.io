@@ -5772,7 +5772,7 @@ Used as Output for RTPS/RTPT, and as Input for various commands.<br/></p>
   15-31  Not used (always zero) (Read only)
 </code></pre></div>
 After writing to IRGB, the result can be read from IR3 after two NOPs, and from
-IR1,IR2 after three NOPs. For uncached code, one NOP would work. When using
+IR1,IR2 after three NOPs. In uncached code, one NOP is enough for all three. When using
 IR1,IR2,IR3 as parameters for GTE commands, similar timing restrictions might
 apply, depending on when the specific commands use the parameters (unsure).<br/></p>
 <h4 id="cop2r29-orgb-color-conversion-output-r">cop2r29 - ORGB - Color conversion Output (R)</h4>

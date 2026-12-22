@@ -4536,7 +4536,7 @@ Additionally, there are a number of memory mirrors.<br/></p>
 <p><div class="highlight"><pre><span></span><code>  Address   Name   i-Cache     Write-Queue
   00000000h KUSEG  Yes         Yes
   80000000h KSEG0  Yes         Yes
-  A0000000h KSEG1  No          No
+  A0000000h KSEG1  No          Yes (loads wait for it)
   C0000000h KSEG2  (No code)   No
 </code></pre></div>
 Kernel Memory: KSEG1 is the normal physical memory (uncached). KSEG0 is a mirror
@@ -4676,51 +4676,57 @@ registers say: accesses past the configured size bus-error, for example
 and 1F802100h onwards when Expansion 2 is configured for 256 bytes.<br/>
 For RAM, see <a href="../memorycontrol/#1f801060h-dram_ctrl-rw-usually-00000b88h-or-00000888h">DRAM_CTRL</a>.<br/></p>
 <h4 id="write-queue">Write queue</h4>
-<p>The MIPS CPU has a 4-word deep pass-through write queue, in order to relieve
-some bus contention when writing to memory. A read does not wait for the whole
-queue: a read that is pending when the bus becomes free between two queued
-stores is performed first, whether it is of RAM or of an I/O register. A RAM
-read that falls within the same 64 bytes as a store still in the queue waits
-until that store has been written.<br/>
-The write queue's mechanism is only viable for normal memory attached to the main
-CPU. It disturbs any hardware register state machine.<br/>
-The typical example is the JEDEC standard to access flash, which usually does
-the following sequence to read the ID of a flash chip:
+<p>The CPU has a 4-word deep write queue. Stores go into it in every segment, KSEG1
+included, and the CPU carries on while they are written out.<br/>
+What a load does while stores are queued depends on the segment of the load:<br/></p>
+<ul>
+<li>Through KUSEG and KSEG0, it does not wait for the whole queue: it can be
+  performed between two of the stores, before the ones that are still waiting.
+  This goes for RAM, the BIOS ROM and I/O registers. The exception is a load within
+  the same 64 bytes (counted from a multiple of 64) as a queued store: it waits for
+  that store. With only three RAM stores in the queue, no load was seen to go ahead
+  of them: it took as long as through KSEG1.</li>
+<li>Through KSEG1, it waits until the queue is empty, whatever segment the stores
+  went through.</li>
+</ul>
+<p>So a load from one I/O register can overtake a store to another. For example, a
+store to the CD-ROM Delay/Size register at 1F801018h followed by a load from
+1F801800h still uses the old setting if other stores were queued in front, unless
+the load goes through BF801800h. A load from the address that has just been
+written always waits for that store.<br/>
+This matters for hardware where the order of the accesses counts. The typical
+example is the JEDEC standard to access flash, which usually does the following
+sequence to read the ID of a flash chip:
 <div class="highlight"><pre><span></span><code><span class="w">    </span><span class="n">base</span><span class="p">[</span><span class="mh">0xAAA</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0xAA</span><span class="p">;</span>
 <span class="w">    </span><span class="n">base</span><span class="p">[</span><span class="mh">0x555</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0x55</span><span class="p">;</span>
 <span class="w">    </span><span class="n">base</span><span class="p">[</span><span class="mh">0xAAA</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0x90</span><span class="p">;</span>
 <span class="w">    </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">mnfctrID</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">base</span><span class="p">[</span><span class="mh">0x000</span><span class="p">];</span>
 <span class="w">    </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">deviceId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">base</span><span class="p">[</span><span class="mh">0x002</span><span class="p">];</span>
 </code></pre></div></p>
-<p>In this example above, if <code>base</code> is located in a memory segment that has the write queue
-enabled, even if the low level assembly code will do the first 3 stores before doing 2 loads,
-the physical signals sent to that device through the CPU bus will be seen in the sequence:
+<p>If <code>base</code> is in KUSEG or KSEG0, the loads can go in between the stores, as they are
+in other 64-byte blocks. For example, the device can see:
 <div class="highlight"><pre><span></span><code>store(0xaaa, 0xaa)
-load(0x000)
 store(0x555, 0x55)
-load(0x002)
+load(0x000)
 store(0xaaa, 0x90)
-</code></pre></div></p>
-<p>Therefore, using KSEG1 that disables the write queue is the simplest way to ensure that the
-operations are done in the proper way (see below for flushing the queue when using KUSEG).</p>
-<p>The above is valid for most of the hardware connected to the main CPU, such as the CDROM
-controller, DEV0, DEV8, the SPU, or the GPU. Therefore, using BF80180xh to access the
-CDROM registers is more correct than using 1F80180xh.</p>
-<p>It is noteworthy that the Sony code will still incorrectly use KUSEG as the memory map
-for all hardware registers, and they then spend a lot of time writing 4 dummy values
-somewhere, in order to ensure the write queue has been flushed.</p>
-<p>The SN debugger in contrast is properly using the KSEG1 memory map for all the hardware
-registers, nullifying the need to flush the write queue when accessing them.</p>
-<p>It's also noteworthy that doing ANY KSEG1 access (read OR write) will automatically stall
-the CPU in order to flush the whole write queue before proceeding with the operation.
-Therefore, all BIOS ROM operations will naturally and effectively have the write queue
-disabled, as this code requires the CPU to read from KSEG1 constantly.</p>
-<p>This also means that, if using KUSEG for the hardware registers, there is another
-method to flush the write queue: simply read the first byte located at BFC00000h.
-This is potentially slightly less efficient. It is what is effectively described
-as the official method to flush the write queue in the MIPS handbook. It could
-potentially be useful to flush the write queue all at once, instead of flushing
-it word by word.</p>
+load(0x002)
+</code></pre></div>
+This order was measured with SPU stores and expansion loads, with the code running
+from the i-cache. It depends on the timing: with four NOPs between the last store and
+the first load, all three stores came first. A flash chip was not measured. If <code>base</code>
+is in KSEG1, the device sees the three stores first and then the two loads.<br/></p>
+<p>Therefore, going through KSEG1 is the simplest way to get the operations in program
+order. This matters for loads that depend on an earlier store to a different 64-byte
+block. The other way is to flush the queue before the load.<br/></p>
+<p>To flush the queue at once, load from any KSEG1 address, for example the first byte
+at BFC00000h. The MIPS handbook effectively describes this as the official method.
+The same load through 1FC00000h or 9FC00000h does not flush the queue, and neither
+does a KSEG1 store, which is queued like any other.<br/></p>
+<p>The Sony code uses KUSEG for all hardware registers, and writes 4 dummy values
+somewhere to push the earlier stores out of the queue. The SN debugger uses KSEG1
+for all hardware registers, so its loads always wait for the queue.<br/></p>
+<p>How instruction fetches from KSEG1, as for code running in the BIOS ROM, and the
+queue affect each other was not measured.<br/></p>
 <h4 id="more-memory-info">More Memory Info</h4>
 <p>For Info on Exception vectors, Unused/Garbage memory locations, I/O Ports,
 Expansion ROM Headers, and Memory Waitstate Control, etc. see:<br/>

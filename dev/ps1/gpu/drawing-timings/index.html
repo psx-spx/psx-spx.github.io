@@ -4599,8 +4599,14 @@ where rows and pixels are the rows and pixels actually drawn.<br/></p>
   when semi-transparent), and the v2 x-major
   2:1 slope about 2.2 (4.7 when semi-transparent). At 45 degrees a 64-pixel flat
   line takes about 500 cycles on the v0 GPU and 340 to 370 on the v2 GPU. Other
-  slopes were not measured.
-  Poly-lines of 2 to 16 segments were timed but not fitted.</li>
+  slopes were not measured.</li>
+<li>In a poly-line, each segment is set up while the one before it is drawn, so a
+  segment costs whichever takes longer. An opaque horizontal segment costs its pixels
+  plus about 13 cycles. A gouraud segment never costs less than about 80 cycles, so
+  splitting a gouraud line into segments shorter than about 64 pixels makes it
+  slower: 192 pixels take about 370 cycles in one segment and 760 in eight (flat:
+  about 290 and 390). Both GPUs are alike here. Slanted and vertical segments cost
+  more per pixel but have the same 80-cycle minimum when gouraud.</li>
 <li>A line cut by the drawing area pays for the hidden pixels it passes before
   reaching the visible part: about 1 cycle per hidden pixel for horizontal and
   vertical lines, 1.5 for 2:1 and 1:2 slopes and 2 at 45 degrees, on both GPUs,

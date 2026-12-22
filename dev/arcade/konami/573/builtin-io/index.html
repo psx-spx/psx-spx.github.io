@@ -4917,7 +4917,8 @@ respective bit in register <code>0x1f500000</code>.</p>
 <p>As buttons are active-low (wired between JAMMA pins and ground), all bits are 0
 when a button is pressed and 1 otherwise. The BIOS and games often read from
 this register and discard the result as a way of (inefficiently) flushing the CPU's
-write queue.</p>
+write queue. On the PS1, only a load through KSEG1 waits for the whole queue, see
+<a href="../../../../ps1/system/memorymap/#write-queue">Write queue</a>.</p>
 <h4 id="0x1f40000a-asic-register-5-data-from-jvs-mcu"><code>0x1f40000a</code> (ASIC register 5): <strong>Data from JVS MCU</strong></h4>
 <table>
 <thead>

@@ -4495,7 +4495,7 @@ for other renamed registers.<br/></p>
 </code></pre></div>
 Bits 0-8 are also changed by the texpage attribute of a textured polygon, bits 9-10
 are not. Bit 11 of that attribute is the second texture page Y bit, so on v2 GPUs with
-GP1(09h).0=1 it should change bit 15 here (measured only for GP0(E1h)).<br/>
+GP1(09h).0=1 it changes bit 15 here, as GP0(E1h) does.<br/>
 Bit 31 is the lowest bit of the VRAM row being scanned out, counting the row
 of scanline Y1 as GP1(05h)'s Y. In 240-lines mode that is Y+(scanline-Y1), so
 the bit changes per scanline; in 480-lines mode it is Y plus the field, so it
@@ -4530,8 +4530,8 @@ scanline of each frame, the one before scanline 0: it falls at the end of the
 long frame and rises at the end of the short one. Moving Y2 moves bit 13's
 change relative to the vblank: in NTSC it comes 1 and 2 lines after the vblank
 with Y2=104h, 21 and 22 with Y2=F0h. Moving Y1 moves bit 31's change: with
-Y1=20h it comes 39 lines after the vblank. A Y2 past the last scanline of the
-field (108h in NTSC) gives no vblank IRQ at all.<br/>
+Y1=20h it comes 39 lines after the vblank. A Y2 above 105h in NTSC or 137h in PAL,
+the last scanline of the short frame, gives no vblank IRQ at all.<br/>
 So on a v2 GPU bit 13 tells the fields apart all the way through the vblank.
 On a v0 GPU bit 13 never sets in this mode, which leaves bit 31. Bit 31 behaves
 the same on both and, with an even Y, only reads 1 during the displayed lines
@@ -4573,10 +4573,12 @@ well.<br/>
 With GP1(08h).5 set but the vertical resolution bit (GP1(08h).2) clear, the
 fields keep alternating in length and bit 13 keeps changing per field, but bit
 31 toggles per scanline as in 240p.<br/>
-The vertical counter seems to be 10 bits wide. Turning interlace on near the end of a
+The vertical counter is 10 bits wide. Turning interlace on near the end of a
 frame can make the counter miss the end of the frame and run on to 1023, about
-700 lines with no vblank IRQ and no display, before the held type starts at line
-0. A write past that window lets the frame finish as a 240p one (314 or 263
+700 lines with no display, before the held type starts at line 0. These lines have
+no vblank IRQ either, unless GP1(07h) is moved there: a Y2 of up to 1023 then raises
+IRQ0 at that line (the display was not checked in that case). A write past that
+window lets the frame finish as a 240p one (314 or 263
 lines), again followed by the held type. Y2 does not move the window, which is
 given here to about half a line:
 <div class="highlight"><pre><span></span><code>  Held type, mode    Overrun from                to
@@ -4625,17 +4627,20 @@ GP1(01h) clears bit 27 and ends the transfer.<br/>
 IDLE (bit 26): Gets set when the GPU wants to receive a command. If the bit is
 cleared, then the GPU either wants to receive additional parameters/data, or it
 is busy with command execution and doesn't want to receive anything. This bit
-can NOT be used to determine when the GPU is finished drawing a DMA chain of
-primitives, as it will briefly go high after processing each primitive.<br/>
+can NOT be used alone to determine when the GPU is finished drawing a DMA chain of
+primitives: it goes high whenever the GPU runs out of words, for example while the
+DMA walks through empty nodes. So wait for the DMA to end first, and then for this
+bit. When each node directly follows the last, no pulse was seen between
+primitives, reading the bit about every 6 cycles.<br/>
 A GP0(A0h) transfer still waiting for image data keeps bit 26 at 0 while bit 28
 reads 1, under every GP1(04h) setting, and bit 25 reads 1 with GP1(04h)=1 or 2.
 So bit 28 does not mean that an upload is finished. DMA2 in that state keeps
 sending words, and the GPU takes them as image data. This holds however long the
 GPU waits, for a transfer one word short of a valid size as for a huge one.<br/>
 Bit25: This is the DMA Request bit. It is also useful for non-DMA transfers,
-especially in the FIFO State mode. With GP1(04h)=2 it rises together with bit 28
-after a command in nearly every case. Once, after a flat triangle, bit 28 read 1
-at once and bit 25 only ~200 cycles later. That observation is uncertain.<br/></p>
+especially in the FIFO State mode. With GP1(04h)=2 it follows bit 28 within a few
+cycles: a read can catch bit 28 already set and bit 25 still clear, but not the
+other way round.<br/></p>
 <!-- psx-figure -->
 
 
