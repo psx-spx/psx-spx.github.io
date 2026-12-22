@@ -8,8 +8,9 @@ to be aligned to 4-byte memory boundaries. Size is rounded up to a multiple of
 passed to InitHeap.<br/>
 Caution: The BIOS tries to initialize the heap size to 0 bytes. Actually, it
 accidentally overwrites that initial setting by garbage during relocation. So
-any call to malloc will fail, unless InitHeap has been used to initialize the
-address/size of the heap.<br/>
+any call to malloc crashes with a bus error, unless InitHeap has been used to
+initialize the address/size of the heap (taken from the BIOS code, not
+tested).<br/>
 If there is no room left, malloc returns 0 (last block of the heap is free, or
 nothing was allocated yet) or FFFFFFFFh (last block is in use), so check for
 both.<br/>

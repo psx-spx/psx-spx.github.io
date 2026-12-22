@@ -57,7 +57,8 @@ asynchronous mode, the return value is 0 (or -1 if the request was
 rejected).<br/>
 BUG: The memory card functions check only the start position against the
 filesize. If read or write crosses the end of the file, then no error is
-returned, and the return value is the full length. In synchronous mode, the first
+returned, and the return value of synchronous transfers is the full length. In
+synchronous mode, the first
 sector after the end is sector 24h (the first unused entry of the broken sector
 replacement area). According to the BIOS code (not tested), the next ones are
 sector 0,1,2,etc., so writing more than 80h bytes past the end of the file

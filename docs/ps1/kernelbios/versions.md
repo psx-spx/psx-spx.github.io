@@ -34,9 +34,10 @@ of zero to 00086A24h.<br/>
 #### Bootmenu/Intro Versions
 This portion was updated more often. It's customized for PAL/NTSC displays,
 japanese/english language, and maybe region/licence string checks.<br/>
-The SCPH1000 uses uncompressed Bootmenu/Intro code with "&lt;S\>" intro, but
-without "PS" intro. It is not certain if "PS" is instead shown only on region
-matches. Newer versions use selfdecompressing code, with both intro
+The Bootmenu/Intro code is uncompressed in v1.0 to v3.0, and selfdecompressing in
+v4.0 and up.<br/>
+The SCPH1000 has the "&lt;S\>" intro, but no "PS" intro. It is not certain if
+"PS" is instead shown only on region matches. Newer versions have both intro
 screens.<br/>
 The GUI in older PSX models looks like a drawing program for children. The GUI
 in newer PSX models and in PSones looks more like modernized bathroom furniture.
@@ -45,11 +46,13 @@ Games communicate only with the Kernel, so the differences in the Bootmenu/Intro
 part should have little or no effect on compatibility. However, some I/O ports
 might be initialized differently, and some games might accidentally read
 different garbage values from the ROM.<br/>
+The CRC32 values in the table are for the whole ROM (Kernel, Bootmenu/Intro, and
+Character Sets).<br/>
 ```
   Ver  CRC32    Used in                      System ROM Version  Kernel
   0.xj 18D0F7D8 DTL-H2000                    (no version string) dtlh2000
   1.0j 3B601FC8 SCPH-1000 and DTL-H1000      (no version string) cex1000
-  1.1j 3539DEF6 SCPH-3000 and DTL-H1000H     "1.1 01/22/95"      ""
+  1.1j 3539DEF6 SCPH-3000 and DTL-H1000H     "1.1 01/22/1995"    ""
   2.0a 55847D8C DTL-H1001                    "2.0 05/07/95 A"    ""
   2.0e 9BB87C4B SCPH-1002 and DTL-H1002      "2.0 05/10/95 E"    ""
   2.1j BC190209 SCPH-3500                    "2.1 07/17/95 J"    cex3000

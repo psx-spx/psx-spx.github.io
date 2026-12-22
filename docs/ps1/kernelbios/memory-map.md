@@ -3,7 +3,7 @@
 ```
   BFC00000h Kernel Part 1  (code/data executed in uncached ROM)
   BFC10000h Kernel Part 2  (code/data relocated to cached RAM)
-  BFC18000h Intro/Bootmenu (code/data decompressed and relocated to RAM)
+  BFC18000h Intro/Bootmenu (code/data relocated to RAM) (compressed in v4.0 and up)
   BFC64000h Character Sets
 ```
 
@@ -35,11 +35,16 @@
   00000180h 80h    Command line argument from SYSTEM.CNF; BOOT = fname argument
   00000200h 300h   A(nnh) Jump Table
   00000500h ...    Kernel Code/Data (relocated from ROM)
-  0000Cxxxh ...    Unused/reserved
+  0000C160h ...    Unused/reserved
   0000DF80h 80h    Used for BIOS Patches (ie. used by games, not used by BIOS)
-  0000DFFCh 4      Response value from Intro/Bootmenu
+  0000DFFCh 4      Flag from Intro/Bootmenu (BIOS v2.1 and up) (see below)
   0000E000h 2000h  Kernel Memory; ExCBs, EvCBs, and TCBs allocated via B(00h)
 ```
+The Bootmenu sets the flag at 0000DFFCh to 1 if the CDROM controller has a ROM
+date of 06 Jul 1995 or newer, otherwise to 0. If it is set, then the kernel sends
+the CDROM commands ReadTOC (1Eh) and GetID (1Ah) before it starts the boot
+executable, and stops with a SystemError if one of them fails (taken from the
+BIOS code, not tested).<br/>
 
 #### User Memory (not used by Kernel)
 ```
@@ -78,7 +83,7 @@ writes in some useless CDROM delays set them to 00000003h. Ie. the 16-bytes
 should have these values:<br/>
 ```
   [00000000h]=3C1A0000h  ;<-- but overwritten by 00000003h soon after
-  [00000004h]=275A0C80h  ;<-- or 275A0C50h (in older BIOS)
+  [00000004h]=275A0C80h  ;<-- or 275A0C50h (in BIOS v1.0 to v2.0)
   [00000008h]=03400008h
   [0000000Ch]=00000000h
 ```

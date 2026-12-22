@@ -22,7 +22,7 @@ via I/O ports. Among others, there might be different drives used in different
 versions of the Playstation, which aren't fully compatible with each other.<br/>
 
 #### BIOS Memory
-The BIOS occupies 512Kbyte ROM with 8bit address bus, so the BIOS ROM is rather
+The BIOS occupies 512Kbyte ROM with 8bit data bus, so the BIOS ROM is rather
 slow. For faster execution, portions of it are relocated to the first 64K of
 RAM. The original PSX BIOS executes all ROM functions in uncached ROM, which is
 very slow. The reason for that is unknown (nocash BIOS uses cached ROM, which

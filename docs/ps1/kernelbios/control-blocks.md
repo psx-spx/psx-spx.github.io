@@ -18,7 +18,7 @@
 #### Thread Control Blocks (TCB) (usually 4 blocks of 0C0h bytes each)
 ```
   00h 4   status        (1000h=Free TCB, 4000h=Used TCB)
-  04h 4   not used      (set to 1000h by OpenTh) (not for boot executable?)
+  04h 4   not used      (set to 1000h by OpenTh) (uninitialized in the first TCB)
   08h 80h r0..r31       (entries for r0/zero and r26/k0 are unused)
   88h 4   cop0r14/epc   (aka r26/k0 and pc when returning from exception)
   8Ch 8   hi,lo         (the mul/div registers)
