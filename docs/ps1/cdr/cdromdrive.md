@@ -977,9 +977,14 @@ response byte, with the following values:<br/>
 disconnected from the mainboard. These commands are 02h..09h, 0Bh..0Dh,
 10h..16h, 1Ah, and 1Dh. Whether 1Bh is one of them is uncertain.<br/>
 
-When the shell is opened, the error cause is triggered regardless of whether a command was
-executing or not. When this happens, all bits except shell open and error are cleared
-in the status register. The error byte in the error cause is set to 08h.<br/>
+When the shell is opened while the disc is spinning, the error cause is triggered
+regardless of whether a command was executing or not. When this happens, the
+Seek/Play/Read bits are cleared in the status register, and the shell open and seek
+error bits (bit4 and bit2) are set. The motor bit is cleared a bit later, once the
+drive has stopped. The error byte in the error cause is set to 08h.<br/>
+There is no such error if the drive was already stopped, or if the disc was not
+identified yet. During ReadTOC, most firmware versions send the second response
+instead of the error (taken from the firmware code, not tested).<br/>
 
 Some games send a Stop command before changing discs, but others just wait for the
 user to open the shell, causing the disc to stop. The game can then send Nop commands,
@@ -1110,7 +1115,7 @@ some cases. Shortly after the detect-busy phase, the seek-busy flag (bit6) may
 be set. After issuing commands like Play/Read/Stop, bit7,6,5,1 may differ.<br/>
 The meaning of the separate 2nd response bytes is:<br/>
 ```
-  1st byte: stat  (as usual, but with bit3 same as bit7 in 2nd byte)
+  1st byte: stat  (as usual, but with bit3 set if bit7 or bit6 of 2nd byte is set)
   2nd byte: flags (bit7=denied, bit4=audio... or reportedly import, uh?)
     bit7: Licensed (0=Licensed Data CD, 1=Denied Data CD or Audio CD)
     bit6: Missing  (0=Disk Present, 1=Disk Missing)

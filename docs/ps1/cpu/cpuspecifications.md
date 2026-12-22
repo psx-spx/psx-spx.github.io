@@ -590,7 +590,7 @@ one uncached opcode).<br/>
   incbin file.bin       ;import binary file
   include file.asm      ;import asm file
   zero           ;alias for r0
-  >imm32         ;alias for (i-(i AND 8000h))/10000h,  and/or i/10000h ?
+  >imm32         ;alias for i/10000h (needs +1 for LW/SW offsets if bit15 set)
   <imm32         ;alias for (i AND 0FFFFh), used for SW(+/-) and ORI(+)?
   end       ;N/A ;no "end" or ".end" directive needed/used by spasm
   r1 aka at ;N/A ;some assemblers may (optionally) refuse to use r1/at

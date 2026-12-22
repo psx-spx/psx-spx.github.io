@@ -67,8 +67,8 @@ SEC KM48V514BJ-6 (DRAM 512Kx8) (four pieces = 512Kx32 = 2Mbyte)<br/>
   3-DQ1  7-/W    11-A1    15-GND    19-A7  23-/CAS  27-DQ7
   4-DQ2  8-/RAS  12-A2    16-A4     20-A8  24-DQ4   28-GND
 ```
-Datasheets for KM48V514B-6 and BL-6 exist (though none for BJ-6). The chips
-support 25ns Hyper Page mode access.<br/>
+The Samsung datasheet for KM48V514B/BL covers these chips, the "J" stands for
+the SOJ package. The "-6" chips support 24ns Hyper Page mode access.<br/>
 
 #### IC310 - SPU-RAM (512Kbyte)
 EliteMT M11B416256A-35J (256K x 16bit) (40pin SOJ, PM-41 boards)<br/>
