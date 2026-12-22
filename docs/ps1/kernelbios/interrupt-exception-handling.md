@@ -56,10 +56,13 @@ or more Interrupt or Exception handlers. The default handlers are:<br/>
 ```
   Prio Chain Content
   0    CdromDmaIrq, CdromIoIrq, SyscallException
-  1    CardSpecificIrq, VblankIrq, Timer2Irq, Timer1Irq, Timer0Irq
-  2    PadCardIrq
+  1    VblankIrq, Timer2Irq, Timer1Irq, Timer0Irq
+  2    (empty)
   3    DefInt
 ```
+CardSpecificIrq is in the priority 1 chain only while a memory card access runs.
+PadCardIrq is put in the priority 2 chain by PAD_init2, StartPAD2 or StartCARD2,
+and taken out by the matching stop function.<br/>
 The exception handler calls all handlers, starting with the first element in
 the priority 0 chain (ie. usually CdromDmaIrq). The separate handlers must
 check if they want to process the IRQ (eg. CdromDmaIrq would process only CDROM
@@ -70,7 +73,9 @@ unacknowledge IRQs pending, then the hardware will re-enter the exception
 handler as soon as the RFE opcode in ReturnFromException does re-enable
 interrupts).<br/>
 
-#### C(02h) - SysEnqIntRP(priority,struc)  ;bugged, use with care
+<a id="c02h-sysenqintrpprioritystruc-bugged-use-with-care"></a>
+
+#### C(02h) - SysEnqIntRP(priority,struc)
 `int SysEnqIntRP(int priority, struct HandlerInfo *struc);`<br/>
 Inserts a new element in the specified priority chain. The new element is
 inserted at the begin of the chain, so (within that priority chain) the new
@@ -81,27 +86,19 @@ element has highest priority.<br/>
   08h 4  pointer to FIRST  function (0=none)  ;executed first
   0Ch 4  Not used (usually zero)
 ```
-BUG: SysDeqIntRP can remove only the first element in the chain (see there for
-details), so adding new chain elements may cause OTHER functions to be unable
-to remove their chain elements. The BIOS seems to be occassionally
-adding/removing the "CardSpecificIrq" and "PadCardIrq" (with priority 1 and 2),
-so using that priorities may cause the BIOS to be unable to remove that IRQ
-handlers. Using priority 0 and 3 should work (as long as the software takes
-care to remove only the newest elements) (but there should be no conflicts with
-the BIOS which does never remove priority 0 and 3 elements) (leaving apart that
-DequeueCdIntr and _96_remove try to remove priority 0 elements, but that
-functions won't work anyways; due to the same bug).<br/>
+Do not add an element that is already in the same chain: its next-element pointer
+is then made to point at itself, and walking the chain never ends. The return
+value is 0.<br/>
 
-#### C(03h) - SysDeqIntRP(priority,struc)  ;bugged, use with care
+<a id="c03h-sysdeqintrpprioritystruc-bugged-use-with-care"></a>
+
+#### C(03h) - SysDeqIntRP(priority,struc)
 `int SysDeqIntRP(int priority, struct HandlerInfo *struc);`<br/>
-Removes the specified element from the specified priority chain.<br/>
-BUG: The function tries to search the whole chain (and to remove the element if
-it finds it). However, it does only check the first element properly, and,
-thereafter it reads a garbage value from an uninitialized stack location, and
-acts more or less unpredictable. So, it can remove only the first element in
-the chain, ie. it should be called only if you are SURE that there's no newer
-element in the chain, and only if you are SURE that the element IS in the
-chain.<br/>
+Removes the specified element from the specified priority chain, wherever it is in
+the chain. Returns the element, or 0 if it was not in the chain (tested on
+SCPH-1000, SCPH-1001, SCPH-5501 and SCPH-7001; the retail BIOS versions from 1.0
+to 4.5 all have the same code for it). The code has two paths that would use an
+uninitialized stack value, but they are never reached.<br/>
 
 #### SYS(01h) - EnterCriticalSection()  ;syscall with r4=01h
 Disables interrupts by clearing SR (cop0r12) Bit 2 and 10 (of which, Bit2 gets
