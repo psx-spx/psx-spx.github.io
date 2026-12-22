@@ -7257,7 +7257,21 @@ mode (and, again, wait until Stop is applied in STATX).<br/>
 Bit14=0 silences the voices after their envelope, and takes full effect within
 one sample, as does setting it again. The voices keep playing, and the capture
 buffer of voice 1 still receives it (voice 3 was not tested). Muted voices do
-not feed the reverb either, but the reverb output itself is not muted.<br/></p>
+not feed the reverb either, but the reverb output itself is not muted.<br/>
+Bit15=0 ends the voices (tested on voice 1): the envelope is 0 from the next
+44.1kHz cycle on, and stays 0 when the bit is set again, until the next Key On.
+The bit is sampled once per 44.1kHz cycle, so clearing it for less than that may
+or may not end them. A Key On written while the bit is 0 still restarts the
+readout at the start address and clears the ENDX bit, but the voice stays silent
+unless the bit is set again before the Key On is serviced (about 1 to 3 44.1kHz
+cycles after the write).<br/>
+While Bit15=0, IRQ9 is acknowledged and does not occur. DMA started in either
+direction waits until the bit is set (with the DMA transfer mode still
+selected), and STATX.Bit7 stays 0; a DMA write already running stops. Manual
+writes through the Fifo work. The voices keep reading ADPCM blocks at their
+current pitch. The capture buffers (voice 1 receives zeros; voice 3 and CD were
+not tested), the noise generator, volume sweeps, and, if Bit7=1, the reverb
+writes to its work area all continue.<br/></p>
 <h4 id="0x1f801dae-statx-status-register-read-only"><code>0x1f801dae</code>: <code>STATX</code> (status register, read-only)</h4>
 <!-- psx-figure --><div class="psx-figure">
 <svg xmlns="http://www.w3.org/2000/svg" width="721" height="319" viewBox="0 0 721 319" role="img" aria-label="register bit layout">
