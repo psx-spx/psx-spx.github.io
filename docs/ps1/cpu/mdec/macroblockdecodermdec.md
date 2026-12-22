@@ -261,6 +261,7 @@ had no wrong byte on SCPH-1000 and SCPH-5501.<br/>
 Fast code with only 80 multiplications. It works only if the scaletable from
 MDEC(3) command contains standard values, which is the case for all known PSX
 games. The rounding differs from the hardware, so some pixels are off by one or two.
+Larger errors occur in blocks that overflow, because the hardware wraps there.
 The results have a fraction: round them, and saturate them to 8bit as in
 real\_idct\_core.<br/>
 ```

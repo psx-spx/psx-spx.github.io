@@ -447,8 +447,8 @@ sorted by their fake numbers gives a more or less well arranged list:<br/>
 ```
 For the sort-effect, DPCT should use fake=08h, but Sony seems to have
 accidentally numbered it fake=0Fh in their devkit (giving it the same fake number
-as for NCDT). Also, "Wipeout 2097" accidentally uses 0140006h (fake=01h and
-distorted bit18) instead of 1400006h (fake=14h) for NCLIP.<br/>
+as for NCDT). Also, "Wipeout" and "Wipeout 2097" accidentally use 0140006h (fake=01h
+and distorted bit18) instead of 1400006h (fake=14h) for some of their NCLIPs.<br/>
 
 #### Additional Functions
 The LZCS/LZCR registers offer a Count-Leading-Zeroes/Leading-Ones function.<br/>
