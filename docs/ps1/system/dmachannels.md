@@ -301,8 +301,33 @@ node after it: the DMA sends the two as one burst. Around the moment the GPU
 releases the request (a quad's first triangle finishing, or the GPU taking
 queued words after a command) a stop can land between them for some 20 to 200
 cycles. A stop does not cut a multi-word node short (tested with nodes of 15
-words on SCPH-1000, SCPH-5501 and SCPH-7001, and of 64 words on the latter
-two).<br/>
+and 64 words on SCPH-1000, SCPH-5501 and SCPH-7001).<br/>
+Clear bit 24 alone and keep the rest of the value, that is, write 00000401h.
+Writing 0 can corrupt RAM, see
+[Stopping a running transfer](#stopping-a-running-transfer).<br/>
+
+#### Stopping a running transfer
+On DMA2 (the other channels were not tested), clearing CHCR bit 24 does not
+cancel a block or list node that is about to begin at that moment. That unit is
+still transferred, under the CHCR value just written. With the direction and
+SyncMode bits kept, it is one more block or node, sent as usual. With 0 written,
+it becomes a SyncMode=0 transfer from the device to RAM: it overwrites RAM from
+the current D2_MADR on, with the number of words that SyncMode=0 takes from bits
+0-15 of D2_BCR. After a linked list started with D2_BCR=0, that is 10000h words,
+or 256 Kbytes.<br/>
+```
+  D2_CHCR was  written    unit that was about to begin
+  01000401h    00000401h  one more node sent
+  01000401h    00000400h  one more node sent, despite the direction bit
+  01000401h    00000000h  BCR.0-15 words of RAM overwritten (0=10000h)
+  01000201h    00000201h  one more block sent
+  01000201h    00000000h  one block of RAM overwritten
+```
+Seen on DMA2 on SCPH-1000, SCPH-5501 and SCPH-7001. The words written were
+FFFFFFFFh on the latter two. In a sweep of delays between start and stop, 0
+overwrote RAM in about one stop in 10 to 15 on a running list of 15-word nodes,
+and in half of them or more when a load from RAM followed the write within a few
+instructions.<br/>
 
 #### DMA Transfer Rates
 ```
