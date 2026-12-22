@@ -1366,6 +1366,15 @@ For the human-written reference, see the <a href="/">stable version</a>.
 </li>
         
           <li class="md-nav__item">
+  <a href="#when-a-voice-reads-its-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      When a voice reads its data
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#spu-adpcm-vs-xa-adpcm" class="md-nav__link">
     <span class="md-ellipsis">
       SPU-ADPCM vs XA-ADPCM
@@ -5545,6 +5554,15 @@ For the human-written reference, see the <a href="/">stable version</a>.
 </li>
         
           <li class="md-nav__item">
+  <a href="#when-a-voice-reads-its-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      When a voice reads its data
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#spu-adpcm-vs-xa-adpcm" class="md-nav__link">
     <span class="md-ellipsis">
       SPU-ADPCM vs XA-ADPCM
@@ -6657,9 +6675,11 @@ the KON write, see Key On latency).<br/></p>
 <h4 id="0x1f801c0e-0x10n-lsax-loop-start-address"><code>0x1f801c0e + 0x10*N</code>: <code>LSAX</code> (loop start address)</h4>
 <p>If the hardware finds an ADPCM header with Loop-Start-Bit, then it copies the
 current address to the repeat address register.<br/>
-If the hardware finds an ADPCM header with Loop-Stop-Bit, then it first plays
-the current ADPCM block, and after that copies the repeat address register
-setting to the current address.<br/>
+If the hardware finds an ADPCM header with Loop-Stop-Bit, then it first reads
+the rest of the ADPCM block, and after that copies the repeat address register
+setting to the current address. Reading runs a few samples ahead of what is
+heard, so this happens before the end of the block has been played (see When a
+voice reads its data).<br/>
 <div class="highlight"><pre><span></span><code>  15-0  Address sample loops to at end (in 8-byte units)
 </code></pre></div>
 Normally, repeat works automatically via the above start/stop bits, and
@@ -6748,6 +6768,37 @@ only the last few block(s) of the sample.<br/>
 There's no way to stop the output, so a one-shot sample must be followed by a
 dummy block, with Loop Start/End flags both set, and all data nibbles set to
 zero. That block gets endlessly repeated, but doesn't produce any sound.<br/></p>
+<h4 id="when-a-voice-reads-its-data">When a voice reads its data</h4>
+<p>A voice reads a block in seven steps, one halfword (4 samples) at a time, and
+stays one to two halfwords ahead of what it plays. At the start of each 44.1kHz
+cycle, if 4 or fewer of the samples it has read are still waiting for the
+interpolation, it reads the next halfword. The block header takes effect with
+these reads:<br/>
+<div class="highlight"><pre><span></span><code>  1st halfword (+02h)  Loop-Start-Bit: address copied to LSAX. IRQ9 for +00h
+  4th halfword (+08h)  IRQ9 for +08h
+  7th halfword (+0Eh)  Loop End: ENDX is set, and with Code 1 ENVX goes to 0
+  next block           After a Loop End, its address is taken from LSAX
+</code></pre></div>
+LSAX and ENVX change on the cycle of the read. The ENDX bit and the IRQ9 flag
+follow one cycle later.<br/>
+At a constant PITCH, halfword G of a note (counting from 0, 7 per block, G=2 and
+up) is read when (j+1)*PITCH/1000h reaches 4*G-8, where j is the number of cycles since the
+first step of the Attack phase. At PITCH=0100h, block 1 (G=7) is read at
+j=319.<br/>
+This matters when changing RAM or registers under a playing voice:<br/></p>
+<ul>
+<li>New sample data must be written before its halfword is read. In a streaming
+  buffer with the IRQ address at the start of one half, all of the other half has
+  been read when the IRQ occurs, and can be refilled.</li>
+<li>A write to LSAX still redirects an end block until 4 samples of that block are
+  left waiting. After that, it is too late for this Loop End.</li>
+<li>With Code 1 the envelope is cut before the last 8 samples of the block have
+  been used, and samples 16 to 19 are only partly heard. Fill the last 12 samples
+  of a one-shot with silence.</li>
+</ul>
+<p>Measured on SCPH-1001, SCPH-5501 and SCPH-7001 with PITCH=0100h, 0200h, 0400h,
+0800h, 1000h and 2000h. New sample data was tried at 0100h only, writes to LSAX at
+0100h, 0400h and 1000h.<br/></p>
 <h4 id="spu-adpcm-vs-xa-adpcm">SPU-ADPCM vs XA-ADPCM</h4>
 <p>The PSX supports two BRR formats: SPU-ADPCM (as described above), and XA-ADPCM.
 XA-ADPCM is decompressed by the CDROM Controller, and sent directly to the sound
@@ -7247,7 +7298,9 @@ Measured on SCPH-1000, SCPH-5501 and SCPH-7001 with Voice 1, 2, 16 and 17.<br/><
 </code></pre></div>
 The bits get CLEARED when the voice is keyed on, on the first sample after Key
 On is serviced (see Key On latency).<br/>
-The bits get SET when reaching a LOOP-END flag in ADPCM header.bit0.<br/>
+The bits get SET when the voice has read the last halfword of a block with the
+LOOP-END flag in ADPCM header.bit0. The end of the block is still to be played
+then (see When a voice reads its data).<br/>
 Some emulators do not implement this register.<br/></p>
 <h4 id="rw">R/W</h4>
 <p>Key On and Key Off should be treated as write-only. Reading returns the most
@@ -7617,11 +7670,13 @@ voices (as measured on SCPH-1000, SCPH-1001, SCPH-5501, SCPH-7001).<br/>
 The IRQ address can select the first or the second half of a 16-byte ADPCM block.
 The SPU compares it with the address of each halfword it reads. It reads the
 block header again for each 44.1kHz cycle, so the first half (+0) matches as
-long as the voice plays that block: the IRQ comes back as soon as IRQ9 is
+long as the voice reads that block: the IRQ comes back as soon as IRQ9 is
 enabled again. The second half (+8) matches only while the voice reads samples
-12 to 15, which are in the halfword at +8. A voice stopped by VxPitch=0000h
-keeps matching the start of the block it stopped in, so the IRQ address must not
-be there. Measured on SCPH-1000, SCPH-1001, SCPH-5501 and SCPH-7001.<br/></p>
+12 to 15, which are in the halfword at +8. Voices read ahead, so the IRQ comes a
+few samples before the data is heard (see When a voice reads its data). A voice
+stopped by VxPitch=0000h keeps matching the start of the block it has stopped
+reading in, so the IRQ address must not be there.
+Measured on SCPH-1000, SCPH-1001, SCPH-5501 and SCPH-7001.<br/></p>
 <h4 id="capture-interrupt">Capture Interrupt</h4>
 <p>Setting the IRQ address to 0000h..01FFh (aka byte address 00000h..00FFFh) will
 trigger IRQs on writes to the four capture buffers. Each of the four buffers
