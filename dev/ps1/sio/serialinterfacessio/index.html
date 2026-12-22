@@ -4511,9 +4511,10 @@ and SR.2=Ready). Writing to this register while SR.0=Busy causes the old value
 to be overwritten.</p>
 <p>The "TXEN=1" condition is a bit more complex. Writing to DR latches the current
 TXEN value. The transfer DOES start if the current TXEN value OR the latched
-TXEN value is set. So if TXEN gets cleared after writing to DR, then the
-transfer may STILL start if the old latched TXEN value was set. This appears
-for SIO transfers in Wipeout 2097.</p>
+TXEN value is set. So if TXEN gets cleared after writing to DR, the transfer
+still starts if TXEN was set at the time of the write. A further write to DR
+before the transfer starts latches TXEN again, and only one byte is sent. This was
+measured on SIO0; it appears for SIO transfers in Wipeout 2097.</p>
 <h4 id="0x1f801044-0x10n-sr-status-register-read-only"><code>0x1f801044 + 0x10*N</code>: <code>SR</code> (status register, read-only)</h4>
 <div class="psx-figure">
 <svg xmlns="http://www.w3.org/2000/svg" width="769" height="213" viewBox="0 0 769 213" role="img" aria-label="register bit layout">

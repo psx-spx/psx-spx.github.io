@@ -9856,7 +9856,8 @@ BFWR. This is not certain.<br/></p>
 <h4 id="12h-hstprm-host-parameter-r">12h - HSTPRM - Host Parameter (R)</h4>
 <p><div class="highlight"><pre><span></span><code>  0-7  Param FIFO (check HIFSTS.4 to see if the FIFO is empty)
 </code></pre></div>
-HIFSTS.4 goes off when all bytes are read.<br/>
+HIFSTS.4 goes off when all bytes are read. Do not read further: that takes a byte out
+of the empty FIFO, and the next command then loses its first parameter byte.<br/>
 The CXD1199AQ datasheet says that this is an 8-byte FIFO, but the PSX has a
 16-byte Parameter FIFO.<br/></p>
 <h4 id="13h-hstcmd-host-command-r">13h - HSTCMD - Host Command (R)</h4>
@@ -9864,7 +9865,7 @@ The CXD1199AQ datasheet says that this is an 8-byte FIFO, but the PSX has a
 </code></pre></div>
 Command should be ack'ed via CLRINT.1 and CLRCTL.6.<br/></p>
 <h4 id="17h-result-response-fifo-w">17h - RESULT - Response FIFO (W)</h4>
-<p><div class="highlight"><pre><span></span><code>  0-7  Data (has 8-byte FIFO)
+<p><div class="highlight"><pre><span></span><code>  0-7  Data (16-byte FIFO on the PSX)
 </code></pre></div>
 Said to have 8-byte FIFO in CXD1199AQ datasheet.<br/>
 However, the PSX has a 16-byte Response FIFO.<br/></p>

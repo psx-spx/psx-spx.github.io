@@ -4500,11 +4500,11 @@ register sits on:</p>
 register" do not work for hardware registers, and an <code>sw</code> to a
 16-bit SPU register also writes the neighboring register.</p>
 <p>All numbers below are hardware-verified, with the same results on
-an SCPH-1000 and an SCPH-5501,
+SCPH-1000, SCPH-5501 and SCPH-7001,
 except where noted. The SBUS rules below were measured against
-SPU registers only; behavior at CD-ROM and BIOS ROM
-(8-bit-configured) is expected to differ in the number of bus
-cycles per access and has not been measured here.</p>
+SPU registers. The CD-ROM registers (8-bit bus) were measured with
+<code>sh</code> and <code>sw</code> only, see <a href="#sbus-behavior">SBUS behavior</a>. The BIOS ROM
+was not measured.</p>
 <h2 id="methodology">Methodology</h2>
 <p>For each (target register, op, byte offset, baseline pattern,
 source pattern) the test:</p>
@@ -4711,9 +4711,14 @@ the address stepped between cycles.</p>
 <p>The rules in this section were measured against SPU
 registers (16-bit configured). The 16-bit-bus dispatch
 rules apply unchanged for any 16-bit-configured SBUS
-device that latches on <code>/WR0</code>. The 8-bit case (CD-ROM,
-BIOS ROM) was not measured here and would be a separate
-matrix.</p>
+device that latches on <code>/WR0</code>.</p>
+<p>The CD-ROM registers (8-bit bus) were measured with <code>sh</code> and <code>sw</code>
+only: such a store makes one write per byte, low byte first. With
+auto increment off (bit 13 of the Delay/Size register at <code>0x1F801018</code>
+is 0, the BIOS default) all of them go to the addressed register, so
+<code>sh</code> of <code>0x0201</code> to <code>0x1F801800</code> leaves bank 2 selected. With auto
+increment on they go to consecutive registers. <code>swl</code>, <code>swr</code> and the
+BIOS ROM were not measured.</p>
 <h3 id="biu-dispatch-rules">BIU dispatch rules</h3>
 <p><strong>Number of bus cycles:</strong></p>
 <ul>
@@ -5037,8 +5042,9 @@ rule above.</p>
   of them for a register pair.</li>
 <li><code>sb</code> to the high byte of a halfword in any SBUS region (lane
   1 or lane 3 within the addressed word) is a silent no-op on
-  the SPU. Other SBUS devices (CD-ROM, BIOS ROM) may behave
-  differently; only the SPU was tested directly.</li>
+  the SPU. This does not apply to the CD-ROM, whose registers are
+  8 bits wide and are written with <code>sb</code> at odd addresses too. Other
+  SBUS devices were not tested.</li>
 <li><code>swl</code> and <code>swr</code> to MMIO are well-defined but not particularly
   useful for register access: they latch a shifted source
   (<code>swr</code> shifts left like <code>sb</code>, <code>swl</code> shifts right), and on SBUS
@@ -5048,8 +5054,8 @@ rule above.</p>
 </ul>
 <h2 id="caveats">Caveats</h2>
 <ul>
-<li>The results for IMASK, DPCR and the SPU come from an SCPH-1000 and
-  an SCPH-5501. The ones for the other on-die registers come from
+<li>The results for IMASK, DPCR and the SPU come from SCPH-1000,
+  SCPH-5501 and SCPH-7001. The ones for the other on-die registers come from
   SCPH-1001, SCPH-5501 and SCPH-7001 or more consoles. The
   dropped <code>sb +1</code> and the <code>sw</code> behavior on the SPU were also
   measured on SCPH-1001, on the reverb and voice 0 ADSR
@@ -5069,8 +5075,9 @@ rule above.</p>
   behavior is expected to apply to other 16-bit-configured
   SBUS devices but has not been verified there. CD-ROM and
   BIOS ROM are 8-bit-configured (Delay/Size bit 12 = 0) so the
-  number of bus cycles per CPU access differs - their write
-  semantics were not measured.</li>
+  number of bus cycles per CPU access differs. On the CD-ROM, <code>sh</code>
+  and <code>sw</code> were measured, but not <code>swl</code> and <code>swr</code>. Writes to the BIOS
+  ROM were not measured.</li>
 </ul>
 
 

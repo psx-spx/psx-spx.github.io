@@ -4681,8 +4681,9 @@ the controller's reply (41h).</p>
   on the first byte of a command, and only about 1.4 µs (46 cycles) on the
   following ones.</li>
 <li>The kernel's controller driver will time out if /ACK is not pulled low by the
-  device within 100 µs from the last SCK pulse. The value of 100 µs is not
-  certain. The driver also clears any pending IRQ7 shortly after writing each
+  device within about 104 µs from the end of the first byte, or about 76 µs from
+  the end of the second one (later bytes were not measured, and a few runs gave
+  other times). The driver also clears any pending IRQ7 shortly after writing each
   byte, while that byte is still being shifted out, so an /ACK pulse sent
   before that point is lost.</li>
 <li>Devices should not respond immediately when /CS is asserted, but should wait
