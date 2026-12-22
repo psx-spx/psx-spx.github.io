@@ -240,9 +240,9 @@ these reads:<br/>
 LSAX and ENVX change on the cycle of the read. The ENDX bit and the IRQ9 flag
 follow one cycle later.<br/>
 At a constant PITCH, halfword G of a note (counting from 0, 7 per block, G=2 and
-up) is read when (j+1)\*PITCH/1000h reaches 4\*G-8, where j is the number of cycles since the
-first step of the Attack phase. At PITCH=0100h, block 1 (G=7) is read at
-j=319.<br/>
+up) is read when (j+1)\*PITCH/1000h reaches 4\*G-8, where j is the number of
+cycles since the first step of the Attack phase. At PITCH=0100h, block 1 (G=7) is
+read at j=319.<br/>
 This matters when changing RAM or registers under a playing voice:<br/>
 
 - New sample data must be written before its halfword is read. In a streaming
@@ -254,9 +254,23 @@ This matters when changing RAM or registers under a playing voice:<br/>
   been used, and samples 16 to 19 are only partly heard. Fill the last 12 samples
   of a one-shot with silence.
 
+The header is not kept either. The SPU reads it again on every 44.1kHz cycle, so
+a header changed while its block is being read takes effect:<br/>
+```
+  Shift/Filter     from the next halfword read
+  Loop-Start-Bit   at once: address copied to LSAX, until the next block is read
+  Loop End         looked at twice: for ENDX when the 7th halfword is read, and for
+                   the jump when the next block is read
+  Code 1           after the 7th halfword is read, on every cycle until the next
+                   block is read: ENVX goes to 0
+```
+For example, a Loop End set between those two reads makes the voice jump without
+setting ENDX. One that is cleared there sets ENDX, but the voice goes on with the
+next block.<br/>
+
 Measured on SCPH-1001, SCPH-5501 and SCPH-7001 with PITCH=0100h, 0200h, 0400h,
 0800h, 1000h and 2000h. New sample data was tried at 0100h only, writes to LSAX at
-0100h, 0400h and 1000h.<br/>
+0100h, 0400h and 1000h, header changes at 0100h.<br/>
 
 #### SPU-ADPCM vs XA-ADPCM
 The PSX supports two BRR formats: SPU-ADPCM (as described above), and XA-ADPCM.
