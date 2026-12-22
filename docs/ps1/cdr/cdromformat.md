@@ -774,6 +774,9 @@ and then followed by the next 128-byte portion.<br/>
 The "Copy" bytes are allowing to repair faulty headers (ie. if the CDROM
 controller has sensed a read-error in the header then it can eventually replace
 it by the copy of the header).<br/>
+For 8bit ADPCM, when bytes 00h..07h hold other values than bytes 08h..0Fh, an SCPH-7001
+decodes all blocks as if the header was 00h. That was seen after a portion with an all-zero
+header, so it might also be the last header with matching copies that is used.<br/>
 
 #### XA-ADPCM Header Bytes
 ```
