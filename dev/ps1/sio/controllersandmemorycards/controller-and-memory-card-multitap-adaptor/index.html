@@ -4523,14 +4523,16 @@ long Slot A+B+C+D data every time (after the first access).<br/>
 Sending REQ=1 in ALL commands, with 00h at the start of each slot block: Returns
 long Slot A+B+C+D data once, then garbage on every access; an access with
 REQ=0 still returns garbage, and the one after it returns Slot A data.<br/>
-Garbage response means that the multitap returns ONLY four bytes, like so:
+Garbage response means that the multitap returns only four useful bytes, like so:
 Hiz,80h,5Ah,LSB (ie. the leading HighZ byte, the 5A80h Multitap ID, and the LSB
-of the Slot A controller ID), and stops acknowledging after that four bytes.
+of the Slot A controller ID), and does not acknowledge the fourth one. If the
+console keeps sending anyway, the remaining bytes read FFh and are acknowledged
+again.<br/>
 These rules were checked with a controller in Slot A only; the effect of the
 bytes sent at the start of the Slot B-D blocks is unknown.<br/></p>
 <h4 id="multitap-memory-card-access">Multitap Memory Card Access</h4>
 <p>Normally memory card access is done by sending this bytes to the card:<br/>
-<div class="highlight"><pre><span></span><code>  80 xx .. ..      ;normal access
+<div class="highlight"><pre><span></span><code>  81 xx .. ..      ;normal access
 </code></pre></div>
 And with the multitap, memory cards can be accessed as so:<br/>
 <div class="highlight"><pre><span></span><code>  8n xx .. ..      ;access memory card in slot &quot;n&quot; (1..4)
@@ -4584,10 +4586,11 @@ Multitap hardware), however, some info in the internet is hinting that Sony's
 libraries might be parsing these IDs too (so for example 5A41h would become
 4100h=DigitalPad/okay, or xxFFh=bad).<br/></p>
 <h4 id="power-supply">Power Supply</h4>
-<p>The Multitap is powered by the PSX controller port. Unknown if there are any
-power supply restrictions (up to eight controllers and eight cards may scratch
-some limits, especially when doing things like activating rumble on all
-joypads). However, the Multitap hardware itself doesn't do much on supply
+<p>The Multitap is powered by the PSX controller port. Sony's libpad limits the
+rumble motors of all controllers together, see
+<a href="../controllers-vibration-rumble-control/#vibrationrumble-control">Vibration/Rumble Control</a>.
+Unknown if there are any other power supply restrictions (up to eight controllers
+and eight cards may scratch some limits). However, the Multitap hardware itself doesn't do much on supply
 restrictions (+3.5V is passed through something; maybe some fuse, loop, or 1
 ohm resistor or so) (and +7.5V is passed without any restrictions).<br/></p>
 <h4 id="ps2-multitap">PS2 multitap</h4>
@@ -4595,7 +4598,7 @@ ohm resistor or so) (and +7.5V is passed without any restrictions).<br/></p>
 PS1 as it plugs into both the controller and memory card ports (which are not
 wired in parallel on the PS2). The protocol is also different: rather than
 modifying packets it seems to act as a mostly-passive port multiplexer,
-accepting switching commands with address 61h. Unknown if the PS2 multitap is
+accepting switching commands with address 21h. Unknown if the PS2 multitap is
 backwards compatible with the SCPH-1070 protocol.<br/></p>
 <h4 id="see-also">See also</h4>
 <p><a href="../../../pinouts/component-list-and-chipset-pin-outs-for-multitap-scph-1070/#component-list-and-chipset-pin-outs-for-multitap-scph-1070">Component List and Chipset Pin-Outs for Multitap, SCPH-1070</a><br/></p>
