@@ -3087,9 +3087,9 @@ For the human-written reference, see the <a href="/">stable version</a>.
 </li>
         
           <li class="md-nav__item">
-  <a href="#06000010h-f_wait2-waitstates-and-flash-write-control-and-status" class="md-nav__link">
+  <a href="#06000010h-f_wait2-flash-controlstatus-official-flashdatacontroller-rw" class="md-nav__link">
     <span class="md-ellipsis">
-      06000010h F_WAIT2 ;waitstates, and FLASH-Write-Control-and-Status...?
+      06000010h F_WAIT2 ;FLASH control/status (official: FLASHDataController) (R/W)
     </span>
   </a>
   
@@ -3183,9 +3183,9 @@ For the human-written reference, see the <a href="/">stable version</a>.
 </li>
         
           <li class="md-nav__item">
-  <a href="#0c000004h-com_stat1-com-status-register-1-bit1error" class="md-nav__link">
+  <a href="#0c000004h-com_stat1-com-status-register-1" class="md-nav__link">
     <span class="md-ellipsis">
-      0C000004h - COM_STAT1 - Com Status Register 1 (Bit1=Error)
+      0C000004h - COM_STAT1 - Com Status Register 1
     </span>
   </a>
   
@@ -3219,9 +3219,9 @@ For the human-written reference, see the <a href="/">stable version</a>.
 </li>
         
           <li class="md-nav__item">
-  <a href="#int_input6-fiq-com-for-the-com_registers-via-sel-pin" class="md-nav__link">
+  <a href="#int_input6-fiq-com-byte-transferred-or-sel-went-low-see-com_ctrl1" class="md-nav__link">
     <span class="md-ellipsis">
-      INT_INPUT.6 FIQ (!) COM for the COM_registers? (via /SEL Pin?)
+      INT_INPUT.6 FIQ (!) COM (Byte transferred, or /SEL went low, see COM_CTRL1)
     </span>
   </a>
   
@@ -3288,9 +3288,9 @@ For the human-written reference, see the <a href="/">stable version</a>.
 </li>
         
           <li class="md-nav__item">
-  <a href="#0d800000h-iop_ctrl-configures-whatever-rw" class="md-nav__link">
+  <a href="#0d800000h-iop_ctrl-iop-direction-official-piocontrol-rw" class="md-nav__link">
     <span class="md-ellipsis">
-      0D800000h - IOP_CTRL - Configures whatever...? (R/W)
+      0D800000h - IOP_CTRL - IOP Direction (official: PIOControl) (R/W)
     </span>
   </a>
   
@@ -6867,9 +6867,9 @@ For the human-written reference, see the <a href="/">stable version</a>.
 </li>
         
           <li class="md-nav__item">
-  <a href="#06000010h-f_wait2-waitstates-and-flash-write-control-and-status" class="md-nav__link">
+  <a href="#06000010h-f_wait2-flash-controlstatus-official-flashdatacontroller-rw" class="md-nav__link">
     <span class="md-ellipsis">
-      06000010h F_WAIT2 ;waitstates, and FLASH-Write-Control-and-Status...?
+      06000010h F_WAIT2 ;FLASH control/status (official: FLASHDataController) (R/W)
     </span>
   </a>
   
@@ -6963,9 +6963,9 @@ For the human-written reference, see the <a href="/">stable version</a>.
 </li>
         
           <li class="md-nav__item">
-  <a href="#0c000004h-com_stat1-com-status-register-1-bit1error" class="md-nav__link">
+  <a href="#0c000004h-com_stat1-com-status-register-1" class="md-nav__link">
     <span class="md-ellipsis">
-      0C000004h - COM_STAT1 - Com Status Register 1 (Bit1=Error)
+      0C000004h - COM_STAT1 - Com Status Register 1
     </span>
   </a>
   
@@ -6999,9 +6999,9 @@ For the human-written reference, see the <a href="/">stable version</a>.
 </li>
         
           <li class="md-nav__item">
-  <a href="#int_input6-fiq-com-for-the-com_registers-via-sel-pin" class="md-nav__link">
+  <a href="#int_input6-fiq-com-byte-transferred-or-sel-went-low-see-com_ctrl1" class="md-nav__link">
     <span class="md-ellipsis">
-      INT_INPUT.6 FIQ (!) COM for the COM_registers? (via /SEL Pin?)
+      INT_INPUT.6 FIQ (!) COM (Byte transferred, or /SEL went low, see COM_CTRL1)
     </span>
   </a>
   
@@ -7068,9 +7068,9 @@ For the human-written reference, see the <a href="/">stable version</a>.
 </li>
         
           <li class="md-nav__item">
-  <a href="#0d800000h-iop_ctrl-configures-whatever-rw" class="md-nav__link">
+  <a href="#0d800000h-iop_ctrl-iop-direction-official-piocontrol-rw" class="md-nav__link">
     <span class="md-ellipsis">
-      0D800000h - IOP_CTRL - Configures whatever...? (R/W)
+      0D800000h - IOP_CTRL - IOP Direction (official: PIOControl) (R/W)
     </span>
   </a>
   
@@ -8133,10 +8133,10 @@ The GBA uses an ARM7TDMI CPU, too.<br/></p>
   02000000h FLASH1     Flash ROM (virtual file-mapped addresses in this region)
   04000000h BIOS_ROM      Kernel and GUI (16KB)
   06000000h F_CTRL        Control of Flash ROM
-  06000004h F_STAT        Unknown?
+  06000004h F_STAT        Flash Remap Status (R)
   06000008h F_BANK_FLG    FLASH virtual bank mapping enable flags(16 bits)(R/W)
   0600000Ch F_WAIT1       waitstates...?
-  06000010h F_WAIT2       waitstates, and FLASH-Write-Control-and-Status...?
+  06000010h F_WAIT2       Flash Control (waitstate, write enable, busy flag) (R/W)
   06000100h F_BANK_VAL    FLASH virtual bank mapping addresses (16 words) (R/W)
   06000300h F_EXTRA       Extra FLASH (256 bytes, including below F_SN, F_CAL)
   06000300h F_SN_LO       Extra FLASH Serial Number LSBs (nocash: 6BE7h)
@@ -8177,7 +8177,7 @@ The GBA uses an ARM7TDMI CPU, too.<br/></p>
 </code></pre></div>
 <h4 id="communication-ports-audiovideo">Communication Ports, Audio/Video</h4>
 <p><div class="highlight"><pre><span></span><code>  0C000000h COM_MODE      Com Mode
-  0C000004h COM_STAT1     Com Status Register 1 (Bit1=Error)
+  0C000004h COM_STAT1     Com Status Register 1 (byte transferred, /SEL level)
   0C000008h COM_DATA      Com RX Data (R) and TX Data (W)
   0C000010h COM_CTRL1     Com Control Register 1
   0C000014h COM_STAT2     Com Status Register 2 (Bit0=Ready)
@@ -8189,17 +8189,17 @@ The GBA uses an ARM7TDMI CPU, too.<br/></p>
   0D000004h LCD_CAL       Video Calibration (?)
   0D000100h LCD_VRAM      Video RAM (80h bytes; 32x32bit) (R/W)
   0D800000h IOP_CTRL      IOP control
-  0D800004h IOP_STAT      Read Current Start/Stop bits? (R)
-  0D800004h IOP_STOP      Stop bits? (W)
-  0D800008h IOP_START     Start bits? (W)
-  0D80000Ch IOP_DATA      IOP data?   (not used by bios)
+  0D800004h IOP_STAT      Seems to be always zero (R)
+  0D800004h IOP_STOP      Set IOP_DATA bits (W)
+  0D800008h IOP_START     Clear IOP_DATA bits (W)
+  0D80000Ch IOP_DATA      Read IOP bits (R) (not used by bios)
   0D800010h DAC_CTRL      DAC Control (R/W)
   0D800014h DAC_DATA      DAC data
   0D800020h BATT_CTRL     Battery Monitor Control
 </code></pre></div>
 BIOS and FLASH can be read only in 16bit and 32bit units (not 8bit).<br/>
 Upon reset, BIOS ROM is mirrored to address 00000000h (instead of RAM).<br/>
-For most I/O ports, it is unknown if they are (R), (W), or (R/W).<br/>
+See the official register names below for which I/O ports are (R), (W), or (R/W).<br/>
 I/O ports are usually accessed at 32bit width. Some ports are occasionally
 accessed at 16bit width instead. The F_SN registers are a special case: they
 seem to require 16bit access (not 32bit).<br/></p>
@@ -8207,7 +8207,7 @@ seem to require 16bit access (not 32bit).<br/></p>
 <p>Memory Access Time for Opcode Fetch:<br/>
 <div class="highlight"><pre><span></span><code>  WRAM        1 cycle (for ARM and THUMB)
   FLASH       2 cycles (for ARM), or 1 cycle (for THUMB)
-  BIOS        ?
+  BIOS        2 cycles (for ARM), or 1 cycle (for THUMB), same as FLASH
 </code></pre></div>
 Memory Access Time for Data Read/Write:<br/>
 <div class="highlight"><pre><span></span><code>  WRAM (and some F_xxx ports)                    1 cycle
@@ -8827,20 +8827,20 @@ the wait cycle bit for FLASH, and doesn't mention F_WAIT1. SWI 04h writes
 00000010h to both registers for the 8MHz setting, and 00000000h otherwise.<br/></p>
 <h2 id="pocketstation-io-video-and-audio">Pocketstation IO Video and Audio</h2>
 <h4 id="0d000000h-lcd_mode-lcd-control-word-rw">0D000000h - LCD_MODE - LCD control word (R/W)</h4>
-<p><div class="highlight"><pre><span></span><code>  0-2  Draw mode; seems to turn off bits of the screen;
+<p><div class="highlight"><pre><span></span><code>  0-2  Draw mode; turns off parts of the screen (for reducing power consumption);
          0: All 32 rows on      ;\
          1: First 8 rows on     ;
          2: Second 8 rows on    ;
-         3: Third 8 rows on     ; (these are not necessarily all correct?)
+         3: Third 8 rows on     ;
          4: Fourth 8 rows on    ;
          5: First 16 rows on    ;
          6: Middle 16 rows on   ;
          7: Bottom 16 rows on   ;/
-  3    CPEN      (0=Does some weird fade out of the screen, 1=Normal)
+  3    CPEN      (0=LCD power off, screen fades out, 1=Normal)
   4-5  Refresh rate
          0: Makes a single blue (yes, blue, yes, on a black/white display)
             line appear at the top or middle of the screen - don&#39;t use!
-         1: 64Hz? (might be 32Hz too, like 2)
+         1: 64Hz (official)
          2: 32Hz
          3: 16Hz (results in less intensity on black pixels)
   6    Display active                (0=Off, 1=On)
@@ -8865,15 +8865,16 @@ The separate scanlines consist of 32bit each,<br/>
 The upper-left pixel is [D000100h].Bit0 if the Rotate bit in LCD_MODE.7 is set
 up in the conventional way. If it is set the opposite way, then the upper-left
 pixel is [D00017Ch].Bit31.<br/>
-The LCD_VRAM area is reportedly mirrored, but it is unknown to which
-locations.<br/></p>
+The LCD_VRAM area isn't mirrored within 0D000180h..0D7FFFFFh (that region reads
+as zero).<br/></p>
 <h4 id="0d800010h-dac_ctrl-audio-control-rw">0D800010h - DAC_CTRL - Audio Control (R/W)</h4>
 <p><div class="highlight"><pre><span></span><code>  0     Audio Enable    (0=Off, 1=On)
   1-31  Unknown, usually zero
 </code></pre></div>
 Note: Aside from the bit in DAC_CTRL, audio must be also enabled/disabled via
-IOP_STOP/IOP_START bit5. It is unknown if those two bits have different
-purposes, and which.<br/></p>
+IOP_STOP/IOP_START bit5. According to the official Sony hardware specification,
+DAC_CTRL.0 is the stand-by bit of the D/A converter, and IOP bit5 is the separate
+stand-by bit of the speaker.<br/></p>
 <h4 id="0d800014h-dac_data-audio-da-converter">0D800014h - DAC_DATA - Audio D/A Converter</h4>
 <p>The official Sony devref names this register DACData and defines the output as a
 10bit two's complement value DACV in bit6-15 (bit0-5 should be zero):<br/>
@@ -8891,8 +8892,9 @@ handler doesn't need to push r8-r12.<br/>
 For example, to produce a 1kHz square wave, the register must be toggled
 high/low at 2kHz rate. If desired, multiple channels can be mixed by software.
 High frequencies and multiple voices may require high CPU speed settings, and
-thus increase battery consumption. Battery consumption is probably also increased
-whenever the speaker is enabled.<br/></p>
+thus increase battery consumption. According to the official Sony hardware
+specification, the audio unit itself needs another 10.5mA (about twice as much as
+the CPU at 4MHz).<br/></p>
 <h2 id="pocketstation-io-interrupts-and-buttons">Pocketstation IO Interrupts and Buttons</h2>
 <h4 id="0a000004h-int_input-raw-interrupt-signal-levels-r">0A000004h - INT_INPUT - Raw Interrupt Signal Levels (R)</h4>
 <!-- psx-figure --><div class="psx-figure">
@@ -8913,7 +8915,7 @@ whenever the speaker is enabled.<br/></p>
 <text x="554.5" y="80.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,554.5,80.5)" class="pf-fill-fg">IRQ Button Up</text>
 <text x="533" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">4</text>
 <rect x="485" y="15" width="43" height="131" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="506.5" y="80.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,506.5,80.5)" class="pf-fill-fg">? Unknown?</text>
+<text x="506.5" y="80.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,506.5,80.5)" class="pf-fill-fg">Not used</text>
 <text x="485" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">5</text>
 <rect x="437" y="15" width="43" height="131" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
 <text x="458.5" y="80.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,458.5,80.5)" class="pf-fill-fg">FIQ (!) COM</text>
@@ -8951,13 +8953,13 @@ whenever the speaker is enabled.<br/></p>
   2     IRQ     Button Left     (0=Released, 1=Pressed)
   3     IRQ     Button Down     (0=Released, 1=Pressed)
   4     IRQ     Button Up       (0=Released, 1=Pressed)
-  5     ?       Unknown?        (?)
-  6     FIQ (!) COM              ;for the COM_registers?      (via /SEL Pin?)
+  5     -       Not used
+  6     FIQ (!) COM             (Byte transferred, or /SEL went low, see COM_CTRL1)
   7     IRQ     Timer 0
   8     IRQ     Timer 1
   9     IRQ     RTC (square wave) (usually 1Hz) (when RTC paused: 4096Hz)
   10    IRQ     Battery Low     (0=Normal, 1=Battery Low)
-  11    IRQ     Docked (&quot;IOP&quot;)  (0=Undocked, 1=Docked to PSX) (via VCC Pin?)
+  11    IRQ     Docked (&quot;IOP&quot;)  (0=Undocked, 1=Docked to PSX) (via VCC Pin)
   12    IRQ     Infrared Rx
   13    FIQ (!) Timer 2
   14-15 N/A     Not used
@@ -8966,9 +8968,9 @@ The buttons are usually read directly from this register, rather than being
 configured to trigger IRQs. The exception is Sleep mode, where the Fire Button
 IRQ is usually used to wake up. Bit9-11 are also often read from this
 register.<br/>
-The direction keys seem to be separate buttons. Unlike on a joystick or DPAD,
-Left/Right (and Up/Down) can then be pressed simultaneously, but this is
-uncertain.<br/></p>
+According to the official Sony hardware specification, the direction keys are
+separate, independent buttons. So, unlike on a joystick or DPAD, Left/Right (and
+Up/Down) can probably be pressed simultaneously.<br/></p>
 <h4 id="0a000008h-int_mask_set-set-interrupt-mask-w">0A000008h - INT_MASK_SET - Set Interrupt Mask (W)</h4>
 <h4 id="0a00000ch-int_mask_clr-clear-interrupt-mask-w">0A00000Ch - INT_MASK_CLR - Clear Interrupt Mask (W)</h4>
 <h4 id="0a000008h-int_mask_read-read-interrupt-mask-r">0A000008h - INT_MASK_READ - Read Interrupt Mask (R)</h4>
@@ -8986,21 +8988,19 @@ The locations of the separate bits are the same as in INT_INPUT (see there).<br/
 The official Sony hardware specification gives the trigger type of each source.
 The buttons (bit0-4) and the unused bit5 are level-triggered: buttons request an interrupt for as long
 as the button is held. Bit6-10 and bit13 are triggered on the rising edge. Bit11
-(Docked) and bit12 (IR) are triggered on both edges. It is unknown if the request
-bits get set when the corresponding interrupt is disabled in INT_MASK.<br/></p>
-<p>It is uncertain if INT_LATCH keeps a button bit after the button is released:<br/></p>
-<ul>
-<li>The GUI doesn't acknowledge Fire Button interrupts on wakeup. This suggests
-  that they are not latched, and that the button bits in INT_LATCH are just an
-  unlatched mirror of the INT_INPUT bits. That might also apply for some other
-  interrupts.</li>
-<li>However, the GUI does disable the Fire Button interrupt after wakeup. Maybe
-  that automatically acknowledges it. In that case it might be latched.</li>
-</ul>
-<p>Reading outside the readable region seems to mirror to 0A000008h. It is uncertain
-where exactly that region is.<br/>
-Enabling IRQs for the buttons seems to make it impossible to poll them, but this
-is uncertain.<br/></p>
+(Docked) and bit12 (IR) are triggered on both edges.<br/>
+The Timer and RTC request bits do also get set when the corresponding interrupt
+is disabled in INT_MASK, and stay set until they are acknowledged.<br/>
+The button bits are not latched: They are set in INT_LATCH only while the button
+is held down and its interrupt is enabled. Releasing the button, or disabling the
+interrupt, clears the bit without acknowledge. Acknowledging doesn't clear it
+while the button is held down.<br/></p>
+<p>Reading at 0A000014h and up mirrors to 0A000008h.<br/>
+When enabling IRQs for the buttons, the IRQ handler gets executed again and again
+for as long as the button is held down (the main program is stuck during that
+time). To avoid that, games do disable the interrupt of the pressed button in the
+IRQ handler, and re-enable it later on (eg. once per frame). INT_INPUT can be
+still used for polling the buttons.<br/></p>
 <h2 id="pocketstation-io-timers-and-real-time-clock">Pocketstation IO Timers and Real-Time Clock</h2>
 <h4 id="timer-and-rtc-interrupts">Timer and RTC interrupts</h4>
 <div class="highlight"><pre><span></span><code>  INT_INPUT.7     Timer 0 IRQ    ;used as 30Hz frame rate IRQ by GUI
@@ -9013,12 +9013,13 @@ is uncertain.<br/></p>
 <h4 id="0a800020h-t2_reload-timer-2-reload-value">0A800020h - T2_RELOAD - Timer 2 Reload Value</h4>
 <p><div class="highlight"><pre><span></span><code>  0-15  Reload Value (when timer becomes less than zero)
 </code></pre></div>
-Writes to this register are ignored if the timer isn't stopped, but this is
-uncertain.<br/></p>
+Writes to this register are ignored if the timer isn't stopped (according to the
+official Sony hardware specification). Games do stop the timer, set the reload
+value, and then restart the timer.<br/></p>
 <h4 id="0a800004h-t0_count-timer-0-current-value">0A800004h - T0_COUNT - Timer 0 Current value</h4>
 <h4 id="0a800014h-t1_count-timer-1-current-value">0A800014h - T1_COUNT - Timer 1 Current value</h4>
 <h4 id="0a800024h-t2_count-timer-2-current-value">0A800024h - T2_COUNT - Timer 2 Current value</h4>
-<p><div class="highlight"><pre><span></span><code>  0-15  Current value (decrementing)
+<p><div class="highlight"><pre><span></span><code>  0-15  Current value (decrementing) (read only, writes are ignored)
 </code></pre></div>
 Timer interrupts: The timers automatically raise interrupts if they're enabled.
 There's no need to set any other bit for IRQs, but the respective interrupts must
@@ -9077,31 +9078,31 @@ The selection bits can be:<br/>
   04h = Day           ;
   05h = Month         ;
   06h = Year          ;/
-  07h = Unknown       ;-usually used when RTC isn&#39;t paused
+  07h = None          ;-usually used when RTC isn&#39;t paused
 </code></pre></div>
 When paused, the RTC IRQ bit in INT_INPUT.9 runs at 4096Hz (instead of 1Hz).<br/></p>
 <h4 id="0b800004h-rtc_adjust-modify-value-write-only">0B800004h - RTC_ADJUST - Modify value (write only)</h4>
-<p>Writing a value here seems to increment the parameter that is currently selected
-in RTC_MODE. Perhaps one has to wait for the RTC interrupt signal to go low
-before writing to this, but this is uncertain.<br/></p>
+<p>Increments the parameter that is currently selected in RTC_MODE. According to the
+official Sony hardware specification, the value 00000001h must be written twice to
+increment the parameter once. The BIOS does it that way, and waits until
+INT_INPUT.9 is high before each such pair of writes.<br/></p>
 <h4 id="0b800008h-rtc_time-real-time-clock-time-read-only-r">0B800008h - RTC_TIME - Real-Time Clock Time (read only) (R)</h4>
 <p><div class="highlight"><pre><span></span><code>  0-7   Seconds     (00h..59h, BCD)
   8-15  Minutes     (00h..59h, BCD)
   16-23 Hours       (00h..23h, BCD)
   24-31 Day of week (1=Sunday, ..., 7=Saturday)
 </code></pre></div>
-Reading RTC_TIME seems to be somewhat unstable: the BIOS uses a read/retry
-loop, until it has read the same value twice. It does so although it reads the
-whole 32bit at once by an LDR opcode. Maybe the data is passed through an 8bit or
-16bit bus, so that the LSBs might be a few clock cycles older than the MSBs, but
-this is uncertain.<br/></p>
+According to the official Sony hardware specification, reading RTC_TIME can return
+wrong values if the RTC gets incremented at the same time. The specification
+recommends to repeat reading until the same value was read twice, and the BIOS does
+that.<br/></p>
 <h4 id="0b80000ch-rtc_date-real-time-clock-date-read-only-r">0B80000Ch - RTC_DATE - Real-Time Clock Date (read only) (R)</h4>
 <p><div class="highlight"><pre><span></span><code>  0-7   Day     (01h..31h, BCD)
-  8-11  Month   (01h..12h, BCD)
+  8-12  Month   (01h..12h, BCD)
   16-23 Year    (00h..99h, BCD)
   24-31 Unknown? (this is NOT used as century)
 </code></pre></div>
-Reading RTC_DATE seems to require the same read/retry method as RTC_TIME (see
+Reading RTC_DATE requires the same read/retry method as RTC_TIME (see
 there). Note: The century is stored in battery-backed RAM (in the reserved
 kernel RAM region) rather than in the RTC_DATE register. The whole date,
 including century, can be read via SWI 0Dh, GetBcdDate().<br/></p>
@@ -9155,10 +9156,10 @@ pulses. A long pulse is usually twice as long as a short one.<br/></p>
 <h4 id="0c80000ch-irda_misc">0C80000Ch - IRDA_MISC</h4>
 <p>Unknown? Reportedly reserved.<br/></p>
 <h4 id="int_input12-irq-infrared-rx-interrupt">INT_INPUT.12 - IRQ - Infrared RX Interrupt</h4>
-<p>Seems to get triggered on rising or falling (?) edges of incoming data. The
-interrupt handler seems to read the current counter value from one of the
-timers (usually Timer 2, with reload=FFFFh) to determine the length of the
-incoming IR pulse.<br/></p>
+<p>Triggered on both rising and falling edges of incoming data. The interrupt
+handler usually reads the current counter value from one of the timers (Timer 0,
+1, or 2, depending on the game) to determine the length of the incoming IR
+pulse.<br/></p>
 <h4 id="ir-notes">IR Notes</h4>
 <p>IR hardware usually adapts itself to the normal light conditions. If it receives
 an IR signal for a longer period, then it may treat that as the normal light
@@ -9167,9 +9168,11 @@ ON-OFF-ON-OFF pulses, instead of a single long ON pulse:<br/>
 <div class="highlight"><pre><span></span><code>   ___------------------___  One HIGH bit sent as SINGLE-LONG-ON pulse   (BAD)
    ___-_-_-_-_-_-_-_-_-____  One HIGH bit sent as MULTIPLE-ON-OFF pulses (OK)
 </code></pre></div>
-Maybe the hardware does that automatically, but this is uncertain.<br/></p>
-<p>Reportedly, Bit4 of Port 0D80000Ch (IOP_DATA) is also somewhat IR related, but
-this is uncertain. See IOP_DATA in
+According to the official Sony hardware specification, the hardware does that
+automatically when IRDA_MODE.Bit2=0 (with 40KHz, or with 1/25 of the system clock
+if that is less than 1MHz).<br/></p>
+<p>Bit4 of Port 0D80000Ch (IOP_DATA) isn't IR related, it's the docking flag. See
+IOP_DATA in
 <a href="#pocketstation-io-power-control">Pocketstation IO Power Control</a>.<br/></p>
 <h2 id="pocketstation-io-memory-control">Pocketstation IO Memory-Control</h2>
 <h4 id="06000000h-f_ctrl-memory-map-register-official-regremap">06000000h - F_CTRL - Memory Map Register (official: REGRemap)</h4>
@@ -9200,9 +9203,10 @@ Written values are:<br/>
 Per the official Sony devref these are bit0 GENREM (RAM-remap) and bit1 FLASHVIR
 (virtual flash enable), so 02h enables virtual flash mapping and 03h additionally
 remaps RAM over the ROM vectors at 00000000h.<br/>
-The GUI additionally reads from this register, and hangs in an endless loop if
-bit0 was zero. It is unknown if ROM can be re-enabled at location 00000000h by
-writing any other values to this register.<br/></p>
+The GUI additionally reads from this register (after writing 02h), and hangs in an
+endless loop if bit0 was zero. That works because writing bit0=0 has no effect.
+According to the official Sony hardware specification, switching back to ROM at
+00000000h isn't supported (except by Reset).<br/></p>
 <h4 id="06000004h-f_stat-flash-remap-status-official-flashremapstatus-r">06000004h F_STAT - Flash Remap Status (official: FLASHREMAPStatus) (R)</h4>
 <!-- psx-figure --><div class="psx-figure">
 <svg xmlns="http://www.w3.org/2000/svg" width="169" height="325" viewBox="0 0 169 325" role="img" aria-label="register bit layout">
@@ -9256,50 +9260,53 @@ RAM or BIOS ROM). Normally it is set to the following values:<br/>
   F_WAIT1=00000010h when CPU Speed = 08h..0Fh
 </code></pre></div>
 Note: The kernel's Docking/Undocking IRQ-11 handler additionally does this:
-"F_WAIT1=max(08h,(CLK_MODE AND 0Fh))". That is a bug. What it actually wants to
-do is to read the current F_WAIT.Bit4 setting.<br/></p>
-<h4 id="06000010h-f_wait2-waitstates-and-flash-write-control-and-status">06000010h F_WAIT2     ;waitstates, and FLASH-Write-Control-and-Status...?</h4>
+"F_WAIT1=min(08h,(CLK_MODE AND 0Fh))" (in the "110" version). That is a bug. What
+it actually wants to do is to read the current F_WAIT.Bit4 setting.<br/>
+Reading F_WAIT1 returned 00000004h after the kernel had written 00000000h, ie.
+the same value as when reading F_WAIT2.<br/></p>
+<p><a id="06000010h-f_wait2-waitstates-and-flash-write-control-and-status"></a></p>
+<h4 id="06000010h-f_wait2-flash-controlstatus-official-flashdatacontroller-rw">06000010h F_WAIT2     ;FLASH control/status (official: FLASHDataController) (R/W)</h4>
 <!-- psx-figure --><div class="psx-figure">
-<svg xmlns="http://www.w3.org/2000/svg" width="769" height="332" viewBox="0 0 769 332" role="img" aria-label="register bit layout">
-<rect x="677" y="15" width="91" height="316" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="722.5" y="173" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,722.5,173)" class="pf-fill-fg">no effect? but that bit is used in some...</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="769" height="266" viewBox="0 0 769 266" role="img" aria-label="register bit layout">
+<rect x="677" y="15" width="91" height="250" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="722.5" y="140" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,722.5,140)" class="pf-fill-fg">ENPRG Flash write enable</text>
 <text x="677" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">0</text>
-<rect x="581" y="15" width="91" height="316" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="626.5" y="173" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,626.5,173)" class="pf-fill-fg">hangs hardware?</text>
+<rect x="581" y="15" width="91" height="250" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="626.5" y="140" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,626.5,140)" class="pf-fill-fg">LOCK Write protect</text>
 <text x="581" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">1</text>
-<rect x="485" y="15" width="91" height="316" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="530.5" y="173" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,530.5,173)" class="pf-fill-fg">no effect? READ: indicates 0=write-busy...</text>
+<rect x="485" y="15" width="91" height="250" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="530.5" y="140" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,530.5,140)" class="pf-fill-fg">BUSY Write status</text>
 <text x="485" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">2</text>
-<rect x="389" y="15" width="91" height="316" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="434.5" y="173" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,434.5,173)" class="pf-fill-fg">hangs hardware?</text>
+<rect x="389" y="15" width="91" height="250" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="434.5" y="140" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,434.5,140)" class="pf-fill-fg">STDBY Flash stand-by</text>
 <text x="389" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">3</text>
-<rect x="293" y="15" width="91" height="316" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="338.5" y="173" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,338.5,173)" class="pf-fill-fg">makes FLASH slower?</text>
+<rect x="293" y="15" width="91" height="250" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="338.5" y="140" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,338.5,140)" class="pf-fill-fg">WAIT Flash waitstate</text>
 <text x="293" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">4</text>
-<rect x="197" y="15" width="91" height="316" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="242.5" y="173" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,242.5,173)" class="pf-fill-fg">makes WRAM and F_xxx as slow as other memory</text>
+<rect x="197" y="15" width="91" height="250" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="242.5" y="140" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,242.5,140)" class="pf-fill-fg">LOADPAGE Sector write enable</text>
 <text x="197" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">5</text>
-<rect x="101" y="15" width="91" height="316" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="146.5" y="173" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,146.5,173)" class="pf-fill-fg">hangs hardware? but that bit is used in...</text>
+<rect x="101" y="15" width="91" height="250" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="146.5" y="140" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,146.5,140)" class="pf-fill-fg">LOADSGN Serial number write enable</text>
 <text x="101" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">6</text>
-<rect x="5" y="15" width="91" height="316" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="50.5" y="173" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,50.5,173)" class="pf-fill-fg">no effect?</text>
+<rect x="5" y="15" width="91" height="250" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="50.5" y="140" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,50.5,140)" class="pf-fill-fg">no effect?</text>
 <text x="5" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">7</text>
 </svg>
 </div>
-<p><div class="highlight"><pre><span></span><code>  0      no effect? but that bit is used in some cases! maybe write-enable?
-  1      hangs hardware?
-  2      no effect?           READ: indicates 0=write-busy, 1=ready?  (R)
-  3      hangs hardware?
-  4      makes FLASH slower?
-  5      makes WRAM and F_xxx as slow as other memory (0=1 cycle, 1=2 cycles)
-  6      hangs hardware? but that bit is used in some cases!
+<p><div class="highlight"><pre><span></span><code>  0      ENPRG    Flash write enable     (0=Disable, 1=Enable)
+  1      LOCK     Write protect          (0=Normal, 1=Protect) (hangs hardware?)
+  2      BUSY     Write status           (0=Busy, 1=Ready)     (R)
+  3      STDBY    Flash stand-by         (0=Normal, 1=Stand-by) (hangs hardware?)
+                   (needs 10ms for resuming normal operation)
+  4      WAIT     Flash waitstate        (0=None, 1=One; should be 1 at 8MHz)
+  5      LOADPAGE Sector write enable    (0=Disable, 1=Enable)
+                   (makes WRAM and F_xxx as slow as other memory; 0=1 cycle, 1=2 cycles)
+  6      LOADSGN  Serial number write enable (0=Disable, 1=Enable) (hangs hardware?)
   7      no effect?
   8..31  Unknown/not tested
 </code></pre></div>
-Unknown, seems to control some kind of memory waitstates. It may be for another
-memory region than F_WAIT1, or maybe F_WAIT2 is for writing and F_WAIT1 for
-reading. Normally it is set to the following values:<br/>
+Normally it is set to the following values:<br/>
 <div class="highlight"><pre><span></span><code>  F_WAIT2=00000000h when CPU Speed = 00h..07h  ;\same as F_WAIT1
   F_WAIT2=00000010h when CPU Speed = 08h..0Fh  ;/
 </code></pre></div>
@@ -9333,7 +9340,7 @@ data (or header values) is:<br/>
   then, wait until F_WAIT2.Bit2=1               ;/
   F_WAIT2=00000000h                             ;-write disable or so
 </code></pre></div>
-During the write operation, one can probably not read data or opcodes from FLASH
+During the write operation, one must not read data or opcodes from FLASH
 memory. The above code must therefore be executed either in RAM, or in BIOS ROM
 (see SWI 03h, SWI 0Fh, SWI 10h).<br/></p>
 <h4 id="06000300h-f_sn_lo-serial-number-lsbs">06000300h - F_SN_LO - Serial Number LSBs</h4>
@@ -9344,9 +9351,9 @@ memory. The above code must therefore be executed either in RAM, or in BIOS ROM
 This seems to be an additional "header" region of the FLASH memory (in addition
 to the 128K of data).<br/></p>
 <ul>
-<li>The F_SN registers seem to contain a serial number. Its purpose is unknown.
-  Maybe it is intended as some kind of "IP" address for more complex infrared
-  network applications. The two LO/HI registers must be read by separate 16bit
+<li>The F_SN registers contain a serial number, which is unique for each
+  Pocketstation (according to the official Sony hardware specification).
+  The two LO/HI registers must be read by separate 16bit
   LDRH opcodes, not by a single 32bit LDR opcode.</li>
 <li>The F_CAL register contains a 6bit calibration value for LCD_CAL. It is
   uncertain if that is the contrast.</li>
@@ -9362,9 +9369,10 @@ pocketstation file was initially created.<br/></p>
 (v) is stored in that location, ie. table[p]=v. This is the reverse of what one
 may expect. For example, on an 80386 CPU it would be table[v]=p.<br/>
 Due to the table[p]=v assignment, a physical block cannot be mirrored to
-multiple virtual blocks. Instead, multiple physical blocks can be mapped to the
-same virtual block. It is unknown what happens in that case, maybe the data
-becomes ANDed together.<br/></p>
+multiple virtual blocks. Mapping multiple physical blocks to the same virtual
+block isn't possible: According to the official Sony hardware specification, the
+hardware does then reject the whole mapping, ie. it clears F_CTRL.Bit1, and sets
+F_STAT.Bit0.<br/></p>
 <h2 id="pocketstation-io-communication-ports">Pocketstation IO Communication Ports</h2>
 <h4 id="0c000000h-com_mode-com-mode">0C000000h - COM_MODE - Com Mode</h4>
 <!-- psx-figure --><div class="psx-figure">
@@ -9391,78 +9399,121 @@ becomes ANDed together.<br/></p>
 </code></pre></div>
 <h4 id="0c000008h-com_data-com-rxtx-data">0C000008h - COM_DATA - Com RX/TX Data</h4>
 <div class="highlight"><pre><span></span><code>  0-7   Data (Write: to be transmitted to PSX, Read: received from PSX)
-  8-31  Unknown
+  8-31  Not used (zero when reading)
 </code></pre></div>
-<h4 id="0c000004h-com_stat1-com-status-register-1-bit1error">0C000004h - COM_STAT1 - Com Status Register 1 (Bit1=Error)</h4>
+<p><a id="0c000004h-com_stat1-com-status-register-1-bit1error"></a></p>
+<h4 id="0c000004h-com_stat1-com-status-register-1">0C000004h - COM_STAT1 - Com Status Register 1</h4>
 <!-- psx-figure --><div class="psx-figure">
-<svg xmlns="http://www.w3.org/2000/svg" width="121" height="147" viewBox="0 0 121 147" role="img" aria-label="register bit layout">
-<rect x="101" y="15" width="19" height="131" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="110.5" y="80.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,110.5,80.5)" class="pf-fill-fg">Unknown</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="121" height="312" viewBox="0 0 121 312" role="img" aria-label="register bit layout">
+<rect x="101" y="15" width="19" height="296" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="110.5" y="163" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,110.5,163)" class="pf-fill-fg">Byte transferred (1=Yes) (cleared when...</text>
 <text x="101" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">0</text>
-<rect x="77" y="15" width="19" height="131" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="86.5" y="80.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,86.5,80.5)" class="pf-fill-fg">Error flag or so</text>
+<rect x="77" y="15" width="19" height="296" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="86.5" y="163" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,86.5,163)" class="pf-fill-fg">/SEL Level</text>
 <text x="77" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">1</text>
-<rect x="5" y="15" width="67" height="131" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="38.5" y="80.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,38.5,80.5)" class="pf-fill-fg">Unknown</text>
+<rect x="5" y="15" width="67" height="296" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="38.5" y="163" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,38.5,163)" class="pf-fill-fg">Unknown</text>
 <text x="5" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">31</text>
 <text x="72" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="end" class="pf-fill-fg">2</text>
 </svg>
 </div>
-<p><div class="highlight"><pre><span></span><code>  0     Unknown
-  1     Error flag or so (0=Okay, 1=Error)
+<p><div class="highlight"><pre><span></span><code>  0     Byte transferred (1=Yes) (cleared when /SEL goes high, and also somehow
+                         before the next byte, without using COM_CTRL2)
+  1     /SEL Level       (0=Selected, 1=Not selected)
   2-31  Unknown
 </code></pre></div>
-Bit1 seems to indicate an error. It is uncertain which one: maybe /SEL disabled
-during transfer, a timeout, a parity error, or something else. The meaning of the
-other bits is unknown.<br/>
-Aside from checking the error flag, the kernel issues a dummy read at the end of
-each transfer. Maybe that acknowledges something, or maybe the hardware simply
-resets the error bit after reading. However, the kernel doesn't handle the bit
-that way when receiving the 1st command byte.<br/>
+The kernel aborts the transfer if Bit1 becomes set. And, at the end of each
+command, it waits until Bit1 is set (or until undocking).<br/>
+Aside from that, the kernel issues a dummy read at the end of each command, the
+purpose of that is unknown. When receiving the 1st command byte, the kernel
+doesn't abort immediately, but retries up to 30 times.<br/>
 Aside from the above error flag, one should check if INT_INPUT.11 becomes zero
 during transfer (which indicates undocking).<br/></p>
 <h4 id="0c000014h-com_stat2-com-status-register-2-bit0ready">0C000014h - COM_STAT2 - Com Status Register 2 (Bit0=Ready)</h4>
-<div class="highlight"><pre><span></span><code>  0     Ready flag (0=Busy, 1=Ready) (when 8bits have been transferred)
-  1-31  Unknown
+<!-- psx-figure --><div class="psx-figure">
+<svg xmlns="http://www.w3.org/2000/svg" width="121" height="127" viewBox="0 0 121 127" role="img" aria-label="register bit layout">
+<rect x="101" y="15" width="19" height="111" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="110.5" y="70.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,110.5,70.5)" class="pf-fill-fg">Ready flag</text>
+<text x="101" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">0</text>
+<rect x="77" y="15" width="19" height="111" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="86.5" y="70.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,86.5,70.5)" class="pf-fill-fg">Selected flag</text>
+<text x="77" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">1</text>
+<rect x="5" y="15" width="67" height="111" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="38.5" y="70.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,38.5,70.5)" class="pf-fill-fg">Unknown</text>
+<text x="5" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">31</text>
+<text x="72" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="end" class="pf-fill-fg">2</text>
+</svg>
+</div>
+<p><div class="highlight"><pre><span></span><code>  0     Ready flag    (0=Busy, 1=Ready) (when 8bits have been transferred)
+  1     Selected flag (0=No, 1=/SEL went low)
+  2-31  Unknown
 </code></pre></div>
+Each flag reads as zero when it is disabled in COM_CTRL1. The flags stay set
+until they are acknowledged via COM_CTRL2 (reading COM_DATA doesn't clear
+them).<br/></p>
 <h4 id="0c000010h-com_ctrl1-com-control-register-1">0C000010h - COM_CTRL1 - Com Control Register 1</h4>
-<p><div class="highlight"><pre><span></span><code>  0     Unknown (should be set AT BEGIN OF A NEW command...?)
-  1     Unknown (0=Disable something, 1=Enable something)
+<!-- psx-figure --><div class="psx-figure">
+<svg xmlns="http://www.w3.org/2000/svg" width="121" height="319" viewBox="0 0 121 319" role="img" aria-label="register bit layout">
+<rect x="101" y="15" width="19" height="303" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="110.5" y="166.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,110.5,166.5)" class="pf-fill-fg">Enable Ready flag (COM_STAT2.0) and its...</text>
+<text x="101" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">0</text>
+<rect x="77" y="15" width="19" height="303" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="86.5" y="166.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,86.5,166.5)" class="pf-fill-fg">Enable Selected flag (COM_STAT2.1) and...</text>
+<text x="77" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">1</text>
+<rect x="5" y="15" width="67" height="303" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="38.5" y="166.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,38.5,166.5)" class="pf-fill-fg">Unknown</text>
+<text x="5" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">31</text>
+<text x="72" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="end" class="pf-fill-fg">2</text>
+</svg>
+</div>
+<p><div class="highlight"><pre><span></span><code>  0     Enable Ready flag    (COM_STAT2.0) and its interrupt (INT_INPUT.6)
+  1     Enable Selected flag (COM_STAT2.1) and its interrupt (INT_INPUT.6)
   2-31  Unknown (should be zero)
 </code></pre></div>
 Used values are:<br/>
-<div class="highlight"><pre><span></span><code>  00000000h = unknown?  disable
-  00000002h = unknown?  enable
-  00000003h = unknown?  at BEGIN of a new command
-</code></pre></div>
-The purpose of both bits is uncertain. For enabling, Bit1 should perhaps be set to 0
-and then to 1. Bit0 might enable the data shift register. Bit1 might be a master
-enable and master acknowledge for the COM interrupt, or something else.<br/></p>
+<div class="highlight"><pre><span></span><code>  00000000h = Both disabled
+  00000002h = Interrupt when /SEL goes low    ;used when waiting for a new command
+  00000003h = Both enabled                    ;used during a command
+</code></pre></div></p>
 <h4 id="0c000018h-com_ctrl2-com-control-register-2">0C000018h - COM_CTRL2 - Com Control Register 2</h4>
-<p><div class="highlight"><pre><span></span><code>  0     Unknown (should be set, probably starts or acknowledges something)
-  1     Unknown (should be set when expecting a NEW command...?)
+<!-- psx-figure --><div class="psx-figure">
+<svg xmlns="http://www.w3.org/2000/svg" width="121" height="207" viewBox="0 0 121 207" role="img" aria-label="register bit layout">
+<rect x="101" y="15" width="19" height="191" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="110.5" y="110.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,110.5,110.5)" class="pf-fill-fg">Acknowledge Ready flag</text>
+<text x="101" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">0</text>
+<rect x="77" y="15" width="19" height="191" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="86.5" y="110.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,86.5,110.5)" class="pf-fill-fg">Acknowledge Selected flag</text>
+<text x="77" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">1</text>
+<rect x="5" y="15" width="67" height="191" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="38.5" y="110.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,38.5,110.5)" class="pf-fill-fg">Unknown</text>
+<text x="5" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">31</text>
+<text x="72" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="end" class="pf-fill-fg">2</text>
+</svg>
+</div>
+<p><div class="highlight"><pre><span></span><code>  0     Acknowledge Ready flag    (COM_STAT2.0) (1=Acknowledge)
+  1     Acknowledge Selected flag (COM_STAT2.1) (1=Acknowledge)
   2-31  Unknown (should be zero)
 </code></pre></div>
 Used values are:<br/>
-<div class="highlight"><pre><span></span><code>  00000001h = unknown?  used before AND after each byte-transfer
-  00000003h = unknown?  used after LAST byte of command (and when init/reset)
-</code></pre></div>
-Maybe those two bits acknowledge the ready/error bits, but this is uncertain.<br/></p>
-<h4 id="int_input6-fiq-com-for-the-com_registers-via-sel-pin">INT_INPUT.6  FIQ (!) COM    for the COM_registers?      (via /SEL Pin?)</h4>
+<div class="highlight"><pre><span></span><code>  00000001h = used before AND after each byte-transfer
+  00000003h = used after LAST byte of command (and when init/reset)
+</code></pre></div></p>
+<p><a id="int_input6-fiq-com-for-the-com_registers-via-sel-pin"></a></p>
+<h4 id="int_input6-fiq-com-byte-transferred-or-sel-went-low-see-com_ctrl1">INT_INPUT.6  FIQ (!) COM    (Byte transferred, or /SEL went low, see COM_CTRL1)</h4>
 <div class="highlight"><pre><span></span><code>  (via FIQ vector, not IRQ vector)
 </code></pre></div>
 <h4 id="int_input11-irq-docked-iop-0undocked-1docked-to-psx">INT_INPUT.11 IRQ Docked ("IOP")  (0=Undocked, 1=Docked to PSX)</h4>
-<p>Probably senses the voltage on the cartridge slot's VCC Pin. Becomes zero when
-Undocked (and probably also when the PSX is switched off).<br/>
-The Kernel uses IRQ-11 for sensing both docking and undocking, ie. as if the
-IRQ would be triggered on both 0-to-1 and 1-to-0 transitions. Maybe that feature
-just relies on switch bounce. The IRQ-11 handler performs a delay before it
+<p>Senses the supply voltage from the PSX. Becomes zero when Undocked (and also when
+the PSX is switched off).<br/>
+The IRQ is triggered on both 0-to-1 and 1-to-0 transitions, the Kernel uses it for
+sensing both docking and undocking. The IRQ-11 handler performs a delay before it
 checks the new INT_INPUT.11 setting. The delay skips the unstable switch bounce
 period, and allows the signal to stabilize.<br/></p>
 <h4 id="iop_startiop_stopbit1">IOP_START/IOP_STOP.Bit1</h4>
-<p>The BIOS adjusts this bit somehow in relation to communication. The libmcx
-function McxSetLED uses it to switch the red LED (IOP_START=On,
-IOP_STOP=Off), see BU Command 5Ch. For details on IOP_START/IOP_STOP see
+<p>Red LED (IOP_START=On, IOP_STOP=Off). The GUI switches the LED on during the
+transfer notified by BU Command 5Dh, and off when it is finished. The kernel
+switches it off upon docking/undocking. The libmcx function McxSetLED does also
+control the LED, see BU Command 5Ch. For details on IOP_START/IOP_STOP see
 <a href="#pocketstation-io-power-control">Pocketstation IO Power Control</a>.<br/></p>
 <h4 id="opcode-e6000010h-the-undefined-instruction-write-chrr0-to-tty">Opcode E6000010h (The Undefined Instruction) - Write chr(r0) to TTY</h4>
 <p>This opcode is used by the SN Systems emulator to write chr(r0) to a TTY style
@@ -9480,9 +9531,9 @@ instruction vector at [04h] in Kernel RAM. It can do that in two ways:<br/></p>
 <p>An uninitialized FUNC3 accidentally destroys [04h], so first init the FUNC3
 handler via SWI 17h, before trying to change [04h]. SWI 05h may reset FUNC3,
 causing the problem to reappear.<br/>
-It would be much more stable to write TTY characters to an unused I/O port.
-However, it is still unknown which I/O ports are unused, ie. which neither trap
-data aborts, nor mirror to existing ports.<br/></p>
+It would be much more stable to write TTY characters to an unused I/O port, eg.
+06000014h..060000FFh or 0D000008h..0D0000FFh (these addresses do neither trap
+data aborts, nor mirror to existing ports).<br/></p>
 <h2 id="pocketstation-io-power-control">Pocketstation IO Power Control</h2>
 <h4 id="0b000000h-clk_mode-clock-control-cpu-and-timer-speed-rw">0B000000h - CLK_MODE - Clock control (CPU and Timer Speed) (R/W)</h4>
 <!-- psx-figure --><div class="psx-figure">
@@ -9506,7 +9557,7 @@ data aborts, nor mirror to existing ports.<br/></p>
 </code></pre></div>
 Changes the CPU clock and the Timer clock. The Timer clock is usually one half of
 the CPU clock, or less, depending on the Timer Divider. Possible values are:<br/>
-<div class="highlight"><pre><span></span><code>  00h = hangs hardware    ;-don&#39;t use
+<div class="highlight"><pre><span></span><code>  00h = 0.032768 MHz      ;-official (used by a few games) (don&#39;t use with SWI 04h)
   01h = 0.063488 MHz      ;\
   02h = 0.126976 MHz      ;
   03h = 0.253952 MHz      ; 31*8000h / 1,2,4,8,16
@@ -9530,8 +9581,12 @@ enter sleep mode. Software should do that when the user hasn't pressed buttons
 for 1-2 seconds. This applies only in handheld mode, not when docked to the PSX,
 where it's using the PSX power supply instead of the battery.<br/>
 <div class="highlight"><pre><span></span><code>  0    Stop Clock (1=Stop)
-  1-15 ?
+  1-31 Not used
 </code></pre></div>
+Reading this address returned 00000017h with CLK_MODE=07h, ie. apparently the
+CLK_MODE value. According to the
+official Sony hardware specification, wakeup is possible only by IRQ-0 (Fire
+Button), IRQ-9 (RTC), IRQ-10 (Battery Low), and IRQ-11 (Docking).<br/>
 Wakeup is usually done by IRQ-0 (Fire Button) and IRQ-11 (Docking). If alarm is
 enabled, then the GUI also enables IRQ-9 (RTC), and compares RTC_TIME against
 the alarm setting each time when it wakes up.<br/>
@@ -9539,67 +9594,68 @@ Before writing to CLK_STOP, one should do:<br/>
 <div class="highlight"><pre><span></span><code>  DAC_CTRL=0                         ;\disable sound
   IOP_STOP=20h                       ;/
   LCD_MODE=0                         ;-disable video
-  IRDA=whatever                      ;-disable infrared (if it was used)
-  BATT_CTRL=BATT_CTRL AND FFFFFFFCh  ;-do whatever
+  IRDA_MODE=2                        ;-disable infrared (if it was used)
+  BATT_CTRL=BATT_CTRL AND FFFFFFFCh  ;-as done by GUI (most games use BATT_CTRL=4)
   INT_MASK_SET=801h                  ;-enable Docking/Fire wakeup interrupts
 </code></pre></div>
 The GUI uses CLK_STOP only for Standby purposes, not for waiting for its 30Hz
-"frame rate" timer 0 interrupt. Maybe that isn't possible: CLK_STOP probably
-disables the system clock completely, and thus stops Timer0-2, but this is
-uncertain.<br/></p>
-<h4 id="0d800000h-iop_ctrl-configures-whatever-rw">0D800000h - IOP_CTRL - Configures whatever...? (R/W)</h4>
-<p><div class="highlight"><pre><span></span><code>  0-3  Probably Direction for IOP_DATA bit0..3 (0=Input, 1=Output)
+"frame rate" timer 0 interrupt. That isn't possible: CLK_STOP disables the system
+clock completely, and thus stops Timer0-2 (only the RTC and LCD keep
+running).<br/></p>
+<p><a id="0d800000h-iop_ctrl-configures-whatever-rw"></a></p>
+<h4 id="0d800000h-iop_ctrl-iop-direction-official-piocontrol-rw">0D800000h - IOP_CTRL - IOP Direction (official: PIOControl) (R/W)</h4>
+<p><div class="highlight"><pre><span></span><code>  0-3  Direction for IOP_DATA bit0..3 (0=Input, 1=Output)
   4-31 Unknown/Unused (seems to be always zero)
 </code></pre></div>
-Unknown. Set to 0000000Fh by BIOS upon reset. Aside from that, the BIOS does
-never use that register.<br/></p>
+Set to 0000000Fh by BIOS upon reset. Aside from that, the BIOS does never use that
+register. Many games set it to 00000002h (only LED as output) before entering
+sleep mode.<br/></p>
 <h4 id="0d800004h-iop_stat-r-read-current-bits-no-seems-to-be-always-0">0D800004h - IOP_STAT (R) - Read Current bits? -- No, seems to be always 0</h4>
 <h4 id="0d800004h-iop_stop-w-set-iop_data-bits">0D800004h - IOP_STOP (W) - Set IOP_DATA Bits</h4>
 <h4 id="0d800008h-iop_start-w-clear-iop_data-bits">0D800008h - IOP_START (W) - Clear IOP_DATA Bits</h4>
-<p>These two ports are probably accessing a single register. Writing "1" bits to
+<p>These two ports are accessing a single register. Writing "1" bits to
 IOP_STOP sets bits in that register, and writing "1" bits to IOP_START clears
-bits. It might also be vice-versa. Writing "0" bits to either port seems to leave
-those bits unchanged. The meaning of most bits is still unknown:<br/></p>
+bits. Writing "0" bits to either port leaves those bits unchanged:<br/></p>
 <!-- psx-figure --><div class="psx-figure">
-<svg xmlns="http://www.w3.org/2000/svg" width="241" height="319" viewBox="0 0 241 319" role="img" aria-label="register bit layout">
-<rect x="221" y="15" width="19" height="303" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="230.5" y="166.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,230.5,166.5)" class="pf-fill-fg">Unknown, STARTED by Kernel upon reset</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="241" height="325" viewBox="0 0 241 325" role="img" aria-label="register bit layout">
+<rect x="221" y="15" width="19" height="309" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="230.5" y="169.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,230.5,169.5)" class="pf-fill-fg">Not connected, STARTED by Kernel upon reset</text>
 <text x="221" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">0</text>
-<rect x="197" y="15" width="19" height="303" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="206.5" y="166.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,206.5,166.5)" class="pf-fill-fg">Red LED, Communication related</text>
+<rect x="197" y="15" width="19" height="309" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="206.5" y="169.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,206.5,169.5)" class="pf-fill-fg">Red LED</text>
 <text x="197" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">1</text>
-<rect x="173" y="15" width="19" height="303" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="182.5" y="166.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,182.5,166.5)" class="pf-fill-fg">Unknown, STARTED by Kernel upon reset</text>
+<rect x="173" y="15" width="19" height="309" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="182.5" y="169.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,182.5,169.5)" class="pf-fill-fg">Not connected, STARTED by Kernel upon reset</text>
 <text x="173" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">2</text>
-<rect x="149" y="15" width="19" height="303" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="158.5" y="166.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,158.5,166.5)" class="pf-fill-fg">Unknown, STARTED by Kernel upon reset</text>
+<rect x="149" y="15" width="19" height="309" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="158.5" y="169.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,158.5,169.5)" class="pf-fill-fg">Not connected, STARTED by Kernel upon reset</text>
 <text x="149" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">3</text>
-<rect x="125" y="15" width="19" height="303" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="134.5" y="166.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,134.5,166.5)" class="pf-fill-fg">Never STARTED nor STOPPED by BIOS</text>
+<rect x="125" y="15" width="19" height="309" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="134.5" y="169.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,134.5,169.5)" class="pf-fill-fg">Docking flag</text>
 <text x="125" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">4</text>
-<rect x="101" y="15" width="19" height="303" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="110.5" y="166.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,110.5,166.5)" class="pf-fill-fg">Sound Enable</text>
+<rect x="101" y="15" width="19" height="309" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="110.5" y="169.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,110.5,169.5)" class="pf-fill-fg">Speaker Enable</text>
 <text x="101" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">5</text>
-<rect x="77" y="15" width="19" height="303" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="86.5" y="166.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,86.5,166.5)" class="pf-fill-fg">Unknown, STOPPED by Kernel upon reset</text>
+<rect x="77" y="15" width="19" height="309" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="86.5" y="169.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,86.5,169.5)" class="pf-fill-fg">Infrared mode (START=40KHz/Remote...</text>
 <text x="77" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">6</text>
-<rect x="5" y="15" width="67" height="303" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="38.5" y="166.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,38.5,166.5)" class="pf-fill-fg">Unknown, never STARTED nor STOPPED by BIOS</text>
+<rect x="5" y="15" width="67" height="309" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="38.5" y="169.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,38.5,169.5)" class="pf-fill-fg">Not used</text>
 <text x="5" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">31</text>
 <text x="72" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="end" class="pf-fill-fg">7</text>
 </svg>
 </div>
-<p><div class="highlight"><pre><span></span><code>  0    Unknown, STARTED by Kernel upon reset
-  1    Red LED, Communication related (START=On, STOP=Off)
-  2    Unknown, STARTED by Kernel upon reset
-  3    Unknown, STARTED by Kernel upon reset
-  4    Never STARTED nor STOPPED by BIOS (maybe an INPUT, read via IOP_DATA)
-  5    Sound Enable (START=On, STOP=Off)
-  6    Unknown, STOPPED by Kernel upon reset
-  7-31 Unknown, never STARTED nor STOPPED by BIOS
+<p><div class="highlight"><pre><span></span><code>  0    Not connected, STARTED by Kernel upon reset
+  1    Red LED (START=On, STOP=Off)
+  2    Not connected, STARTED by Kernel upon reset
+  3    Not connected, STARTED by Kernel upon reset
+  4    Docking flag (input, read via IOP_DATA)
+  5    Speaker Enable (START=On, STOP=Off)
+  6    Infrared mode (START=40KHz/Remote control, STOP=IrDA), STOPPED by Kernel upon reset
+  7-31 Not used
 </code></pre></div>
-Aside from Bit1, it's probably not necessary to change the unknown bits, but this
-is uncertain.<br/>
+The connected devices are as listed in the official Sony hardware specification.
+Only Bit1, Bit5, and Bit6 need to be changed.<br/>
 Sound is usually disabled by setting IOP_STOP=00000020h. IOP_STAT is rarely
 used. However, one piece of code in the BIOS disables sound by setting
 IOP_STOP=IOP_STAT OR 00000020h. That is probably nonsense. It was probably
@@ -9610,37 +9666,37 @@ However, the official Sony hardware specification lists 0D800004h
 (PIOSetOutputData) as write-only, which fits reads returning zero.<br/></p>
 <h4 id="0d80000ch-iop_data-r">0D80000Ch - IOP_DATA (R)</h4>
 <!-- psx-figure --><div class="psx-figure">
-<svg xmlns="http://www.w3.org/2000/svg" width="193" height="312" viewBox="0 0 193 312" role="img" aria-label="register bit layout">
-<rect x="173" y="15" width="19" height="296" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="182.5" y="163" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,182.5,163)" class="pf-fill-fg">?</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="193" height="127" viewBox="0 0 193 127" role="img" aria-label="register bit layout">
+<rect x="173" y="15" width="19" height="111" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="182.5" y="70.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,182.5,70.5)" class="pf-fill-fg">Not connected</text>
 <text x="173" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">0</text>
-<rect x="149" y="15" width="19" height="296" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="158.5" y="163" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,158.5,163)" class="pf-fill-fg">Red LED</text>
+<rect x="149" y="15" width="19" height="111" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="158.5" y="70.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,158.5,70.5)" class="pf-fill-fg">Red LED</text>
 <text x="149" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">1</text>
-<rect x="125" y="15" width="19" height="296" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="134.5" y="163" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,134.5,163)" class="pf-fill-fg">?</text>
+<rect x="125" y="15" width="19" height="111" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="134.5" y="70.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,134.5,70.5)" class="pf-fill-fg">Not connected</text>
 <text x="125" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">2</text>
-<rect x="101" y="15" width="19" height="296" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="110.5" y="163" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,110.5,163)" class="pf-fill-fg">?</text>
+<rect x="101" y="15" width="19" height="111" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="110.5" y="70.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,110.5,70.5)" class="pf-fill-fg">Not connected</text>
 <text x="101" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">3</text>
-<rect x="77" y="15" width="19" height="296" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="86.5" y="163" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,86.5,163)" class="pf-fill-fg">Official: PIO4, 1=Docked to a powered PSX</text>
+<rect x="77" y="15" width="19" height="111" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="86.5" y="70.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,86.5,70.5)" class="pf-fill-fg">Docked</text>
 <text x="77" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">4</text>
-<rect x="5" y="15" width="67" height="296" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="38.5" y="163" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,38.5,163)" class="pf-fill-fg">Unknown/Unused</text>
+<rect x="5" y="15" width="67" height="111" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="38.5" y="70.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,38.5,70.5)" class="pf-fill-fg">Not used</text>
 <text x="5" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">31</text>
 <text x="72" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="end" class="pf-fill-fg">5</text>
 </svg>
 </div>
-<p><div class="highlight"><pre><span></span><code>  0    ?
+<p><div class="highlight"><pre><span></span><code>  0    Not connected
   1    Red LED (0=On, 1=Off)
-  2    ?
-  3    ?
-  4    Official: PIO4, 1=Docked to a powered PSX (observed: seems to be always 1)
-  5-31 Unknown/Unused (seems to be always zero)
+  2    Not connected
+  3    Not connected
+  4    Docked (0=No, or PSX switched off, 1=Docked to a powered PSX)
+  5-31 Not used (seems to be always zero)
 </code></pre></div>
-Unknown. Not used by the BIOS. This register is read by Rewrite ID, and by
-Harvest Moon.<br/>
+Not used by the BIOS. Many games use Bit4 to sense if the Pocketstation is
+docked.<br/>
 Bit4 was once reported as an IR connection flag. The official Sony hardware
 specification says that PIO4 is the power line from the PSX, so the bit is 1
 while the Pocketstation is docked in a powered PSX.<br/></p>
@@ -9670,16 +9726,22 @@ while the Pocketstation is docked in a powered PSX.<br/></p>
 </code></pre></div>
 Upon reset, and upon leaving sleep mode, the BIOS sets BATT_CTRL=00000000h.
 Before entering sleep mode, it sets BATT_CTRL=BATT_CTRL AND FFFFFFFCh. That
-clears BGSTBY and COMPSTBY while leaving AUTCNT untouched. The purpose is
-unclear: the bit list above gives 1=stand-by for both bits, so clearing them
-should not suspend the band-gap and comparator to save power.<br/></p>
+leaves the value at 00000000h, ie. it doesn't reduce the power consumption. Most
+games do instead set BATT_CTRL=00000004h (or 00000007h) before entering sleep
+mode, ie. the battery is checked only once per second.<br/></p>
 <h4 id="battery-low-interrupt">Battery Low Interrupt</h4>
 <p><div class="highlight"><pre><span></span><code>  INT_INPUT.10    IRQ     Battery Low     (0=Normal, 1=Battery Low)
 </code></pre></div>
 Can be used to sense if the battery is low. If so, one may disable sound output
-and/or reduce the CPU speed to increase the remaining battery lifetime. It is
-unknown how long the battery lasts, and how much the lifetime is affected by
-audio, video, infrared, cpu speed, and sleep mode.<br/>
+and/or reduce the CPU speed to increase the remaining battery lifetime. Official
+battery lifetimes (for continuous use, with LCD enabled) are:<br/>
+<div class="highlight"><pre><span></span><code>  Sleep mode   0.15mA   1000 hours
+  0.032MHz     0.46mA   330 hours
+  1MHz         2.10mA   45 hours
+  2MHz         3.20mA   19 hours
+  4MHz         5.50mA   4 hours
+  Extra consumption: Audio 10.5mA, LED 4mA, IR transmit 3mA (IrDA) or 25mA (Remote)
+</code></pre></div>
 The pocketstation can be also powered through the VCC pin, ie. when docked to the
 PSX. It then works even if the battery is empty, or without battery.<br/></p>
 <h2 id="pocketstation-official-sony-kernel-and-swi-reference">Pocketstation Official Sony Kernel and SWI Reference</h2>
@@ -9869,11 +9931,10 @@ that was found to malfunction and was removed in 1.5. To select 32KHz, write
 PMFrequency.FREQ = 0 directly instead.<br/></p>
 <h4 id="official-pda-status-buffer-swi-6-kernel-spec-v15">Official PDA status buffer (swi 6) (kernel spec v1.5)</h4>
 <p>This is the official layout of the status word whose address swi 6 returns. It
-differs from the reverse-engineered "ComFlags" layout documented under
-<a href="#pocketstation-swi-communication-functions">SWI 06h</a> below. The two likely reflect
-different BIOS versions: this one is from kernel spec 1.5, and the
-reverse-engineered view is from retail C061/C110. So neither supersedes the
-other.<br/></p>
+is the same word as the reverse-engineered "ComFlags" documented under
+<a href="#pocketstation-swi-communication-functions">SWI 06h</a> below, with the same meaning
+of the bits. The reverse-engineered view does additionally describe bits that are
+missing in the official specification.<br/></p>
 <!-- psx-figure --><div class="psx-figure">
 <svg xmlns="http://www.w3.org/2000/svg" width="673" height="226" viewBox="0 0 673 226" role="img" aria-label="register bit layout">
 <rect x="629" y="15" width="43" height="210" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
@@ -10050,7 +10111,7 @@ Normally that is no problem:<br/></p>
 <p><div class="highlight"><pre><span></span><code>  r0=0  Set SWI 02h callback               (r1=proc, or r1=0=reset/default)
   r0=1  Set IRQ callback                   (r1=proc, or r1=0=none/default)
   r0=2  Set FIQ callback                   (r1=proc, or r1=0=none/default)
-  r0=3  Set Download Notification callback (r1=proc, or r1=0=bugged/default)
+  r0=3  Set Download Notification callback (r1=proc, or r1=0=none/default) (J110)
 </code></pre></div>
 All callbacks are called via BX opcodes (ie. proc.bit0 can be set for THUMB
 code). SetCallbacks returns the old proc value (usually zero). The callbacks
@@ -10094,10 +10155,9 @@ SWI2 can be useful to execute code in privileged mode, eg. to initialize FIQ
 registers r8..r12 for a FIQ based sound engine. That usually isn't possible
 otherwise, because the main program runs in non-privileged user mode.<br/></p>
 <h4 id="swi-04h-setcpuspeedspeed-out-old_speed">SWI 04h - SetCpuSpeed(speed)              out: old_speed</h4>
-<p>Changes the CPU speed. The BIOS uses it with values in range 01h..07h. It is
-unknown if value 00h can also be used. The function also handles values bigger
-than 07h. Some pieces of BIOS code look as if 08h would be the maximum value,
-but this is uncertain.<br/>
+<p>Changes the CPU speed. The BIOS uses it with values in range 01h..07h. Value 00h
+must not be used here (see official note above). Values 08h..0Fh do all select
+8MHz.<br/>
 Before setting the new speed, the function sets F_WAIT1 and F_WAIT2 to
 00000000h (or to 00000010h if speed.bit3=1). After changing the speed (by
 writing the parameter to CLK_MODE) it does wait until the new speed is applied
@@ -10133,10 +10193,18 @@ docking/undocking, or upon receiving certain bu_cmd's. The ComFlags word
 consists of the following bits:<br/></p>
 <!-- psx-figure --><div class="psx-figure">
 <svg xmlns="http://www.w3.org/2000/svg" width="577" height="312" viewBox="0 0 577 312" role="img" aria-label="register bit layout">
-<rect x="485" y="15" width="91" height="296" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="530.5" y="163" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,530.5,163)" class="pf-fill-fg">Whatever</text>
+<rect x="557" y="15" width="19" height="296" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="566.5" y="163" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,566.5,163)" class="pf-fill-fg">FLASH writing disabled</text>
+<text x="557" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">0</text>
+<rect x="533" y="15" width="19" height="296" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="542.5" y="163" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,542.5,163)" class="pf-fill-fg">Speaker disabled</text>
+<text x="533" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">1</text>
+<rect x="509" y="15" width="19" height="296" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="518.5" y="163" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,518.5,163)" class="pf-fill-fg">LED disabled</text>
+<text x="509" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">2</text>
+<rect x="485" y="15" width="19" height="296" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="494.5" y="163" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,494.5,163)" class="pf-fill-fg">Infrared transmit disabled</text>
 <text x="485" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">3</text>
-<text x="576" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="end" class="pf-fill-fg">0</text>
 <rect x="413" y="15" width="67" height="296" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
 <text x="446.5" y="163" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,446.5,163)" class="pf-fill-fg">Not used</text>
 <text x="413" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">7</text>
@@ -10184,7 +10252,10 @@ consists of the following bits:<br/></p>
 <text x="5" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">31</text>
 </svg>
 </div>
-<p><div class="highlight"><pre><span></span><code>  0-3   Whatever (set/cleared when docked/undocked, and modified by bu_cmd&#39;s)
+<p><div class="highlight"><pre><span></span><code>  0     FLASH writing disabled     ;\set when docked, cleared when undocked,
+  1     Speaker disabled           ; and modified by BU Commands 5Eh/5Fh
+  2     LED disabled               ;
+  3     Infrared transmit disabled ;/
   4-7   Not used (should be zero)
   8     IRQ-11 (IOP) occurred  (set by irq handler, checked/cleared by SWI 05h)
   9     Communication Enabled And Docked (0=No, 1=Yes; prevents DoExecute)
@@ -10252,8 +10323,9 @@ does the following:<br/></p>
   SetComOnOff(1), which sets/clears ComFlags.9.</li>
 </ul>
 <p>The function returns garbage (r0=whatever).<br/>
-The GUI is calling SWI 05h once per frame. The overall purpose is unknown. It's
-a good idea to reset FUNC3 and to enable communication, although that'd be
+The GUI is calling SWI 05h once per frame. The official purpose is to make the
+Pocketstation ready for memory card communication when it was inserted in the PSX.
+It's a good idea to reset FUNC3 and to enable communication, although that'd be
 required only when docked, not when undocked. However, SWI 05h is doing that
 only on (un-)docking transitions, not when it was already docked. In general,
 it'd make more sense to do proper initializations via SWI 11h and SWI 17h than
@@ -10285,7 +10357,9 @@ SetCallbacks(index,proc), and BU Command 5Dh for details.<br/></p>
 DoExecute, param is passed to the entrypoint of the game or GUI in r0 register
 (see notes on GUI &lt;param&gt; values below). For games, param may be
 interpreted in whatever way.<br/>
-When flag=0, the function simply returns the old dir_index value. When flag=1,
+When flag=0, the function simply returns the dir_index value that was stored by an
+earlier call (or zero if there was none since the last DoExecute), not the
+currently executed file (checked in the "110" version). When flag=1,
 the new dir_index and param values are stored in Kernel RAM, for being used by
 DoExecute. The values are stored only if dir_index=0 (GUI), or if dir_index
 belongs to a file with "SC" and "MCX0" or "MCX1" IDs in its title sector. If
@@ -10367,13 +10441,15 @@ If the new file (specified in dir_index) contains load-able snapshot data, then
 the BIOS starts the saved snapshot data, instead of restarting the executable at
 its entrypoint. The data is load-able if the file has "SC" and "MCX1" IDs in the
 title sector, and the 01h,00h,"SE" ID in the snapshot region.<br/>
-It is not certain that this feature really works. The snapshot loader seems to
-have two problems:<br/></p>
+The snapshot loader is bugged (at least in the "110" version):<br/></p>
 <ul>
-<li>It seems to load User RAM from the wrong sectors.</li>
-<li>It seems to jump directly to the User Mode return address, without removing
-  registers that are still stored on the SWI stack. This may cause the SWI stack
-  to underflow after loading one or two snapshots, but this is uncertain.</li>
+<li>It loads User RAM from the wrong sectors: User RAM is saved to offset
+  200h..7FFh of the snapshot region, but gets loaded from offset 000h..5FFh. So
+  the data is moved by 200h bytes, and the old content of 600h..7FFh (including
+  the user stack) is lost.</li>
+<li>It jumps directly to the User Mode return address without resetting the SWI
+  stack. When loading the snapshot from within the GUI, 34h bytes (of 74h bytes)
+  remain allocated on that stack until starting another file or the GUI.</li>
 </ul>
 <h2 id="pocketstation-swi-datetimealarm-functions">Pocketstation SWI Date/Time/Alarm Functions</h2>
 <h4 id="swi-0ch-setbcddatetimedatetime">SWI 0Ch - SetBcdDateTime(date,time)</h4>
@@ -10382,7 +10458,7 @@ and SWI 0Eh return values (see there). The SWI 0Ch return value contains only
 garbage (r0=RTC_DATE/10000h).<br/></p>
 <h4 id="swi-0dh-getbcddate">SWI 0Dh - GetBcdDate()</h4>
 <p><div class="highlight"><pre><span></span><code>  0-7   Day     (01h..31h, BCD)
-  8-11  Month   (01h..12h, BCD)
+  8-12  Month   (01h..12h, BCD)
   16-31 Year    (0000h..9999h, BCD)
 </code></pre></div>
 Returns the current date. The lower 24bit are read from RTC_DATE. The century
@@ -10482,14 +10558,14 @@ details).<br/></p>
 <h4 id="swi-0fh-flashwriteserialserial_number-old-bios-only">SWI 0Fh - FlashWriteSerial(serial_number)    ;old BIOS only!</h4>
 <p>Changes the 32bit F_SN value in the "header" region of the FLASH memory. The
 function also rewrites the F_CAL value, but it simply rewrites the old value,
-so it's left unchanged. The function isn't used by the BIOS. It is unknown if it
-is used by any games. No return value (always returns r0=0).<br/>
+so it's left unchanged. The function isn't used by the BIOS, and no game was found
+that uses it. No return value (always returns r0=0).<br/>
 This function is supported by the old "061" version BIOS only. On the newer
 "110" version, the function is padded with jump opcodes which hang the CPU in
 endless loops.<br/></p>
 <h4 id="swi-18h-flashreadwhateverbytesector">SWI 18h - FlashReadWhateverByte(sector)</h4>
 <p>Returns [8000000h+sector*80h+7Eh] AND 00FFh. In the directory sectors, that
-byte is usually zero; it is probably the application/data ID flag set by libmcx
+byte is usually zero; it is the application/data ID flag set by libmcx
 McxExecFlag (see BU Command 57h).<br/></p>
 <h2 id="pocketstation-swi-useless-functions">Pocketstation SWI Useless Functions</h2>
 <h4 id="swi-00h-reset-dont-use-destroys-rtc-settings">SWI 00h - Reset()   ;don't use, destroys RTC settings</h4>
@@ -10665,7 +10741,8 @@ see SWI 0Bh aka ClearComFlagsBit10(), and BU Command 5Dh.<br/></p>
   50h  FLAG  Send Command 50h
   VAL  00h   Send new [0CAh], receive length of following data (00h)
 </code></pre></div>
-Might be somehow related to FUNC 03h, but this is uncertain.<br/>
+SWI 05h resets that value together with the FUNC 03h address, but the kernel and
+GUI never read it (in the "110" version), so the command has no effect.<br/>
 Not sent by any libmcx function.<br/></p>
 <h4 id="bu-command-58h-probe-pda-connection-status">BU Command 58h (Probe PDA connection status)</h4>
 <p><div class="highlight"><pre><span></span><code>  Send Reply Comment
@@ -10831,7 +10908,7 @@ execution is like so:<br/>
 </code></pre></div>
 In the GUI, the bu_cmd_5dh_hook/callback handles parameter bits like so (and
 games should probably handle those bits in the same fashion, too):<br/>
-<div class="highlight"><pre><span></span><code>  bit0-7  download duration   (in whatever units... 30Hz, RTC, seconds...?)
+<div class="highlight"><pre><span></span><code>  bit0-7  download duration   (in seconds)
   bit8    download finished   (0=no, 1=yes, cancel any old/busy duration)
   bit9-23 not used by gui
 </code></pre></div>
@@ -10869,8 +10946,8 @@ LEN2 is variable (using the 5th byte of the above parameters):<br/>
 Can be used to write to RAM. When you know what you are doing, it can possibly
 also be used to write to I/O ports. In the read direction it can read almost
 anything: RAM, BIOS ROM, I/O Ports, Physical and Virtual FLASH memory.<br/>
-Trying to read unmapped Virtual FLASH probably causes a Data Abort exception and
-crashes the Pocketstation, but this is uncertain. So that region may be read only if
+Trying to read unmapped Virtual FLASH causes a Data Abort exception, and the
+kernel's abort handler hangs in an endless loop. So that region may be read only if
 a file is loaded. Check via BU Command 5Ah that dir_index isn't zero, and take
 care not to exceed the filesize of that file.<br/>
 BUG: When sending more than 2 data bytes in the PSX-to-Pocketstation direction,
@@ -10935,7 +11012,9 @@ memory (see Pocketstation File Header for details).<br/>
 </code></pre></div>
 Before using FUNC 80h..FFh one must somehow ensure that the desired file is
 loaded, ie. that the function table with the desired functions is mapped to
-flash memory. Otherwise the pocketstation would crash.<br/></p>
+flash memory. The kernel (at least the "110" version) aborts the command if no
+file is loaded (dir_index=0), but doesn't check if the table of the loaded file has
+that function, the pocketstation would probably crash in that case.<br/></p>
 <h4 id="first-function-call-pre-data">First Function Call (Pre-Data)</h4>
 <p>Incoming parameters on 1st Function Call:<br/>
 <div class="highlight"><pre><span></span><code>  r0=flags (09h=Pre-Data to PSX, or 0Ah=Pre-Data from PSX)
@@ -11049,8 +11128,8 @@ snapshots only once: After loading a snapshot, it forcefully changes the ID to
   200h  Copy of user RAM at 200h..7FFh
 </code></pre></div>
 For MCX1 files, snapshots can be automatically loaded and saved via the SWI
-09h, DoExecute function. The snapshot handling seems to be bugged though, see
-the Snapshot Notes in
+09h, DoExecute function. The snapshot handling is bugged though, see the Snapshot
+Notes in
 <a href="#pocketstation-swi-execute-functions">SWI Execute Functions</a> for details.<br/></p>
 <h4 id="function-table-func-80hffh">Function Table (FUNC 80h..FFh)</h4>
 <p>The table can contain 00h..7Fh entries, for FUNC 80h..FFh. Each entry occupies
@@ -11151,9 +11230,10 @@ beginning of the file. The stub would need valid headers, and a small executable
 that remaps the "SN" data to 02000000h via the F_BANK_VAL registers.<br/>
 Other notes on "SN" files:<br/></p>
 <ul>
-<li>They seem to access RAM at 01000000h and up. It is unknown if RAM is mirrored
-  to that location on real hardware. Reportedly that region is unused and doesn't
-  contain RAM, but this is uncertain.</li>
+<li>They seem to access RAM at 01000000h and up. According to the official Sony
+  hardware specification, RAM is mapped to that location only after reset, until
+  F_CTRL.Bit0 gets set. The BIOS sets that bit right after reset, and accessing
+  that region does then cause data aborts.</li>
 <li>Some games use The Undefined Instruction for TTY Output.</li>
 <li>Most games do unusual 8bit writes to LCD_MODE+0 and LCD_MODE+1.</li>
 <li>The games usually don't allow to return to the GUI (except by Reset).</li>

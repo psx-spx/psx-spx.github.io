@@ -15,7 +15,7 @@
 <text x="554.5" y="80.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,554.5,80.5)">IRQ Button Up</text>
 <text x="533" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start">4</text>
 <rect x="485" y="15" width="43" height="131" fill="#efefef" stroke="black" stroke-width="1"/>
-<text x="506.5" y="80.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,506.5,80.5)">? Unknown?</text>
+<text x="506.5" y="80.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,506.5,80.5)">Not used</text>
 <text x="485" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start">5</text>
 <rect x="437" y="15" width="43" height="131" fill="#efefef" stroke="black" stroke-width="1"/>
 <text x="458.5" y="80.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,458.5,80.5)">FIQ (!) COM</text>
