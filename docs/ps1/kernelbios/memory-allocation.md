@@ -45,7 +45,7 @@ BUG: The last block of the heap can also grow into memory that was never allocat
 about it: the next malloc that needs more of the heap writes into the grown
 block, and may run off the end of the heap and crash.<br/>
 BUG: malloc may return FFFFFFFFh when it fails (see there), and realloc takes that
-for a valid address.<br/>
+for a valid address: it copies the block there, and crashes.<br/>
 Caution: The bcopy function is SLOW. When realloc moves the block, it
 accidentally copies "new\_size" bytes from old\_buf. So, if the old\_size was
 smaller than new\_size, then it copies garbage data, too. In worst case, if the
@@ -64,11 +64,29 @@ InitHeap to deallocate all old memory.<br/>
 The heap is used only by malloc/realloc/calloc/free, and by the "qsort"
 function.<br/>
 
+#### Heap layout
+```
+  000h 4     Header (size of the data in bytes, a multiple of 4, plus Bit0: 1=Free)
+  004h ..    Data   (this is the address that malloc returns)
+```
+The blocks follow each other from the start of the heap. The last one is followed by
+the end marker FFFFFFFEh. The memory above it is not in any block yet.<br/>
+malloc starts to search at the block that it used last, goes around once, and takes
+the first free block that is big enough. If there is none, it adds a block at the end
+marker. free only sets Bit0. Free blocks next to each other are merged later, when
+malloc or realloc come across them.<br/>
+BUG: The size passed to InitHeap does not count the end marker, so the marker can end
+up in the first word behind the heap. From then on, a malloc that needs more room gets
+it behind the heap: as much as the whole heap size, or the requested size if that is
+bigger. It then overwrites whatever is there.<br/>
+BUG: If the first malloc after InitHeap fails, then the heap gets 4 bytes smaller.<br/>
+
 #### B(00h) - alloc\_kernel\_memory(size)
 `void *alloc_kernel_memory(unsigned size);`<br/>
 #### B(01h) - free\_kernel\_memory(buf)
 `void free_kernel_memory(void *buf);`<br/>
-Same as malloc/free, but, instead of the heap, manages the 8kbyte control block
+Same as malloc/free (the code and its bugs are the same, with variables of its own),
+but, instead of the heap, manages the 8kbyte control block
 memory at A000E000h..A000FFFFh. This region is used by the kernel to allocate
 ExCBs (4x08h bytes), EvCBs (N\*1Ch bytes), TCBs (N\*0C0h bytes), and the process
 control block (1x04h bytes). Unlike the heap, the BIOS does automatically
