@@ -1,38 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="769" height="207" viewBox="0 0 769 207" style="max-width: 100%; background-color: white;" role="img" aria-label="register bit layout">
-<rect x="741" y="15" width="27" height="191" fill="#efefef" stroke="black" stroke-width="1"/>
-<text x="754.5" y="110.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,754.5,110.5)">1bit AGHT</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="769" height="332" viewBox="0 0 769 332" style="max-width: 100%; background-color: white;" role="img" aria-label="register bit layout">
+<rect x="741" y="15" width="27" height="316" fill="#efefef" stroke="black" stroke-width="1"/>
+<text x="754.5" y="173" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,754.5,173)">1bit AGHT Automatic gain: Time of that stage</text>
 <text x="741" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start">0</text>
-<rect x="709" y="15" width="27" height="191" fill="#efefef" stroke="black" stroke-width="1"/>
-<text x="722.5" y="110.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,722.5,110.5)">1bit AGHS</text>
+<rect x="709" y="15" width="27" height="316" fill="#efefef" stroke="black" stroke-width="1"/>
+<text x="722.5" y="173" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,722.5,173)">1bit AGHS Automatic gain: High...</text>
 <text x="709" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start">1</text>
-<rect x="677" y="15" width="27" height="191" fill="#efefef" stroke="black" stroke-width="1"/>
-<text x="690.5" y="110.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,690.5,110.5)">1bit AGV2</text>
+<rect x="677" y="15" width="27" height="316" fill="#efefef" stroke="black" stroke-width="1"/>
+<text x="690.5" y="173" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,690.5,173)">1bit AGV2 Automatic gain: Sensitivity in...</text>
 <text x="677" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start">2</text>
-<rect x="645" y="15" width="27" height="191" fill="#efefef" stroke="black" stroke-width="1"/>
-<text x="658.5" y="110.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,658.5,110.5)">1bit AGV1</text>
+<rect x="645" y="15" width="27" height="316" fill="#efefef" stroke="black" stroke-width="1"/>
+<text x="658.5" y="173" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,658.5,173)">1bit AGV1 Automatic gain: Sensitivity in...</text>
 <text x="645" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start">3</text>
-<rect x="613" y="15" width="27" height="191" fill="#efefef" stroke="black" stroke-width="1"/>
-<text x="626.5" y="110.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,626.5,110.5)">1bit AGGT</text>
+<rect x="613" y="15" width="27" height="316" fill="#efefef" stroke="black" stroke-width="1"/>
+<text x="626.5" y="173" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,626.5,173)">1bit AGGT Automatic gain: Tracking sine wave</text>
 <text x="613" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start">4</text>
-<rect x="581" y="15" width="27" height="191" fill="#efefef" stroke="black" stroke-width="1"/>
-<text x="594.5" y="110.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,594.5,110.5)">1bit AGGF</text>
+<rect x="581" y="15" width="27" height="316" fill="#efefef" stroke="black" stroke-width="1"/>
+<text x="594.5" y="173" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,594.5,173)">1bit AGGF Automatic gain: Focus sine wave</text>
 <text x="581" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start">5</text>
-<rect x="549" y="15" width="27" height="191" fill="#efefef" stroke="black" stroke-width="1"/>
-<text x="562.5" y="110.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,562.5,110.5)">1bit AGJ</text>
+<rect x="549" y="15" width="27" height="316" fill="#efefef" stroke="black" stroke-width="1"/>
+<text x="562.5" y="173" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,562.5,173)">1bit AGJ Automatic gain: Convergence...</text>
 <text x="549" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start">6</text>
-<rect x="517" y="15" width="27" height="191" fill="#efefef" stroke="black" stroke-width="1"/>
-<text x="530.5" y="110.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,530.5,110.5)">1bit AGS</text>
+<rect x="517" y="15" width="27" height="316" fill="#efefef" stroke="black" stroke-width="1"/>
+<text x="530.5" y="173" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,530.5,173)">1bit AGS Automatic gain: Self-stop</text>
 <text x="517" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start">7</text>
-<rect x="325" y="15" width="187" height="191" fill="#efefef" stroke="black" stroke-width="1"/>
-<text x="418.5" y="110.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,418.5,110.5)">6bit SM Sled Move Voltage</text>
+<rect x="325" y="15" width="187" height="316" fill="#efefef" stroke="black" stroke-width="1"/>
+<text x="418.5" y="173" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,418.5,173)">6bit SM Sled Move Voltage</text>
 <text x="325" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start">13</text>
 <text x="512" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="end">8</text>
-<rect x="261" y="15" width="59" height="191" fill="#efefef" stroke="black" stroke-width="1"/>
-<text x="290.5" y="110.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,290.5,110.5)">2bit FZS XXX pg. 84</text>
+<rect x="261" y="15" width="59" height="316" fill="#efefef" stroke="black" stroke-width="1"/>
+<text x="290.5" y="173" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,290.5,173)">2bit FZS Focus Zero Cross slice level</text>
 <text x="261" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start">15</text>
 <text x="320" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="end">14</text>
-<rect x="5" y="15" width="251" height="191" fill="#efefef" stroke="black" stroke-width="1"/>
-<text x="130.5" y="110.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,130.5,110.5)">8bit Command</text>
+<rect x="5" y="15" width="251" height="316" fill="#efefef" stroke="black" stroke-width="1"/>
+<text x="130.5" y="173" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,130.5,173)">8bit Command</text>
 <text x="5" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start">23</text>
 <text x="256" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="end">16</text>
 </svg>
