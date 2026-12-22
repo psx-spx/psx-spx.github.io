@@ -68,13 +68,14 @@ mode).<br/>
 ```
 The data requests are required to be enabled for using DMA (and for reading the
 request status flags by software).<br/>
-While the decoder still waits for parameters, the Data-Out request gets set once 20h words of output are
-ready, and cleared when 25 words are left; these can still be read, until the
-fifo-empty flag gets set. Once all parameters are used, it is set for any amount
-of output, and cleared for the last word (tested in mono).<br/>
+While the decoder still waits for parameters, the Data-Out request is set as long
+as more than 25 words of output are ready. The last 25 words can still be read,
+until the fifo-empty flag gets set. Once all parameters are used, it is set for
+any amount of output, and cleared for the last word. This is the same at all four
+depths.<br/>
 A write to either MDEC register less than 7 clks after a write with the Reset
-bit set is lost: an enable written right after the reset leaves both requests
-disabled, and a command written right after it is ignored. Writing E0000000h
+bit set is nearly always lost: an enable written right after the reset leaves both requests
+disabled, and a command written right after it is ignored (up to 2 of 64 were taken). Writing E0000000h
 (reset and enable at once) leaves the requests disabled as well. From code
 already in the instruction cache, 6 instructions between the two writes, or 2
 reads of 1F801824h, always work, whether the MDEC was idle, decoding, or
@@ -98,21 +99,29 @@ MDEC decompression uses a lot of DMA channels,<br/>
 DMA0 and DMA1 should be usually used with a blocksize of 20h words. If
 necessary, the parameters for the MDEC(1) command should be padded with FE00h
 halfwords to match the 20h words (40h halfwords) DMA blocksize.<br/>
-While the decoder still waits for parameters, the Data-Out request rises once
-20h words of output are ready. DMA1 works with
-smaller blocksizes, except a blocksize of 1 word, which never completes. With
+While the decoder still waits for parameters, the Data-Out request is set only
+while more than 25 words of output are ready. DMA1 works with smaller blocksizes, except a blocksize of 1 word, which never completes. With
 mono output and a blocksize of one 8x8 block (8 or 10h words), the last 3
-blocks (4bpp) or 1 block (8bpp) of a decode stay below the 20h-word level and
-only leave as the decoder produces further output, 512 clks each. This did not
+blocks (4bpp) or 1 block (8bpp) of a decode stay below that level and only
+leave as the decoder produces further output, 512 clks each. This did not
 happen when the number of parameter words was a multiple of 20h. DMA1 puts the
 8x8 blocks of a colour macroblock in place in RAM (at 24bpp, 6-word rows at a
-12-word stride); mono output is written as it comes.<br/>
-After an 8bpp decode with an odd number of blocks, the output of the following
-8bpp decodes comes one block late, starting with an old block, until the MDEC is
-reset (4bpp not tested). Decode an even number of blocks, or reset before the
+12-word stride); mono output is written as it comes. When a colour picture is
+taken in several DMA1 transfers that do not end on a macroblock, leave D1_MADR
+alone between them: it already points to the right place inside the
+macroblock.<br/>
+After a 4bpp or 8bpp decode with an odd number of blocks, the output of the
+following decodes is mixed up until the MDEC is reset. At the same mono depth
+(tested with following decodes of 6 blocks), each 8x8 block comes out with its
+first pixel row from the block before and the other seven rows from the block
+after, and in the last place comes the whole block before the last. The first row
+of the first block comes from the last block but one of the odd decode, or, after
+a single block, from an older decode. In later decodes it comes from the last
+block of the decode before. Colour output is mixed up too. Decode an even number of blocks, or reset before the
 next command.<br/>
 When the CPU reads the output slowly at 4bpp, 8bpp or 24bpp, so that the decoder
-has to wait for room, some words can be wrong. DMA1 with a blocksize of 20h words
+has to wait for room, some words can be wrong, and at 4bpp and 8bpp whole
+blocks can be missing (up to 3 of 96 seen). DMA1 with a blocksize of 20h words
 does not have this problem. Smaller DMA1 blocks with pauses between them gave
 wrong words too (8 words at 4bpp, 8 and 10h words at 8bpp, SCPH-5501).<br/>
 MDEC(1) takes its parameters 20h words at a time. When their number is a multiple
