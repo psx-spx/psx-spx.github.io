@@ -7688,7 +7688,15 @@ enabled again. The second half (+8) matches only while the voice reads samples
 few samples before the data is heard (see When a voice reads its data). A voice
 stopped by VxPitch=0000h keeps matching the start of the block it has stopped
 reading in, so the IRQ address must not be there.
-Measured on SCPH-1000, SCPH-1001, SCPH-5501 and SCPH-7001.<br/></p>
+Measured on SCPH-1000, SCPH-1001, SCPH-5501 and SCPH-7001.<br/>
+The IRQ9 flag goes up one 44.1kHz cycle after the read. The Enable bit counts at
+the read, so setting it later than that misses this one. To see the IRQ again for
+the same halfword, it must be enabled at least 2 cycles before the voice goes on
+to the next halfword (+8) or block (+0).<br/>
+After Key On, the voice reads the header of the first block before the note
+starts: with the IRQ address there, the IRQ comes 3 cycles before the first step
+of the Attack phase, at any PITCH, including 0. Both measured on SCPH-1001,
+SCPH-5501 and SCPH-7001.<br/></p>
 <h4 id="capture-interrupt">Capture Interrupt</h4>
 <p>Setting the IRQ address to 0000h..01FFh (aka byte address 00000h..00FFFh) will
 trigger IRQs on writes to the four capture buffers. Each of the four buffers
