@@ -4389,7 +4389,7 @@ archive formats.<br/>
 <a href="archives/#cdrom-file-archives-with-chunks">CDROM File Archives with Chunks</a><br/>
 <a href="archives/#cdrom-file-archives-with-folders">CDROM File Archives with Folders</a><br/>
 <a href="archives/#cdrom-file-archives-in-hidden-sectors">CDROM File Archives in Hidden Sectors</a><br/>
-More misc stuff...<br/>
+Miscellaneous archive formats:<br/>
 <a href="archives/#cdrom-file-archive-heddatbnsstr-ape-escape">CDROM File Archive HED/DAT/BNS/STR (Ape Escape)</a><br/>
 <a href="archives/#cdrom-file-archive-wadwad-bigbin-jesterspkg-crashhercpandemonium">CDROM File Archive WAD.WAD, BIG.BIN, JESTERS.PKG (Crash/Herc/Pandemonium)</a><br/>
 <a href="archives/#cdrom-file-archive-bigfilebig-gex">CDROM File Archive BIGFILE.BIG (Gex)</a><br/>
@@ -4403,10 +4403,10 @@ More misc stuff...<br/>
 <a href="archives/#cdrom-file-archive-croc-2-dir-wad-etc">CDROM File Archive Croc 2 (DIR, WAD, etc.)</a><br/>
 <a href="archives/#cdrom-file-archive-headerless-archives">CDROM File Archive Headerless Archives</a><br/>
 Using archives can avoid issues with the PSX's poorly implemented ISO
-filesystem: The PSX kernel supports max 800h bytes per directory, and lacks
-proper caching for most recently accessed directories (additionally, some
+filesystem. The PSX kernel supports max 800h bytes per directory, and lacks
+proper caching for most recently accessed directories. Additionally, some
 archives can load the whole file/directory tree from continuous sectors, which
-could be difficult in ISO filesystems).<br/></p>
+could be difficult in ISO filesystems.<br/></p>
 <h4 id="compression">Compression</h4>
 <p><a href="compression/#cdrom-file-compression">CDROM File Compression</a><br/></p>
 <h4 id="misc">Misc</h4>
@@ -4422,13 +4422,13 @@ could be difficult in ISO filesystems).<br/></p>
 <a href="diskimages/#cdrom-subchannel-images">CDROM Subchannel Images</a><br/>
 <a href="diskimages/#cdrom-disk-images-other-formats">CDROM Disk Images Other Formats</a><br/></p>
 <h4 id="filenameext">FILENAME.EXT</h4>
-<p>The BIOS seems to support only (max) 8-letter filenames with 3-letter
-extension, typically all uppercase, eg. "FILENAME.EXT". Eventually, once
-the executable has started, some programs might install drivers for long
-filenames(?)<br/></p>
-<p>The PSX uses the standard CDROM ISO9660 filesystem without any encryption (ie.
-you can put an original PSX CDROM into a DOS/Windows computer, and view the
-content of the files in text or hex editors without problems).<br/></p>
+<p>The BIOS seems to support only filenames of max 8 letters with 3-letter
+extension, typically all uppercase, eg. "FILENAME.EXT". Some programs might
+install drivers for long filenames once the executable has started, but this
+is not certain.<br/></p>
+<p>The PSX uses the standard CDROM ISO9660 filesystem without any encryption. That
+is, you can put an original PSX CDROM into a DOS/Windows computer, and view the
+content of the files in text or hex editors without problems.<br/></p>
 <h4 id="note">Note</h4>
 <p>MagDemoNN is short for "Official U.S. Playstation Magazine Demo Disc NN"<br/></p>
 <h2 id="cdrom-file-official-sony-file-formats">CDROM File Official Sony File Formats</h2>
@@ -4466,9 +4466,9 @@ content of the files in text or hex editors without problems).<br/></p>
     FAT: Memory Card File System Specification                5-3
 </code></pre></div>
 Most games are using their own custom file formats. However, VAG, VAB/VH/VB,
-STR/XA, and TIM are quite popular (because they are matched to the PSX
-low-level data encoding). Obviously, EXE is also very common (although not
-included in the above document).<br/></p>
+STR/XA, and TIM are quite popular, because they are matched to the PSX
+low-level data encoding. EXE is also very common, although it is not included
+in the above document.<br/></p>
 
 
 

@@ -5737,18 +5737,18 @@ For the human-written reference, see the <a href="/">stable version</a>.
 
 <h1 id="cheat-devices">Cheat Devices</h1>
 <h4 id="action-replay-gameshark-gamebuster-goldfinger-equalizer-datelclones">Action Replay, GameShark, Gamebuster, GoldFinger, Equalizer (Datel/clones)</h4>
-<p>The Datel devices exist in various official/cloned hardware revisions, the DB25
-connector requires a special Comms Link ISA card (or a "FiveWire" mod for
-making it compatible with normal PC parallel ports). Later "PAR3" models are
-said to not require Comms Link, and do thus probably work directly with normal
-parallel ports.<br/>
+<p>The Datel devices exist in various official/cloned hardware revisions. The DB25
+connector requires a special Comms Link ISA card, or a "FiveWire" mod for making
+it compatible with normal PC parallel ports. Later "PAR3" models are said to not
+require Comms Link, and do thus probably work directly with normal parallel
+ports.<br/>
 <a href="#cheat-devices-datel-io">Cheat Devices - Datel I/O</a><br/>
 <a href="#cheat-devices-datel-db25-comms-link-protocol">Cheat Devices - Datel DB25 Comms Link Protocol</a><br/>
 <a href="#cheat-devices-datel-chipset-pinouts">Cheat Devices - Datel Chipset Pinouts</a><br/>
 <a href="#cheat-devices-datel-cheat-code-format">Cheat Devices - Datel Cheat Code Format</a><br/></p>
 <h4 id="xplorerxploderx-terminator-fcdblaze">Xplorer/Xploder/X-Terminator (FCD/Blaze)</h4>
-<p>The FCD/Blaze devices are all the same hardware-wise (with some cosmetic PCB
-revisions, and with extra SRAM and bigger FLASH installed in some carts). The
+<p>The FCD/Blaze devices are all the same hardware-wise. There are some cosmetic
+PCB revisions, and some carts have extra SRAM and bigger FLASH installed. The
 DB25 connector can be directly connected to a PC parallel port.<br/>
 <a href="#cheat-devices-xplorer-memory-and-io-map">Cheat Devices - Xplorer Memory and I/O Map</a><br/>
 <a href="#cheat-devices-xplorer-db25-parallel-port-function-summary">Cheat Devices - Xplorer DB25 Parallel Port Function Summary</a><br/>
@@ -5784,12 +5784,12 @@ Megacom Power Replay III Game Enhancer<br/></p>
   1F060008h           W   Comms Link data out (byte, pulses ACK to Comms Link)
 </code></pre></div>
 <h4 id="datel-par1">Datel PAR1</h4>
-<p>Original PAR1 might have supported only 128K FLASH (?) if so, the I/O ports are
-probably same as above, but without the "second 128K" FLASH area.<br/></p>
+<p>Original PAR1 might have supported only 128K FLASH (unsure). If so, the I/O
+ports are probably same as above, but without the "second 128K" FLASH area.<br/></p>
 <h4 id="datel-par3">Datel PAR3</h4>
-<p>The PAR3 version is said to work with parallel ports (not needing the Comms
-Link ISA card), and said to support more FLASH with bankswitching, so the I/O
-ports must work somehow entirely differently than described above.<br/>
+<p>The PAR3 version is said to work with parallel ports, not needing the Comms Link
+ISA card. It is also said to support more FLASH with bankswitching. So the I/O
+ports must work in some entirely different way than described above.<br/>
 Some notes from a (poorly translated) japanese document:<br/>
 PAR3 Memory:<br/>
 <div class="highlight"><pre><span></span><code>  1f000000-1f01ffff ROM. Change in bank switching.
@@ -5815,9 +5815,9 @@ PAR3 I/O:<br/>
 </code></pre></div></p>
 <h2 id="cheat-devices-datel-db25-comms-link-protocol">Cheat Devices - Datel DB25 Comms Link Protocol</h2>
 <h4 id="boot-command-handler">Boot Command Handler</h4>
-<p>The Boot Command Handler is executed once at Pre-Boot, and also (at least in
-some firmware versions) once before displaying the GUI. Following command(s)
-can be sent from PC side:<br/>
+<p>The Boot Command Handler is executed once at Pre-Boot. At least in some firmware
+versions, it is also executed once before displaying the GUI. Following
+command(s) can be sent from PC side:<br/>
 <div class="highlight"><pre><span></span><code>  Repeatedly send 8bit &quot;W&quot;, until receiving &quot;R&quot;
   Repeatedly send 8bit &quot;B&quot;, until receiving &quot;W&quot;
   Send 8bit command &quot;X&quot; (upload/exec) or &quot;U&quot; (upload/flash), and receive ECHO
@@ -5830,21 +5830,21 @@ can be sent from PC side:<br/>
   (for upload/exec and if checksum was good, PSX will now CALL ADDR)
   (thereafter, PAR2.0 and up will reboot via jmp BFC00000h)
 </code></pre></div>
-Data is always transferred as byte-pairs (send one byte, receive one byte),
+Data is always transferred as byte-pairs (send one byte, receive one byte).
 16bit/32bit values are transferred MSB first (with ECHO after each byte).<br/>
-The upload/exec command is supported by both Datel and Caetla, the upload/flash
-command is supported by Datel only (but it's totally bugged in PAR1.99, and
-might also have upwards compatibility issues in later versions, so it's better
-to upload a custom flash function via upload/exec instead of using
-upload/flash).<br/>
+The upload/exec command is supported by both Datel and Caetla. The upload/flash
+command is supported by Datel only. It's totally bugged in PAR1.99, and might
+also have upwards compatibility issues in later versions. So it's better to
+upload a custom flash function via upload/exec instead of using
+upload/flash.<br/>
 The 16bit checksum is all DATA[len] bytes added together, and then ANDed with
 0FFFh (ie. actually only 12bit wide).<br/></p>
 <h4 id="menugame-command-handler">Menu/Game Command Handler</h4>
 <p>There must be some further command handler(s) after the Boot Command Handler,
-with support for additional cheat related commands, and (at least in Caetla)
-with support for uploading EXE files with Kernel functions installed (the Boot
-Command Handler at Pre-Boot time can also upload EXE code, but doesn't have
-Kernel installed).<br/>
+with support for additional cheat related commands. At least in Caetla, they
+must also support uploading EXE files with Kernel functions installed.
+The Boot Command Handler at Pre-Boot time can also upload EXE code, but doesn't
+have Kernel installed.<br/>
 Original Datel commands for Menu/Game mode are unknown. The Caetla commands are
 documented in japanese, and there are also two english translations:<br/>
 <a href="http://www.psxdev.net/forum/viewtopic.php?f=49&amp;t=370">http://www.psxdev.net/forum/viewtopic.php?f=49&amp;t=370</a> - good (though
@@ -5887,8 +5887,8 @@ Datel clones). So this chapter is unlikely to cover all hardware revisions.<br/>
   SW: 3pin  Switch
 </code></pre></div>
 The ASIC1 is basically the same as the PAL/GAL on other boards, with the 74HC245
-transceiver integrated; the ASIC1 is using a 44pin PLCC package, with pin1
-being upper-middle, and pin7 being upper-left. Pinouts are:<br/>
+transceiver integrated. The ASIC1 is using a 44pin PLCC package, with pin1 being
+upper-middle, and pin7 being upper-left. Pinouts are:<br/>
 <div class="highlight"><pre><span></span><code>  7  D0           18 DB25.2.DATA0    29 D0 (same as pin7)    40 A3
   8  D1           19 DB25.3.DATA1    30 EEPROM./WE           41 A4
   9  D2           20 DB25.4.DATA2    31 /WR                  42 /EXP
@@ -5901,9 +5901,9 @@ being upper-middle, and pin7 being upper-left. Pinouts are:<br/>
   16 VCC          27 DB25.9.DATA7    38 VCC                  5  DB25.10.STB
   17 D7           28 EEPROM./CS      39 ?                    6  SWITCH
 </code></pre></div>
-D0 is wired to both pin7 and pin29. The /MODE pin is NC (but could be GNDed via
-the two solder points in the middle of the PCB). The SWITCH has 10K pullup (can
-get GNDed depending on switch setting).<br/></p>
+D0 is wired to both pin7 and pin29. The /MODE pin is NC, but could be GNDed via
+the two solder points in the middle of the PCB. The SWITCH has 10K pullup, and
+can get GNDed depending on switch setting.<br/></p>
 <h4 id="palce20v8-cuthbert-action-replay-schematic-from-hitmen-webpage">PALCE20V8 Cuthbert Action Replay schematic (from hitmen webpage)</h4>
 <div class="highlight"><pre><span></span><code>  1-NC         8-NC         15-NC                    22-NC
   2-FBIN       9-CPU.A4     16-GNDed                 23-FLASH./WE
@@ -5921,14 +5921,15 @@ get GNDed depending on switch setting).<br/></p>
   5-CPU.A18    11-SWITCH       17-CPU.D0      23-PIC.RC0
   6-CPU.A17    12-GND          18-FLASH./OE   24-VCC
 </code></pre></div>
-Uhm, schematic shows "PAR.ACK" instead of "BUF.DIR" as transceiver direction?<br/>
+The schematic shows "PAR.ACK" instead of "BUF.DIR" as transceiver direction
+(unsure).<br/>
 The 24pin PAL in Charles' schematic does actually seem to be a 28pin PLCC GAL in
-actual hardware (which has four NC pins, hence the 24pin notation in the
-schematic).<br/>
-The three PIC pins connect to a 28pin PIC16C55 microprocessor (unknown
-purpose). Most of the PIC pins are NC (apart from the above three signals, plus
-supply, plus OSC ... derived from some oscillator located "behind" the DB25
-connector?).<br/></p>
+actual hardware. That GAL has four NC pins, hence the 24pin notation in the
+schematic.<br/>
+The three PIC pins connect to a 28pin PIC16C55 microprocessor (unknown purpose).
+Most of the PIC pins are NC, apart from the above three signals, plus supply,
+plus OSC. OSC is derived from some oscillator located "behind" the DB25
+connector (unsure).<br/></p>
 <h4 id="charles-macdonald-gold-finger-schematic">Charles MacDonald Gold Finger schematic</h4>
 <p><div class="highlight"><pre><span></span><code>  1-FBIN       6-CPU.A17       11-CPU.A2     16-FBOUT
   2-SWITCH     7-CPU.A4.NC?    12-PAR.ACK    17-CPU.A20
@@ -5936,10 +5937,10 @@ connector?).<br/></p>
   4-CPU./RD    9-CPU.A3        14-FLASH./OE  19-BUF./OE
   5-CPU.A18    10-GND          15-FLASH./WE  20-VCC
 </code></pre></div>
-Note: This is a datel clone, without "BUF.DIR" signal (instead, the transceiver
-DIR pin is wired to "PAR.ACK"; it's probably functionally the same as real datel
-hardware, assuming that "PAR.ACK" is only a short pulse during writing; then
-reading should be possible anytime else).<br/></p>
+Note: This is a datel clone, without "BUF.DIR" signal. Instead, the transceiver
+DIR pin is wired to "PAR.ACK". It's probably functionally the same as real datel
+hardware, assuming that "PAR.ACK" is only a short pulse during writing. Then
+reading should be possible anytime else.<br/></p>
 <h4 id="charles-macdonald-comms-link-schematic">Charles MacDonald Comms Link schematic</h4>
 <p>PAL<br/>
 <div class="highlight"><pre><span></span><code>  1-/STATUS    7-ISA.A6        13-JP2        19-NC
@@ -5950,8 +5951,8 @@ reading should be possible anytime else).<br/></p>
   6-ISA.A5     12-GND          18-ISA.D0     24-VCC
 </code></pre></div>
 The JP1/JP2 pins allow to select Port 300h,310h,320h,330h via two jumpers. The
-/IRQ pin could be forwarded to ISA./IRQ2..7 via six jumpers (but the feature is
-unused and the six jumpers aren't installed at all).<br/></p>
+/IRQ pin could be forwarded to ISA./IRQ2..7 via six jumpers, but the feature is
+unused and the six jumpers aren't installed at all.<br/></p>
 <h4 id="db25-connector">DB25 Connector</h4>
 <div class="highlight"><pre><span></span><code>  Pin  Parallel Port   CommsLink (PC)        cable         PAR (PSX)
   1    /STB    ----&gt;   &quot;strobe&quot; ----.---o-------------o--    -- NC
@@ -6012,8 +6013,8 @@ unused and the six jumpers aren't installed at all).<br/></p>
 </code></pre></div>
 <h4 id="below-from-caetla-341-release-notes">Below from Caetla .341 release notes</h4>
 <p>These are probably caetla-specific, not official Datel-codes. In fact, Caetla
-.341 itself might be an unofficial hacked version of Caetla .34 (?) so below
-might be totally unofficial stuff:<br/>
+.341 itself might be an unofficial hacked version of Caetla .34 (unsure). So the
+codes below might be totally unofficial:<br/>
 <div class="highlight"><pre><span></span><code>  C3aaaaaa 0000     ;\Indirect 8bit Write  [[aaaaaa]+bbbb]=dd
   9100bbbb 000000dd ;/
   C3aaaaaa 0001     ;\Indirect 16bit Write [[aaaaaa]+bbbb]=dddd (Tomb Raider 2)
@@ -6027,7 +6028,8 @@ might be totally unofficial stuff:<br/>
 <h4 id="notes">Notes</h4>
 <p>A maximum of 30 increment/decrement codes can be used at a time.<br/>
 A maximum of 60 conditionals can be used at a time (this includes Cx codes).<br/>
-Increment/decrement codes should (must?) be used with conditionals.<br/>
+Increment/decrement codes should, or perhaps must, be used with
+conditionals.<br/>
 Unknown if greater/less conditionals are signed or unsigned.<br/>
 Unclear if greater/less compare dddd with [aaaaaa], or vice-versa.<br/>
 Unknown if 16bit codes do require memory alignment.<br/></p>
@@ -6040,12 +6042,12 @@ Unknown if 16bit codes do require memory alignment.<br/></p>
   1F070000h-1F07FFFFh     Unused (open bus)
 </code></pre></div>
 FLASH can be 256Kbyte (normal), or 512Kbyte (in FX versions). When programming
-FLASH chips: Observe that the carts can be fitted with chips from different
-manufacturers, and, Xplorer carts can have either one or two 256K chips, or one
-512K chip.<br/>
-SRAM can be 0Kbyte (normal/none), or 128Kbyte (in FX versions). The PCB
-supports max 512K SRAM (but there aren't any carts having that much memory
-installed).<br/></p>
+FLASH chips, observe that the carts can be fitted with chips from different
+manufacturers. Xplorer carts can have either one or two 256K chips, or one 512K
+chip.<br/>
+SRAM can be 0Kbyte (normal/none), or 128Kbyte (in FX versions). The PCB supports
+max 512K SRAM, but there aren't any carts having that much memory
+installed.<br/></p>
 <h4 id="xplorer-io-map">Xplorer I/O Map</h4>
 <div class="highlight"><pre><span></span><code>  1F005555h.W  FLASH Cmd 1st/3rd byte ;\for first FLASH chip
   1F002AAAh.W  FLASH Cmd 2nd byte     ;/
@@ -6118,28 +6120,28 @@ installed).<br/></p>
   NewMenuFlashAndReboot Tx(57C7h,Dest32,Len32,DataXorD3h[Len])
 </code></pre></div>
 Function names starting with "Game/Menu" and/or "New/Mid/Old" are working only
-in Game/Menu mode, or only in New/Old xplorer firmware versions (new commands
-exist in v4.52, old commands exist in v1.091, mid commands exist in v2.005, but
-neither in v1.091 nor v4.52, unknown when those new/mid/old commands have been
-added/removed exactly, in which specific versions).<br/></p>
-<p>The only useful command is SetMemAndExecute, which works in ALL versions, and
-which can be used to do whatever one wants to do (unfortunately, most of the
-official &amp; unofficial tools are relying on other weird commands, which are
-working only with specific xplorer firmware versions).<br/></p>
+in Game/Menu mode, or only in New/Old xplorer firmware versions. New commands
+exist in v4.52, and old commands exist in v1.091. Mid commands exist in v2.005,
+but neither in v1.091 nor v4.52. It is unknown in which specific versions
+exactly those new/mid/old commands have been added/removed.<br/></p>
+<p>The only useful command is SetMemAndExecute, which works in all versions, and
+which can be used to do whatever one wants to do. Unfortunately, most of the
+official &amp; unofficial tools are relying on other commands, which are working
+only with specific xplorer firmware versions.<br/></p>
 <h2 id="cheat-devices-xplorer-db25-parallel-port-command-handler">Cheat Devices - Xplorer DB25 Parallel Port Command Handler</h2>
 <p>The command handler is called once and then during booting, during xplorer GUI,
 and during Game execution.<br/>
-Each call to the command handler does allow to execute ONLY ONE command,
-however, the "Freeze" command can be used to force the xplorer to stay in the
-command handler, so one can send MORE commands, until leaving the command
-handler by sending the "Unfreeze" command.<br/>
+Each call to the command handler allows to execute only one command. However,
+the "Freeze" command can be used to force the xplorer to stay in the command
+handler. One can then send more commands, until leaving the command handler by
+sending the "Unfreeze" command.<br/>
 The command handling can vary depending on current boot phase (see below
 cautions on Pre-Boot, Mid-Boot, and In-Game phases).<br/></p>
 <h4 id="pre-boot-handler">Pre-Boot Handler</h4>
 <p>This is called shortly after the kernel has done some basic initialization, and
-after the xplorer has relocated its EEPROM content to RAM (which means it may be
+after the xplorer has relocated its EEPROM content to RAM. This means it may be
 called about a second after reset when using official PSX kernel and Xplorer
-Firmware).<br/>
+Firmware.<br/>
 <div class="highlight"><pre><span></span><code>  OLD Explorer Firmware: Call command handler ONCE (in MENU mode)
   NEW Explorer Firmware: Call command handler TWICE (in MENU mode)
   if SWITCH=ON or [80000030h]=&quot;WHB.&quot; then
@@ -6148,20 +6150,21 @@ Firmware).<br/>
   endif
 </code></pre></div>
 Observe that the Kernel function vectors at A0h, B0h, and C0h aren't installed
-at this point. If you want to upload an EXE with Kernel vectors installed: send
-THREE dummy commands (eg. Unfreeze) to skip the above early command handling.
-On the other hand, the ReBootKernel command can be used if you WANT to upload
-something during Pre-Boot (the ReBootKernel command works only in MENU mode
-though, ie. during Xplorer GUI, but not during Game).<br/></p>
+at this point. If you want to upload an EXE with Kernel vectors installed, send
+three dummy commands (eg. Unfreeze) to skip the above early command
+handling.<br/>
+On the other hand, the ReBootKernel command can be used if you want to upload
+something during Pre-Boot. The ReBootKernel command works only in MENU mode
+though, ie. during Xplorer GUI, but not during Game.<br/></p>
 <h4 id="mid-boot-handler-xplorer-gui">Mid-Boot Handler (Xplorer GUI)</h4>
 <p>The Xplorer GUI is called only if the Pre-Boot handler has installed it (eg. if
-the SWITCH was ON). The handler is called alongside joypad reading (which
-does NOT take place during the Xplorer intro, so there will be a long dead spot
-between Pre-Boot and Mid-Boot command handling).<br/>
+the SWITCH was ON). The handler is called alongside joypad reading. Joypad
+reading does not take place during the Xplorer intro, so there will be a long
+dead spot between Pre-Boot and Mid-Boot command handling.<br/>
 <div class="highlight"><pre><span></span><code>  Call command handler ONCE (in MENU mode) alongside each joypad read
 </code></pre></div>
 Observe that the GUI may have smashed various parts of the Kernel
-initialization, so you can upload EXE files, and can use Kernel functions, but
+initialization. So you can upload EXE files, and can use Kernel functions, but
 the EXE won't get booted in the same state as when booting from CDROM. The boot
 state can also vary dramatically depending on the Xplorer Firmware version.<br/></p>
 <h4 id="post-boot-handler-at-start-of-cdrom-booting">Post-Boot Handler (at start of CDROM booting)</h4>
@@ -6180,8 +6183,8 @@ state can also vary dramatically depending on the Xplorer Firmware version.<br/>
 Observe that GAME mode doesn't support all commands. And, above will work only
 if the game does use B(17h), eg. when using non-kernel exception handling, or
 if it has crashed, or disabled exceptions. Some internal kernel functions are
-using ReturnFromException() directly (without going through the indirect B(17h)
-function table entry; so the hook cannot trap such direct returns).<br/></p>
+using ReturnFromException() directly, without going through the indirect B(17h)
+function table entry. The hook cannot trap such direct returns.<br/></p>
 <h2 id="cheat-devices-xplorer-db25-parallel-port-low-level-transfer-protocol">Cheat Devices - Xplorer DB25 Parallel Port Low Level Transfer Protocol</h2>
 <p>All 16bit/24bit/32bit parameters are transferred MSB first.<br/></p>
 <h4 id="txdata-transmit-data-bytes">Tx(Data) - transmit data byte(s)</h4>
@@ -6236,10 +6239,10 @@ Thereafter, receive the actual Data byte(s) as so:<br/>
   Get 4bit from SLCT,PE,BUSY,/ACK (DB25.pin13,12,11,10);\2nd Part (D0,D1,D2,D3)
   Output DATA = 01h               (DB25.pin2-9)        ;/
 </code></pre></div>
-BUG: The first received byte will be garbage with upper and lower 4bit both
-containing the lower 4bits (the bugged firmware does explicitly want DATA=00h
+BUG: The first received byte will be garbage, with upper and lower 4bit both
+containing the lower 4bits. The bugged firmware does explicitly want DATA=00h
 before transfer, although DATA=00h is also 'confirming' that the upper 4bit can
-be 'safely' replaced by lower 4bit).<br/></p>
+be 'safely' replaced by lower 4bit.<br/></p>
 <h4 id="txrxchksum-for-setmemgetmem-functions">TxRxChksum for SetMem/GetMem functions</h4>
 <p><div class="highlight"><pre><span></span><code>  Tx(chkMsb), Rx(chkMsb), Tx(chkLsb), Rx(chkLsb), Rx(&quot;OK&quot; or &quot;CF&quot; or &quot;BG&quot;)
 </code></pre></div>
@@ -6251,10 +6254,10 @@ codes: "OF"=FlashOkay, "CF"=ChecksumFail, "FF"=FlashWriteFail.<br/></p>
 <h4 id="txfilename-for-memcard-bu-functions">TxFilename for Memcard (bu) functions</h4>
 <p><div class="highlight"><pre><span></span><code>  Rx(Addr32), Tx(Addr32,Len32,Data[Len]), TxRxChksum
 </code></pre></div>
-This is internally using the standard "SetMem" function; preceded by
-Rx(Addr32). Whereas Addr is the target address for the filename (just pass the
-Rx'ed address to the Tx part), Len should be max 38h, Data should be the
-filename with ending zero (eg. "bu10:name",00h).<br/></p>
+This is internally using the standard "SetMem" function, preceded by Rx(Addr32).
+Addr is the target address for the filename (just pass the Rx'ed address to the
+Tx part). Len should be max 38h. Data should be the filename with ending zero
+(eg. "bu10:name",00h).<br/></p>
 <h4 id="txfiledata-for-memcard-bu-writefile">TxFiledata for Memcard (bu) WriteFile</h4>
 <p><div class="highlight"><pre><span></span><code>  Rx(Filename[26h])                       ;-name from TxFilename, echo&#39;ed back
   Rx(Addr32)                              ;-buffer address for fragments
@@ -6274,11 +6277,11 @@ followed by N*6 fragments with Len=40Ah.<br/></p>
 <h4 id="rxturbo-for-memcard-bu-getdirectorygetfileheader-functions">RxTurbo for Memcard (bu) GetDirectory/GetFileHeader functions</h4>
 <p><div class="highlight"><pre><span></span><code>  Rx(Addr32), Tx(Addr32,Len32), RxFast(Data[Len]), TxRxChksum
 </code></pre></div>
-This is internally using the standard "TurboGetMem" function; preceded by
-Rx(Addr32). Whereas Addr is the source address of the actual data (just pass
-the Rx'ed address to the Tx part).<br/>
-For GetDirectory, Len should be max 800h (actual data is only 4B0h bytes,
-ie. 258h bytes per memcard, aka 28h bytes per directory entry). For
+This is internally using the standard "TurboGetMem" function, preceded by
+Rx(Addr32). Addr is the source address of the actual data (just pass the Rx'ed
+address to the Tx part).<br/>
+For GetDirectory, Len should be max 800h. The actual data is only 4B0h bytes,
+ie. 258h bytes per memcard, aka 28h bytes per directory entry. For
 GetFileHeader, Len should be max 80h.<br/></p>
 <h2 id="cheat-devices-xplorer-versions">Cheat Devices - Xplorer Versions</h2>
 <h4 id="xplorer-names">Xplorer names</h4>
@@ -6291,11 +6294,11 @@ GetFileHeader, Len should be max 80h.<br/></p>
   FX/DX     extended boards (512K EEPROM, 128K SRAM, with DB25 resistor)
   PRO       meaningless suffix
 </code></pre></div>
-The V1/V2/V3 suffix does just indicate the pre-installed firmware version (so
-those suffixes become meaningless after software upgrades).<br/>
+The V1/V2/V3 suffix does just indicate the pre-installed firmware version, so
+those suffixes become meaningless after software upgrades.<br/>
 The FX suffix (or DX in japan) indicates that the PCB contains more memory and
-an extra resistor (the memory/resistor are intended for use with the "X-Assist"
-add-on device).<br/></p>
+an extra resistor. The memory/resistor are intended for use with the "X-Assist"
+add-on device.<br/></p>
 <h4 id="xplorer-pcb-types">Xplorer PCB types</h4>
 <div class="highlight"><pre><span></span><code>  1) PXT6     ;original board
   2) Nameless ;with alternate solder pads for smaller SRAM/GAL
@@ -6315,12 +6318,12 @@ installed components and installed firmware version:<br/>
    fail unless the cart is flashed with a certain firmware version).
 </code></pre></div></p>
 <h4 id="x-assist-add-on-for-xplorer-carts">X-Assist add-on for Xplorer carts</h4>
-<p>The X-Assist is a quite huge clumsy controller with DPAD, plus 4 buttons, plus
-a small LCD screen. The thing connects to the Xplorer's DB25 connector, allowing
-to enter/search cheat codes without using a PC.<br/>
-The device works only with "FX" Xplorer boards (which contain an extra resistor
+<p>The X-Assist is a quite large controller with DPAD, plus 4 buttons, plus a small
+LCD screen. It connects to the Xplorer's DB25 connector, allowing to
+enter/search cheat codes without using a PC.<br/>
+The device works only with "FX" Xplorer boards. These contain an extra resistor
 for outputting supply power on the DB25 connector, plus more memory which is
-somewhat intended for use by the X-Assist thing).<br/></p>
+somewhat intended for use by the X-Assist.<br/></p>
 <h2 id="cheat-devices-xplorer-chipset-pinouts">Cheat Devices - Xplorer Chipset Pinouts</h2>
 <h4 id="xplorer-pinout-gal20v8-generic-array-logic">Xplorer Pinout GAL20V8 (generic array logic)</h4>
 <p><div class="highlight"><pre><span></span><code>  1  IN0  (DB25.pin17./SEL)
@@ -6349,12 +6352,12 @@ somewhat intended for use by the X-Assist thing).<br/></p>
   23 IN13 (PSX.pin64./WR) (SRAM.29, EEPROM.31)
   24 VCC
 </code></pre></div>
-The GALs are programmed nearly identically for all Xplorer versions, some small
+The GALs are programmed nearly identically for all Xplorer versions. Some small
 differences are: One or two EEPROM chip selects (depending on EEPROM chipset),
 and extra ports at 1F060005h, 1F060006h, 1F060007h (used in v4.52).<br/>
 Note: The 28pin PLCC GAL has the same pinout as the 24pin chip, but with four NC
-pins inserted (at pin 1,8,15,22, whereof, there is a wire routed "through" pin
-8, so that pin isn't literally NC).<br/></p>
+pins inserted at pin 1,8,15,22. There is a wire routed "through" pin 8, so that
+pin isn't literally NC.<br/></p>
 <h4 id="xplorer-pinout-74373-8bit-tristate-latch">Xplorer Pinout 74373 (8bit tristate latch)</h4>
 <div class="highlight"><pre><span></span><code>  1  /OE (GND)
   2  Q0  (DB25.pin13.SLCT)
@@ -6432,19 +6435,19 @@ pins inserted (at pin 1,8,15,22, whereof, there is a wire routed "through" pin
 </code></pre></div>
 <p>EEPROM.pin1 is NC on 256Kx8 chips (however it is wired to A18 for use with
 512Kx8 chips).<br/>
-EEPROM.pin30 is A17 from GAL.pin21 (not from PSX.A17), accordingly GAL.pin21 is
+EEPROM.pin30 is A17 from GAL.pin21 (not from PSX.A17). Accordingly, GAL.pin21 is
 EEPROM.A17 (not A14).<br/>
-Boards with solder pads for TWO EEPROMs are leaving A18 not connected on the
-2nd EEPROM (but do connect A18 to the first EEPROM, so one could either use one
-512K chip or two 256K chips).<br/>
-DB25.pin15./ERR is VCC via 0.47ohm (installed only on carts with SRAM, intended
-as supply for the X-ASSIST thing).<br/>
+Boards with solder pads for two EEPROMs are leaving A18 not connected on the 2nd
+EEPROM, but do connect A18 to the first EEPROM. So one could either use one 512K
+chip or two 256K chips.<br/>
+DB25.pin15./ERR is VCC via 0.47ohm. This is installed only on carts with SRAM,
+and intended as supply for the X-ASSIST.<br/>
 SRAM (if any) is wired to GAL.pin17 (/CE), 74373.Q6 (A17 or CE2), 74373.Q7 (A18
 or NC), other SRAM pins are wired straight to D0-D7, A0-A16, /RD, /WR.<br/>
 VCC is 5V, derived from a 7805 voltage converter (with 7.5V used as input).<br/>
-Existing boards seem to have 128K SRAM (if any), so SRAM A17/A18 aren't
-actually used (unless a board would have 512K SRAM), however, for 128K SRAMs
-one should switch SRAM CE2 (aka A17) high.<br/></p>
+Existing boards seem to have 128K SRAM (if any), so SRAM A17/A18 aren't actually
+used (unless a board would have 512K SRAM). However, for 128K SRAMs one should
+switch SRAM CE2 (aka A17) high.<br/></p>
 <h2 id="cheat-devices-xplorer-cheat-code-format">Cheat Devices - Xplorer Cheat Code Format</h2>
 <h4 id="psx-xplorerxploder-code-format">PSX Xplorer/Xploder Code Format</h4>
 <p><div class="highlight"><pre><span></span><code>  3taaaaaa 00dd  ;-8bit write  [aaaaaa]=dd
@@ -6467,9 +6470,9 @@ one should switch SRAM CE2 (aka A17) high.<br/></p>
   D0aaaaaa dddd  ;-garbage/mirror of 70aaaaaa dddd ?  ;/same as on GameShark?
 </code></pre></div>
 The second code digit (t) contains encryption type (bit0-2), and a "default
-on/off" flag (bit3: 0=on, 1=off; whatever that means, it does probably require
-WHATEVER actions to enable codes that are "off"; maybe via the Ftaaaaaa dddd
-code).<br/></p>
+on/off" flag (bit3: 0=on, 1=off). What this flag means is unclear. It does
+probably require some action to enable codes that are "off", maybe via the
+Ftaaaaaa dddd code.<br/></p>
 <h4 id="break_type-cccc-aka-msbs-of-cop0r7-dcic-register">break_type (cccc) (aka MSBs of cop0r7 DCIC register)</h4>
 <p><div class="highlight"><pre><span></span><code>  E180 (instruction gotton by CPU but not yet implemented) (uh, gotton what?)
   EE80 (data to be read or written)  ;&lt;--looks okay
@@ -6477,16 +6480,16 @@ code).<br/></p>
   EA80 (data to be wrtten)           ;&lt;--looks okay
   EF80 (instruction)   ;&lt;-- looks crap, should be probably E180
 </code></pre></div>
-The CPU supports one data breakpoint and one instruction breakpoint (though
+The CPU supports one data breakpoint and one instruction breakpoint. It is
 unknown if the Xplorer does support to use both simultaneously, or if it does
-allow only one of them to be used).<br/>
-If the break_type/address/mask match up with the CPU's memory access actions...
-then "something" does probably happen (maybe executing a sub-function that
-consists of the d0,d1,d2,etc-bytes, if so, maybe at a fixed/unknown memory
-address, or maybe at some random address; which would require relocatable
-code).<br/></p>
+allow only one of them to be used.<br/>
+If the break_type/address/mask match up with the CPU's memory access actions,
+then "something" does probably happen. Maybe it executes a sub-function that
+consists of the d0,d1,d2,etc-bytes. If so, maybe at a fixed/unknown memory
+address, or maybe at some random address, which would require relocatable
+code.<br/></p>
 <h4 id="notes_1">Notes</h4>
-<p>The "Slide" code shall be used only with even addresses, unknown if other
+<p>The "Slide" code shall be used only with even addresses. It is unknown if other
 16bit/32bit codes do also require aligned addresses.<br/></p>
 <h2 id="cheat-devices-xplorer-cheat-code-and-rom-image-decryption">Cheat Devices - Xplorer Cheat Code and ROM-Image Decryption</h2>
 <h4 id="decrypt_xplorer_cheat_code">decrypt_xplorer_cheat_code:</h4>
@@ -6543,42 +6546,43 @@ code).<br/></p>
 </code></pre></div>
 <h2 id="cheat-devices-flasheeproms">Cheat Devices - FLASH/EEPROMs</h2>
 <h4 id="flasheeprom-commands">FLASH/EEPROM Commands</h4>
-<p>Below commands should work on all chips (for write: page size may vary, eg. 1
-byte, 128 bytes, or 256 bytes). Some chips do have some extra commands (eg. an
-alternate older get id command, or sector erase commands, or config commands),
-but those extras aren't needed for basic erase/write operations.<br/>
+<p>Below commands should work on all chips. For write, the page size may vary, eg.
+1 byte, 128 bytes, or 256 bytes. Some chips do have some extra commands, eg. an
+alternate older get id command, or sector erase commands, or config commands.
+Those extras aren't needed for basic erase/write operations.<br/>
 <div class="highlight"><pre><span></span><code>  [5555h]=AAh, [2AAAh]=55h, [5555h]=A0h, [addr..]=byte(s)  ;write page
   [5555h]=AAh, [2AAAh]=55h, [5555h]=90h, id=[0000h..0001h] ;enter id mode
   [5555h]=AAh, [2AAAh]=55h, [5555h]=F0h                    ;exit id mode
   [5555h]=AAh, [2AAAh]=55h, [5555h]=80h                    ;erase chip, step 1
   [5555h]=AAh, [2AAAh]=55h, [5555h]=10h                    ;erase chip, step 2
 </code></pre></div>
-Above addresses are meant to be relative to the chip's base address (ie.
-"5555h" would be 1F005555h in PSX expansion ROM area, or, if there are two
-flash chips, then it would be 1F045555h for the 2nd chip in xplorer and datel
-carts; whereas, that region is using bank switching in xplorer carts, so one
-must output some FLASH address bits via I/O ports, and the others via normal CPU
-address bus; whilst datel carts have noncontinuous FLASH areas at 1F000000h and
-1F040000h, with a gap at 1F020000h).<br/>
-Observe that the chips will output status info (instead of FLASH data) during
-write/erase/id mode (so program code using those commands must execute in RAM,
-not in FLASH memory).<br/></p>
+Above addresses are meant to be relative to the chip's base address. So "5555h"
+would be 1F005555h in PSX expansion ROM area. If there are two flash chips, then
+it would be 1F045555h for the 2nd chip in xplorer and datel carts. In xplorer
+carts, that region is using bank switching, so one must output some FLASH
+address bits via I/O ports, and the others via normal CPU address bus. Datel
+carts have noncontinuous FLASH areas at 1F000000h and 1F040000h, with a gap at
+1F020000h.<br/>
+Observe that the chips will output status info instead of FLASH data during
+write/erase/id mode. So program code using those commands must execute in RAM,
+not in FLASH memory.<br/></p>
 <h4 id="flasheeprom-wait-busy">FLASH/EEPROM Wait Busy</h4>
-<p>Waiting is required after chip erase and page write (after writing the last
-byte at page end), and on some chips it's also required after enter/exit id
-mode. Some chips indicate busy state via a toggle bit (bit6 getting inverted on
-each 2nd read), and/or by outputting a value different than the written data,
-and/or do require hardcoded delays (eg. AM29F040). Using the following 3-step
-wait mechanism should work with all chips:<br/>
+<p>Waiting is required after chip erase and page write (after writing the last byte
+at page end). On some chips it's also required after enter/exit id mode. Some
+chips indicate busy state via a toggle bit (bit6 getting inverted on each 2nd
+read), and/or by outputting a value different than the written data, and/or do
+require hardcoded delays (eg. AM29F040). Using the following 3-step wait
+mechanism should work with all chips:<br/>
 <div class="highlight"><pre><span></span><code>  Wait 10us (around 340 cpu cycles on PSX)   ;-step 1, hardcoded delay
   Wait until [addr]=[addr]                   ;-step 2, check toggle bit
   Wait until [addr]=data                     ;-step 3, check data
 </code></pre></div>
-Whereas, "addr" should be the last written address (or 0000h for erase and
-enter/exit id mode). And "data" should be the last written data (or FFh for
-erase, or "don't care" for enter/exit id mode).<br/></p>
+Here, "addr" should be the last written address (or 0000h for erase and
+enter/exit id mode). "data" should be the last written data (or FFh for erase,
+or "don't care" for enter/exit id mode).<br/></p>
 <h4 id="board-and-chip-detection">Board and Chip Detection</h4>
-<p>First off, one should detect the expansion board type, this can be done as so:<br/>
+<p>First, one should detect the expansion board type. This can be done like
+this:<br/>
 <div class="highlight"><pre><span></span><code>  Enter Chip ID mode (at 1F000000h)
   Compare 400h bytes at 1F000000h vs 1F020000h
   If different --&gt; assume Datel PAR1/PAR2 hardware
@@ -6590,7 +6594,7 @@ Next, detect the Chip ID for the (first) FLASH chip:<br/>
   Read the two ID bytes (at 1F00000xh)
   Exit Chip ID mode (at 1F000000h)
 </code></pre></div>
-Finally, one needs to check if there's a second FLASH chip, there are two such
+Finally, one needs to check if there's a second FLASH chip. There are two such
 cases:<br/>
 <div class="highlight"><pre><span></span><code>  If cart=xplorer AND 1st_chip=256K --&gt; might have a 2nd 256K chip
   If cart=datel   AND 1st_chip=128K --&gt; might have a 2nd 128K chip
@@ -6607,9 +6611,9 @@ For each combination compare 400h bytes at 1F000000h vs 1F040000h.<br/>
   If different --&gt; 1F040000h is either garbage, or a 2nd chip
 </code></pre></div>
 In the latter case, do Chip ID detection at 1F040000h to see if there's really
-another chip there, and which type it is (if present, then it should be usually
-the same type as the 1st chip; and if it's not present, then there might be
-just open bus garbage instead of valid ID values).<br/></p>
+another chip there, and which type it is. If present, then it should be usually
+the same type as the 1st chip. If it's not present, then there might be just
+open bus garbage instead of valid ID values.<br/></p>
 <h4 id="flasheeprom-chip-ids">FLASH/EEPROM Chip IDs</h4>
 <p><div class="highlight"><pre><span></span><code>  ChipID  Kbyte Page Maker/Name         ;notes
   1Fh,D5h 128K  128  ATMEL AT29C010A    ;xplorer/prototypes?
@@ -6636,10 +6640,10 @@ just open bus garbage instead of valid ID values).<br/></p>
   31h,B4h 128K   ??  CATALYST CAT28F010 ;NEEDS VPP=12V !!! (&quot;PS-121 ZISAN&quot;)
 </code></pre></div>
 The above Atmel/SST/Winbond chips are commonly used in Datel or Xplorer carts
-(or both). The CATALYST chip is used in some Datel clones (but seems to require
-12 volts, meaning that it can't be properly programmed on PSX, nevertheless,
+(or both). The CATALYST chip is used in some Datel clones, but seems to require
+12 volts, meaning that it can't be properly programmed on PSX. Nevertheless,
 it's reportedly working "well enough" to encounter flash corruption upon
-programming attempts). The two ST/AMD chips aren't really common in PSX world
+programming attempts. The two ST/AMD chips aren't really common in PSX world
 (except that I've personally used them in my PSones).<br/></p>
 
 
