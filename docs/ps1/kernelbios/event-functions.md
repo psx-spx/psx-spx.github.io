@@ -98,7 +98,7 @@ Root Counter Events (Timers and Vblank):<br/>
 ```
   F2000000h Root counter 0 (Dotclock)                    (hardware timer)
   F2000001h Root counter 1 (horizontal retrace?)         (hardware timer)
-  F2000002h Root counter 2 (one-eighth of system clock)  (hardware timer)
+  F2000002h Root counter 2 (system clock, or 1/8 of it)  (hardware timer)
   F2000003h Root counter 3 (vertical retrace?) (this is a software timer)
 ```
 User Events:<br/>

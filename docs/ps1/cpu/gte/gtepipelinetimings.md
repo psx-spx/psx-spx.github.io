@@ -61,8 +61,8 @@ Each sweep runs twice with the first iteration discarded for icache
 warmup, and CPU IRQs are masked across the sweep so a stray interrupt
 cannot stretch the gap between the cop2 op and the perturbing `MTC2`.
 
-The full test source is in pcsx-redux at
-[`src/mips/tests/gte-latency*/`](https://github.com/nicolasnoble/pcsx-redux/tree/main/src/mips/tests).
+The full test source is in nugget at
+[`tests/gte/latency*/`](https://github.com/pcsx-redux/nugget/tree/main/tests/gte).
 
 
 

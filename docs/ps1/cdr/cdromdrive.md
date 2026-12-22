@@ -439,7 +439,7 @@ necessarily the slot that was updated most recently.<br/>
 |      `0x04` | `Forward`    |                   | acknowledge: status                                            |                                               | Error if disc is spun down                       |
 |      `0x05` | `Backward`   |                   | acknowledge: status                                            |                                               | Error if disc is spun down                       |
 |      `0x06` | `ReadN`      |                   | acknowledge: status                                            |                                               |                                                  |
-|      `0x07` | `Standby`    |                   | acknowledge: status                                            | complete: status                                  |                                                  |
+|      `0x07` | `MotorOn`    |                   | acknowledge: status                                            | complete: status                                  |                                                  |
 |      `0x08` | `Stop`       |                   | acknowledge: status                                            | complete: status                                  |                                                  |
 |      `0x09` | `Pause`      |                   | acknowledge: status                                            | complete: status                                  |                                                  |
 |      `0x0a` | `Init`       |                   | acknowledge: status (late)                                     | complete: status                                  |                                                  |
@@ -620,7 +620,8 @@ If no disc is present, the command fails with error(stat,80h).<br/>
 Commands like Read, Seek, and Play are automatically starting the Motor when
 needed (which makes the MotorOn command rather useless, and it's rarely used by
 any games).<br/>
-Myth: Older homebrew docs are referring to MotorOn as "Standby", claiming that
+Sony's libcd calls this command CdlStandby.<br/>
+Myth: Older homebrew docs are claiming that
 it would work similarly to "Pause", that is wrong: the command does NOT pause
 anything (if the motor is on, then it does simply trigger the error cause, but without
 pausing reading or playing).<br/>

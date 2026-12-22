@@ -243,7 +243,7 @@ only via I/O or DMA). The memory is used for:<br/>
   Texture Page(s)     ;Required when using Textures
   Texture Palette(s)  ;Required when using 4bit/8bit Textures
 ```
-1 MB VRAM is laid out as 512 lines of 2048 bytes each. 2 MB VRAM (only present
+1 MB VRAM is laid out as 512 lines of 2048 bytes each. 2 MB VRAM (only usable
 on some arcade boards, not on consoles) is laid out as 1024 lines instead. It is
 accessed via coordinates, ranging from (0,0)=Upper-Left to (N,1023)=Lower-Right.<br/>
 ```

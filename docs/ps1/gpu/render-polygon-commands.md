@@ -85,5 +85,5 @@ See [GP0 write FIFO](i-o-ports-dma-channels-commands-vram.md#gp0-write-fifo).<br
 Within the triangle, the ordering of the vertices doesn't matter on
 the GPU side (a front-back check, based on clockwise or anti-clockwise
 ordering, can be implemented at the GTE side).<br/>
-Dither enable (in texture page command) affects ONLY polygons that do use
-gouraud shading or modulation.<br/>
+Of the polygons, dither enable (in texture page command) affects ONLY those that do
+use gouraud shading or modulation. Lines are dithered too, rectangles are not.<br/>

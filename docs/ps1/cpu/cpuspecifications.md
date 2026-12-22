@@ -524,7 +524,7 @@ Writing to cop2 registers has a delay of 2 clock cycles, see
 [GTE Load Delay Slots](gte/geometrytransformationenginegte.md#gte-load-delay-slots)
 for how many opcodes each command needs after each write. Special cases like
 writing to IRGB (which does additionally affect IR1,IR2,IR3) take 3 cycles until
-the result arrives in all registers (?).<br/>
+the result can be read from IR1 and IR2, and 2 cycles for IR3.<br/>
 Note that the cop2 register delays are counted in numbers of clock cycles (not in numbers
 of opcodes). For 3 cycle delay, one must usually insert 3 cached opcodes (or
 one uncached opcode).<br/>

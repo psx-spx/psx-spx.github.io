@@ -43,7 +43,7 @@ names are suffixed with a question mark.
 ```
 #### Interrupt Control
 ```
-  1F801070h  2    I_STAT / I_REG  Interrupt status register
+  1F801070h  4/2  I_STAT / I_REG  Interrupt status register
   1F801074h  4/2  I_MASK          Interrupt mask register
 ```
 #### DMA Registers
@@ -74,7 +74,7 @@ names are suffixed with a question mark.
 ```
   1F801800h.R.*      1  HSTS       CD Index/Status Register (R)
   1F801801h.R.*      1  RESULT     CD Response Fifo (R)
-  1F801802h.R.*      1  RDDATA     CD Data Fifo (R)
+  1F801802h.R.*    1/2  RDDATA     CD Data Fifo (R)
   1F801803h.R.bank0  1  HINTMSK    CD Interrupt Enable Register (R)
   1F801803h.R.bank1  1  HINTSTS    CD Interrupt Flag Register (R)
   1F801800h.W.*      1  ADDRESS    CD Index Register (Bit0-1 W)
