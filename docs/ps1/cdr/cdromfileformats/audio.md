@@ -160,7 +160,7 @@ PSX Tenchu 2 (MagDemo35: TENCHU2\VOLUME.DAT\5\\* has VAB v20h, maybe a typo)<br/
   0008h 4       VAB ID (usually 0)
   000Ch 4       Total .VAB filesize in bytes (or sum of .VH and .VB filesizes)
   0010h 2       Reserved (EEEEh)
-  0012h 2       Number of Programs, minus 1 (0000h..007Fh = 1..128 programs)
+  0012h 2       Number of Programs (0001h..0080h = 1..128 programs)
   0014h 2       Number of Tones, minus? (max 0800h?) (aka max 10h per program)
   0016h 2       Number of VAGs, minus? (max 00FEh)
   0018h 1       Master Volume (usually 7Fh)

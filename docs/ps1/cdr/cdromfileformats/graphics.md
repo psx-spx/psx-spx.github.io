@@ -940,7 +940,7 @@ Cell Data:<br/>
   0-7   Tex Coord X (8bit)
   8-15  Tex Coord Y (8bit)
   16-21 Clut X      (6bit)
-  22-30 Clut X      (9bit)
+  22-30 Clut Y      (9bit)
   31    Semi-transparency enable        ;-only in Version>=3
   32    Vertical Reversal   (Y-Flip)    ;\only in Version=0 and Version>=2
   33    Horizontal Reversal (X-Flip)    ;/
