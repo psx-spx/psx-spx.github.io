@@ -47,6 +47,7 @@ jobs:
           git config --global --add safe.directory '*'
           mkdocs build --site-dir /tmp/site
           python tools/escapes/check.py /tmp/site
+          python tools/urls/check.py /tmp/site https://psx-spx.consoledev.net/dev/
 
   build:
     name: Deploy dev docs
