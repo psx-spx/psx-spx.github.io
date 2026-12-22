@@ -518,10 +518,11 @@ COP0 is more or less free of store delays (eg. one can read from a cop0
 register immediately after writing to it), the only known exception is the cop2
 enable bit in cop0r12.bit30 (setting that cop0 bit acts delayed, and cop2 isn't
 actually enabled until after 2 clock cycles or so).<br/>
-Writing to cop2 registers has a delay of 2..3 clock cycles. In most cases, that
-is probably (?) only 2 cycles, but special cases like writing to IRGB (which
-does additionally affect IR1,IR2,IR3) take 3 cycles until the result arrives in
-all registers).<br/>
+Writing to cop2 registers has a delay of 2 clock cycles, see
+[GTE Load Delay Slots](gte/geometrytransformationenginegte.md#gte-load-delay-slots)
+for how many opcodes each command needs after each write. Special cases like
+writing to IRGB (which does additionally affect IR1,IR2,IR3) take 3 cycles until
+the result arrives in all registers (?).<br/>
 Note that Store Delays are counted in numbers of clock cycles (not in numbers
 of opcodes). For 3 cycle delay, one must usually insert 3 cached opcodes (or
 one uncached opcode).<br/>

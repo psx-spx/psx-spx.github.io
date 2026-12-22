@@ -39,12 +39,12 @@ names are suffixed with a question mark.
 ```
 #### DRAM Controller
 ```
-  1F801060h  4/2  DRAM_CTRL?  (usually 00000B88h; 2MB RAM mirrored in first 8MB)
+  1F801060h  4/2  DRAM_CTRL?  (usually 00000B88h, or 00000B80h on older consoles; 2MB RAM mirrored in first 8MB)
 ```
 #### Interrupt Control
 ```
-  1F801070h  2  I_STAT / I_REG  Interrupt status register
-  1F801074h  2  I_MASK          Interrupt mask register
+  1F801070h  2    I_STAT / I_REG  Interrupt status register
+  1F801074h  4/2  I_MASK          Interrupt mask register
 ```
 #### DMA Registers
 ```
@@ -132,8 +132,8 @@ names are suffixed with a question mark.
   1F801D96h  2  NON1       Voice 16..23 Channel Noise mode (R/W)
   1F801D98h  2  EON0       Voice 0..15  Channel Reverb mode (R/W)
   1F801D9Ah  2  EON1       Voice 16..23 Channel Reverb mode (R/W)
-  1F801D9Ch  2  ENDX0      Voice 0..15  Channel ON/OFF (status) (R)
-  1F801D9Eh  2  ENDX1      Voice 16..23 Channel ON/OFF (status) (R)
+  1F801D9Ch  2  ENDX0      Voice 0..15  Loop end reached (status) (R)
+  1F801D9Eh  2  ENDX1      Voice 16..23 Loop end reached (status) (R)
   1F801DA0h  2             Unused? (R) or (W)
   1F801DA2h  2  ESA        Sound RAM Reverb Work Area Start Address
   1F801DA4h  2  IRQA       Sound RAM IRQ Address
@@ -252,7 +252,7 @@ names are suffixed with a question mark.
 ```
 #### DEV1 (default 1 byte, max 2 MBytes)
 ```
-  1FA00000h  Not used by BIOS or any PSX games
+  1FA00000h  Not used by retail BIOSes or any PSX games (SRAM on the DTL-H2000)
   1FA00000h  POST3 (similar to POST, but PS2 BIOS uses this address)
 ```
 #### BIOS Region (default 512 Kbytes, max 4 MBytes)
