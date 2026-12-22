@@ -39,13 +39,14 @@ Xsiz=401h draws a single column rather than 1024 of them, and Xsiz=7FFh draws
 1023. Software that clamps its own sizes to 1024 can easily run into this: a
 computed width of exactly 400h gives an empty rectangle.<br/>
 
-If using a texture with a rectangle primitive, please note that the start U and the
-texture width should be even (an odd start V is fine). With an odd start U, an
-unflipped 15bpp rectangle drawn with an empty texture cache shows, for every U that
-is a multiple of 4, the texel to its left instead. Starting at U=9, it shows
-9,10,11,11,13,14,15,15. This was seen with 8x8 rectangles on v0 and v2 GPUs. It is
-not measured with the texels in the cache. For 4bpp and 8bpp textures, and for an
-odd width, one wrong pixel every 16 pixels is reported, but not measured.
+If using a texture with a rectangle primitive, please note that the start U should be
+even (an odd start V is fine). An unflipped rectangle that starts at an odd U shows
+the wrong texel once per texture cache line: for every U that is a multiple of 16
+(4bpp), 8 (8bpp) or 4 (15bpp), it shows the texel to its left. The first pixel of the
+row is always right. For example, a 15bpp rectangle starting at U=9 shows
+9,10,11,11,13,14,15,15. This is the same on v0 and v2 GPUs, and with or without the
+texels in the texture cache. An odd width is harmless: from an even start U, widths
+of 1 to 33 pixels gave no wrong pixel at any color depth.<br/>
 
 #### Texture Origin and X/Y-Flip
 Vertex & Texcoord specify the upper-left edge of the rectangle. Normally, screen

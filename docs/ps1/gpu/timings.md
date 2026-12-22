@@ -67,8 +67,11 @@ For other PSX/PSone PAL/NTSC variants, see:<br/>
   NTSC: 263 scanlines per frame (107h)
 ```
 Timer1 can use the hblank signal as input, allowing it to count scanlines. The
-exception is when the display is configured to 0 pixels width, which would cause
-an endless hblank. The hblank signal is generated even during vertical
+exception is a GP1(06h) range that is empty or has an edge past the end of the
+scanline. With X1 past the end of the scanline, hblank never ends. Otherwise, with
+X1=X2 (0 pixels width) or X2 past the end of the scanline, there is no hblank at all.
+Timer1 counts no hblanks in either case, while vblank goes on as usual (measured in
+NTSC mode). The hblank signal is generated even during vertical
 blanking/retrace.<br/>
 
 #### Horizontal Timings

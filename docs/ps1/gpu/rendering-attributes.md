@@ -91,14 +91,13 @@ attribute. The exception is Bits 9-10, which can be changed only via GP0(E1h),
 not via the page attribute.<br/>
 Texture page colors setting 3 (reserved) is the same as setting 2 (15bit).<br/>
 Bits 4 and 11 are the LSB and MSB of the 2-bit texture page Y coordinate.
-Normally only bit 4 is used as retail consoles only have 1 MB VRAM. Setting bit
-11 (Y>=512) on a retail console with a v2 GPU will result in textures
-disappearing if 2 MB VRAM support was previously enabled using GP1(09h), as the
-VRAM chip select will no longer be active. Bit 11 is always ignored by v0 GPUs
-that do not support 2 MB VRAM.<br/>
-Note: GP0(00h) seems to be often inserted between texture page and rectangle
-commands. Maybe it acts as a NOP, which may be required between those commands,
-possibly for timing reasons.<br/>
+Normally only bit 4 is used as retail consoles only have 1 MB VRAM. On a 1 MB
+console with a v2 GPU, setting bit 11 (Y>=512) makes every texel read as all ones if
+2 MB VRAM support was enabled using GP1(09h), as no VRAM chip is selected then. The
+result is white at 15bpp, and the last CLUT entry at 4bpp and 8bpp. Bit 11 is always
+ignored by v0 GPUs that do not support 2 MB VRAM.<br/>
+Note: GP0(00h) is often inserted between texture page and rectangle commands, but it
+is not needed there, see [GP0(00h)](other-commands.md#gp000h-nop).<br/>
 
 #### GP0(E2h) - Texture Window setting
 ```
@@ -176,7 +175,6 @@ Fill-VRAM command.<br/>
 This setting is used in games such as Metal Gear Solid and Silent Hill.
 
 #### Note
-GP0(E3h..E5h) do not take up space in the FIFO, so they are probably executed
-immediately, even if there're still other commands in the FIFO. Best use them
-only if you are sure that the FIFO is empty. Otherwise the new Drawing Area
-settings might accidentally affect older Rendering Commands in the FIFO.<br/>
+GP0(E3h..E5h) do not take up space in the FIFO, but still take effect in order: a
+queued rectangle before them is drawn with the old area or offset. Polygons and lines
+were not measured.<br/>

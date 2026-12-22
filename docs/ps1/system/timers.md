@@ -37,6 +37,8 @@ condition of Mode CMP, but make the counter run until FFFFh and wrap around to
                 Synchronization Modes for Counter 1:
                   Same as above, but using Vblank instead of Hblank
                 (Hblank/Vblank are the times outside of the GP1(06h)/GP1(07h) range)
+                (with X1=X2, or X1 or X2 past the end of the scanline, there is no
+                Hblank or an endless one, see GPU Timings)
                 Synchronization Modes for Counter 2:
                   0 or 3 = Stop counter at current value (forever, no h/v-blank start)
                   1 or 2 = Free Run (same as when Synchronization Disabled)

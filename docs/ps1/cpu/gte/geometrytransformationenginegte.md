@@ -293,7 +293,7 @@ Expands 5:5:5 bit RGB (range 0..1Fh) to 16:16:16 bit RGB (range 0000h..0F80h).<b
   15-31  Not used (always zero) (Read only)
 ```
 After writing to IRGB, the result can be read from IR3 after two NOPs, and from
-IR1,IR2 after three NOPs. For uncached code, one NOP would work. When using
+IR1,IR2 after three NOPs. In uncached code, one NOP is enough for all three. When using
 IR1,IR2,IR3 as parameters for GTE commands, similar timing restrictions might
 apply, depending on when the specific commands use the parameters (unsure).<br/>
 
