@@ -175,7 +175,7 @@ Result codes:
   Result 3  Status: read the status as one 16-bit word from port base+2
             (poll port base+0 bit 0 first).
               0x0000 = success
-              0x0040 = unknown command or nonzero unit (built-in stub)
+              0x0040 = unknown command, 0x0041 = nonzero unit (built-in stub)
               0x00FF = target requests PSY-Q copyright string (40 bytes
                        via port base+2)
               Other  = stored as error/status code
