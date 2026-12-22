@@ -50,23 +50,24 @@ All registers are 32bit wide.<br/>
   -          hi,lo    Multiply/divide results, may be changed by subroutines
 ```
 R0 is always zero.<br/>
-R31 can be used as general purpose register, however, some opcodes are using it
-to store the return address: JAL, BLTZAL, BGEZAL. (Note: JALR can optionally
-store the return address in R31, or in R1..R30. Exceptions store the return
-address in cop0r14 - EPC).<br/>
+R31 can be used as a general purpose register, but JAL, BLTZAL and BGEZAL store
+the return address in it. JALR can optionally store the return address in R31,
+or in R1..R30. Exceptions store the return address in cop0r14 (EPC).<br/>
 
 #### R29 (SP) - Full Decrementing Wasted Stack Pointer
-The CPU doesn't explicitly have stack-related registers or opcodes, however,
-conventionally, R29 is used as stack pointer (SP). The stack can be accessed
-with normal load/store opcodes, which do not automatically increase/decrease
-SP, so the SP register must be manually modified to (de-)allocate data.<br/>
-The PSX BIOS is using "Full Decrementing Wasted Stack".<br/>
-Decrementing means that SP gets decremented when allocating data (that's common
-for most CPUs) - Full means that SP points to the first ALLOCATED word on the
-stack, so the allocated memory is at SP+0 and above, free memory at SP-1 and
-below, Wasted means that when calling a sub-function with N parameters, then
-the caller must pre-allocate N words on stack, and the sub-function may freely
-use and destroy these words; at [SP+0..N\*4-1].<br/>
+The CPU doesn't explicitly have stack-related registers or opcodes. By
+convention, R29 is used as stack pointer (SP). The stack can be accessed with
+normal load/store opcodes. These do not automatically increase/decrease SP, so
+the SP register must be manually modified to (de-)allocate data.<br/>
+The PSX BIOS is using "Full Decrementing Wasted Stack":<br/>
+
+- Decrementing means that SP gets decremented when allocating data. That's
+  common for most CPUs.
+- Full means that SP points to the first allocated word on the stack. The
+  allocated memory is at SP+0 and above, free memory is at SP-1 and below.
+- Wasted means that when calling a sub-function with N parameters, the caller
+  must pre-allocate N words on the stack. The sub-function may freely use and
+  destroy these words, which are at [SP+0..N\*4-1].
 
 For example, "push ra,r16,r17" would be implemented as:<br/>
 ```
@@ -176,26 +177,29 @@ but do not necessarily trigger exceptions if set to nonzero values.<br/>
   lhu rt,imm(rs)    rt=[imm+rs]  ;halfword zero-extended
   lw  rt,imm(rs)    rt=[imm+rs]  ;word
 ```
-Load instructions can read from the data cache (if the data is not in the
-cache, or if the memory region is uncached, then the CPU gets halted until it
-has read the data) (however, the PSX doesn't have a data cache).<br/>
-Load and store instructions can generate address error exceptions if the memory address is not properly aligned (To a halfword boundary for lh/lhu/sh or a word boundary for lw/sw. lwl/lwr/swl/swr can't access misaligned addresses as they force align the memory address).
-Additionally, accessing certain invalid memory locations will cause a bus error exception. If an exception occurs during a load instruction, the rt register is left untouched.<br/>
+Load instructions can read from the data cache. If the data is not in the cache,
+or if the memory region is uncached, then the CPU gets halted until it has read
+the data. However, the PSX doesn't have a data cache.<br/>
+Load and store instructions can generate address error exceptions if the memory
+address is not properly aligned, see
+[Load/Store Alignment](#loadstore-alignment). Additionally, accessing certain
+invalid memory locations will cause a bus error exception. If an exception
+occurs during a load instruction, the rt register is left untouched.<br/>
 
 #### Caution - Load Delay
-The loaded data is NOT available to the next opcode, ie. the target register
-isn't updated until the next opcode has completed. So, if the next opcode tries
-to read from the load destination register, then it would (usually) receive the
-OLD value of that register (unless an IRQ occurs between the load and next
-opcode, in that case the load would complete during IRQ handling, and so, the
-next opcode would receive the NEW value).<br/>
+The loaded data is NOT available to the next opcode: the target register isn't
+updated until the next opcode has completed. If the next opcode tries to read
+from the load destination register, then it usually receives the OLD value of
+that register. This does not apply if an IRQ occurs between the load and the
+next opcode. In that case the load completes during IRQ handling, and the next
+opcode receives the NEW value.<br/>
 MFC2/CFC2 also have a 1-instruction delay until the target register is loaded with its new value (more info in the GTE section).<br/>
 
 #### Load Timing
 As mentioned above, the PSX has no data cache, so every load reads through to
-memory and halts the CPU until the data arrives. The number of CPU cycles per
-lw (including the 1-cycle issue; the load-delay slot is separate) depends on
-what is accessed (measured on hardware):
+memory and halts the CPU until the data arrives. The number of CPU cycles per lw
+depends on what is accessed. The figures below are measured on hardware. They
+include the 1-cycle issue, but not the load-delay slot:
 ```
   Scratchpad (1F800000h..)      1 cycle    ;on-chip SRAM, no bus access
   On-die I/O (IRQ/DMA/timers)   5 cycles   ;one shared decoder
@@ -208,11 +212,11 @@ cycles regardless of which one, as they share a single decoder. Cached (KSEG0)
 and uncached (KSEG1) accesses to main RAM cost the same, as there's no data
 cache to speed up the "cached" mirror. The main RAM figure is slightly variable:
 DRAM refresh cycles occasionally collide with a read and stall it for a few
-extra cycles, so a tight read loop averages a little above 7 cycles. The BIOS
-ROM figure depends on the memory-control registers: 27 cycles with DEV2 at
-0013243Fh and COM\_DELAY at 00031125h, 33 cycles once the BIOS CD-ROM read
-code has set COM\_DELAY to 0000132Ch (its floating period goes from 1 to 3
-cycles between the four bytes).<br/>
+extra cycles, so a tight read loop averages a little above 7 cycles.<br/>
+The BIOS ROM figure depends on the memory-control registers. It is 27 cycles with
+DEV2 at 0013243Fh and COM\_DELAY at 00031125h. It is 33 cycles once the BIOS
+CD-ROM read code has set COM\_DELAY to 0000132Ch, because the floating period
+then goes from 1 to 3 cycles between the four bytes.<br/>
 
 #### Load Shadow
 The "CPU halted until the data arrives" above is only partly true for a slow
@@ -239,8 +243,8 @@ rather than the full 5.<br/>
   sw  rt,imm(rs)    [imm+rs]=rt             ;store 32bit
 ```
 Store operations are passed to the write-queue, so they can execute within a
-single clock cycle (unless the write-queue was full, in that case the CPU gets
-halted until there's room in the queue). For more information on the write-queue, visit [this page](https://psx-spx.consoledev.net/ps1/system/memorymap/#write-queue).<br/>
+single clock cycle. If the write-queue is full, the CPU gets halted until there's
+room in the queue. For more information on the write-queue, visit [this page](https://psx-spx.consoledev.net/ps1/system/memorymap/#write-queue).<br/>
 
 #### Caution - 8/16-bit writes to certain IO registers
 During an 8-bit or 16-bit store, all 32 bits of the GPR are placed on the bus.
@@ -249,9 +253,10 @@ The soundscope on some shells is known to rely on this, as it uses `sh` to write
 If this is not properly emulated, the soundscope will hang, waiting for an interrupt that will never be fired.<br/>
 
 #### Load/Store Alignment
-Halfword addresses must be aligned by 2, word addresses must be aligned by 4,
-trying to access mis-aligned addresses will cause an exception. There's no
-alignment restriction for bytes.<br/>
+Halfword addresses (lh/lhu/sh) must be aligned by 2, word addresses (lw/sw) must
+be aligned by 4. Trying to access mis-aligned addresses will cause an address
+error exception. There's no alignment restriction for bytes. lwl/lwr/swl/swr
+force align the memory address, so they can't access misaligned addresses.<br/>
 
 #### Unaligned Load/Store
 ```
@@ -386,11 +391,11 @@ The hardware does NOT generate exceptions on SHL overflows.<br/>
   mthi   rs              hi=rs  ;move to hi
   mtlo   rs              lo=rs  ;move to lo
 ```
-The mul/div opcodes are starting the multiply/divide operation, starting takes
-only a single clock cycle, however, trying to read the result from the hi/lo
-registers while the mul/div operation is busy will halt the CPU until the
-mul/div has completed. For multiply, the execution time depends on rs only, rt has no effect (ie.
-"small\*large" can be much faster than "large\*small").<br/>
+The mul/div opcodes only start the multiply/divide operation, which takes a
+single clock cycle. Trying to read the result from the hi/lo registers while the
+operation is busy will halt the CPU until the mul/div has completed. For
+multiply, the execution time depends on rs only, rt has no effect. For example,
+"small\*large" can be much faster than "large\*small".<br/>
 ```
   __multu_execution_time_____________________________________________________
   Fast  (6 cycles)   rs = 00000000h..000007FFh
@@ -415,8 +420,8 @@ and "div" followed directly by "mult" stalls it for 6, not 42.<br/>
 mthi and mtlo don't wait for a busy multiply either. They abort it, and the other
 register is left with a partial value, which is neither its old contents nor the
 result. For example, "mthi" directly after "mult" leaves lo holding rs.<br/>
-The hardware does NOT generate exceptions on divide overflows, instead, divide
-errors are returning the following values:<br/>
+The hardware does NOT generate exceptions on divide overflows. Instead, divide
+errors return the following values:<br/>
 ```
   Opcode  Rs              Rt       Hi/Remainder  Lo/Result
   divu    0..FFFFFFFFh    0   -->  Rs            FFFFFFFFh
@@ -424,12 +429,12 @@ errors are returning the following values:<br/>
   div     -80000000h..-1  0   -->  Rs            +1
   div     -80000000h      -1  -->  0             -80000000h
 ```
-For divu, the result is more or less correct (as close to infinite as
-possible). For div, the results are total garbage (about as far away from
-the desired result as possible).<br/>
-Note: After accessing the lo/hi registers, there seems to be a strange rule
-that one should not touch the lo/hi registers in the next 2 cycles or so... not
-yet understood if/when/how that rule applies...?<br/>
+For divu, the result is more or less correct: it is as close to infinite as
+possible. For div, the results are wrong, about as far away from the desired
+result as possible.<br/>
+Note: After accessing the lo/hi registers, there seems to be a rule that one
+should not touch the lo/hi registers in the next 2 cycles or so. It is not yet
+understood if, when and how that rule applies.<br/>
 
 
 
@@ -452,16 +457,17 @@ Note that the instruction following the branch will always be executed.<br/>
 ```
 
 jr/jalr can be used to jump to an unaligned address, in which case an address error (AdEL) exception will be raised on the next instruction fetch.<br/>
-Additionally, bltzal/bgezal will always place the return address in $ra, whether or not the branch is taken. Additionally, if `rs` is $ra, then the value used for the comparison is $ra's value before linking.<br/>
+bltzal/bgezal will always place the return address in $ra, whether or not the branch is taken. If `rs` is $ra, then the value used for the comparison is $ra's value before linking.<br/>
 
 #### JALR cautions
-Caution: The JALR source code syntax varies (IDT79R3041 specs say "jalr rs,rd",
-but MIPS32 specs say "jalr rd,rs"). Moreover, JALR may not use the same
-register for both operands (eg. "jalr r31,r31") (doing so would destroy the
-target address; which is normally no problem, but it can be a problem if an IRQ
-occurs between the JALR opcode and the following branch delay opcode; in that
-case BD gets set, and EPC points "back" to the JALR opcode, so JALR is executed
-twice, with destroyed target address in second execution).<br/>
+Caution: The JALR source code syntax varies. IDT79R3041 specs say "jalr rs,rd",
+but MIPS32 specs say "jalr rd,rs".<br/>
+Moreover, JALR may not use the same register for both operands (eg. "jalr
+r31,r31"), because doing so would destroy the target address. Normally that is
+no problem. It can be a problem if an IRQ occurs between the JALR opcode and the
+following branch delay opcode. In that case BD gets set, and EPC points "back" to
+the JALR opcode, so JALR is executed twice, with the destroyed target address in
+the second execution.<br/>
 
 #### exception opcodes
 Unlike for jump/branch opcodes, exception opcodes are immediately executed (ie.
@@ -507,19 +513,19 @@ SR.Bit28.<br/>
 
 #### Caution - Load Delay
 When reading from a coprocessor register, the next opcode cannot use the
-destination register as operand (much the same as the Load Delays that occur
-when reading from memory; see there for details).<br/>
+destination register as operand. This is much the same as the
+[Load Delay](#caution-load-delay) that occurs when reading from memory.<br/>
 Reportedly, the Load Delay applies for the next TWO opcodes after coprocessor
-reads, but, that seems to be nonsense (the PSX does finish both COP0 and COP2
-reads after ONE opcode).<br/>
+reads. That seems to be wrong: the PSX does finish both COP0 and COP2 reads after
+ONE opcode.<br/>
 
 #### Caution - Store Delay
 In some cases, a similar delay occurs when writing to a coprocessor register.
-COP0 is more or less free of store delays (eg. one can read from a cop0
-register immediately after writing to it), the only known exception is the cop2
-enable bit in cop0r12.bit30: the first two opcodes after the MTC0 still see the
-old setting, both when setting and when clearing that bit. This is counted in
-opcodes, not in clock cycles.<br/>
+COP0 is more or less free of store delays, eg. one can read from a cop0 register
+immediately after writing to it. The only known exception is the cop2 enable bit
+in cop0r12.bit30. The first two opcodes after the MTC0 still see the old setting,
+both when setting and when clearing that bit. This is counted in opcodes, not in
+clock cycles.<br/>
 Writing to cop2 registers has a delay of 2 clock cycles, see
 [GTE Load Delay Slots](gte/geometrytransformationenginegte.md#gte-load-delay-slots)
 for how many opcodes each command needs after each write. Special cases like
@@ -580,11 +586,11 @@ one uncached opcode).<br/>
 #### Syntax for unknown assembler (for pad.s)
 It uses "0x" for HEX values (but doesn't use "$" for registers).<br/>
 It uses "#" instead of ";" for comments.<br/>
-It uses ":" for labels (fortunately).<br/>
+It uses ":" for labels.<br/>
 The assembler has at least one directive: ".byte" (equivalent to "db" on other
 assemblers).<br/>
-I've no clue which assembler is used for that syntax... could that be the Psy-Q
-assembler?<br/>
+It is unknown which assembler is used for that syntax. It could possibly be the
+Psy-Q assembler.<br/>
 
 
 
@@ -632,13 +638,15 @@ Describes the most recently recognised exception.
   interrupt controller, see [Interrupt lines](#interrupt-lines).
 - CE: contains the coprocessor number if the exception occurred because of a
   coprocessor instruction for a coprocessor which wasn't enabled in SR. Other
-  exceptions overwrite it, too: syscall, address error, overflow, reserved
-  instruction and software interrupts leave bits 27-26 of the opcode that has
-  caused the exception (not of the branch at EPC, when BD is set). A data bus
-  error leaves bits 27-26 of the opcode that follows the one EPC points to (1 for
-  ORI, 2 for XORI, 0 for NOP), or, when BD is set, of the opcode executed after
-  the delay slot. A jump to an address that cannot be fetched leaves bits 27-26 of
-  the opcode in the jump's delay slot.
+  exceptions overwrite it, too:
+    - Syscall, address error, overflow, reserved instruction and software
+      interrupts leave bits 27-26 of the opcode that has caused the exception.
+      When BD is set, that is not the branch at EPC.
+    - A data bus error leaves bits 27-26 of the opcode that follows the one EPC
+      points to (1 for ORI, 2 for XORI, 0 for NOP). When BD is set, it leaves
+      those of the opcode executed after the delay slot.
+    - A jump to an address that cannot be fetched leaves bits 27-26 of the opcode
+      in the jump's delay slot.
 - BT: when BD is set, BT determines whether the branch is taken. The Target
   Address Register holds the return address.
 - BD: is set when EPC points to the branch instruction instead of the
@@ -736,9 +744,10 @@ keep the meaning the R3000 manual gives them, one mask bit per line. On the PSX
 only hardware line 0 (IP/IM bit 10) is connected. It carries the output of the
 interrupt controller, (I\_STAT AND I\_MASK) != 0, which ORs all eleven
 [interrupt sources](../system/interrupts.md) into that one line. IP11-15 are
-never driven. A handler reads I\_STAT to find the source, devices are masked in
-I\_MASK, IM10 is the master gate for all of them, and acknowledging in I\_STAT
-drops IP10 at once, because CAUSE holds no latch for it.<br/>
+never driven.<br/>
+A handler reads I\_STAT to find the source. Devices are masked in I\_MASK, and
+IM10 is the master gate for all of them. Acknowledging in I\_STAT drops IP10 at
+once, because CAUSE holds no latch for it.<br/>
 
 ![Interrupt requests from I_STAT to the CPU exception](../system/diagrams/interrupt-chain.svg)
 
@@ -748,37 +757,37 @@ drops IP10 at once, because CAUSE holds no latch for it.<br/>
 ```
 This register points to the address at which an exception occurred, unless BD in CAUSE is set, in which case EPC is set to the address of the exception - 4.<br/>
 Interrupts should always return to EPC+0, regardless of the BD flag. That way,
-if BD=1, the branch gets executed again, that's required because EPC stores
-only the current program counter, but not additionally the branch destination
+if BD=1, the branch gets executed again. That's required because EPC stores only
+the current program counter, but not additionally the branch destination
 address.<br/>
 Other exceptions may require handling BD. In simple cases, when BD=0, the
 exception handler may return to EPC+0 (retry execution of the opcode), or to
-EPC+4 (skip the opcode that caused the exception). Note that jumps to faulty
-memory locations are executed without exception, but will trigger address
-errors and bus errors at the target location, ie. EPC (and BadAddr, in case of
-address errors) point to the faulty address, not to the opcode that has jumped
-to that address.<br/>
+EPC+4 (skip the opcode that caused the exception).<br/>
+Note that jumps to faulty memory locations are executed without exception, but
+will trigger address errors and bus errors at the target location. EPC then
+points to the faulty address, not to the opcode that has jumped to that address.
+In case of address errors, the same applies to BadAddr.<br/>
 
 #### Interrupts vs GTE Commands
 If an interrupt occurs "on" a GTE command (cop2cmd), then the GTE command is
-executed, but nevertheless, the return address in EPC points to the GTE
-command. So, if the exception handler would return to EPC as usual, then the
-GTE command would be executed twice. In the best case, this would be a waste of
-clock cycles, in the worst case it may lead to a faulty result (if the results from
-the 1st execution are re-used as incoming parameters in the 2nd execution). To
-fix the problem, the exception handler must do:<br/>
+executed, but the return address in EPC still points to the GTE command. If the
+exception handler returned to EPC as usual, the GTE command would be executed
+twice. In the best case, this would be a waste of clock cycles. In the worst case
+it may lead to a faulty result, if the results from the 1st execution are re-used
+as incoming parameters in the 2nd execution. To fix the problem, the exception
+handler must do:<br/>
 ```
   if (cause AND 7Ch)=00h                ;if excode=interrupt
    if ([epc] AND FE000000h)=4A000000h   ;and opcode=cop2cmd
     epc=epc+4                           ;then skip that opcode
 ```
-Note: The above exception handling is working only in newer PSX BIOSes, but in
-very old PSX BIOSes, it is only incompletely implemented (see "BIOS Patches"
-chapter for common workarounds; or write your own exception handler without
-using the BIOS).<br/>
-Of course, the above exception handling won't work in branch delays (where BD
-gets set to indicate that EPC was modified) (best workaround is not to use GTE
-commands in branch delays).<br/>
+Note: The above exception handling is working only in newer PSX BIOSes. In very
+old PSX BIOSes, it is only incompletely implemented. See the "BIOS Patches"
+chapter for common workarounds, or write your own exception handler without using
+the BIOS.<br/>
+The above exception handling won't work in branch delays, where BD gets set to
+indicate that EPC was modified. The best workaround is not to use GTE commands in
+branch delays.<br/>
 Several games are known to rely on this, notably including the Crash Bandicoot trilogy,
 Jinx and Spyro the Dragon, all of which will render broken geometry
 if running on an emulator which doesn't emulate this,
@@ -818,10 +827,10 @@ and 05h), all other exceptions (including bus errors) leave BadVaddr unchanged.<
   General       80000080h     BFC00180h   (General Interrupts & Exceptions)
 ```
 Note: Changing vectors at 800000xxh (kseg0) seems to be automatically reflected
-to the instruction cache without needing to flush cache (at least it worked
-SOMETIMES in my test proggy... but NOT always? ...anyways, it'd be highly
-recommended to flush cache when changing any opcodes), whilst changing mirrors
-at 000000xxh (kuseg) seems to require flushing the cache.<br/>
+to the instruction cache without needing to flush the cache. In a test program
+this worked at least sometimes, but possibly not always. It is highly recommended
+to flush the cache when changing any opcodes. Changing mirrors at 000000xxh
+(kuseg) seems to require flushing the cache.<br/>
 The PSX uses only the BEV=0 vectors (aside from the reset vector, the PSX BIOS
 ROM doesn't contain any of the BEV=1 vectors).<br/>
 
@@ -855,13 +864,16 @@ ROM doesn't contain any of the BEV=1 vectors).<br/>
   16-31 Not used
 ```
 For a Playstation with CXD8606CQ CPU, the PRID value is 00000002h.<br/>
-Unknown if/which other Playstation CPU versions have other values...?<br/>
+It is unknown if other Playstation CPU versions have other values, and which
+ones do.<br/>
 
 #### cop0r6 - TAR - Target Address (R)
 ```
   0-31  Return Address
 ```
-When an exception occurs in the delay slot of a jump or branch (cop0r13.31=1), and the branch is to be taken (or it's an unconditional jump) (cop0r13.30=1), this register is updated to contain the destination address of the jump or branch.
+This register is updated when an exception occurs in the delay slot of a jump or
+branch (cop0r13.31=1), and the branch is to be taken or is an unconditional jump
+(cop0r13.30=1). It then contains the destination address of the jump or branch.
 
 #### cop0r0..r2, cop0r4, cop0r10, cop0r32..r63 - N/A
 Registers 0,1,2,4,10 control virtual memory on some MIPS processors (but
@@ -887,12 +899,12 @@ Trying to read these registers returns garbage (but does not trigger an
 exception). When reading one of the garbage registers shortly after reading a
 valid cop0 register, the garbage value is usually the same as that of the valid
 register. When doing the read later on, the return value is usually 00000020h,
-or when reading much later it returns 00000040h, or even 00000100h. No idea
-what is causing that effect...?<br/>
-Note: The garbage registers can be accessed (without causing an exception) even
-in "User mode with cop0 disabled" (SR.Bit1=1 and SR.Bit28=0); accessing any
-other existing cop0 registers (or executing the rfe opcode) in that state is
-causing Coprocessor Unusable Exceptions (excode=0Bh).<br/>
+or when reading much later it returns 00000040h, or even 00000100h. The cause of
+that effect is unknown.<br/>
+Note: The garbage registers can be accessed without causing an exception even in
+"User mode with cop0 disabled" (SR.Bit1=1 and SR.Bit28=0). Accessing any other
+existing cop0 register in that state, or executing the rfe opcode, causes a
+Coprocessor Unusable Exception (excode=0Bh).<br/>
 
 
 
@@ -924,12 +936,12 @@ and in their LR33300/LR33310 datasheet, chapter 4.
 | 30    | UD  | User Debug Enable | 0=Disabled, 1=Break if PC is in KUSEG (see note) | R/W
 | 31    | TR  | Trap Enable | 0=Only set status bits, 1=Jump to debug vector | R/W
 
-When a breakpoint address match occurs the PSX jumps to 80000040h (i.e. unlike
-normal exceptions, not to 80000080h). The Excode value in the CAUSE register is
-set to 09h (same as BREAK opcode), and EPC contains the return address, as
-usual. For program counter and trace breaks, that is the opcode that has caused
-the break, which has not been executed yet (for a program counter break in a
-delay slot: the branch opcode, with BD set).<br/>
+When a breakpoint address match occurs the PSX jumps to 80000040h, not to
+80000080h as for normal exceptions. The Excode value in the CAUSE register is set
+to 09h (same as BREAK opcode), and EPC contains the return address, as usual. For
+program counter and trace breaks, that is the opcode that has caused the break,
+which has not been executed yet. For a program counter break in a delay slot, it
+is the branch opcode, with BD set.<br/>
 Note: Bits 29-30 were tested with program counter breaks in kernel mode only. It is
 unknown if they do also depend on the CPU mode, and how they affect data breaks.<br/>
 One of the first things to be done in the exception handler is to
@@ -944,13 +956,13 @@ following opcode sequence,<br/>
   ...              ;one or more opcodes that do not change rx
   jr/jalr rx       ;jump or call to rx
 ```
-if it does sense that sequence, then it sets PC=[00000000h], but does not store
-any useful information in any cop0 registers, namely it does not store the
+If it does sense that sequence, then it sets PC=[00000000h], but does not store
+any useful information in any cop0 registers. Namely, it does not store the
 return address in EPC, so it's impossible to determine which opcode has caused
-the exception. For the jump target address, there are 31 registers, so one
-could only guess which of them contains the target value; for "POP PC" code
-it'd be usually R31, but for "JMP [vector]" code it may be any register. So far
-the feature seems to be more or less unusable...?<br/>
+the exception. The jump target address can be in any of 31 registers, so one
+could only guess which of them contains it. For "POP PC" code it would usually be
+R31, but for "JMP [vector]" code it may be any register. So far the feature seems
+to be more or less unusable, but that is not certain.<br/>
 
 #### cop0r5 - BDA - Breakpoint Data Address (R/W)
 #### cop0r9 - BDAM - Breakpoint Data Address Mask (R/W)
@@ -967,16 +979,20 @@ in CAUSE register. However, the BREAK opcode jumps to the normal exception
 handler at 80000080h (not 80000040h).
 
 #### Note (LibCrypt)
-The debug registers are mis-used by "Legacy of Kain: Soul Reaver" (and maybe
-also other games) for storing libcrypt copy-protection related values (ie. just
-as a "hidden" location for storing data, not for actual debugging purposes).<br/>
+The debug registers are mis-used by "Legacy of Kain: Soul Reaver", and maybe also
+by other games, for storing libcrypt copy-protection related values. They serve
+just as a "hidden" location for storing data, not for actual debugging
+purposes.<br/>
 [CDROM Protection - LibCrypt](../cdr/cdromformat.md#cdrom-protection-libcrypt)
 
 #### Note (Cheat Devices/Expansion ROMs)
 The Expansion ROM header supports only Pre-Boot and Post-Boot vectors, but no
 Mid-Boot vector. Cheat Devices are often using COP0 breaks for Mid-Boot Hooks,
-either with BPC=BFC06xxxh (break address in ROM, used in older cheat
-firmwares), or with BPC=80030000h (break address in RAM aka relocated GUI
-entrypoint, used in later cheat firmwares). Moreover, aside from the Mid-Boot
-Hook, the Xplorer cheat device is also supporting a special cheat code that
-uses the COP0 break feature.
+with one of these settings:
+
+- BPC=BFC06xxxh: break address in ROM, used in older cheat firmwares.
+- BPC=80030000h: break address in RAM (aka relocated GUI entrypoint), used in
+  later cheat firmwares.
+
+Aside from the Mid-Boot Hook, the Xplorer cheat device is also supporting a
+special cheat code that uses the COP0 break feature.
