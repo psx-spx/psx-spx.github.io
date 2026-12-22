@@ -62,7 +62,7 @@ might be number of sectors (0400h) and sector size (0080h) or whatever.<br/>
 ```
   Send Reply Comment
   81h  N/A   Memory card address
-  xxh  FLAG  Send Invalid Command (anything else than "R", "W", or "S")
+  xxh  FLAG  Send Invalid Command (anything other than "R", "W", or "S")
 ```
 Transfer aborts immediately after the faulty command byte, or, occasionally
 after one more byte (with response FFh to that extra byte).<br/>
@@ -74,7 +74,7 @@ Bit3=1 is indicating that the directory wasn't read yet (allowing to sense
 memory card changes). For some strange reason, bit3 is NOT reset when reading
 from the card, but rather when writing to it. To reset the flag, games are
 usually issuing a dummy write to sector number 003Fh, more or less
-unneccessarily stressing the lifetime of that sector.<br/>
+unnecessarily stressing the lifetime of that sector.<br/>
 Bit2=1 seems to be intended to indicate write errors, however, the write
 command seems to be always finishing without setting that bit, instead, the
 error flag may get set on the NEXT command.<br/>
@@ -82,11 +82,11 @@ Note: Some (not all) non-sony cards also have Bit5 of the FLAG byte set.<br/>
 
 #### Timings
 IRQ7 is usually triggered circa 1500 cycles after sending a byte (counted from
-the begin of the first bit), except, the last byte doesn't trigger IRQ7, and,
+the beginning of the first bit), except, the last byte doesn't trigger IRQ7, and,
 after the 7th byte of the Read command, an additional delay of circa 31000
 cycles occurs before IRQ7 gets triggered (that strange extra delay occurs only
 on original Sony cards, not on cards from other manufacturers).<br/>
-There seems to be no extra delays in the Write command, as it seems, the data
+There seem to be no extra delays in the Write command, as it seems, the data
 is written on the fly, and one doesn't need to do any write-busy handling...
 although, theoretically, the write shouldn't start until verifying the
 checksum... so it can't be done on the fly at all...?<br/>

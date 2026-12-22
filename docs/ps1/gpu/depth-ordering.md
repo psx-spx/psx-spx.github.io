@@ -1,7 +1,7 @@
 #   Depth Ordering
 #### Absent Depth Buffer
 The PlayStation's GPU stores only RGB colors in the framebuffer (ie. unlike
-modern 3D processors, it's NOT buffering Depth values; leaving apart the Mask
+modern 3D processors, it's NOT buffering Depth values; leaving aside the Mask
 bit, which could be considered as a tiny 1bit "Depth" or "Priority" value). In
 fact, the GPU supports only X,Y coordinates, and it's totally unaware of Z
 coordinates. So, when rendering a polygon, the hardware CANNOT determine which
@@ -10,14 +10,14 @@ of the new pixels are in front/behind of the old pixels in the buffer.<br/>
 #### Simple Ordering
 The rendering simply takes place in the ordering as the data is sent to the GPU
 (ie. the most distant objects should be sent first). For 2D graphics, it's
-fairly easy follow that order (eg. even multi-layer 2D graphics can be using
-DMA2-continous mode).<br/>
+fairly easy to follow that order (eg. even multi-layer 2D graphics can be using
+DMA2-continuous mode).<br/>
 
 #### Depth Ordering Table (OT)
 For 3D graphics, the ordering of the polygons may change more or less randomly
 (eg. when rotating/moving the camera). To solve that problem, the whole
 rendering data is usually first stored in a Depth Ordering Table (OT) in Main
-RAM, and, once when all polygons have been stored in the OT, the OT is sent to
+RAM, and, once all polygons have been stored in the OT, the OT is sent to
 the GPU via "DMA2-linked-list" mode.<br/>
 
 #### Initializing an empty OT (via DMA6)
@@ -45,7 +45,7 @@ coordinates of a polygon (based on its three or four Z coordinates). The result
 is returned as a 16bit Z value in GTE register OTZ, the commands do also allow
 to divide the result, to make it less than 16bit (the full 16bit would require
 an OT of 256KBytes - for the EMPTY table, which would be a waste of memory, and
-which would slowdown the DMA2/DMA6 operations) (on the other hand, a smaller
+which would slow down the DMA2/DMA6 operations) (on the other hand, a smaller
 table means less depth resolution).<br/>
 ```
   [PacketAddr+0]      = [80123000h+OTZ*4] + (N SHL 24)   <--internal link chain
@@ -53,7 +53,7 @@ table means less depth resolution).<br/>
   [80123000h+OTZ*4]   = PacketAddr AND FFFFFFh           <--internal link chain
 ```
 If there's been already an entry (at the same OTZ index), then the new polygon
-will be processed first (ie. it will appear "behind" of the old entry).<br/>
+will be processed first (ie. it will appear "behind" the old entry).<br/>
 Keep the packet size N small: a linked-list node is sent without waiting for
 the GPU, and a node longer than 17 words loses words when the GPU is still
 drawing, see [GP0 write FIFO](i-o-ports-dma-channels-commands-vram.md#gp0-write-fifo).<br/>

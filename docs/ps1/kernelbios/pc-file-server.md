@@ -1,10 +1,10 @@
 #   PC File Server
 #### DTL-H2000
-Below BRK's are internally used in DTL-H2000 BIOS for two devices: "mwin:"
+Below BRKs are internally used in DTL-H2000 BIOS for two devices: "mwin:"
 (Message Window) and "sim:" (CDROM Sim).<br/>
 
 #### Caetla Blurb
-Caetla (a firmware replacement for Cheat Devices) supports "pcdrv:" device, the
+Caetla (a firmware replacement for Cheat Devices) supports the "pcdrv:" device, the
 SN systems (=what?) device extension to access files on the drive of the pc.
 This fileserver can be accessed by using the kernel functions, with the
 "pcdrv:" device name prefix to the filenames or using the SN system calls.<br/>

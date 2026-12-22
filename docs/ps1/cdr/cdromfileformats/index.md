@@ -48,7 +48,7 @@ More misc stuff...<br/>
 Using archives can avoid issues with the PSX's poorly implemented ISO
 filesystem: The PSX kernel supports max 800h bytes per directory, and lacks
 proper caching for most recently accessed directories (additionally, some
-archives can load the whole file/directory tree from continous sectors, which
+archives can load the whole file/directory tree from continuous sectors, which
 could be difficult in ISO filesystems).<br/>
 
 #### Compression
@@ -70,7 +70,7 @@ could be difficult in ISO filesystems).<br/>
 
 #### FILENAME.EXT
 The BIOS seems to support only (max) 8-letter filenames with 3-letter
-extension, typically all uppercase, eg. "FILENAME.EXT". Eventually, once when
+extension, typically all uppercase, eg. "FILENAME.EXT". Eventually, once
 the executable has started, some programs might install drivers for long
 filenames(?)<br/>
 
@@ -118,7 +118,7 @@ MagDemoNN is short for "Official U.S. Playstation Magazine Demo Disc NN"<br/>
   Chapter 5: PDA and Memory Card
     FAT: Memory Card File System Specification                5-3
 ```
-Most games are using their own custom file formats. However, VAG, VAB/VH(VB,
+Most games are using their own custom file formats. However, VAG, VAB/VH/VB,
 STR/XA, and TIM are quite popular (because they are matched to the PSX
 low-level data encoding). Obviously, EXE is also very common (although not
 included in the above document).<br/>

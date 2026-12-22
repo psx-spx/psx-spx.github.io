@@ -48,7 +48,7 @@ usual values above. Any other sum returns -1.<br/>
 #### B(57h) - GetB0Table()
 `void *GetB0Table(void);`<br/>
 Retrieves the address of the jump lists for B(NNh) and C(NNh) functions,
-allowing to patch entries in that lists (however, the BIOS does often jump
+allowing to patch entries in those lists (however, the BIOS does often jump
 directly to the function addresses, rather than indirectly via the list, so
 patching may have little effect in such cases). Note: There's no function to
 retrieve the address of the A(NNh) jump list, however, that list is
@@ -60,7 +60,7 @@ Sorts an array, using a super-slow implementation of the "quick sort"
 algorithm. base is the address of the array, nel is the number of elements in
 the array, width is the size in bytes of each element, callback is a function
 that receives pointers to two elements which need to be compared; callback
-should return return zero if the elements are identical, or a positive/negative
+should return zero if the elements are identical, or a positive/negative
 number to indicate which element is bigger.<br/>
 The qsort function rearranges the contents of the array, ie. depending on the
 callback result, it may swap the contents of the two elements, for some bizarre
@@ -73,10 +73,10 @@ return value.<br/>
 `void *lsearch(const void *key, void *base, int nel, size_t width, int (*callback)(const void *, const void *));`<br/>
 #### A(36h) - bsearch(key, base, nel, width, callback)
 `void *bsearch(const void *key, void *base, int nel, size_t width, int (*callback)(const void *, const void *));`<br/>
-Searches an element in an array (key is the pointer to the searched element,
+Searches for an element in an array (key is the pointer to the searched element,
 the other parameters are same as for "qsort"). "lsearch" performs a slow linear
-search in an unsorted array, by simply comparing one array element after each
-other. "bsearch" assumes that the array contains sorted elements (eg. via
+search in an unsorted array, by simply comparing one array element after
+another. "bsearch" assumes that the array contains sorted elements (eg. via
 qsort), which is allowing to skip some elements, and to jump back and forth in
 the array, until it has found the desired element (or the location where it'd
 be, if it'd be in the array). Both functions return the address of the element
@@ -104,7 +104,7 @@ For all other elements, it returns 0. Do not use it.<br/>
 #### C(19h) - \_ioabort(txt1,txt2)
 `void _ioabort(const char *txt1, const char *txt2);`<br/>
 Prototype read from the retail BIOS (SCPH-7001 v4.1): two arguments, no return value. nugget's `syscall_ioabort` declares a single string and an int return, which the retail code does not match.<br/>
-Displays the two strings on the TTY (in some cases the BIOS does accidently
+Displays the two strings on the TTY (in some cases the BIOS does accidentally
 pass garbage instead of the 2nd string though). And does then execute
 _ioabort\_raw(1), see there for more details.<br/>
 
@@ -130,7 +130,7 @@ That type of buffer can be used with "_ioabort", "longjmp", and also
 The "setjmp" function returns 0 when called directly. However, it may return again -
 to the same return address, and the same stack pointer - with another return value (which should be usually
 non-zero, to indicate that the state has been restored (eg. \_ioabort passes 1 as
-return value).<br/>
+return value)).<br/>
 Also noteworthy from what a compliant setjmp implementation should be doing
 is the absence of saving the state of cop0 and cop2, thus making this slightly
 unsuitable for a typical coroutine system implementation.<br/>
@@ -150,13 +150,13 @@ call and a rollback. See setjmp for further details.<br/>
 `/* ? */ void set_ioabort_handler(/* ? */ void *src);`<br/>
 The retail BIOS (SCPH-7001 v4.1) has no handler for this entry, only a stub that re-enters the A0 vector with t1=53h, so the prototype above is the PS2 form and is unchecked.<br/>
 Normally the _ioabort handler is changed only internally during booting, with
-this new function, games can install their own \_ioabort handler. src is pointer
+this new function, games can install their own \_ioabort handler. src is a pointer
 to a 30h-byte "savestate" structure, which will be copied to the actual \_ioabort
 structure.<br/>
 
 #### A(06h) or B(38h) - exit(exitcode)
 `void exit(int exitcode);`<br/>
-Terminates the program and returns control to the BIOS; which does then lockup
+Terminates the program and returns control to the BIOS; which does then lock up
 itself via A(3Ah) _exit.<br/>
 
 #### A(A0h) - \_boot()
@@ -167,7 +167,7 @@ screens (and doesn't verify the "PS" logo in the ISO System Area), and, doesn't
 enter the bootmenu (even if the disk drive is empty, or if it contains an Audio
 disk). And, it doesn't reload the SYSTEM.CNF file, so the function works only
 if the same disk is still inserted (or another disk with identical SYSTEM.CNF,
-such like Disk 2 of the same game).<br/>
+such as Disk 2 of the same game).<br/>
 
 #### A(B5h..BFh) B(11h,24h..29h,2Ch..31h,5Eh..FFh) C(1Eh..7Fh) - N/A - Jump 0
 These functions jump to address 00000000h. For whatever reason, that address
@@ -197,7 +197,7 @@ returns to the main program (ie. it doesn't cause a SystemError).<br/>
 `void SystemError(int type, int errorcode);`<br/>
 These are used "SystemError" functions. The functions are repeatedly jumping to
 themselves, causing the system to hang. Possibly useful for debugging software
-which may hook that functions.<br/>
+which may hook those functions.<br/>
 
 #### A(4Fh,50h,52h,53h,9Ah,9Bh) B(1Ah..1Fh,21h..23h,2Ah,2Bh,52h,5Ah) C(0Bh) - N/A
 These are additional "SystemError" functions, but they are never used. The

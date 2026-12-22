@@ -5,11 +5,11 @@ memory cards to one controller port. When using two adaptors (one on each
 slot), up to 8 controllers and 8 memory cards can be used.<br/>
 
 #### Multitap Controller Access
-Normally joypad reading is done by sending this bytes to the pad:<br/>
+Normally joypad reading is done by sending these bytes to the pad:<br/>
 ```
   01 42 00 00 ..   ;normal read
 ```
-And with the multitap, there are even two different ways how to access extra
+And with the multitap, there are even two different ways to access extra
 pads:<br/>
 ```
   01 42 01 00 ..   ;method 1: receive special ID and data from ALL four pads
@@ -17,7 +17,7 @@ pads:<br/>
 ```
 The first method seems to be the more commonly used one (and its special ID is
 also good for detecting the multitap); see below for details.<br/>
-The second method works more like "normal" reads, among other it's allowing to
+The second method works more like "normal" reads, among other things it's allowing to
 transfer more than 4 halfwords per slot (unknown if any existing games are
 using that feature).<br/>
 The IRQ10 signal (for Konami Lightguns) is simply wired to all four slots via
@@ -71,7 +71,7 @@ These rules were checked with a controller in Slot A only; the effect of the
 bytes sent at the start of the Slot B-D blocks is unknown.<br/>
 
 #### Multitap Memory Card Access
-Normally memory card access is done by sending this bytes to the card:<br/>
+Normally memory card access is done by sending these bytes to the card:<br/>
 ```
   81 xx .. ..      ;normal access
 ```
@@ -79,7 +79,7 @@ And with the multitap, memory cards can be accessed as so:<br/>
 ```
   8n xx .. ..      ;access memory card in slot "n" (1..4)
 ```
-That's the way how its done in Silent Hill. Although for the best of confusion,
+That's the way it's done in Silent Hill. Although for the best of confusion,
 it doesn't actually work in that game (probably the developer has just linked
 in the multitap library, without actually supporting the multitap at higher
 program levels).<br/>
@@ -126,10 +126,10 @@ memory card signals). The PSX memory card port is left unused (and is blocked
 by a small edge on the Multitap's plug).<br/>
 
 #### MultiTap Parsed Controller IDs
-Halfword 0 is parsed (by the BIOS) as usually, ie. the LSB is moved to MSB, and
+Halfword 0 is parsed (by the BIOS) as usual, ie. the LSB is moved to MSB, and
 LSB is replaced by status byte (so ID 5A80h becomes 8000h=Multitap/okay, or
 xxFFh=bad). Halfwords 1,5,9,13 are NOT parsed (neither by the BIOS nor by the
-Multitap hardware), however, some info in the internet is hinting that Sony's
+Multitap hardware), however, some info on the internet is hinting that Sony's
 libraries might be parsing these IDs too (so for example 5A41h would become
 4100h=DigitalPad/okay, or xxFFh=bad).<br/>
 

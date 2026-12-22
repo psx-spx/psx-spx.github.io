@@ -5,7 +5,7 @@
   NTSC video clock = 53.693175 MHz
   PAL video clock  = 53.203425 MHz
 ```
-Consoles will always use the video clock for its region, regardless of the GPU
+Consoles will always use the video clock for their region, regardless of the GPU
 being configured in NTSC or PAL output mode, because an NTSC console lacks a PAL
 reference clock and vice versa. Without modifications for an additional
 oscillator for the other region, consoles may experience drift over time when
@@ -66,7 +66,7 @@ For other PSX/PSone PAL/NTSC variants, see:<br/>
   PAL:  314 scanlines per frame (13Ah)
   NTSC: 263 scanlines per frame (107h)
 ```
-Timer1 can use the hblank signal as input, allowing to count scanlines (unless
+Timer1 can use the hblank signal as input, allowing it to count scanlines (unless
 the display is configured to 0 pixels width, which would cause an endless
 hblank). The hblank signal is generated even during vertical blanking/retrace.<br/>
 
@@ -107,7 +107,7 @@ Timer0 can use the dotclock as input, however, the Timer0 input "ignores" the
 fractional portions (in most cases, the values are rounded down, ie. with 340.5
 dots/line, the timer increments only 340 times/line; the only value that is
 rounded up is 425.625 dots/line, which counts 426) (for example, due to the rounding, the timer
-isn't running exactly twice as fast in 512pix/PAL mode than in 256pix/PAL
+isn't running exactly twice as fast in 512pix/PAL mode as in 256pix/PAL
 mode). The dotclock signal is generated even during horizontal/vertical
 blanking/retrace.<br/>
 Counted with Timer0 on the dotclock and Timer1 on hblank over whole fields, the

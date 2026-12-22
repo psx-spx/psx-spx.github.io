@@ -37,10 +37,10 @@ blocks.<br/>
 ```
 Filesize [04h..07h] and Filename [0Ah..1Eh] are stored only in the first
 directory entry of a file (ie. with State=51h or A1h), other directory entries
-have that bytes zero-filled.<br/>
+have those bytes zero-filled.<br/>
 
 #### Filename Notes
-The first some letters of the filename should indicate the game to which the
+The first few letters of the filename should indicate the game to which the
 file belongs, in case of commercial games this is conventionally done like so:
 Two character region code:<br/>
 ```
@@ -90,14 +90,14 @@ checksum 0Eh).<br/>
              11h...Icon has 1 frame  (static) (same image shown forever)
              12h...Icon has 2 frames (animated) (changes every 16 PAL frames)
              13h...Icon has 3 frames (animated) (changes every 11 PAL frames)
-            Values other than 11h..13h seem to be treated as corrupted file
+            Values other than 11h..13h seem to be treated as a corrupted file
             (causing the file not to be listed in the bootmenu)
   03h      Block Number (1-15)  "icon block count"  Uh?
                    (usually 01h or 02h... might be block number within
                    files that occupy 2 or more blocks)
-                   (actually, that kind of files seem to HAVE title frames
+                   (actually, that kind of file seems to HAVE title frames
                    in ALL of their blocks; not only in their FIRST block)
-                   (at least SOME seem to have such duplicated title frame,
+                   (at least SOME seem to have such duplicated title frames,
                    but not all?)
   04h-43h  Title in Shift-JIS format (64 bytes = max 32 characters)
   44h-4Fh  Reserved (00h)
@@ -140,11 +140,11 @@ Titles shorter than 32 characters are padded with 00h-bytes.<br/>
 Note: The titles are &lt;usually\> in 16bit format (even if they consist of
 raw english text), however, the BIOS memory card manager does also accept 8bit
 characters 20h..7Fh (so, in the 8bit form, the title could be theoretically up
-to 64 characters long, but, nethertheless, the BIOS displays only max 32
+to 64 characters long, but, nevertheless, the BIOS displays only max 32
 chars).<br/>
 For displaying Titles, the BIOS includes a complete Shift-JIS character set,<br/>
 [Character Sets](../../kernelbios/character-sets.md#character-sets)<br/>
 Shift-JIS is focused on asian languages, and does NOT include european letters
-(eg. such with accent marks). Although the non-japanese PSX BIOSes DO include a
+(eg. those with accent marks). Although the non-japanese PSX BIOSes DO include a
 european character set, the BIOS memory card manager DOESN'T seem to translate
 any title character codes to that character set region.<br/>

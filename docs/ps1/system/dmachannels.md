@@ -60,7 +60,7 @@ set the blocksize larger than the buffer of the corresponding unit can hold.
 (GPU and SPU both have a 16-word buffer). A larger blocksize means faster
 transfer.<br/>
 SyncMode=1 decrements BA to zero, SyncMode=0 with chopping enabled decrements
-BC to zero (aside from that two cases, D#\_BCR isn't changed during/after
+BC to zero (aside from those two cases, D#\_BCR isn't changed during/after
 transfer).<br/>
 
 #### 1F801088h+N\*10h - D#\_CHCR - DMA Channel Control (Channel 0..6) (R/W)
@@ -93,7 +93,7 @@ transfer).<br/>
   30    Perform bus snooping (allows DMA to read from -nonexistent- cache?)
   31    Unused
 ```
-Bit 28 is automatically cleared upon BEGIN of the transfer, this bit needs to be
+Bit 28 is automatically cleared upon the BEGINNING of the transfer, this bit needs to be
 set only in SyncMode=0 (setting it in other SyncModes would force the first
 block to be transferred instantly without DREQ, which isn't desired).<br/>
 If bits 28 and 29 are both set when starting a SyncMode=0 transfer, then nothing
@@ -207,7 +207,7 @@ regardless of whether the channel enable is still on. Flag bits persist until
 explicitly acknowledged by writing 1 to them.<br/>
 Upon 0-to-1 transition of Bit 31, the IRQ3 flag in I\_STAT gets set. That
 includes transitions caused by writing 1 to bit 15.<br/>
-Bits 24-30 are acknowledged (reset to zero) when writing a "1" to that bits (and
+Bits 24-30 are acknowledged (reset to zero) when writing a "1" to those bits (and
 additionally, IRQ3 must be acknowledged via I\_STAT).<br/>
 
 #### 1F8010F8h - unknown (R)
@@ -268,7 +268,7 @@ above.<br/>
 #### Linked List DMA
 GPU commands are usually sent from RAM to GP0 using DMA2 in linked list mode. In
 this mode, the DMA controller transfers words in "nodes", with the first node
-starting in the address indicated by D2_MADR.<br/>
+starting at the address indicated by D2_MADR.<br/>
 Each node is composed of a header word (the very first word in the node) and
 some extra words to be DMA'd before moving on to the next node. The node header
 is formatted like this:<br/>
@@ -279,12 +279,12 @@ is formatted like this:<br/>
 ```
 
 The transfer is stopped once an end marker is reached, or an error occurs. The
-normal end marker is when all bits of the address is set, aka FFFFFFh. On a
+normal end marker is when all bits of the address are set, aka FFFFFFh. On a
 console with its default memory settings, any address above 8MB is invalid,
 so it is possible to stop a transfer by toggling the high bit to 1. This will
-trigger a DMA error, reflected into the DICR register. Some games might use
+trigger a DMA error, reflected in the DICR register. Some games might use
 this to end a DMA chain instead of the normal FFFFFFh marker, which obviously
-can't work when the memory settings of the console is set to 16MB.<br/>
+can't work when the memory settings of the console are set to 16MB.<br/>
 While the list runs, D2_MADR holds the address of the next node to fetch. The
 DMA reads a node header only when the GPU is not holding its DMA request and at
 most one word is queued in the GP0 FIFO; see
@@ -345,7 +345,7 @@ instructions.<br/>
 MDEC decompression takes 512 clks per 8x8 block at every output depth, so 3072
 clks per colour macroblock; see [MDEC timing](../cpu/mdec/macroblockdecodermdec.md#timing).<br/>
 For the time the GPU takes to draw primitives and to move data to and from VRAM,
-see [Drawing Timings](../gpu/drawing-timings.md) (VRAM read/write time may vary on
+see [Drawing Timings](../gpu/drawing-timings.md) (VRAM read/write time may vary with
 horizontal screen resolution).<br/>
 CDROM BIOS default is 24 clks, for some reason most games change it to 40 clks.
 The rate depends on DEV5 and COM\_DELAY:<br/>
@@ -365,13 +365,13 @@ writing, 639 reading. That is the bus side only: after a
 16-word block the SPU raises its DMA request again only 940 to 1165 clks
 later, in both directions and whatever the bus timing.<br/>
 PIO is only used on some arcade systems (and configured with different timings).<br/>
-OTC is just writing to RAM without extra overload.<br/>
+OTC is just writing to RAM without extra overhead.<br/>
 CDROM/SPU/PIO timings can be configured via Memory Control registers.<br/>
 
 #### DRAM Hyper Page mode
 DMA is using DRAM Hyper Page mode, allowing it to access DRAM rows at 1 clock
 cycle per word (effectively around 17 clks per 16 words, due to required row
-address loading, probably plus some further minimal overload due to refresh
+address loading, probably plus some further minimal overhead due to refresh
 cycles). This is making DMA much faster than CPU memory accesses (CPU DRAM
 access takes 1 opcode cycle plus 6 waitstates, ie. 7 cycles in total)<br/>
 

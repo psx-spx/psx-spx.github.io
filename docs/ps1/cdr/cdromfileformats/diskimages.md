@@ -14,9 +14,9 @@ Contains subchannel data, recorded at 60h bytes per sector.<br/>
   18h..5Fh .. Subchannel R..W (usually zero) (can be used for CD-TEXT)
 ```
 Optionally, the .SUB file can be omitted (it's needed only for discs with
-non-standard subchannel data, such like copy-protected games). And, some
+non-standard subchannel data, such as copy-protected games). And, some
 CloneCD disc images are bundled with an empty 0-byte .SUB file (which is about
-same as completely omitting the .SUB file).<br/>
+the same as completely omitting the .SUB file).<br/>
 
 #### File.CCD - Lead-in info in text format
 Contains Lead-in info in ASCII text format. Lines should be terminated by
@@ -97,17 +97,17 @@ usually TOC info for Track 1 and up.<br/>
 
 #### Missing Sectors &amp; Sector Size
 The .CCD file doesn't define the "PreGapSize" (the number of missing sectors at
-begin of first track). It seems to be simply constant "PreGapSize=150". Unless
+the beginning of the first track). It seems to be simply constant "PreGapSize=150". Unless
 one is supposed to calculate it as
 "PreGapSize=((PMin\*60+PSec)\*75+PFrame)-PLBA".<br/>
 The SectorSize seems to be also constant, "SectorSize=930h".<br/>
 
 #### Non-BCD Caution
 All Min/Sec/Frame/Track/Index values are expressed in non-BCD, ie. they must be
-converted to BCD to get the correct values (as how they are stored on real
+converted to BCD to get the correct values (as they are stored on real
 CDs). Exceptions are cases where those bytes have other meanings: For example,
 "PSec=32" does normally mean BcdSecond=32h, but for Point A0h it would mean
-DiscType=20h=CD-ROM-XA).<br/>
+DiscType=20h=CD-ROM-XA.<br/>
 The Point value is also special, it is expressed in hex (0xNN), but nonetheless
 it is non-BCD, ie. Point 1..99 are specified as 0x01..0x63, whilst, Point
 A0h..FFh are specified as such (ie. as 0xA0..0xFF).<br/>
@@ -115,11 +115,11 @@ A0h..FFh are specified as such (ie. as 0xA0..0xFF).<br/>
 #### Versions
 Version=1 doesn't seem to exist (or it is very rare). Version=2 is quite rare,
 and it seems to lack the [TRACK N] entries (meaning that there is no MODE and
-INDEX information, except that the INDEX 1 location can be assumed to be same
+INDEX information, except that the INDEX 1 location can be assumed to be the same
 as PLBA). Version=3 is most common, this version includes [TRACK N] entries,
 but often only with INDEX=1 (and up, if more indices), but without INDEX 0 (on
 Track 1 it's probably missing due to pregap, on further Tracks it's missing
-without reason) (so, only ways to reproduce INDEX=0 would be to guess it being
+without reason) (so, the only ways to reproduce INDEX=0 would be to guess it being
 located 2 seconds before INDEX=1, or, to use the information from the separate
 .SUB file, if that file is present; note: presence of index 0 is absolutely
 required for some games like PSX Tomb Raider 2).<br/>
@@ -129,8 +129,8 @@ The [Entry N] fields are usually containing Point A0h,A1h,A2h, followed by
 Point 1..N (for N tracks). For multiple sessions: The session is terminated by
 Point B0h,C0h. The next session does then contain Point A0h,A1h,A2h, and Point
 N+1..X (for further tracks). The INDEX values in the [TRACK N] entries are
-originated at the begin of the corresponding session, whilst PLBA values in
-[Entry N] entries are always originated at the begin of the disk.<br/>
+originated at the beginning of the corresponding session, whilst PLBA values in
+[Entry N] entries are always originated at the beginning of the disk.<br/>
 
 
 
@@ -286,7 +286,7 @@ somewhere in the middle of the file (indicated as PREGAP in the .CUE file;
 PREGAPs are usually found between Data and Audio Tracks).<br/>
 The MM:SS:FF values in the .CUE file are logical addresses in the .BIN file,
 rather than physical addresses on real CDROMs. To convert the .CUE values back
-to real addresses, add 2 seconds to all MM:SS:FF addresses (to compensate the
+to real addresses, add 2 seconds to all MM:SS:FF addresses (to compensate for the
 missing first 2 seconds), and, if the .CUE contains a PREGAP, then the pregap
 value must be additionally added to all following MM:SS:FF addresses.<br/>
 The end address of the last track is not stored in the .CUE, instead, it can be
@@ -317,12 +317,12 @@ seconds (plus any PREGAP values) to it.<br/>
 
 #### PREGAP MM:SS:FF
 #### POSTGAP MM:SS:FF
-Duration of silence at the begin (PREGAP) or end (POSTGAP) of a track. Even if
+Duration of silence at the beginning (PREGAP) or end (POSTGAP) of a track. Even if
 it isn't specified, the first track will always have a 2-second pregap.<br/>
 The gaps are NOT stored in the BIN file.<br/>
 
 #### REM comment
-Allows to insert comments/remarks (which are usually ignored). Some third-party
+Allows inserting comments/remarks (which are usually ignored). Some third-party
 tools are mis-using REM to define additional information.<br/>
 
 #### CATALOG 1234567890123
@@ -334,15 +334,15 @@ tools are mis-using REM to define additional information.<br/>
 #### PERFORMER "The Band"
 #### SONGWRITER "The Writer"
 #### TITLE "The Title"
-These entries allow to define basic CD-Text info directly in the .CUE file.<br/>
-Some third-party utilites allow to define additional CD-Text info via REM
+These entries allow defining basic CD-Text info directly in the .CUE file.<br/>
+Some third-party utilities allow defining additional CD-Text info via REM
 lines, eg. "REM GENRE Rock".<br/>
 Alternately, more complex CD-Text data can be stored in a separate .CDT file.<br/>
 
 #### CDTEXTFILE "C:\LONG FILENAME.CDT"
 Specifies an optional file which may contain CD-TEXT. The .CDT file consists of
 raw 18-byte CD-TEXT fragments (which may include any type of information,
-including exotic one's like a "Message" from the producer). For whatever
+including exotic ones like a "Message" from the producer). For whatever
 reason, there's a 00h-byte appended at the end of the file. Alternately to the
 .CDT file, the less exotic types of CD-TEXT can be defined by PERFORMER, TITLE,
 and SONGWRITER commands in the .CUE file.<br/>
@@ -371,7 +371,7 @@ tricking people into thinking that .CCD works better than .CUE.<br/>
 #### File.MDF - Contains sector data (optionally with sub-channel data)
 Contains the sector data, recorded at 800h..930h bytes per sector, optionally
 followed by 60h bytes subchannel data (appended at the end of each sector). The
-stuff seems to be start on 00:02:00 (ie. the first 150 sectors are missing; at
+stuff seems to start on 00:02:00 (ie. the first 150 sectors are missing; at
 least it is like so when "Session Start Sector" is -150).<br/>
 The subchannel data (if present) consists of 8 subchannels, stored in 96 bytes
 (each byte containing one bit per subchannel).<br/>
@@ -381,7 +381,7 @@ The subchannel data (if present) consists of 8 subchannels, stored in 96 bytes
 The 96 bits (per subchannel) can be translated to bytes, as so:<br/>
 ```
   1st..8th bit  = Bit7..Bit0 of 1st byte (in that order, ie. MSB/Bit7 first)
-  9st..16th bit = Bit7..Bit0 of 2nd byte ("")
+  9th..16th bit = Bit7..Bit0 of 2nd byte ("")
   17th..        = etc.
 ```
 
@@ -392,7 +392,7 @@ An MDS file's structure consists of the following stuff ...<br/>
   Session block(s)    (usually one 18h byte entry)
   Data blocks         (N*50h bytes)
   Index blocks        (usually N*8 bytes)
-  Filename blocks(s)  (usually one 10h byte entry)
+  Filename block(s)   (usually one 10h byte entry)
   Filename string(s)  (usually one 6 byte string)
   Read error(s)       (usually none such)
 ```
@@ -489,7 +489,7 @@ the tracks could use separate filename blocks; with different filenames).<br/>
 ```
   00h 6  Filename, terminated by zero (usually "*.mdf",00h)
 ```
-Contains the filename of the of the sector data (usually "\*.mdf", indicating to
+Contains the filename of the sector data (usually "\*.mdf", indicating to
 use the same name as for the .mds file, but with .mdf extension).<br/>
 
 #### Read errors aka DPM data blocks (present if errors occured during recording)
@@ -500,7 +500,7 @@ use the same name as for the .mds file, but with .mdf extension).<br/>
   0Ch 4   Unknown (7)
   10h 4   Unknown (1)
   14h 4   Number of read errors (E)
-  18h E*4 LBA's for sectors with read errors (0 and up)
+  18h E*4 LBAs for sectors with read errors (0 and up)
 ```
 Instead of (or additionally to) read errors, there may be also hundreds of
 Kbytes of unknown stuff appended (text strings in 8bit or 16bit format, binary
@@ -545,7 +545,7 @@ next FOUR bytes for CUES,<br/>
   1   Second (BCD)
   1   Sector (BCD)
 ```
-or, next FOUR four bytes for CUEX,<br/>
+or, next FOUR bytes for CUEX,<br/>
 ```
   4   Logical Sector Number (HEX) ;starting at FFFFFF6Ah (=00:00:00)
 ```
@@ -570,7 +570,7 @@ below repeated for each track,<br/>
   2   Sector size (usually 800h, 920h, or 930h) (see Mode entry for more info)
   1   Mode:
         0=Mode1/800h ;raw mode1 data (excluding sync+header+edc+errorinfo)
-        3=Mode2/920h ;almost full sector (exluding first 16 bytes; sync+header)
+        3=Mode2/920h ;almost full sector (excluding first 16 bytes; sync+header)
         6=Mode2/930h ;full sector (including first 16 bytes; sync+header)
         7=Audio/930h ;full sector (plain audio data)
       Mode values from wikipedia:
@@ -680,9 +680,9 @@ Unknown if newer NRG versions do also support subchannel data.<br/>
 ##   CDROM Disk Image/Containers CDZ
 .CDZ is a compressed disk image container format (developed by pSX Author, and
 used only by the pSX emulator). The disk is split into 64kbyte blocks, which
-allows fast random access (without needing to decompress all preceeding
+allows fast random access (without needing to decompress all preceding
 sectors).<br/>
-However, the compression ratio is surprisingly bad (despite of being
+However, the compression ratio is surprisingly bad (despite being
 specifically designed for cdrom compression, the format doesn't remove
 redundant sector headers, error correction information, and EDC checksums).<br/>
 
@@ -734,7 +734,7 @@ ZLIB header, and ending with 4-byte ZLIB/ADLER checksum), for details see:<br/>
 [CDROM File Compression ZIP/GZIP/ZLIB (Inflate/Deflate)](compression.md#cdrom-file-compression-zipgzipzlib-inflatedeflate)<br/>
 
 #### .CDZ Chunks / Content
-The chunk(s) have following content:<br/>
+The chunk(s) have the following content:<br/>
 ```
   noname+noname       --> .CUE+.BIN (cdztool v1 and below)
   "BIN",0             --> .ISO      (cdztool v2? and up)
@@ -748,7 +748,7 @@ one can rename them to .BIN, and then compress them as CUE-less .BIN file).<br/>
 
 #### Cdztool.exe Versions
 ```
-  cdztool.exe v0, unrelased prototype
+  cdztool.exe v0, unreleased prototype
   cdztool.exe v1, 22 May 2005, CRC32=620dbb08, 102400 bytes, pSX v1.0-5
   cdztool.exe v2, 02 Jul 2006, CRC32=bcb29c1e, 110592 bytes, pSX v1.6
   cdztool.exe v3, 22 Jul 2006, CRC32=4062ba82, 110592 bytes, pSX v1.7
@@ -765,10 +765,10 @@ windows versions like WinXP or so?).<br/>
 
 ##   CDROM Disk Image/Containers ECM
 ECM (Error Code Modeler by Neill Corlett) is a utility that removes
-unneccessary ECC error correction and EDC error detection values from
+unnecessary ECC error correction and EDC error detection values from
 CDROM-images. This is making the images a bit smaller, but the real size
 reduction isn't gained until subsequently compressing the images via tools like
-ZIP. Accordingly, these files are extremly uncomfortable to use: One most first
+ZIP. Accordingly, these files are extremely uncomfortable to use: One must first
 UNZIP them, and then UNECM them.<br/>
 
 #### .EXT.ECM - Double extension
@@ -818,20 +818,20 @@ saving only 920h bytes, so (if the original image contained full 930h byte
 sectors) the missing 10h bytes must be inserted via Type 0. Type 0 can be also
 used for copying whole sectors as-is (eg. Audio sectors, or Data sectors with
 invalid Sync/Header/ECC/EDC values). And, Type 0 can be used to store
-non-sector data (such like the chunks at the end of .NRG or .CDI files).<br/>
+non-sector data (such as the chunks at the end of .NRG or .CDI files).<br/>
 
 #### Central Mistakes
-There's a lot of wrong with the ECM format. The two central problems are that
+There's a lot wrong with the ECM format. The two central problems are that
 it doesn't support data-compression (and needs external compression tools like
 zip/rar), and, that it doesn't contain a sector look-up table (meaning that
-random access isn't possible unless when scanning the whole file until reaching
+random access isn't possible unless scanning the whole file until reaching
 the desired sector).<br/>
 
 #### Worst-case Scenario
 As if ECM as such wouldn't be uncomfortable enough, you may expect typical ECM
 users to get more things messed up. For example:<br/>
 ```
-  A RAR file containing a 7Z file containing a ECM file containing a BIN file.
+  A RAR file containing a 7Z file containing an ECM file containing a BIN file.
   The BIN containing only Track 1, other tracks stored in APE files.
   And, of course, the whole mess without including the required CUE file.
 ```
@@ -854,7 +854,7 @@ Then followed by entries as so:<br/>
 ```
 Note: The PSX libcrypt protection relies on bad checksums (Q10..Q11), which
 will cause the PSX cdrom controller to ignore Q0..Q9 (and to keep returning
-position data from most recent sector with intact checksum).<br/>
+position data from the most recent sector with intact checksum).<br/>
 Ironically, the SBI format cannot store the required Q10..Q11 checksum. The
 trick for using SBI files with libcrypted PSX discs is to ignore the useless
 Q0..Q9 data, and to assume that all sectors in the SBI file have wrong Q10..Q11
@@ -876,7 +876,7 @@ Unfortunately, there are at least 3 variants of the format:<br/>
   2. Without CRC (only Q0..Q9 intact, but Q10..Q15 zerofilled)
   3. Without anything (only Q0 intact, but Q1..Q15 zerofilled)
 ```
-The third variant is definetly corrupt (and one should ignore such zerofilled
+The third variant is definitely corrupt (and one should ignore such zerofilled
 entries). The second variant is corrupt, too (but one might attempt to repair
 them by guessing the missing checksum: if it contains normal position values
 assume correct crc, if it contains uncommon values assume a libcrypted sector
@@ -1004,7 +1004,7 @@ it isn't very good to compress audio sectors that way).<br/>
   01 00 03 03 25 45 00 00 00 00   ;Track 3 as audio
   41 00 01 00 02 01 00 00 02 00   ;Track 1 as data <-- listed last?
   (remaining entries are zerofilled)
-  (weirdly, most MM:SS:FF values are stored in byte[3..5] instead [7..9])
+  (weirdly, most MM:SS:FF values are stored in byte[3..5] instead of [7..9])
   (there are no point=A0h,A1h,A2h entries)
  Example TOC (GOOGLE_AI_TTS.PBP):
   01 00 01 00 02 00 00 00 00 00   ;Track 1 as audio
@@ -1042,7 +1042,7 @@ Retail files have "PGD" encryption:<br/>
 All numbers are stored in Motorola (big-endian) byte ordering.<br/>
 
 #### V1/V2 header (hdcomp):
-V1/V2 contains harddisk related header entries (and apparently does't support
+V1/V2 contains harddisk related header entries (and apparently doesn't support
 cdroms).<br/>
 ```
   000h 08h  ID "MComprHD" (MAME Compressed Hunks of Data)
@@ -1158,7 +1158,7 @@ TYPE,PGTYPE,SUBTYPE,PGSUB are followed by text strings (eg. TYPE:MODE2\_RAW).<br
   PREGAP:#        CDROM ... maybe number of pregap sectors? (can be HUGE !!??)
   PGTYPE:string   CDROM ... whatever type?                  (usually "MODE1"??)
   PGSUB:string    CDROM ... whatever subchannel             (usually "RW"??)
-  POSTGAP:#       CDROM ... maybe number of pstgap sectors? (usually 0)
+  POSTGAP:#       CDROM ... maybe number of postgap sectors? (usually 0)
   FPS:#.######    AV Video(?)-frames per second? with 6-digit fraction? (.avi?)
   WIDTH:#         AV Width      (maybe in pixels?)
   HEIGHT:#        AV Height     (maybe in pixels?) (with/without interlace?)
@@ -1277,7 +1277,7 @@ mean "always FLAC" for cdroms, and "not used" elsewhere).<br/>
 ##### Uncompressed V5 Map loading (when [filehdr+10h]=00000000h)
 ```
   readfile(src,NumberOfHunks*4)                            ;\
-  i=0                                                      ; load uncomoressed
+  i=0                                                      ; load uncompressed
   while i<NumberOfHunks                                    ; map (needed only
     ofs=bigendian32bit[src+i*4]*BytesPerHunk               ; for uncompressed
     byte[map+i*0Ch+00h]=04h             ;typ=Uncompressed  ; files, which can
@@ -1333,13 +1333,13 @@ mean "always FLAC" for cdroms, and "not used" elsewhere).<br/>
   if bigendian16bit[hdr+0Ah]<>noncrc16(map,i*0Ch) then error ;-final crc check
 ```
 noncrc16: Uses the same polynomial as for CDROM subchannels, but with initial
-value FFFFh (instead 0) and with final value left un-inverted (instead of
+value FFFFh (instead of 0) and with final value left un-inverted (instead of
 inverting it).<br/>
 nonlzh\_explode\_tree: Uses the same concept as for LZH/ARJ huffman trees (it's
-storing only the number of bits per each codes, and the codes are then
+storing only the number of bits for each code, and the codes are then
 automatically assigned). But CHD is doing that backwards: It's starting with
 the biggest codes (instead of smallest codes). For example, if you have three
-codes with size 1, 2, 2. The traditional standard assignment would be 0, 10, 11.
+codes with size 1, 2, 2, the traditional standard assignment would be 0, 10, 11.
 But CHD is instead assigning them as 00, 01, 1.<br/>
 
 #### CHD Compression
@@ -1431,7 +1431,7 @@ useful for:<br/>
 ##### CDROM "cdfl"
 There are no ECC flags (since Audio sectors don't have ECC).<br/>
 There is no size entry (one must decompress the whole FLAC part to find the
-begin of the Subchannel part).<br/>
+beginning of the Subchannel part).<br/>
 The FLAC output is always stored in BIG-ENDIAN format (because CHD likes to use
 big-endian for audio sectors, unlike formats like CUE/BIN).<br/>
 
@@ -1443,7 +1443,7 @@ Most CHD files use metadata SUBTYPE:NONE which means that the 60h-byte
 subchannel data is simply zerofilled and one must replace it by default
 Index/Position values (AFTER the above CRC check). The CHD metadata lacks
 accurate info about Index values; the PREGAP part is supposedly meant to have
-Index=0 and the remaining sectors Index=1).<br/>
+Index=0 and the remaining sectors Index=1.<br/>
 Although CHD files can contain subchannel data, CHDMAN has very limited support
 for creating such files (the most practical way seems to be to convert
 CCD/IMG/SUB to TOC/BIN and then convert that to CHD format).<br/>
@@ -1469,23 +1469,23 @@ conflict with the V5 format:<br/>
 ```
 Note: The CHD Map CRC checks are done on the above arrangement (including
 zeropadding, and any prior ECC-unfiltering).<br/>
-After the CRC check, one most relocate the Sector/Subchannel parts to their
+After the CRC check, one must relocate the Sector/Subchannel parts to their
 actual locations (and replace zeropadding by actual Sync marks, header,
 sub-header, ECC/EDC, and Subchannel data as needed).<br/>
 
 #### CHD Compression Methods
 
 ##### Deflate
-This is raw Deflate (despite of being called "zlib" in chd headers and source
+This is raw Deflate (despite being called "zlib" in chd headers and source
 code; there aren't any ZLIB headers nor Adler checksums). V1-V4 does
 distinguish between "zlib" and "zlib+" (both are using normal Deflate) (V3/V4
-are always using "zlib+") (the "+" does probably just mean that file was
+are always using "zlib+") (the "+" does probably just mean that the file was
 compressed with improved compression ratio).<br/>
 [CDROM File Compression ZIP/GZIP/ZLIB (Inflate/Deflate)](compression.md#cdrom-file-compression-zipgzipzlib-inflatedeflate)<br/>
 
 ##### LZMA
 This contains a raw LZMA bitstream (without .lzma or .lz headers). The LZMA
-bitstream starts with 8 ignored bits, if Normalization occurs after last
+bitstream starts with 8 ignored bits, if Normalization occurs after the last
 compression code, then it will also end with 8 ignored bits (those ignored bits
 aren't CHD-specific, they do also occur in other LZMA-based formats).<br/>
 [CDROM File Compression LZMA](compression.md#cdrom-file-compression-lzma)<br/>
@@ -1495,7 +1495,7 @@ The data consists of raw FLAC Frames (without FLAC file header or FLAC metadata
 blocks), the format is always signed 16bit/stereo (NumChannels=2
 SampleDepth=16), the sample rate is don't care for compression purposes (the
 FLAC Frame headers have it set to 09h=44100Hz).<br/>
-Each FLAC Frame starts with a 14bit Sync mark (3FFEh), and ends with 16bit CRC.
+Each FLAC Frame starts with a 14bit Sync mark (3FFEh), and ends with a 16bit CRC.
 There are usually several FLAC frames per CHD hunk (one must decompress all
 FLAC frames, until reaching the decompressed hunk size).<br/>
 Each FLAC Frame contains Left samples, followed by Right samples. After
@@ -1560,13 +1560,13 @@ CHD header).<br/>
 ##### Parent references
 Parent files are only used for writeable media like harddisks. The idea is to
 store the original installation and operating system in a readonly Parent file,
-and to store changes that file in a writeable Child file.<br/>
+and to store changes to that file in a writeable Child file.<br/>
 Unknown what determines which parent belongs to which child, and if parents can
 be nested with other grandparents. Anyways, Parents aren't needed for CDROMs
 (except, one could theoretically store CDROM patches in child files).<br/>
 
 ##### Self references
-This can be used to reference to another identical hunk in the same file (eg.
+This can be used to refer to another identical hunk in the same file (eg.
 zerofilled sectors or other duplicated data). There are some restrictions for
 CDROMs: Data sector headers contain increasing sector numbers, so there won't
 be any identical sectors. However, Audio sectors can be identical (unless they
@@ -1644,10 +1644,10 @@ additional audio tracks or additional sessions). The image should start at
 00:02:00 (although I wouldn't be surprised if some &lt;might\> start at
 00:00:00 or so). Obviously, all sectors must have the same size, either 800h or
 930h bytes (if the image contains only Mode1 or Mode2/Form1 sectors then 800h
-bytes would usually enough; if it contains one or more Mode2/Form2 sectors then
+bytes would usually be enough; if it contains one or more Mode2/Form2 sectors then
 all sectors should be 930h bytes).<br/>
-Handling .ISO files does thus require to detect the image's sector size, and to
-search the sector that contains the first ISO Volume Descriptor. In case of
+Handling .ISO files does thus require detecting the image's sector size, and
+searching for the sector that contains the first ISO Volume Descriptor. In case of
 800h byte sectors it may be additionally required to detect if it is a Mode1 or
 Mode2/Form1 image; for PSX images (and any CD-XA images) it'd be Mode2.<br/>
 
@@ -1698,11 +1698,11 @@ file looks as so:<br/>
   data1     00:02:00
   track02   31:36:46
   track03   36:03:17
-  ;(insert 2 blanks lines here, and insert 1 leading space in next line)
+  ;(insert 2 blank lines here, and insert 1 leading space in next line)
   trk end 39:37:17
 ```
 All track numbers and MM:SS:FF values are decimal. The ASCII strings should be
-as shown above, but they are simple ignored by the PSIO firmware (eg. using
+as shown above, but they are simply ignored by the PSIO firmware (eg. using
 "popcorn666" instead of "size" or "track02" should also work). The first track
 should be marked "data1", but PSIO ignores that string, too (it does always
 treat track 1 as data, and track 2-99 as audio; thus not supporting PSX games
@@ -1713,9 +1713,9 @@ CU2 creation seems to require CDROM images in "CUE/BIN redump.org format" (with
 separate BIN files for each track), the CUE is then converted to a CU3 file
 (which is used only temporarily), until the whole stuff is finally converted to
 a CU2 file (and with all tracks in a single BIN file). Tools like RD2PSIO (aka
-redump2psio) or PSIO's own SYSCON.ZIP might help on doing some of those steps
+redump2psio) or PSIO's own SYSCON.ZIP might help with doing some of those steps
 automatically.<br/>
-Alongsides, PSIO uses a "multidisc.lst" file... for games that require more
+Alongside, PSIO uses a "multidisc.lst" file... for games that require more
 than one CDROM disc?<br/>
 
 #### CD Image File Format (Xe - Multi System Emulator)

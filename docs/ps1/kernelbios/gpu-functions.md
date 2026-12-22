@@ -16,7 +16,7 @@ parameter words. Transfer is done by software (without DMA). Always returns 0.<b
 
 #### A(4Bh) - send\_gpu\_linked\_list(src)
 `void send_gpu_linked_list(const uint32_t *src);`<br/>
-Transfer an OT via DMA. Calls gpu\_sync(), and does then write
+Transfers an OT via DMA. Calls gpu\_sync(), and does then write
 [1F801814h]=4000002h, [1F8010F4h]=0, [1F8010F0h]=[1F8010F0h] OR 800h,
 [1F8010A0h]=src, [1F8010A4h]=0, [1F8010A8h]=1000401h. The function does
 additionally output a bunch of TTY status messages via printf. The function
@@ -51,7 +51,7 @@ Calls gpu\_sync(), writes [1F801810h]=A0000000h, [1F801814h]=4000002h,
 [1F8010F0h]=[1F8010F0h] OR 800h, [1F8010A0h]=src, [1F8010A4h]=N\*10000h+10h
 (where N="Xsiz\*Ysiz/32"), [1F8010A8h]=1000201h.<br/>
 Caution: If "Xsiz\*Ysiz" is not a multiple of 32, then the last halfword(s) are
-NOT transferred, so the GPU stays waiting for that values.<br/>
+NOT transferred, so the GPU stays waiting for those values.<br/>
 Returns R2=1F801810h, and [SP+04h]=Ydst, [SP+08h]=Xsiz, [SP+0Ch]=Ysiz.<br/>
 
 #### A(4Eh) - gpu\_sync()

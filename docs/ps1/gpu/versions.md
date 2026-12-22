@@ -17,7 +17,7 @@
   GP1(20h)                      N/A                     VRAM size/settings      N/A
   GP0(E1h).bit11                N/A                     N/A                     bit1 of tpage Y base
   GP0(E1h).bit12/13             without x/y-flip        without x/y-flip        with x/y-flip
-  GP0(03h)                      N/A (no stored in fifo) unknown                 unknown/unused command
+  GP0(03h)                      N/A (not in fifo)       unknown                 unknown/unused command
   Shaded Textures               ((color/8)*texel)/2     unknown                 (color*texel)/16
   GP0(02h) FillVram             xpos.bit0-3=0Fh=bugged  unknown                 xpos.bit0-3=ignored
 
@@ -40,9 +40,9 @@ currently unknown.<br/>
 #### Shaded Textures
 The v0 GPU crops 8:8:8 bit gouraud shading color to 5:5:5 bit before multiplying
 it with the texture color, resulting in rather poor graphics. For example, the
-snow scence in the first level of Tomb Raider I looks a lot smoother on v2 GPUs.
+snow scene in the first level of Tomb Raider I looks a lot smoother on v2 GPUs.
 This bug was presumably already fixed on the v1 prototype GPU (unconfirmed).<br/>
-The cropped colors are looking a bit as if dithering would be disabled
+The cropped colors are looking a bit as if dithering were disabled
 (although, technically dithering works fine, but due to the crippled color
 input, it's always using the same dither pattern per 8 intensities, instead of
 using 8 different dither patterns).<br/>
@@ -50,7 +50,7 @@ using 8 different dither patterns).<br/>
 #### Memory/Rendering Timings
 The v0 GPU uses two Dual-ported VRAM chips (each with two 16bit databusses,
 one for CPU/DMA/rendering access, and one for output to the video DAC). The New
-GPU uses s normal DRAM chip (with single 32bit databus).<br/>
+GPU uses a normal DRAM chip (with a single 32bit databus).<br/>
 Measured drawing and transfer times for both are in
 [Drawing Timings](drawing-timings.md).<br/>
 The v0 GPU might perform better on non-32bit aligned accesses, and on memory
@@ -69,7 +69,7 @@ uploads always start at the same point of the frame can avoid them entirely.<br/
 The X/Y-flipping feature may be used by arcade games (provided that the arcade
 board is fitted with v2 GPUs). The flipping feature does also work on retail
 consoles with v2 GPUs, but PSX games should never use that feature (for
-maintaining compatiblity with older PSX consoles).<br/>
+maintaining compatibility with older PSX consoles).<br/>
 Some PSone consoles seem to be fitted with 2 MB VRAM chips (maybe because
 smaller chips had not been in production anymore), but only the first 1 MB
 region is accessible. However, as all PSone models use a v2 GPU which supports
@@ -77,7 +77,7 @@ region is accessible. However, as all PSone models use a v2 GPU which supports
 half accessible.<br/>
 
 #### GPU Detection (and optional VRAM size switching)
-Below is slightly customized GPU Detection function taken from Perfect Assassin
+Below is a slightly customized GPU Detection function taken from Perfect Assassin
 (the index7 latching works ONLY on v1/v2 GPUs, whilst v0 GPUs would leave the
 latched value unchanged; as a workaround, the index4 latching is used to ensure
 that the latch won't contain 000002h on v0 GPUs, assuming that index4 is never
@@ -105,8 +105,8 @@ set to 000002h).<br/>
 #### GP0(02h) FillVram
 The FillVram command does normally ignore the lower 4bit of the x-coordinate
 (and software should always set those bits to zero). However, if the 4bits are
-all set, then the old v0 GPU does write each 2nd pixel to wrong memory address.
-For example, a 32x4 pixel fill produces following results for x=0..1Fh:<br/>
+all set, then the old v0 GPU does write each 2nd pixel to the wrong memory address.
+For example, a 32x4 pixel fill produces the following results for x=0..1Fh:<br/>
 ```
   0h              10h             20h             30h             40h
   |               |               |               |               |

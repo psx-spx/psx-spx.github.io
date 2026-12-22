@@ -1,5 +1,5 @@
 #   Interrupt/Exception Handling
-The Playstation's Kernel uses an uncredible inefficient and unstable exception
+The Playstation's Kernel uses an incredibly inefficient and unstable exception
 handler; which may have been believed to be very powerful and flexible.<br/>
 
 #### Inefficiency
@@ -12,7 +12,7 @@ must reject it, no thanks), before it does eventually reach the Timer0 handler.<
 #### Unstable IRQ Handling
 A fundamental mistake in the exception handler is that it doesn't memorize the
 incoming IRQ flags. So the various interrupt handlers must check Port 1F801070h
-one after each other. That means, if a high priority handler has rejected IRQ
+one after another. That means, if a high priority handler has rejected IRQ
 processing (because the desired IRQ flag wasn't set at that time), then a lower
 priority handler may process it (assuming that the IRQ flag got set in the
 meantime), and, in worst case it may even acknowledge it (so the high priority
@@ -28,7 +28,7 @@ does randomly trigger Events. Fortunately, it does not acknowledge the IRQs
 `void ResetEntryInt(void);`<br/>
 Applies the default "Exit" structure (which consists of a pointer to
 ReturnFromException, and the Kernel's exception stacktop (minus 4, for whatever
-reason), and zeroes for the R16..R23,R28,R30 registers. Returns the address of
+reason), and zeroes for the R16..R23,R28,R30 registers). Returns the address of
 that structure.<br/>
 See HookEntryInt for details.<br/>
 
@@ -45,7 +45,7 @@ addr points to a structure (with same format as for the setjmp function):<br/>
 The hook function is executed only if the ExceptionHandler has been fully
 executed (after processing an IRQ, many interrupt handlers are calling
 ReturnFromException to abort further exception handling, and thus do skip the
-hook function). Once when the hook function has finished, it should execute
+hook function). Once the hook function has finished, it should execute
 ReturnFromException. The hook function is called with r2=1 (that is important
 if the hook address was recorded with setjmp, where it "returns" to the
 setjmp caller, with r2 as "return value").<br/>
@@ -69,7 +69,7 @@ check if they want to process the IRQ (eg. CdromDmaIrq would process only CDROM
 DMA IRQs, but not joypad IRQs or so). If it has processed and acknowledged the
 IRQ, then the handler may execute ReturnFromException, which causes the
 handlers of lower priority to be skipped (if there are still other
-unacknowledge IRQs pending, then the hardware will re-enter the exception
+unacknowledged IRQs pending, then the hardware will re-enter the exception
 handler as soon as the RFE opcode in ReturnFromException does re-enable
 interrupts).<br/>
 
@@ -78,7 +78,7 @@ interrupts).<br/>
 #### C(02h) - SysEnqIntRP(priority,struc)
 `int SysEnqIntRP(int priority, struct HandlerInfo *struc);`<br/>
 Inserts a new element in the specified priority chain. The new element is
-inserted at the begin of the chain, so (within that priority chain) the new
+inserted at the beginning of the chain, so (within that priority chain) the new
 element has highest priority.<br/>
 ```
   00h 4  pointer to next element    (0=none)  ;this pointer is inserted by BIOS
@@ -105,14 +105,14 @@ copied to Bit0 once when returning from the syscall exception). Returns 1 if
 both bits were set, returns 0 if one or both of the bits were already zero.<br/>
 
 #### SYS(02h) - ExitCriticalSection()   ;syscall with r4=02h
-Enables interrupts by set SR (cop0r12) Bit 2 and 10 (of which, Bit2 gets copied
+Enables interrupts by setting SR (cop0r12) Bit 2 and 10 (of which, Bit2 gets copied
 to Bit0 once when returning from the syscall exception). There's no return
 value (all registers except SR and K0 are unchanged).<br/>
 
 #### C(0Dh) - SetIrqAutoAck(irq,flag)
 `void SetIrqAutoAck(uint32_t irq, int flag);`<br/>
 Specifies if the DefaultInterruptHandler shall automatically acknowledge IRQs.
-The "irq" paramter is the number of the interrupt, ie. 00h..0Ah = IRQ0..IRQ10.
+The "irq" parameter is the number of the interrupt, ie. 00h..0Ah = IRQ0..IRQ10.
 The "flag" value should be 0 to disable AutoAck, or non-zero to enable AutoAck.
 By default, AutoAck is disabled for all IRQs.<br/>
 Mind that the DefaultInterruptHandler is totally bugged. Especially the AutoAck
@@ -123,18 +123,18 @@ IRQs.<br/>
 #### C(06h) - ExceptionHandler()
 `void ExceptionHandler(void);`<br/>
 The C(06h) vector points to the exception handler, ie. to the function that is
-invoked from the 4 opcodes at address 80000080h, that opcodes jump directly to
+invoked from the 4 opcodes at address 80000080h, those opcodes jump directly to
 the exception handler, so patching the C(06h) vector has no effect.<br/>
 Reading the C(06h) entry can be used to let a custom 80000080h handler pass
 control back to the default handler (that, by a "direct" jump, not by the usual
-"MOV R9,06h / CALL 0C0h" method, which would destroy main programs R9
+"MOV R9,06h / CALL 0C0h" method, which would destroy main program's R9
 register).<br/>
 Also, reading C(06h) may be useful for patching the exception handler (which
 contains a bunch of NOP opcodes, which seem to be intended to insert additional
-opcodes, such like debugger exception handling) (Note: some of that NOPs are
+opcodes, such as debugger exception handling) (Note: some of those NOPs are
 reserved for Memory Card IRQ handling).<br/>
 BUG: Early BIOS versions did try to examine a copy of cop0r13 in r2 register,
-but did forgot cop0r13 to r2 (so they examined garbage), this was fixed in
+but did forget to copy cop0r13 to r2 (so they examined garbage), this was fixed in
 newer BIOS versions, additionally, most commercial games still include patches
 for compatibility with the old BIOS.<br/>
 
@@ -160,6 +160,6 @@ exception stack, however, the kernel saves the incoming CPU registers in the
 current TCB, and an exception stack with fixed start address for internal
 push/pop during exception handling. So, nesting would overwrite these values.
 Do not enable IRQs, and don't trap other exceptions (like break or syscall
-opcodes, or memory or overlow errors) during exception handling.<br/>
-Note: The execption stack has a fixed size of 1000h bytes (and is located
+opcodes, or memory or overflow errors) during exception handling.<br/>
+Note: The exception stack has a fixed size of 1000h bytes (and is located
 somewhere in the first 64Kbytes of memory).<br/>

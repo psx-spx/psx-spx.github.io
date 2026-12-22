@@ -130,7 +130,7 @@ respective bit in register `0x1f500000`.
 
 As buttons are active-low (wired between JAMMA pins and ground), all bits are 0
 when a button is pressed and 1 otherwise. The BIOS and games often read from
-this register and discard the result as a way of (inefficiently) flush the CPU's
+this register and discard the result as a way of (inefficiently) flushing the CPU's
 write queue.
 
 #### `0x1f40000a` (ASIC register 5): **Data from JVS MCU**
@@ -290,7 +290,7 @@ In order to perform a JVS transaction the 573 must:
     first word is read and back to 0 once no more data is available to read.
 
 The MCU does not allow for non-JVS packets to be sent as it validates the sync
-byte, checksum and uses the length field to determine packet length. Responses
+byte and checksum and uses the length field to determine packet length. Responses
 cannot be received without sending a packet first either. The MCU will also
 insert a 200 µs minimum delay between the last byte of a received packet and the
 first byte of the next packet.

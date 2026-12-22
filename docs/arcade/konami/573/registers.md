@@ -193,7 +193,7 @@ flags, but does not acknowledge any pending IRQ when read.
 
 DMA channel 5, normally reserved for the expansion port on a PS1, can be used to
 transfer data to/from the IDE bus... with some caveats. The "correct" way to
-connect an IDE drive to the PS1's DMA controller would to be to wire up `DMARQ`
+connect an IDE drive to the PS1's DMA controller would be to wire up `DMARQ`
 and `/DMACK` from the drive directly to the respective pins on the CPU, allowing
 the DMA controller to synchronize transfers to the drive's internal buffer in
 chunked mode.
@@ -293,7 +293,7 @@ Monday and so on.
 
 Bit 4 is a single-bit "counter" that gets toggled each time the year counter
 overflows. It can be frozen by clearing bit 5. Konami games do not use the
-century flag, as they interpret any year counter value in 70-99 range as
+century flag, as they interpret any year counter value in the 70-99 range as
 1970-1999 and all other values as a year after 2000.
 
 #### `0x1f623ffa` (M48T58 register `0x1ffd`): **Day of month** / **Battery state**

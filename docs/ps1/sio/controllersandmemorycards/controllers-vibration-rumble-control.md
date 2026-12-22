@@ -2,17 +2,17 @@
 Rumble (aka "Vibration Function") is basically controlled by two previously
 unused bytes of the standard controller Read command.<br/>
 There are two methods to control the rumble motors, the old method is very
-simple (but supports only one motor), the new method envolves a bunch of new
+simple (but supports only one motor), the new method involves a bunch of new
 configuration commands (and supports two motors).<br/>
 ```
   SCPH-1150  DualAnalog Pad with 1 motor                  ;-old rumble method
   SCPH-1200  DualAnalog Pad with 2 motors, PSX-design     ;\new rumble method
   SCPH-110   DualAnalog Pad with 2 motors, PSone-design   ;/
   SCPH-10010 DualAnalog Pad with 2 motors, PS2/Dualshock2 ;-plus analog buttons
-  Blaze Scorpion Lightgun with rumble      ;\unknow how to control rumble
+  Blaze Scorpion Lightgun with rumble      ;\unknown how to control rumble
   Fishing controllers with rumble          ;/
   SCPH-1180 Analog Pad without rumble      ;-no config commands (43h gets ID byte, then no /ACK)
-  SCPH-1110 Analog Stick without rumble    ;-unknow if there're config commands
+  SCPH-1110 Analog Stick without rumble    ;-unknown if there're config commands
 ```
 
 #### Old Method, one motor, no config commands (SCPH-1150, SCPH-1200, SCPH-110)
@@ -118,7 +118,7 @@ that means and if it's used by any PSX or PS2 games... it might refer to the
 small motor which usually has only 2 levels (on/off) and might have 4 levels
 (fast/med/slow/off) on dualshock2... but, if so, it's unknown how to
 control/unlock that feature.<br/>
-Also, the PSone controller (SCPH-110) appear to have been released shortly
+Also, the PSone controller (SCPH-110) appears to have been released shortly
 after Dualshock2, unknown if that means that it might have that feature, too.<br/>
 
 #### Note

@@ -3,7 +3,7 @@ Rectangles are drawn much faster than polygons. Unlike polygons, gouraud
 shading is not possible, dithering isn't applied, the rectangle must forcefully
 have horizontal and vertical edges, textures cannot be rotated or scaled, and,
 of course, the GPU does render Rectangles as a single entity, without splitting
-them into two triangles. Note that this is sometimes refered to as a "sprite".<br/>
+them into two triangles. Note that this is sometimes referred to as a "sprite".<br/>
 
 The Rectangle command can be decoded using the following bitfield:
 ```
@@ -39,13 +39,13 @@ Xsiz=401h draws a single column rather than 1024 of them, and Xsiz=7FFh draws
 1023. Computing a width of exactly 400h and getting an empty rectangle is an
 easy one to hit from software that clamps its own sizes to 1024.<br/>
 
-If using a texture with a rectangle primitive, please that the texture UV, 
+If using a texture with a rectangle primitive, please note that the texture UV, 
 as well as the texture width must be even. If not, there will be one pixel
 sampling errors in the drawn rectangle every 16 pixels.
 
 #### Texture Origin and X/Y-Flip
 Vertex & Texcoord specify the upper-left edge of the rectangle. And,
-normally, screen coords and texture coords are both incremented during
+normally, screen coords and texture coords are both incremented while
 rendering the rectangle pixels.<br/>
 Optionally, X/Y-Flip bits can be set in TPage.Bit12/13, these bits cause the
 texture coordinates to be decremented (instead of incremented). The X/Y-Flip
@@ -57,10 +57,10 @@ Caution: X/Y-Flip is a v2 GPU feature, and is absent on the v0 GPU used by
 early consoles such as the SCPH-1000.<br/>
 
 #### Note
-There are also two VRAM Transfer commands which work similar to GP0(60h) and
-GP0(65h). Eventually, that commands might be even faster... although not sure
+There are also two VRAM Transfer commands which work similarly to GP0(60h) and
+GP0(65h). Eventually, those commands might be even faster... although not sure
 if they do use the Texture Cache?<br/>
-The difference is that VRAM Transfers do not clip to the Drawig Area boundary,
+The difference is that VRAM Transfers do not clip to the Drawing Area boundary,
 do not support fully-transparent nor semi-transparent texture pixels, and do
 not convert color depths (eg. without 4bit texture to 16bit framebuffer
 conversion).<br/>

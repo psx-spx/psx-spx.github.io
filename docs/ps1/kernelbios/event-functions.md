@@ -15,8 +15,8 @@ disabled.<br/>
 Note: The desired max number of events can be specified in the SYSTEM.CNF boot
 file (the default is "EVENT = 10" (which is a HEX number, ie. 16 decimal; of
 which 5 events are internally used by the BIOS for CDROM functions, so, of the
-16 events, only 11 events are available to the game). A bigger amount of events
-will slowdown the DeliverEvent function (which always scans all EvCBs, even if
+16 events, only 11 events are available to the game)). A bigger amount of events
+will slow down the DeliverEvent function (which always scans all EvCBs, even if
 all events are disabled).<br/>
 
 #### B(09h) - CloseEvent(event) - releases event from the event table
@@ -38,9 +38,9 @@ becomes ready, and returns 1 once when it is ready (and automatically switches
 the event back to busy status). Callback events (mode=1000h) do never set the
 ready flag (and thus WaitEvent would hang forever).<br/>
 The main program simply hangs during the wait, so when using multiple threads,
-it may be more recommended to create an own waitloop that checks TestEvent, and
+it may be more recommended to create your own waitloop that checks TestEvent, and
 to call ChangeTh when the event is busy.<br/>
-BUG: The return value is unstable (sometimes accidently returns 0=disabled if
+BUG: The return value is unstable (sometimes accidentally returns 0=disabled if
 the event status changes from not-ready to ready shortly after the function
 call).<br/>
 

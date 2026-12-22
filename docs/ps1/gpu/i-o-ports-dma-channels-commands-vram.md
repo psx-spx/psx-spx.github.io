@@ -13,10 +13,10 @@ does not drop the new word: the newest words overwrite the oldest queued ones.
 Software must check GPUSTAT (or use DMA) before writing.<br/>
 See [GP0 write FIFO](#gp0-write-fifo) below for the flags that report it.<br/>
 Optionally, Port 1F801810h (Read/Write) can be also accessed via DMA2.<br/>
-The communication between the CPU and the GPU is a 32-bits data-only bus called
+The communication between the CPU and the GPU is a 32-bit data-only bus called
 the VBUS. Aside from address line 2 being connected, in order to make the difference
-between port 0 and 1, there are no other address line between the two chips.<br/>
-Thus the GPU can be seen as a blackbox that executes 32 bits commands.<br/>
+between port 0 and 1, there are no other address lines between the two chips.<br/>
+Thus the GPU can be seen as a blackbox that executes 32-bit commands.<br/>
 
 #### GPU Timers / Synchronization
 Most of the Timers are bound to GPU timings, see<br/>
@@ -157,12 +157,12 @@ transfer commands are queued. GP0(03h) is queued on v2 GPUs only. See
 
 #### GPU Command Summary
 While it is probably more simple for the MIPS software to see GPU commands
-as a collection of bytes, the GPU will only see 32 bits words being sent to it.
+as a collection of bytes, the GPU will only see 32-bit words being sent to it.
 Therefore, while the Sony libraries will fill up structures to send to the GPU
 using byte-level granularity, it is much more simple to see these as bitmasks
 from the GPU's point of view.<br/>
 So when processing commands on GP0, the GPU will first inspect the top 3 bits
-of the 32 bits command being sent. Depending on the value of these 3 bits,
+of the 32-bit command being sent. Depending on the value of these 3 bits,
 further decoding of the other bits can be done.<br/>
 Commands sent to GP1 are more simple in nature to decode.<br/>
 <br/>
@@ -193,8 +193,8 @@ The astute reader will realize that there are shared bits between primitives, su
 as the gouraud shading flag.
 
 Unlike all the others, the environment commands are more clear to be seen as a single
-8 bits command, therefore the rest of the document will refer to them by their
-full 8 bits value.
+8-bit command, therefore the rest of the document will refer to them by their
+full 8-bit value.
 
 #### Clear Cache
 ```
@@ -225,7 +225,7 @@ only seen in some demos, and never in actual games.<br/>
   3rd  Width+Height      (YsizXsizh)  ;Xsiz counted in halfwords, steps of 10h
 ```
 Fills the area in the frame buffer with the value in RGB. Horizontally the
-filling is done in 16-pixel (32-bytes) units (see below masking/rounding).<br/>
+filling is done in 16-pixel (32-byte) units (see below masking/rounding).<br/>
 The "Color" parameter is a 24bit RGB value, however, the actual fill data is
 16bit: The hardware linearly converts the 24bit RGB value to 15bit RGB by
 dropping the lower 3 bits of each color value and additionally sets the mask bit
@@ -244,7 +244,7 @@ only via I/O or DMA). The memory is used for:<br/>
   Texture Palette(s)  ;Required when using 4bit/8bit Textures
 ```
 1 MB VRAM is laid out as 512 lines of 2048 bytes each. 2 MB VRAM (only present
-on some arcade boads, not on consoles) is laid out as 1024 lines instead. It is
+on some arcade boards, not on consoles) is laid out as 1024 lines instead. It is
 accessed via coordinates, ranging from (0,0)=Upper-Left to (N,1023)=Lower-Right.<br/>
 ```
   Unit  = 4bit  8bit  16bit  24bit   Halfwords   | Unit   = Lines

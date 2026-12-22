@@ -45,11 +45,11 @@ SLPH-00100 (or both).<br/>
 Moreover, some japanese games have a yellow/green fishing logo with japanese
 text (found on Perfect Fishing: Bass Fishing, Perfect Fishing: Rock Fishing,
 Simple 1500 Series Vol. 29: The Tsuri, Super Bass Fishing) (unknown if that
-logo refer to other special hardware, or if it means the "normal" BANC-0001 or
-SLPH-00100 controllers.<br/>
+logo refers to other special hardware, or if it means the "normal" BANC-0001 or
+SLPH-00100 controllers).<br/>
 And Moreover, some japanese games have some sort of "headset" logos with
-japanese text, these seem to have same meaning as SLPH-00100; as indicated by
-photos on CD cover of Tsuwadou Keiryuu Mizuumihen (Best Edition) (2000); that
+japanese text, these seem to have the same meaning as SLPH-00100; as indicated by
+photos on the CD cover of Tsuwadou Keiryuu Mizuumihen (Best Edition) (2000); that
 CD cover also has a "headset 2" logo, which seems to mean a newer PS2 variant
 of the SLPH-00100.<br/>
 
@@ -60,23 +60,23 @@ of the SLPH-00100.<br/>
   Sammy Tsuricon 2 SMY-0506FS (looks to be identical to the ASCII Tsuricon 2)
   Sammy Tsuricon 2+ SMY-0511FS (unknown what the differences between this and the Tsuricon 2 are)
   Agetec Bass Landing Fishing Controller SLUH-00063 (US version of ASCII's SLPH-00100 controller)
-  Bandai Fishing Controller BANC-0001 (dark gray/blue) (has less buttons than ASCII/agetec)
+  Bandai Fishing Controller BANC-0001 (dark gray/blue) (has fewer buttons than ASCII/agetec)
   Interact Fission (light gray/blue)(similar to ASCII/agetec, 2 extra buttons?)
   Naki (transparent blue) (looks like a clone of the ASCII/agetec controllers)
   Hori HPS-97/HPS-98 (black/gray) (a fishing rod attached to a plastic fish)
 ```
 Of these, the ASCII/agetec controllers seem to be most popular (and most
-commonly supported). The Bandai contoller is also supported by a couple of
+commonly supported). The Bandai controller is also supported by a couple of
 games (though the Bandai controller itself seems to be quite rare). The
 Interact/Naki controllers are probably just clones of the ASCII/agetec ones.
 The Hori controller is quite rare (and with its string and plastic fish, it's
-apparently working completely different than the other fishing controllers).<br/>
+apparently working completely differently than the other fishing controllers).<br/>
 
 #### Tech Info (all unknown)
 Unknown how to detect fishing controllers.<br/>
 Unknown how to read buttons, joystick, crank, motion sensors.<br/>
 Unknown how to control rumble/vibration.<br/>
-Unknown if/how Bandai differs from ASCII/agetec (aside from less buttons).<br/>
+Unknown if/how Bandai differs from ASCII/agetec (aside from fewer buttons).<br/>
 Unknown how the Hori thing works.<br/>
 
 #### ASCII SLPH-00100 / agetec SLUH-00063 (silver)
@@ -158,7 +158,7 @@ Unknown how the Hori thing works.<br/>
    \    ( ) ( )    /                 handle     '..|                  |.
     '.___________.'                                |__________________| :
        \       /     \                                plastic fish      :
-        |     |       joystick,                  (presumable some heavy :
+        |     |       joystick,                  (presumably some heavy :
         |     |       four buttons,              stationary thing that  :
         |     |       and a switch?              rests on floor)        :
         |     |                                  (presumably with       :

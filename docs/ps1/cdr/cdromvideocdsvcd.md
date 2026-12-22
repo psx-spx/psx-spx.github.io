@@ -1,7 +1,7 @@
 #   CDROM Video CDs (VCD)
 VCDs are Video CDs with MPEG compression, yielding a playtime of 72 minutes per
 disc (whole movies usually being stored on two CDs). VCDs are popular in asia
-(as opposed to VHS tapes used in western world).<br/>
+(as opposed to VHS tapes used in the western world).<br/>
 
 #### VCDs on Playstation
 For the Playstation, the asian SCPH-5903 model includes a special daughterboard
@@ -66,7 +66,7 @@ XXX<br/>
 
 ##   VCD ISO Basic Files (INFO, ENTRIES, AVSEQnn, ISO Filesystem)
 #### Primary Volume Descriptor (00:02:16)
-VCDs are having a standard ISO Primary Volume Descriptor, with some VCD
+VCDs have a standard ISO Primary Volume Descriptor, with some VCD
 specific entries:<br/>
 ```
   008h 32  System Identifier (always "CD-RTOS CD-BRIDGE" for VCDs)
@@ -78,12 +78,12 @@ There are some more differences to normal CDROMs:<br/>
 ```
   VCDs are using MODE2 (with 800h-byte and 914h-byte sectors)
   MPEG videos are on extra data tracks (outside of the ISO area on Track 1)
-  Files in VCD or SVCD folders use fixed sectors numbers (00:04:00 and up)
+  Files in VCD or SVCD folders use fixed sector numbers (00:04:00 and up)
   All 16bit/32bit values in files in VCD,SVCD,EXT,etc are BIG-ENDIAN
 ```
-Due to the fixed sector numbers, VCDs players can completely ignore the ISO
+Due to the fixed sector numbers, VCD players can completely ignore the ISO
 filesystem with filenames and folders, and just address everything via sector
-numbers (though accessing files in EXT and CDI folders seem to require using
+numbers (though accessing files in EXT and CDI folders seems to require using
 the filesystem).<br/>
 
 #### VCD\INFO.VCD or SVCD\INFO.SVD (00:04:00) (800h bytes, one sector)
@@ -157,13 +157,13 @@ that MPEGAV folder is said to contain a .MPG file instead of .DAT file).<br/>
 
 
 ##   VCD ISO Playback Control PBC Files (PSD, LOT, ITEMnnnn)
-Playback Control (PBC) is an optional feature that allows to define menues,
-pictures or text pages (whereas all those is internally just consisting of MPEG
+Playback Control (PBC) is an optional feature that allows to define menus,
+pictures or text pages (whereas all those internally just consist of MPEG
 compressed bitmaps; rather than of text characters).<br/>
 Presence of the PBC feature is indicated by PSD.VCD filesize entry (in
 INFO.VCD) being nonzero. PBC seems to be supported by most VCDs (except older
 discs from around 1997), however, many VCDs are merely including a single
-PlayList entry for the movie track, without any further menues/extras.<br/>
+PlayList entry for the movie track, without any further menus/extras.<br/>
 
 #### VCD\PSD.VCD or SVCD\PSD.SVD (00:04:34 and up) (max 256 sectors)
 The Descriptors in this file can be considered as being "program code". The
@@ -214,7 +214,7 @@ automatically trigger the Next button handler?<br/>
   01h 1     Next_disc   ;00h to stop PBC or NNh to switch to disc no NN (BCD!?)
   02h 2     Item (0 or 1000..2979, should be still image, eg. Change Disc pic)
   04h 4     Reserved (0)
-  N/A -     This descriptor doesn't have a ListID (unlike as other descriptors)
+  N/A -     This descriptor doesn't have a ListID (unlike other descriptors)
 <B> PsdCommandListDescriptor (5+2*N bytes)</B>
   00h 1     Type (20h=CommandList)
   01h 2     Command_count
@@ -227,7 +227,7 @@ Delay values in "1s/10s" units (for PlayList[0Ch,0Dh]):<br/>
 ```
   1..60   --> wait "N" seconds
   61..254 --> wait "(N-60)*10+60" seconds
-  255     --> wait infinite
+  255     --> wait infinitely
 ```
 Item numbers (0..599 or 1000..2979) can be:<br/>
 ```
@@ -275,16 +275,16 @@ twice the resolution of MPEG videos.<br/>
 #### EXT\PSD\_X.VCD or EXT\PSD\_X.SVD (extended version of PSD.VCD)
 #### EXT\LOT\_X.VCD or EXT\LOT\_X.SVD (extended version of LOT.VCD)
 The "extended" files are often identical to the normal PSD/LOT files. The
-difference is that, if disc uses SelectionLists, then PSD should use the normal
+difference is that, if the disc uses SelectionLists, then PSD should use the normal
 descriptor (18h), and PSD\_X should use the extended descriptor (1Ah), the
 latter one seems to be intended to allow to highlight the current menu
-selection (particulary useful when using +/- buttons instead of Numeric Keypad
-input). Note: Nethertheless, Muppets from Space uses descriptor 18h in PSD\_X.<br/>
+selection (particularly useful when using +/- buttons instead of Numeric Keypad
+input). Note: Nevertheless, Muppets from Space uses descriptor 18h in PSD\_X.<br/>
 Unknown if SVCDs do really have "extended" files, too (theoretically the VCD
 extension should be a default feature for SVCDs).<br/>
 
 #### Playback Control Issues
-Although PBC was intended as "nice extra feature", many VCDs are containing
+Although PBC was intended as a "nice extra feature", many VCDs are containing
 faulty PSD files. In general, VCD players should either leave PBC unsupported
 (or at the very least, provide an option for disabling it).<br/>
 Red Dragon from 2003 uses extended selection lists, but crops PSD\_X.VCD to the
@@ -305,7 +305,7 @@ present, then the files may be useful in two cases: For discs with variable
 bitrates (which isn't allowed on VCDs though), and, for CDROM firmwares that
 don't support "inaccurate" seeking (like telling it to start reading anywhere
 NEAR some MM:SS:FF value, so one could skip sectors till reaching an I-frame)
-(ie. if the firmware insists on a "accurate" seek position, then it's best to
+(ie. if the firmware insists on an "accurate" seek position, then it's best to
 give it a known I-frame address).<br/>
 
 #### Caution: Overlapping Sectors (!?!)
@@ -319,10 +319,10 @@ bigger than one sector), that would be weird, but possible (ie. the "PsdOffset"
 in PSD.SVD would need to "skip" the region used by those two files).<br/>
 
 #### EXT\SCANDATA.DAT (12+3\*N bytes for VCD 2.0) (or 16+3\*N+2\*X+3\*Y+3\*Z for SVCD)
-This file fulfills much the same purpose of the SEARCH.DAT file except that
+This file fulfills much the same purpose as the SEARCH.DAT file except that
 this file is mandatory only if the System Profile Tag of the INFO.SVD file is
 0x01 (HQ-VCD) and also that it contains sector addresses also for each video
-Segment Play Items in addition to the regular MPEG tracks.<br/>
+Segment Play Item in addition to the regular MPEG tracks.<br/>
 ```
  SCANDATA.DAT Format for VCD 2.0 (12+3*N bytes):
   000h 8    ID "SCAN_VCD"
@@ -364,7 +364,7 @@ duration of the disc.<br/>
 ```
 Note: This SVCD file is about same as the old EXT\SCANDATA.DAT file on VCDs
 (with one extra entry for Time Interval). Whilst, SVCDs are storing some
-different stuff in EXT\SCANDATA.DAT (despite of the identical filename).<br/>
+different stuff in EXT\SCANDATA.DAT (despite the identical filename).<br/>
 
 #### SVCD\TRACKS.SVD (11+4\*N bytes) (or rarely:11+5\*N bytes)
 The TRACKS.SVD file contains a series of structures, one for each track, which
@@ -437,7 +437,7 @@ For SPICONTX.SVD and SVCD\TRACKS.SVD (on VCD30) these are encoded in 2 bytes:<br
 
 ##   VCD ISO Misc files (CAPTnn, AUDIOnn, KARINFO, PICTURES, CDI)
 #### EXT\CAPTnn.DAT (Closed Caption data, aka subtitles) (SVCD only?)
-VCDs with subtitles are usually/always having the subtitles encoded directly in
+VCDs with subtitles usually/always have the subtitles encoded directly in
 the picture frames (ie. in the MPEG macroblocks, rather than using the Closed
 Caption feature).<br/>
 These CAPTnn.DAT files are intended for Closed Captions (eg. subtitles in
@@ -456,14 +456,14 @@ These filesystem entries contain pointers to uncompressed audio tracks
 (that is, outside of the ISO area on Track 1).<br/>
 Most VCDs don't have audio tracks (though some VCDs do contain empty CDDA
 folders).<br/>
-Maybe the feature is occassionally used the other way around: Music discs
+Maybe the feature is occasionally used the other way around: Music discs
 containing VCD clips as bonus feature?<br/>
 
 #### KARAOKE\KARINFO.xxx (whatever)
 The KARAOKE folder exists on many VCDs (about 50%), but it's usually/always
 empty on all discs.<br/>
 Reportedly the folder can contain "KARINFO.xxx" files, but the purpose/format
-of that files is unknown.<br/>
+of those files is unknown.<br/>
 Reportedly there are Midi VCDs (MVCDs) for karaoke, maybe those discs have
 "KARINFO.xxx" files(?)<br/>
 
@@ -472,7 +472,7 @@ Unknown purpose. The PICTURES folder has been spotted on one VCD (Wallace and
 Gromit), but the folder was just empty.<br/>
 
 #### CDI\\*.\* (some kind of GUI/driver for Philips CDI Players)
-The CDI folder is some relict for Philips CDI Players, it isn't used by normal
+The CDI folder is some relic for Philips CDI Players, it isn't used by normal
 VCD players, however, the CDI folder & files are included on most or all
 VCDs.<br/>
 The path/name for the CDI executable is stored at offset 23Eh in the ISO
@@ -500,13 +500,13 @@ CDI\_VCD.CFG is some ASCII text file (with uncommon 0Dh,0Dh,0Ah line breaks),
 the file could be customized to change things like GUI colors, but most or all
 discs seem to contain the same file with CRC32=D1C6F7ADh. Note: The CFG file is
 missing on the homebrew DemoVCD.<br/>
-CDI\_IMAG.RTF is seen as 1510028 byte file under windows (that is, with a
+CDI\_IMAG.RTF is seen as a 1510028 byte file under windows (that is, with a
 windows RIFF header, and with data area containing the whole 930h bytes from
 each sector; this includes the MM:SS:FF values from the sector header, so the
 RTF file may look slightly different depending on which sectors it has been
-stored on, although the files are usually exactly same apart from those
+stored on, although the files are usually exactly the same apart from those
 MM:SS:FF values). Note: The RTF file is cropped to 1324220 bytes (instead of
-1510028) on the homebrew DemoVCD (apart from that, the file is same as normal).<br/>
+1510028) on the homebrew DemoVCD (apart from that, the file is the same as normal).<br/>
 CDI\_ALL.RTF and CDI\_BUM.RTF cannot be read/copied under Windows 7 (which is
 weirdly reporting them to use an "invalid MS-DOS function"; some people also
 reported having CDI\_IMAG.RTF files with similar problems). The reason is
@@ -524,18 +524,18 @@ distinguish between Audio- and Video-streams (which are enclosed in the
 Multiplex stream). MPEG's are somewhat organized in "sectors", with sector size
 varying for normal .mpg files and VCDs:<br/>
 ```
-  VCD discs   --> Sector Size = 914h bytes (the discs MODE2/FORM2 sector size)
+  VCD discs   --> Sector Size = 914h bytes (the disc's MODE2/FORM2 sector size)
   .mpg files  --> Sector Size = 800h bytes (regardless of physical sector size)
 ```
 Sectors are always beginning with a Multiplex Packet (and Multiplex Packets are
 never crossing sector boundaries). If the amount of video data exceeds the
 sector size, then it's split into several Multiplex packets, whereas, that may
 happen anywhere in the video stream (ie. there can be Multiplex Headers
-occurring even in the middle of Video packet).<br/>
+occurring even in the middle of a Video packet).<br/>
 
 #### MPEG-1 Multiplex Pack (sector header) (12 bytes)
-The Pack Header is found at the begin of the stream (on VCDs, it's also found
-at the begin of each sector). The SCR values might help on identifying the
+The Pack Header is found at the beginning of the stream (on VCDs, it's also found
+at the beginning of each sector). The SCR values might help on identifying the
 current playback position, and, with the bitrate value, this could be also used
 to compute the distance to another position (though there are other ways to
 determine the position/bitrate, so the Pack is kinda useless).<br/>
@@ -555,7 +555,7 @@ determine the position/bitrate, so the Pack is kinda useless).<br/>
 ```
 
 #### MPEG-1 Multiplex System Header (12+N\*3 bytes)(optionally)(at start of stream)
-The System Header is usally found after the first Pack at the begin of the
+The System Header is usually found after the first Pack at the beginning of the
 stream.<br/>
 ```
  32bit SYSTEM_HEADER_START_CODE (000001BBh)                             ;\6byte
@@ -609,7 +609,7 @@ If PTS Flag set:<br/>
   (3bit) Presentation Time Stamp, bit32-30       ;\
   (1bit) Marker (1)                              ; optional 4.5 bytes
  (15bit) Presentation Time Stamp, bit29-15       ; (time when to output the
-  (1bit) Marker (1)                              ; the packet to audio/video
+  (1bit) Marker (1)                              ; packet to audio/video
  (15bit) Presentation Time Stamp, bit14-0        ; hardware, in 90kHz cycles)
   (1bit) Marker (1)                              ;/
 ```
@@ -640,7 +640,7 @@ anywhere in the middle of those streams (eg. in the middle of a video slice,
 the next Multiplex Video packet would then begin with the remaining slice
 bytes, rather than with a 000001xxh code; it's also possible that a Multiplex
 Audio packet gets inserted in the middle of the video slice).<br/>
-The best (or easiest) way to get continous data for the lower level streams
+The best (or easiest) way to get continuous data for the lower level streams
 might be to memcopy the data from Multiplex packets to separate Audio &
 Video buffers.<br/>
 
@@ -655,7 +655,7 @@ end of each video track.<br/>
 
 ##   VCD MPEG-1 Video Stream
 The Video stream is part of the Multiplex stream, meaning that the Video
-packets preceeded (and interrupted) by Multiplex headers. Ie. before processing
+packets are preceded (and interrupted) by Multiplex headers. Ie. before processing
 the Video packets, one must first extract the video snippets from the Multiplex
 stream (see previous chapter).<br/>
 
@@ -736,7 +736,7 @@ Frame Rate values:<br/>
 ```
 If Coding Type is 2 or 3 (P-Frame or B-Frame):<br/>
 ```
-  (1bit) full fel forward vector   (0=half pix, 1=full pix)     ;\optional 4bit
+  (1bit) full pel forward vector   (0=half pix, 1=full pix)     ;\optional 4bit
   (3bit) forward f code            (0=invalid, 1..7=0..6bits)   ;/
 ```
 If Coding Type is 3 (B-Frame):<br/>
@@ -774,7 +774,7 @@ Coding Type values:<br/>
   |               |               |               |
   I-Frame         P-frames        I-Frame         P-frames
 ```
-The B-frames require to know the next P- (or I-) frame in advance, for that
+The B-frames require knowing the next P- (or I-) frame in advance, for that
 reason, the frames are stored as "PBBB" (although being played as "BBBP"):<br/>
 ```
   STORAGE ORDER:
@@ -785,9 +785,9 @@ reason, the frames are stored as "PBBB" (although being played as "BBBP"):<br/>
 ```
 
 #### MPEG-1 Video Slice
-Slices are containing the actual 16x16 pixel Macro Blocks. Usually a Slice
+Slices contain the actual 16x16 pixel Macro Blocks. Usually a Slice
 contains one horizontal line - although, theoretically, it could be longer or
-shorter, ie. a slice could wrap to next line, or a line could be split into
+shorter, ie. a slice could wrap to the next line, or a line could be split into
 several slices (with the leading "MBA Increment" value greater than 1 to define
 the horizontal start offset).<br/>
 ```
@@ -859,7 +859,7 @@ Aka...<br/>
 
 
 ##   VCD MP2 Audio Stream
-VCD video discs and .mpg movie files are having the MP2 Audio Stream enclosed
+VCD video discs and .mpg movie files have the MP2 Audio Stream enclosed
 in the Multiplex stream (whilst .mp2 audio files may contain raw MP2 data
 without Multiplex stream).<br/>
 
@@ -868,7 +868,7 @@ byte boundary). Unfortunately, the value FFFh can also occur anywhere in the
 audio data (eg. a 16bit sample with value 3FFCh).<br/>
 So, when starting mid-stream, one will need some guessing when searching a
 valid syncword. The best method is to compute the frame size (based on the
-supposed frame header), and then to check if supposed frame begins AND ends
+supposed frame header), and then to check if the supposed frame begins AND ends
 with a sync word. Moreover, one could check for invalid sample rate values in
 the frame header, or invalid "groupings" in the frame's data part.<br/>
 VCDs are conventionally having three audio frames encoded in one CDROM sector,

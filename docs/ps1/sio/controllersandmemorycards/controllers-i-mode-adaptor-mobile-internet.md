@@ -15,7 +15,7 @@ connection to japanese games.<br/>
   Motto Trump Shiyouyo! i-Mode de Grand Prix (Pure Sound) 2002
   One Piece Mansion (Capcom) 2001 (japanese version only)
 ```
-The supported games should have a I-Mode adaptor logo on the CD cover (the logo
+The supported games should have an I-Mode adaptor logo on the CD cover (the logo
 depicts two plugs: the PSX controller plug, and the smaller I-Mode plug).<br/>
 Note: "Dragon Quest Monsters 1 & 2" was announced/rumoured to support
 I-mode (however, its CD cover doesn't show any I-Mode adapter logo).<br/>
@@ -26,7 +26,7 @@ The cable does contain a 64pin chip, an oscillator, and some smaller components
 (inside of the PSX controller port connector).<br/>
 
 #### Hardware Variant
-Keitai Eddy seems to have the phone connect to the SIO port (on rear side of
+Keitai Eddy seems to have the phone connect to the SIO port (on the rear side of
 the PSX, at least it's depicted like so on the CD cover). This is apparently
 something different than the SCPH-10180 controller-port cable. Unknown what it
 is exactly - probably some mobile internet connection too, maybe also using

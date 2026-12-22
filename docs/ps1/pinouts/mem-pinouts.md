@@ -38,7 +38,7 @@ Pinouts are from OKI MSM538032E datasheet.<br/>
 #### CPU-RAM (four 28pin chips) (older boards)
 Unknown.<br/>
 Note: The newer 70pin RAM comes up without external /REFRESH signal, but maybe
-the 28pin RAMs required refresh (the CPU has some odd delays once and when).<br/>
+the 28pin RAMs required refresh (the CPU has some odd delays now and then).<br/>
 
 #### IC106 - CPU-RAM (single 70pin chip, on newer boards)
 "Samsung K4Q153212M-JC60" (70pin, 512Kx32) (newer boards)<br/>
@@ -55,7 +55,7 @@ the 28pin RAMs required refresh (the CPU has some odd delays once and when).<br/
   9-DQ6   19-DQ13  29-A1    39-A9   49-N.C   59-VSS   69-DQ31
   10-DQ7  20-DQ14  30-A2    40-N.C  50-DQ16  60-N.C   70-VSS
 ```
-Notes: Pin23 must NC or VSS. In the PSone, /OE is wired to GND.<br/>
+Notes: Pin23 must be NC or VSS. In the PSone, /OE is wired to GND.<br/>
 Datasheet for K4Q153212M-JC60 does exist (the chip supports 27ns Hyper Page
 mode access, which seems to be used for DMA).<br/>
 
@@ -67,7 +67,7 @@ SEC KM48V514BJ-6 (DRAM 512Kx8) (four pieces = 512Kx32 = 2Mbyte)<br/>
   3-DQ1  7-/W    11-A1    15-GND    19-A7  23-/CAS  27-DQ7
   4-DQ2  8-/RAS  12-A2    16-A4     20-A8  24-DQ4   28-GND
 ```
-Datasheet for KM48V514B-6 and BL-6 exist (though none for BJ-6). The chips
+Datasheets for KM48V514B-6 and BL-6 exist (though none for BJ-6). The chips
 support 25ns Hyper Page mode access.<br/>
 
 #### IC310 - SPU-RAM (512Kbyte)
@@ -82,15 +82,15 @@ Toshiba TC51V4260DJ-70 (40pin, PU-8 board) (PseudoSRAM)<br/>
   5-I/O3  10-I/O7  15-NC   20-5.0V  25-A7   30-NC    35-VSS    40-VSS
 ```
 Note: SPU-RAM supply can be 3.5V (PU-8), or 5.0V (PU-22 and PM-41).<br/>
-Note: The /CASL and /CASH pins are shortcut with each other on the mainboard,
+Note: The /CASL and /CASH pins are shorted with each other on the mainboard,
 both wired to the /CAS pin of the SPU (ie. always accessing 16bit data at
 once).<br/>
 Note: The TSOP-II package (18mm length, super-flat and with spacing between pin
 10/11 and 30/31) is used on PU-23 boards. The pinouts and connections are
 identical for SOJ and TSOP-II.<br/>
-Note: Nippon Steels NN514256-series is normally 256Kx4bit, nethertheless, for
+Note: Nippon Steel's NN514256-series is normally 256Kx4bit, nevertheless, for
 some bizarre reason, their 256Kx16bit chip is marked "NN514256ALTT"... maybe
-that happened accidently in the manufacturing process.<br/>
+that happened accidentally in the manufacturing process.<br/>
 Note: The PM-41(2) board has on-chip RAM in the SPU (no external memory chip).<br/>
 
 #### IC303 - CDROM Buffer (32Kbyte)

@@ -5,7 +5,7 @@ SCPH-5903 Video CD PlayStation<br/>
 The overall design is very close to LATE-PU-8 boards (1-658-467-2x). Changed
 components are IC102/IC304 (different kernel and cdrom firmware),
 C318/C325/C327 (height reduced capacitors for mounting the daughterboard above
-of them). Plus some extra components: Three triple multiplexors (for switching
+them). Plus some extra components: Three triple multiplexors (for switching
 between PSX and VCD audio/video), and the daughterboard connector.<br/>
 ```
   IC102 44pin SONY, M538032E-02, JAPAN 6465401 (uncommonly big BIOS, 1Mx8)
@@ -117,7 +117,7 @@ HCD-V8900/V8900AV, HCD-V909AV).<br/>
 Pin 3-15,45,46,50 connect to MPEG1 decoder. Pin 36-38 to OSD. Pin 47-49 to
 HC05.PortF. Pin 27 is /RESET from PSU. Pin 29,31 are SUBQ from CXD2510Q. The
 "TP" pins connect to test points (but seem to be NC otherwise).<br/>
-Pinouts are same as in CXP811P24 datasheet (which uses SPC700 instruction set;
+Pinouts are the same as in CXP811P24 datasheet (which uses SPC700 instruction set;
 that instruction set is also used by SNES sound CPU).<br/>
 
 #### IC109 "TLC2932" (PLL) (14pin)
@@ -138,14 +138,14 @@ VSYNC, or so?). The same CLK, divided by two, is also used as OSD.OSCIN.<br/>
 ```
 Used to sharpen the output from the PLL chip, and to level-shift signals for
 the two PLL inputs from 3.5V to 5V. The input-pairs for the OR gates are
-shortcut with each other, so the chip isn't actually ORing anything.<br/>
+shorted with each other, so the chip isn't actually ORing anything.<br/>
 
 #### IC113 "H74 7H" (single D-type flip-flop; OSD clock divider) (8 pin)
 ```
   1-CLK   2-D   3-/Q   4-GND   5-Q   6-/RES   7-/SET   8-VCC
 ```
 Used to divide the RGB DAC CLK by two. CLK comes from TDA.pin31, D and /Q are
-shortcut with each other, /RES and /SET are wired to VDD, and Q goes to
+shorted with each other, /RES and /SET are wired to VDD, and Q goes to
 OSD.OSCIN.<br/>
 
 #### ICnnn "4053C" (Triple multiplexor, for Audio LRCK,BCLK,DATA) (16pin)
@@ -175,5 +175,5 @@ The three SEL pins are wired to HC05.PortF3, the two OUTx pins are wired via
   3-OUT1=R.OUT      7-SEL3=B.SEL      11-IN2A=G.PSX      15-GND1=GND
   4-GND2=GND        8-IN3A=B.PSX      12-SEL2=G.SEL      16-IN1A=R.PSX
 ```
-The three SEL pins are wired to HC05.PortF3, the six INxx pins wired through
+The three SEL pins are wired to HC05.PortF3, the six INxx pins are wired through
 resistors and capacitors, the three OUTx pins are wired through capacitors.<br/>

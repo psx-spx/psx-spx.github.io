@@ -1,6 +1,6 @@
 #   Additional Inputs
 #### Reset Button
-PSX only (not PSone). Reboots the PSX via /RESET signal. Probably including for
+PSX only (not PSone). Reboots the PSX via /RESET signal. Probably included for
 forcefully getting through the WHOLE BIOS Intro, making it rather
 useless/annoying? No idea if it clears ALL memory during reboot?<br/>
 
@@ -11,13 +11,13 @@ possible disk changes).<br/>
 
 #### PocketStation
 Memory Card with built-in LCD screen and Buttons (which can be used as
-miniature handheld console). However, when it is connected to the PSX, the
+a miniature handheld console). However, when it is connected to the PSX, the
 buttons are vanishing in the cartridge slot, so the buttons cannot be used as
 additional inputs for PSX games.<br/>
 
 #### Serial Port PSX only (not PSone)
 With an external adaptor (voltage conversion), the serial port can be used
-(among others) to connect a RS232 Serial Mouse. Although, most or all
+(among others) to connect an RS232 Serial Mouse. Although, most or all
 commercial games with mouse input are probably (?) supporting only Sony's Mouse
 (on the controller port) (rather than standard RS232 devices on the serial
 port).<br/>

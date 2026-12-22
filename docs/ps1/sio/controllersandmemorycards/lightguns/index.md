@@ -4,23 +4,23 @@ each other).<br/>
 
 #### Namco Lightgun (GunCon)
 Namco's Cinch-based lightguns are extracting Vsync/Hsync timings from the video
-signal (via a cinch adaptor) (so they are working completely independed of
+signal (via a cinch adaptor) (so they are working completely independent of
 software timings).<br/>
 [Namco GunCon](namco-guncon.md#namco-guncon)<br/>
 
 #### Konami Lightgun (IRQ10)
 Konami's IRQ10-based lightguns are using the lightgun input on the controller
-slot (which requires IRQ10/timings being properly handled at software side).<br/>
+slot (which requires IRQ10/timings being properly handled on the software side).<br/>
 [Konami Justifier/Hyperblaster (IRQ10)](konami-justifier-hyperblaster.md#konami-justifierhyperblaster-irq10)<br/>
 The IRQ10-method is reportedly less accurate (although that may be just due to
-bugs at software side).<br/>
+bugs on the software side).<br/>
 
 #### Third-Party Lightguns
 There are also a lot of unlicensed lightguns which are either IRQ10-based, or
 Cinch-based, or do support both.<br/>
 For example, the Blaze Scorpion supports both IRQ10 and Cinch, and it does
 additionally have a rumble/vibration function; though unknown how that rumble
-feature is accessed, and which games are supporting it).<br/>
+feature is accessed, and which games are supporting it.<br/>
 
 #### Lightgun Games
 Some games are working only with IRQ10 or only with Cinch, some games support
@@ -58,8 +58,8 @@ Note: The RPG game Dragon Quest Monsters does also contain IRQ10 lightgun code
 #### Compatibilty Notes (IRQ10 vs Cinch, PAL vs NTSC, Calibration)
 Some lightguns are reportedly working only with PAL or only with NTSC games
 (unknown which guns, and unknown what is causing problems; the IRQ10 method
-should be quite hardware independed, the GunCon variant, too, although
-theoretically, some GunCon guns might have problems to extract Vsync/Hsync from
+should be quite hardware independent, the GunCon variant, too, although
+theoretically, some GunCon guns might have problems extracting Vsync/Hsync from
 either PAL or NTSC composite signals).<br/>
 Lightguns from different manufacturers are reportedly returning slightly
 different values, so it would be recommended to include a calibration function

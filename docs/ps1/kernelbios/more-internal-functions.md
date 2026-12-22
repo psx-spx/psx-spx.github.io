@@ -82,5 +82,5 @@ Standard device names are "cdrom:", "bu00:", "bu10:", "tty00:". Other,
 nonstandard devices are:<br/>
 ```
   Castlevania is trying to access an unknown device named "sim:".
-  Caetla (a firmware replacement for Cheat Devices) supports "pcdrv:" device.
+  Caetla (a firmware replacement for Cheat Devices) supports a "pcdrv:" device.
 ```

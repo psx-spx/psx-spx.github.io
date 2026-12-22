@@ -21,11 +21,11 @@ games.<br/>
 The Type in Flags.bit0-2 can be 0=4bpp, 1=8bpp, 2=16bpp, 3=24bpp, 4=Mixed.<br/>
 NFL Blitz 2000 (MagDemo26: B2000\DATA\ARTD\_G.BIN) does additionally use Type
 5=8bit.<br/>
-The Type value value is only a hint on how to view the Pixel data (the data is
+The Type value is only a hint on how to view the Pixel data (the data is
 copied to VRAM regardless of the type; 4=Mixed is meant to indicate that the
 data contains different types, eg. both 4bpp &amp; 8bpp textures).<br/>
 Type 3=24bpp is quite rare, but does exist (eg. Colony Wars (MagDemo02:
-CWARS\GAME.RSC\DEMO.TIM).<br/>
+CWARS\GAME.RSC\DEMO.TIM)).<br/>
 
 #### The format of the CLUT and Pixel Data Section(s) is:
 ```
@@ -69,7 +69,7 @@ The .CLT Type should be always 2 (meant to indicate 16bit CLUT entries).<br/>
   ...  .. Data Section for Pixels (Bitmap/Texture)
 ```
 This does probably support the same 5 types as in .TIMs (though official Sony
-docs claim the .PXL type to be only 1bit wide, but netherless claim that PXL
+docs claim the .PXL type to be only 1bit wide, but nonetheless claim that PXL
 can be 4bpp, 8bpp, or 16bpp).<br/>
 
 #### Compressed TIMs
@@ -85,15 +85,15 @@ LZSS, GZIP), or via bitmap dedicated compression formats (like BS, JPG, GIF).<br
   Used by Legacy of Kain: Soul Reaver (eg. BIGFILE.DAT\folder04h\file13h)
   Used by Gex - Enter the Gecko (eg. BIGFILE.DAT\file0Fh\LZcompressed)
 ```
-Malformed TIMs contain texture data preceeded by a dummy 14h-byte TIM header
-with following constant values:<br/>
+Malformed TIMs contain texture data preceded by a dummy 14h-byte TIM header
+with the following constant values:<br/>
 ```
   10 00 00 00  02 00 00 00  04 00 08 00  00 02 00 00  00 02 00 02  ;<-- this
   10 00 00 00  02 00 00 00  04 00 08 00  00 00 00 00  00 02 00 02  ;<-- or this
 ```
 The malformed entries include:<br/>
 ```
-  [04h]=Type should indicated the color depth, but it's always 02h=16bpp.
+  [04h]=Type should indicate the color depth, but it's always 02h=16bpp.
   [08h]=Width*2*Height+0Ch should be 8000Ch, but malformed is 80004h.
   Total filesize should be 80014h, but Gecko files are often MUCH smaller.
 ```
@@ -187,7 +187,7 @@ texture/bitmap formats:<br/>
   02Ch 2     Palette VRAM Dest.X ?   ;\zero for 16bpp
   02Eh 2     Palette VRAM Dest.Y ?   ;/
   030h 2     Bitmap Width in Halfwords (PixelWidth*bpp/16)
-  032h 2     Palette Size in Halfwords (0, 10h, 100h for 16bpp,4npp,8bpp)
+  032h 2     Palette Size in Halfwords (0, 10h, 100h for 16bpp,4bpp,8bpp)
   034h 4     Maybe Bitmap present flag (always 1)
   038h 4     Maybe Palette present flag (0=16bpp, 1=4bpp/8bpp)
   03Ch ..    Bitmap pixels
@@ -209,7 +209,7 @@ either palette or bitmap data stored first).<br/>
   00Ch ..    Bitmap data
   ...  200h  Palette data
 ```
-To detect the "palette first" format, check for these conditions(s):<br/>
+To detect the "palette first" format, check for these condition(s):<br/>
 ```
   Filename extension is ".DAT"
   Bitmap Width<>Height (non-square)
@@ -297,8 +297,8 @@ Apart from .BOB, the FILES\GFX folder also has vandalized .BMP (with ID
 
 #### One (DIRFILE.BIN\\*.VCK and DIRFILE.BIN\w\*\sect\*.bin\TEXTURE  001)
 ```
-  000h 2     Number if Files (N)
-  002h 2     Number of VRAM.Slots (less or equal than Number of Files)
+  000h 2     Number of Files (N)
+  002h 2     Number of VRAM.Slots (less than or equal to Number of Files)
   004h 4     ID "BLK0"
   008h N*10h File List
   ...  ..    1st File Bitmap
@@ -324,7 +324,7 @@ File List entries:<br/>
 Note: VRAM.Slots are 20h\*40h halfwords.<br/>
 Bitmaps can either have newly defined palettes (when PaletteID=FileNo), or
 re-use previously defined "old" palettes (when PaletteID&lt;FileNo).<br/>
-The Blank flag allows to define a blank region (for whatever purpose), the file
+The Blank flag allows defining a blank region (for whatever purpose), the file
 doesn't contain any bitmap/palette data for such blank regions.<br/>
 
 #### BMR Bitmaps
@@ -361,7 +361,7 @@ replaced by unused 8-byte at end of file:<br/>
 ```
 BUG: The bitmaps in all .BMR files (both with/without header) are distorted:
 The last 4-byte (rightmost 2pix) of each scanline should be actually located at
-the begin of the scanline, and the last scanline is shifted by an odd amount of
+the beginning of the scanline, and the last scanline is shifted by an odd amount of
 bytes (resulting in nonsense 16bpp pixel colors); Spider-Man is actually
 displaying the bitmap in that distorted form (although it does mask off some
 glitches: one of the two bad rightmost pixels is replaced by a bad black
@@ -372,13 +372,13 @@ NTSC screens).<br/>
 #### Croc 2 (MagDemo22: CROC2\CROCII.DIR\\*.IMG)
 #### Disney's The Emperor's New Groove (MagDemo39: ENG\KINGDOM.DIR\\*.IMG)
 #### Disney's Aladdin in Nasira's Rev. (MagDemo46: ALADDIN\ALADDIN.DIR\\*.IMG)
-Contains raw 16bpp bitmaps, with following sizes:<br/>
+Contains raw 16bpp bitmaps, with the following sizes:<br/>
 ```
   25800h bytes = 12C00h pixels (320x240)  ;Croc 1 (retail version)
   3C000h bytes = 1E000h pixels (512x240)
   96000h bytes = 4B000h pixels (640x480)
 ```
-Note: The .IMG format is about same as .BMR files (but without the 8-byte
+Note: The .IMG format is about the same as .BMR files (but without the 8-byte
 header, and without distorted scanlines).<br/>
 
 #### Mat Hoffman's Pro BMX (MagDemo39: BMX\FE.WAD+STR\\*.BIN) (Activision)
@@ -513,7 +513,7 @@ WCW Mayhem (MagDemo28: WCWDEMO\\\*.BIG\\\*.PSH) (with chunk C0h/C1h = RefPack)<b
   00Ch 2    Unknown (usually 0000h)
   00Eh 2    Unknown (usually 00F0h)
   010h ..   Palette data (16bit per color)
-  Note: The odd 80D0h,0001h values occur in Sled Storm ART\WORKD00.PSH\TBR1)
+  Note: The odd 80D0h,0001h values occur in Sled Storm ART\WORKD00.PSH\TBR1
  Unknown Chunk (eg. ReBoot (DATA\AREA15.PSH\sp*))
   000h 1    Chunk Type (6Bh)
   001h 3    Offset from current chunk to next chunk (000000h=None)
@@ -620,19 +620,19 @@ detail (type 01h,02h,09h,0Ah).<br/>
 ```
   Type 01h and 09h lack details on supported bits per pixel (8bpp with 100h
     colors does exist; unknown if less (or more) than 8bpp are supported,
-    and if so, in which bit order.
+    and if so, in which bit order).
   Type 02h and 0Ah are more or less well documented.
   Type 03h has unknown bit-order, also unknown if/how it differs from type
     01h with 1bpp.
   Type 0Bh, 20h, 21h lack any details on the compression method.
 ```
-TGA's are used by a couple of PSX games/demos (all uncompressed):<br/>
+TGAs are used by a couple of PSX games/demos (all uncompressed):<br/>
 ```
   16bpp: Tomb Raider 2 (MagDemo01: TOMBRAID\*.RAW)
   24bpp: Tomb Raider 2 (MagDemo05: TOMB2\*.TGA)
-  24bpp: Colony Wars Venegance (MagDemo14: CWV\GAME.RSC\NEBULA*.TGA, *SKY.TGA)
+  24bpp: Colony Wars Vengeance (MagDemo14: CWV\GAME.RSC\NEBULA*.TGA, *SKY.TGA)
   24bpp: Colony Wars Red Sun (MagDemo31: CWREDSUN\GAME.RSC\000A\*)
-  16bpp: Colony Wars Venegance (MagDemo14: CWV\GAME.RSC\LOGO.DAT)
+  16bpp: Colony Wars Vengeance (MagDemo14: CWV\GAME.RSC\LOGO.DAT)
   16bpp: X-Men: Mutant Academy (MagDemo50: XMEN2\*)
   16bpp: Disney's Tarzan (MagDemo42: TARZAN\*)
   8bpp+Wrong8bitAttr: SnoCross Championship Racing (MagDemo37: SNOCROSS\*.TGA)
@@ -640,7 +640,7 @@ TGA's are used by a couple of PSX games/demos (all uncompressed):<br/>
 ```
 For whatever reason, TGA is still in use on newer consoles:<br/>
 ```
-  32bpp: 3DS AR Games (RomFS:\i_ar\tex\hm*.lz77
+  32bpp: 3DS AR Games (RomFS:\i_ar\tex\hm*.lz77)
 ```
 
 
@@ -648,12 +648,12 @@ For whatever reason, TGA is still in use on newer consoles:<br/>
 ##   CDROM File Video Texture/Bitmap (PCX)
 #### PC Paintbrush .PCX files (ZSoft)
 Default extension is .PCX (some tools did use .PCX for the "main" image, and
-.PCC for smaller snippets that were clipped/cropped/copied from from a large
+.PCC for smaller snippets that were clipped/cropped/copied from a large
 image).<br/>
 ```
   000h 1    File ID (always 0Ah=PCX/ZSoft)
   001h 1    Version (0,2,3,4,5)
-  002h 1    Compression (always 01h=RLE) (or inofficial: 00h=Uncompressed)
+  002h 1    Compression (always 01h=RLE) (or unofficial: 00h=Uncompressed)
   003h 1    Bits per Pixel (per Plane) (1, 2, 4, or 8)
   004h 2    Window X1   ;\
   006h 2    Window Y1   ; Width  = X2+1-X1
@@ -679,7 +679,7 @@ image).<br/>
 ```
 Decoding PCX files is quite a hardcore exercise due to a vast amount of
 versions, revisions, corner cases, incomplete &amp; bugged specifications, and
-inofficial third-party glitches.<br/>
+unofficial third-party glitches.<br/>
 
 #### PCX Versions
 ```
@@ -746,7 +746,7 @@ using plane3=alpha).<br/>
 #### Mono 2-Color Palette
 This format was intended for 640x200pix 2-color CGA graphics, it's also common
 for higher resolution FAX or print images. The general rule for these files is
-to use this colors:<br/>
+to use these colors:<br/>
 ```
   color0=black
   color1=white
@@ -795,7 +795,7 @@ numbers (ie. blue=plane0, green=plane1, red=plane2, and either intensity=plane3
 for 16-color, or intensity=0 for 8-color images).<br/>
 Some 8-Color sample images (with version=03h and 04h) can be found bundled with
 PC Paintbrush Plus 1.22 for Windows. A 16-color sample called WINSCR.PCX can be
-found elsewhere in internet.<br/>
+found elsewhere on the internet.<br/>
 Caution 1: Official ZSoft specs are wrongly claiming plane0=red and
 plane2=blue; this is wrong (although Paint Shop Pro 2 is actually implementing
 it that way) (whilst MS Paint for Win95b can properly display them) (most other
@@ -820,12 +820,12 @@ version=05h files (even for 2-color files).<br/>
 
 #### 256-Level Grayscale Images (version=05h and [44h]=0002h)
 The most obvious and reliable way is to use a palette with grayscale RGB
-values. However, Paintbrush IV is explicetly implementing (or ignoring?) an
-obscure grayscale format with following settings:<br/>
+values. However, Paintbrush IV is explicitly implementing (or ignoring?) an
+obscure grayscale format with the following settings:<br/>
 ```
   [01h]=version=05h, and [44h]=0002h=grayscale
 ```
-That settings are used in a file called gmarbles.pcx (which does contain a
+Those settings are used in a file called gmarbles.pcx (which does contain a
 256-color RGB palette with gray RGB values, ie. one can simply ignore the
 special settings, and display it as normal 256-color image).<br/>
 
@@ -854,7 +854,7 @@ Some notes on number of colors:<br/>
  CGA supports 16 colors in text mode (but only max 4 colors in graphics mode).
  EGA supports the same 16 colors as CGA in both text and graphics mode.
  EGA-with-special-EGA-monitor supports 64 colors (but only max 16 at once).
- VGA supports much colors (but can mimmick CGA/EGA colors, or similar colors)
+ VGA supports many colors (but can mimic CGA/EGA colors, or similar colors)
 ```
 CGA is using a 4pin IRGB1111 signal for up to 16 colors in text mode (max 4
 colors in graphics mode), and CGA monitors contain some circuitry to convert
@@ -865,8 +865,8 @@ EGA-with-special-EGA-monitor uses 6pin RGB222 signals for up to 64 colors (but
 not more than 16 colors at once).<br/>
 Windows is also using those 16 standard colors (when not having any VGA driver
 installed, and also in 256-color VGA mode, in the latter case the 16 standard
-colors are held to always available (even if different tasks are trying to
-simultanously display different images with different palettes).<br/>
+colors are held to always be available (even if different tasks are trying to
+simultaneously display different images with different palettes)).<br/>
 However, Windows has dropped brown, and uses non-pastelized bright colors.<br/>
 
 #### PCX files in PSX games
@@ -894,7 +894,7 @@ TIM files).<br/>
   ..   ..   Padding to 4-byte boundary, ie. palette isn't at filesize-301h !!!
 ```
 MGS has filesize padded to 4-byte boundary. That is causing problems for files
-with 256-color palette: The official way to find the palette is to stepback
+with 256-color palette: The official way to find the palette is to step back
 301h bytes from end of file, which won't work with padding. To find the MGS
 palette, one must decompress the whole bitmap, and then expect the 301h-byte
 palette to be located after the compressed data.<br/>
@@ -961,8 +961,8 @@ Used by R-Types (CG.1\file07h\file05h, size 04h\*04h, with 16bit attr)<br/>
 Used by Tiny Tank (MagDemo23: TINYTANK\TMD05.DSK\\*.CEL, size 08h\*05h)<br/>
 
 #### CEL16: Inofficial CEL hack with 16bit entries and more extra data (R-Types)
-This is an inofficial hack used by R-Types, the game does use both the official
-CEL and inofficial CEL16 format.<br/>
+This is an unofficial hack used by R-Types, the game does use both the official
+CEL and unofficial CEL16 format.<br/>
 ```
   000h 1   File ID (22h)        ;\same as in official CEL version
   001h 1   Version (3)          ;/
@@ -994,8 +994,8 @@ Used by Cardinal Syn (MagDemo03,09: SYN\SONY\KROLOGO.WAD\\\*.BGD)<br/>
 Used by Tiny Tank (MagDemo23: TINYTANK\TMD05.DSK\\\*.BGD, with 8bit entries).<br/>
 
 #### BGD16: Inofficial BGD hack with 16bit entries (R-Types)
-This is an inofficial hack used by R-Types, the game does use both the official
-BGD and inofficial BGD16 format. Apparently invented to support bigger BG Map
+This is an unofficial hack used by R-Types, the game does use both the official
+BGD and unofficial BGD16 format. Apparently invented to support bigger BG Map
 Widths for huge sidescrolling game maps.<br/>
 ```
   000h 1   File ID (23h)        ;\same as in official BGD version
@@ -1009,7 +1009,7 @@ Widths for huge sidescrolling game maps.<br/>
   ...  ..  BG Map Attr[W*H] (0bit/8bit/16bit user data? depending on Flag)
   ...  ..  FFh-padding (in case being stored in R-Types' DOT1 archives)
 ```
-Used by R-Types (CG.1\file3Ch\file00h, inofficial BGD16 format)<br/>
+Used by R-Types (CG.1\file3Ch\file00h, unofficial BGD16 format)<br/>
 
 #### TSQ: Animation Time Sequence
 ```
@@ -1037,7 +1037,7 @@ There aren't any known games using .TSQ files.<br/>
              0-1   TPF PixFmt (0=4bpp, 1=8bpp, 2/3=Reserved)   ;version>=2 only
              2-11  -   Reserved (0)
              12-15 CLT Number of CLUT Groups, for color animation
-  004h 2    Number of Sprites Groups
+  004h 2    Number of Sprite Groups
   006h 2    Number of Sequences (N) (can be 0=None)
   008h N*8  Sequence(s) (64bit per entry)  ;Num=[004h]
   ...  ..   Sprite Group(s)                ;Num=[006h]
@@ -1057,7 +1057,7 @@ Sprite Group entries:<br/>
  Each "Group" can contain one or more sprites (aka metatiles).
  Below stuff is "4+N*14h" bytes, that seems to repeat "AnmHeader[004h] times"
  XXX... actually below can be "4+N*10h" or "4+N*14h" bytes
- XXX... so, maybe maybe some entries like width/height are optional?
+ XXX... so, maybe some entries like width/height are optional?
   000h 4     Number of Sprites in this Sprite Group ("sprites per metatile"?)
   004h 14h*N Sprite(s) (see below)
  Sprites:
@@ -1075,7 +1075,7 @@ Sprite Group entries:<br/>
             11    ROT Rotation (0=No, 1=Rotated)
             12-15 THW Texture Width/Height div8 (0=Other custom width/height)
   008h (2) Texture Width    "of optional size" (uh?)  ;\only present if
-  00Ah (2) Texture Height   "of optional size" (uh?)  ;/FLAGs.bit12-15=0 ?)
+  00Ah (2) Texture Height   "of optional size" (uh?)  ;/FLAGs.bit12-15=0 ?
   00Ch 2   Angle of Rotation (in what units?)
   00Eh 2   Sprite Editor info (bit0-7=Zero, bit8-13=ClutNo, bit14-15=TimBank)
   010h 2   Scaling X (for Vertex?) (as whatever fixed point number) (eg. 1000h)
@@ -1094,10 +1094,10 @@ Note: ALICE.PAC\MENU.PAC\CON00.ANM has NumSequences=0 and NumSpriteGroups=2Dh
 (unknown if/how that is animated, maybe it has 2Dh static groups? or the groups
 are played in order 0..2Ch with display time 1 frame each?).<br/>
 Used by Alice in Cyberland (ALICE.PAC\\*.ANM) (ANM v3)<br/>
-Unknown if there are any other games are using that format.<br/>
+Unknown if there are any other games using that format.<br/>
 
 #### SDF: Sprite Editor Project File
-This is an ASCII text file for "artist boards" with following entries:<br/>
+This is an ASCII text file for "artist boards" with the following entries:<br/>
 ```
   TIM0 file0.tim             ;\
   TIM1 file1.pxl file1.clt   ; four TIM banks (with TIM or PXL/CLT files)
@@ -1197,7 +1197,7 @@ Packet Data (for Lines)<br/>
 Packet Data (for Rectangle/Sprites)<br/>
 ```
   000h 4   GPU Command+Color for that packet (CcBbGgRrh), see GP0(60h..7Fh)
-  ...  ..  Unknown, reportedy "with 3-D coordinates and the drawing
+  ...  ..  Unknown, reportedly "with 3-D coordinates and the drawing
            content is the same as a normal sprite."
 ```
 Note: Objects should usually contain Primitives and Vertices (and optionally
@@ -1227,7 +1227,7 @@ Used by Witch of Salzburg (the MODELS\\\*.MDL\\\*.TMD)<br/>
 Used by Scooby Doo and the Cyber Chase (MagDemo54: MODEL\\\*\\\*)<br/>
 
 #### PMD - High-Speed Modeling Data
-This is about same as TMD, with less features, intended to work faster.<br/>
+This is about the same as TMD, with fewer features, intended to work faster.<br/>
 ```
   000h 4    ID (00000042h)
   004h 4    Offset to Primitives
@@ -1284,7 +1284,7 @@ Used only by a few games:<br/>
 ```
   Cool Boarders 2 (MagDemo02: CB2\DATA3\*.PMD)
   Cardinal Syn (MagDemo03,09: SYN\*\*.WAD\*.PMD)    (4-byte hdr plus PMD file)
-  Sesame Streets Sports (MagDemo52: SSS\LV*\*MRG\*) (4-byte hdr plus PMD file)
+  Sesame Street Sports (MagDemo52: SSS\LV*\*MRG\*)  (4-byte hdr plus PMD file)
 ```
 Unknown if/which other games are using the PMD format.<br/>
 
@@ -1337,7 +1337,7 @@ details.<br/>
 .HMD used by Soul of the Samurai (MagDemo22: RASETSU\0\OPT01T.BIN\0\0\\\*)<br/>
 .HMD used by Bloody Roar 2 (MagDemo22: LON\LON\*.DAT\\\*, ST5\ST\*.DAT\02h..03h)<br/>
 .HMD used by Ultimate Fighting Championship (MagDemo38: UFC\CU00.RBB\6Bh..EFh)<br/>
-Unknown if/which games other are using the HMD format.<br/>
+Unknown if/which other games are using the HMD format.<br/>
 
 #### RSD Files (RSD,PLY,MAT,GRP,MSH,PVT,COD,MOT,OGP)
 RSD files consist of a set of several files (RSD,PLY,MAT,etc). The files

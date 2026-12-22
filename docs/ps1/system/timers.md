@@ -74,7 +74,7 @@ threshold value.
   0-15  Counter Target value
   16-31 Garbage
 ```
-When the ZRET flag is set, the counter increments up to (including) the selected
+When the ZRET flag is set, the counter increments up to (and including) the selected
 target value, and does then restart at 0000h. PS2 IOP documentation calls this
 register `COMP` but symbol names in PS1 libraries refer to it as `TARGET`.
 
@@ -86,8 +86,8 @@ For more info on dotclock and hblank timings, see:
 Caution: Reading the Current Counter Value can be a little unstable (when using
 dotclk or hblank as clock source); the GPU clock isn't in sync with the CPU
 clock, so the timer may get changed during the CPU read cycle. As a workaround:
-repeat reading the timer until the received value is the same (or slightly
-bigger) than the previous value.
+repeat reading the timer until the received value is the same as (or slightly
+bigger than) the previous value.
 
 #### Reset and Wrap
 When resetting the Counter by writing the Mode register, it will stay at 0000h

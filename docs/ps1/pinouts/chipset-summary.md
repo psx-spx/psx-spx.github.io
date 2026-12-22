@@ -5,10 +5,10 @@
   PU-7     PSX, with AV multiout+cinch+svideo, GPU in two chips (160+64pins)
   PU-8     PSX, with AV multiout+cinch, four 8bit Main RAM chips
             EARLY-PU-8: "PU-8 1-658-467-11, N4" --> old chipset, resembles PU-7
-            LATE-PU-8:  "PU-8 1-658-467-22, N6" --> new chipset, other as PU-7
-  PU-9     PSX, without SCPH-number (just sticker saying "NOT FOR SALE, SONY)
+            LATE-PU-8:  "PU-8 1-658-467-22, N6" --> new chipset, other than PU-7
+  PU-9     PSX, without SCPH-number (just sticker saying "NOT FOR SALE, SONY")
   PU-16    PSX, with extra Video CD daughterboard (for SCPH-5903)
-  PU-18    PSX, with AV multiout only, single 32bit Main RAM (instead 4x8bit)
+  PU-18    PSX, with AV multiout only, single 32bit Main RAM (instead of 4x8bit)
   PU-20    PSX, unknown if/how it differs from PU-18
   PU-22    PSX, unknown if/how it differs from PU-18
   PU-23    PSX, with serial port, but without expansion port
@@ -20,7 +20,7 @@ There are at least two revisions of the "PM-41" board:<br/>
   PM-41, 1-679-335-21  PSone with incomplete RGB signals on multiout port
   PM-41, 1-679-335-51  PSone with complete RGB signals on multiout port
 ```
-The "incomplete" board reportedly requires to solder one wire to the multiout
+The "incomplete" board reportedly requires soldering one wire to the multiout
 port to make it fully functional... though no idea which wire... looks like the
 +5V supply? Also, the capacitors near multiout are arranged slightly
 differently.<br/>
@@ -69,7 +69,7 @@ These chips contain the MIPS CPU, COP0, and COP2 (aka GTE), MDEC and DMA.<br/>
 ```
   IC106/IC107/IC108/IC109 - NEC 424805AL-A60 (28pin, 512Kx8) (PU-8 board)
   IC106 - "Samsung K4Q153212M-JC60" (70pin, 512Kx32) (newer boards)
-  IC106 - "Toshiba T7X16 (70pin, 512Kx32) (newer boards, too)  ;PU-23 (SCPH-9000)
+  IC106 - "Toshiba T7X16" (70pin, 512Kx32) (newer boards, too)  ;PU-23 (SCPH-9000)
   IC106 - "Toshiba TC51V18325BJ-60S" (2MB) (PM-41 / PSone)
 ```
 
@@ -84,7 +84,7 @@ These chips contain the MIPS CPU, COP0, and COP2 (aka GTE), MDEC and DMA.<br/>
 ```
 Note: The older 64pin VRAM chips are special dual-ported DRAM, the newer 100pin
 VRAM chips are just regular DRAM.<br/>
-Note: The PM-41 board uses a 2MB VRAM chip (but allows to access only 1MB)<br/>
+Note: The PM-41 board uses a 2MB VRAM chip (but allows access to only 1MB)<br/>
 Note: The CXD9500Q GPU has on-chip RAM (no external VRAM); used from PM-41 -61 onwards (incl. PM-41(2) -71).<br/>
 
 #### IC310 - SPU-RAM - Sound RAM chips

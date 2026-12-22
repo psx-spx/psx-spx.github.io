@@ -189,7 +189,7 @@ All signals are 5V as they go through level shifters.
 #### Power input or output (`CN17`)
 
 Commonly used to distribute the 12V rail to security cartridges with built-in
-light drivers or external modules, but it can also used instead of the JAMMA
+light drivers or external modules, but it can also be used instead of the JAMMA
 connector to supply power to the 573. The pinout is silkscreened on the board.
 
 | Pin | Name  |
@@ -767,7 +767,7 @@ cartridges. All signals use RS-232 voltage levels. Note that DTR and DSR are
 
 On the `GX700-PWB(E)` cartridge the signals are referenced to the 573's ground
 and not isolated. On all other cartridge types, the RS-232 transceiver is
-powered through an isolated DC-DC module and fully eletrically isolated from the
+powered through an isolated DC-DC module and fully electrically isolated from the
 573; the `GND` pin is the transceiver's isolated ground.
 
 | Pin | Name  | Dir |

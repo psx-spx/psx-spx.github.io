@@ -11,7 +11,7 @@
   U3  8pin "2904, 8346G, JRC" (NJM2904) (Dual Operational Amplifier)
   Q1  3pin ".Y S'" (big transistor for big M1 rumble motor)
   Q2  3pin "Z" (small transistor for small M2 rumble motor)
-  Y1  3pin "800CMLX" or so (hides underneath of the CN2 ribbon cable)
+  Y1  3pin "800CMLX" or so (hides underneath the CN2 ribbon cable)
   CN1 8pin cable to PSX controller port
   CN2 8pin ribbon cable to analog-joystick daughterboard
   J1  3pin ribbon cable to R-1, R-2 button daughterboard
@@ -24,8 +24,8 @@
   plus resistors/capacitors
 ```
 
-Note: There's also a different SCPH-1200 revision, which having a smaller
-mainboard with analog joysticksonboard, plus a single sided PCB for the digital
+Note: There's also a different SCPH-1200 revision, which has a smaller
+mainboard with analog joysticks onboard, plus a single sided PCB for the digital
 buttons (that is, similar to SCPH-110, but with the single sided PCB instead of
 membrane foil).<br/>
 

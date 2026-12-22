@@ -59,7 +59,7 @@ MCD.DIR:<br/>
   008h 2      Zero (0000h)
   00Ah 2      Size/800h
   00Ch 4      Offset/800h in MCD.IMG
- Note: Filenames are truncated to 8 chars (eg. "FOREST.T" instead "FOREST.TIM")
+ Note: Filenames are truncated to 8 chars (eg. "FOREST.T" instead of "FOREST.TIM")
 ```
 MCD.IMG:<br/>
 ```
@@ -121,7 +121,7 @@ Uncompressed Data Format (when List entry [08h]=0 or [0Ch].bit31=0):<br/>
   000h ..    Uncompressed Data
   ...  ..    CRC32 on above Data (Top-level only, not in Nested archives)
 ```
-Compressed Data Format (when List entry [08h]\>0 and [0Ch].bit31=1)::<br/>
+Compressed Data Format (when List entry [08h]\>0 and [0Ch].bit31=1):<br/>
 ```
   000h 1     Compression Method (01h=LZ/16bit, 02h=LZ/24bit)
   001h 3     Decompressed Size (big-endian)
@@ -171,7 +171,7 @@ File List entries:<br/>
   004h 10h   Filename (FILENAME.EXT, zeropadded)
 ```
 File Offsets are always 4-byte aligned (required for Um Jammer Lammy, which
-contains Filesizes that aren's multiples of 4).<br/>
+contains Filesizes that aren't multiples of 4).<br/>
 Note: There can be more than one folder with same ID (ie. when having more than
 198h TIM files, which won't fit into a single 2000h-byte folder).<br/>
 
@@ -308,7 +308,7 @@ File List entries (in .IDX files):<br/>
 File List entries:<br/>
 ```
   000h 10h   Filename ("FILENAME.EXT", zeropadded)
-  010h 4     File Offset in bytes (800h-byte aligned, unusorted/not increasing)
+  010h 4     File Offset in bytes (800h-byte aligned, unsorted/not increasing)
   014h 4     File Size in bytes
 ```
 
@@ -346,7 +346,7 @@ File List entries:<br/>
   010h 4     File Offset/800h (increasing)
   014h 4     File Size/800h
 ```
-This is almost same as the newer v2 format in Syphon Filter 2 (see there for
+This is almost the same as the newer v2 format in Syphon Filter 2 (see there for
 details).<br/>
 
 ##### Centipede (MagDemo23: ARTFILES\\*.ART)
@@ -447,7 +447,7 @@ The SDW archive contains malformed 200h\*1A4h pixel TIMs.<br/>
 There are several oddities in demo version (unknown if that's in retail, too):<br/>
 ```
  SFX.MAD has nonsense Filesize entries (eg. 164h for a 15150h-byte file).
- FACES.MAD contains only one TIM file... but as 3Mbyte junk appended?
+ FACES.MAD contains only one TIM file... but has 3Mbyte junk appended?
  RINKS.MAD and TEAMS.MAD start with 0Dh,0Ah,1Ah followed by 4Mbyte junk.
  MISCFILE.MAD contains several nested .mad files.
  MISCFILE.MAD\panfont.mad\*.txt --> starts with FF,FE --> that's 16bit Unicode?
@@ -539,7 +539,7 @@ The filesize entry implies offset to next file.<br/>
 File List entries:<br/>
 ```
   000h 10h   Filename (terminated by 00h, padded with garbage)
-  010h 4     Offset/800h in DATA.MIX or Offset/930h DATA.XA file (increasing)
+  010h 4     Offset/800h in DATA.MIX or Offset/930h in DATA.XA file (increasing)
   014h 4     Filesize in bytes
   018h 4     File Location (0=DATA.MIX, 1=DATA.XA)
 ```
@@ -560,7 +560,7 @@ File List entries:<br/>
   014h 4     File Offset/800h (increasing)
   018h 4     File Size/800h
 ```
-This is almost same as the older v1 format in Syphon Filter 1:<br/>
+This is almost the same as the older v1 format in Syphon Filter 1:<br/>
 ```
   v1 (Syphon Filter 1) has filename_len=10h (and filelist_entrysize=18h)
   v2 (Syphon Filter 2) has filename_len=14h (and filelist_entrysize=1Ch)
@@ -626,7 +626,7 @@ Files with extension .z or .Z are compressed:<br/>
 [CDROM File Compression Z (Running Wild)](compression.md#cdrom-file-compression-z-running-wild)<br/>
 
 ##### Test Drive Off-Road 3 (MagDemo27: TDOR3\TDOR3.DAT)
-About same as the other Test Drive games, but with shorter filenames.<br/>
+About the same as the other Test Drive games, but with shorter filenames.<br/>
 ```
   000h N*20h  File List (1920h bytes used; with padding: 5800h bytes in total)
   ...  ..     Zeropadding to Headersize (5800h)
@@ -645,8 +645,8 @@ CDROM File Compression RNC (Rob Northen Compression)<br/>
   004h 4     Number of Files (1Bh)                            ; Directory
   008h N*20h File List                                        ;/
   ...  4     1st File Size (same as Size entry in File List)  ;\File Data area
-  ...  ..    1st File Data                                    ; (each file os
-  ...  4     2nd File Size (same as Size entry in File List)  ; preceeded by
+  ...  ..    1st File Data                                    ; (each file is
+  ...  4     2nd File Size (same as Size entry in File List)  ; preceded by
   ...  ..    2nd File Data                                    ; a size entry)
   ...  ..    etc.                                             ;/
  File List entries:
@@ -710,7 +710,7 @@ headers:<br/>
   - blocktype is only 1bit wide (instead of 2bit)
   - stored blocks have plain 16bit len (without additional 16bit inverse len)
 ```
-Everything else is same as described here:<br/>
+Everything else is the same as described here:<br/>
 [CDROM File Compression ZIP/GZIP/ZLIB (Inflate/Deflate)](compression.md#cdrom-file-compression-zipgzipzlib-inflatedeflate)<br/>
 Instead of "tinf\_uncompress", use the function below:<br/>
 ```
@@ -790,7 +790,7 @@ File List entries:<br/>
   024h 4     Filechecksum (32bit sum of all bytes in the file)
 ```
 There is no "number of files" entry, and no "file list end marker" (though the
-"random gibberish" might serve as end marker, as long it doesn't start with "\"
+"random gibberish" might serve as end marker, as long as it doesn't start with "\"
 backslash).<br/>
 
 ##### Team Buddies (MagDemo37: BUDDIES\BUDDIES.DAT\\* and nested \*.BND files)
@@ -813,7 +813,7 @@ weird/bugged alignment handling done as so:<br/>
   offs=((filesize+4) AND not 3)+offs  ;offs entry for next file (plus 4 !!!)
 ```
 Namely, odd filesizes (eg. for TXT files in BUDDIES.DAT\00D2h..00D7h) are
-forcefully rounded-up to 4 bytes boundary. If that rounding has occurred then
+forcefully rounded-up to 4-byte boundary. If that rounding has occurred then
 there is no additional 4-byte gap (but the 4-byte gap will appear if the
 original filesize was already 4-byte aligned).<br/>
 
@@ -1058,8 +1058,8 @@ Normally, the following is common for v1/v2:<br/>
 ```
   v1/v2 has [10h]=data base, aligned to 4 or 800h
   v1/v2 has [14h and up] in BYTE-offsets, relative to base=[10h]
-  v1/v2 uses HOG format in .HOG files also in SLF.RFF
-  v1/v2 has further .RFF files (but that aren't in HOG format)
+  v1/v2 uses HOG format in .HOG files and also in SLF.RFF
+  v1/v2 has further .RFF files (but those aren't in HOG format)
 ```
 There are several inconsistent special cases for some v2 files:<br/>
 ```
@@ -1077,9 +1077,9 @@ filesystem instead of in HOG archives).<br/>
 ##### Electronic Arts 32bit BIGF archives
 ```
   000h 4   ID "BIGF" (normal case, all big-endian, 4-byte aligned)     ;\
-           ID "BIGH" (with [04h]=little-endian instead big-endian)     ;
-           ID "BIG4" (with 40h-byte alignment padding instead 4-byte)  ;
-  004h 4   Sum of Header+Filesizes (excluding Padding's!) (big-endian) ; Header
+           ID "BIGH" (with [04h]=little-endian instead of big-endian)  ;
+           ID "BIG4" (with 40h-byte alignment padding, not 4-byte)     ;
+  004h 4   Sum of Header+Filesizes (excluding Paddings!)  (big-endian) ; Header
   008h 4   Number of entries (N)                  ;11h    (big-endian) ;
   00Ch 4   Size of Header (including File List)   ;11Fh   (big-endian) ;
   010h ..  File List                                                   ;/
@@ -1128,7 +1128,7 @@ File List entries (with variable length names, and unaligned 24bit values):<br/>
   008h ..  Filename (ASCII, terminated by 00h) ;variable length
 ```
 Used by FIFA - Road to World Cup 98 (\*.BIG)<br/>
-Used by Sled Storm (MagDemo24: ART\ZZRIDER.UNI, with 8 files insides)<br/>
+Used by Sled Storm (MagDemo24: ART\ZZRIDER.UNI, with 8 files inside)<br/>
 
 ##### Destruction Derby Raw (MagDemo35: DDRAW\\*.PTH+.DAT, and nested therein)
 ```
@@ -1203,7 +1203,7 @@ Filetypes in the archive include...<br/>
   000h 4    Number of files (N) (eg. 196h)
   004h 4    Unknown (always 0Bh) (maybe sector size shift?)
   008h N*4  File List
-  ...  ..   Zeropadding to 800h-byte boudary
+  ...  ..   Zeropadding to 800h-byte boundary
   ...  ..   File Data
 ```
 File List entries:<br/>
@@ -1248,7 +1248,7 @@ accordingly.<br/>
 #### Monster Rancher (MagDemo06: MR\_DEMO\\*.OBJ)
 #### Deception III Dark Delusion (MagDemo33: DECEPT3\K3\_DAT.BIN)
 #### Star Trek Invasion (MagDemo34: STARTREK\STARTREK.RES)
-Similar as .CDB archives (but with 32bit offset, and without duplicated size).<br/>
+Similar to .CDB archives (but with 32bit offset, and without duplicated size).<br/>
 ```
   000h  N*8   File List
   ...   4     File List end marker (00000000h)
@@ -1291,7 +1291,7 @@ File List entries:<br/>
 ```
   000h 4   Offset (zerobased, from begin of File Data area)
   004h 4   Size in bytes
-  008h 4   Size rounded to mutiple of 4-bytes
+  008h 4   Size rounded to multiple of 4-bytes
 ```
 .DAT contains .TIM .SEQ .VB .VH and nested SO98 archives<br/>
 .MDL contains whatever (and empty 0-byte files)<br/>
@@ -1312,7 +1312,7 @@ File List entries:<br/>
   004h 4     Compressed File Size (can be odd)  ;\both same when uncompressed
   008h 4     Decompressed File Size             ;/(ie. when [00Ch]=0001h)
 ```
-MESSAGES.DAT, SOUND.DAT, TITLE.DAT which are completely uncompressed GT-ARC's.
+MESSAGES.DAT, SOUND.DAT, TITLE.DAT are completely uncompressed GT-ARC's.
 Most other GT-ARC's contain LZ compressed files. In case of CARINF.DAT it's
 vice-versa, the files are uncompressed, but the GT-ARC itself is LZ compressed
 (the fileheader contains 00h,"@(#)GT-A",00h,"RC",00h,00h; it can be detected
@@ -1333,7 +1333,7 @@ File List entries:<br/>
 ```
 Quirk: Instead of rounding only Offsets to N\*4 byte boundary, all Sizes are
 rounded to N\*4 bytes (eg. TXT files in ODT\RSC\NTSC\GFILES.LNK\01 with odd
-number of characters are are zeropadded to N\*4 bytes).<br/>
+number of characters are zeropadded to N\*4 bytes).<br/>
 Note: The PADBUG archives in Final Fantasy VIII (FF8) are very similar (but
 have a different alignment quirk).<br/>
 
@@ -1390,7 +1390,7 @@ The first file starts with unknown 32bit value, followed by "pBAV".<br/>
   ...  ..    Zeropadding to 800h-byte boundary
   ...  ..    File Data area
   Number of files is "IMG[04h]/10h" (minus 1 for excluding the header itself)
- The other titles have seaparate IDX and IMG files for directory and data:
+ The other titles have separate IDX and IMG files for directory and data:
   SPEED.IDX = Directory (N*10h bytes File List with offsets into SPEED.IMG)
   SPEED.IMG = File data
   Number of files is "Filesize(SPEED.IDX)/10h"
@@ -1401,12 +1401,12 @@ File List entries:<br/>
   004h 4     Filesize in bytes
   008h 4     When compressed:   GT20 Header [004h] (decompressed size)
              When uncompressed: Same as filesize
-  00Ch 4     When compressed:   GT20 Header [008h] (overlap, usuallly 3, or 7)
+  00Ch 4     When compressed:   GT20 Header [008h] (overlap, usually 3, or 7)
              When uncompressed: Zero
 ```
-The compression related entries allow to pre-allocated the decompression buffer
+The compression related entries allow to pre-allocate the decompression buffer
 (without needing to load the actual GT20 file header), and then load the
-comprssed file to the top of the decompression buffer.<br/>
+compressed file to the top of the decompression buffer.<br/>
 [CDROM File Compression GT20 and PreGT20](compression.md#cdrom-file-compression-gt20-and-pregt20)<br/>
 
 #### Ultimate 8 Ball (MagDemo23: POOL.DAT) (5.5Mbyte)
@@ -1516,7 +1516,7 @@ after the 2800h-byte list)<br/>
 
 #### Threads of Fate (MagDemo33: TOF\DEWPRISM.HED+.EXE+.IMG)
 The demo version uses "Virtual Sectors" in HED+EXE+IMG files. Apart from that,
-the format is same as for the "Hidden Sectors" in retail version:<br/>
+the format is the same as for the "Hidden Sectors" in retail version:<br/>
 [CDROM File Archives in Hidden Sectors](#cdrom-file-archives-in-hidden-sectors)<br/>
 
 #### WWF Smackdown (MagDemo33: TAI\\\*.PAC\\\*, and nested therein)
@@ -1530,7 +1530,7 @@ format, with ID "DPAC").<br/>
 ```
 File List entries:<br/>
 ```
-  000h 2     File ID (inreasing, but may skip numbers, ie. non-linear)
+  000h 2     File ID (increasing, but may skip numbers, ie. non-linear)
   002h 3     File Offset (increasing, relative to begin of Data area)
   005h 3     File Size
 ```
@@ -1677,7 +1677,7 @@ File List entries:<br/>
   004h 4     Filesize in bytes
   008h 4     Unknown (0 or 1)
   00Ch 4     Unknown (AC44h, 0FA0h, 2EE0h, 2710h, 2B11h, 3E80h, 1F40h, etc.)
- Note: Above AC44h might 44100Hz, or just file number 44100 decimal?
+ Note: Above AC44h might be 44100Hz, or just file number 44100 decimal?
 ```
 
 #### Thrasher: Skate and Destroy (MagDemo27: SKATE\ASSETS\\*.ZAL) (Z-Axis)
@@ -1841,7 +1841,7 @@ Used by various titles:<br/>
   Incredible Crisis (MagDemo38: IC\TAN_DAT.CDB\<DOTLESS>\<DOT1>\<SHIFTJIS>)
   Various games on PlayStation Magazine Demo Discs (Disc 03-54)
 ```
-DOT1 (in lack of a better name) is a simple archive format that contains Number
+DOT1 (for lack of a better name) is a simple archive format that contains Number
 of Entries and List with Increasing Offsets to File data.<br/>
 ```
   000h 4    Number of Files (N)                 (eg. 2..18)
@@ -1932,7 +1932,7 @@ imply the end of file list). There's no extra entry for end of last file
 entries, but HSG\TITLE0.DAT seems to contain only one entry (ie. the whole
 header contains only one value, 00000004h, followed by something that looks
 like raw bitmap data).<br/>
-Also used by Ape Escape (MINIGAME\\* included nested ones), the Ape Escape files
+Also used by Ape Escape (MINIGAME\\* including nested ones), the Ape Escape files
 do have an end-marker with last-offset (that will appear as an empty 0-byte
 file at end of list when not specifically handling it).
 MINIGAME\MINI2\BXTIM.BIN does also have several 0-byte files inside of the file
@@ -1950,7 +1950,7 @@ This resembles DOT1, with an extra size entry and padding to 0D0h.<br/>
 
 #### Ridge Racer Type 4 (MagDemo19: R4DEMO\R4.BIN, 39Mbyte)
 #### Ridge Racer Type 4 (MagDemo21: R4DEMO\R4.BIN, 39Mbyte)
-Basically, this is alike DOT1, but SECTOR numbers, and with extra entries...<br/>
+Basically, this is like DOT1, but with SECTOR numbers, and with extra entries...<br/>
 ```
   000h 4     Number of Files (N) (3C9h)
   004h N*4   File List (Offset/800h)
@@ -1993,8 +1993,8 @@ Most or all files in DAT archives are PreGT20 compressed.<br/>
 [CDROM File Compression GT20 and PreGT20](compression.md#cdrom-file-compression-gt20-and-pregt20)<br/>
 Note: Unused entries can occur anywhere, eg. Bloody Roar 2 CMN\SEL01.DAT does
 have both first and LAST entry marked as unused (FFFFFFFFh). Also, there may be
-a lot of unused entries, eg. Bloady Roar 1 CMN\TITLE00.DAT uses only 5 of 41h
-entries).<br/>
+a lot of unused entries, eg. Bloody Roar 1 CMN\TITLE00.DAT uses only 5 of 41h
+entries.<br/>
 
 #### Klonoa (MagDemo08: KLONOA\FILE.IDX\\*)
 ```
@@ -2022,7 +2022,7 @@ entries).<br/>
   004h N*4   File List (offsets to Data)  ;NumFiles=(FirstOffset-8)/4
   ...  ..    Data (compressed .PAK files, which do ALSO have ID="VRAM-WAD")
 ```
-The compressed .PAK files are using a LZ5-variant:<br/>
+The compressed .PAK files are using an LZ5-variant:<br/>
 [CDROM File Compression LZ5 and LZ5-variants](compression.md#cdrom-file-compression-lz5-and-lz5-variants)<br/>
 
 #### The Next Tetris (MagDemo22: TETRIS\\*) has PSX.BSE (and nested therein)
@@ -2052,7 +2052,7 @@ plus zeropadding to 800h-byte boundary.<br/>
   000h 4     Total Filesize (3E800h in Spyro)
   004h N*8   File List      (1B0h bytes in Spyro)
   ...  ..    Zeropadding to 800h-byte boundary
-  ...  ..    File Data (4-byte aligned, despite of above 800h-byte hdr padding)
+  ...  ..    File Data (4-byte aligned, despite the above 800h-byte hdr padding)
 ```
 File List entries:<br/>
 ```
@@ -2100,9 +2100,9 @@ File List entries:<br/>
 ```
 Files are compressed, starting with 0Bh, same as in Jersey Devil...<br/>
 [CDROM File Compression BZZ](compression.md#cdrom-file-compression-bzz)<br/>
-Note: The TIM files in Bugs Bunny and The Grinch BZZ archives consists of two
+Note: The TIM files in Bugs Bunny and The Grinch BZZ archives consist of two
 TIMs badged together: A 4x4 pix dummy TIM, followed by the actual 512x125 pix
-TIM (in some cases followed some extra bytes at end of file?).<br/>
+TIM (in some cases followed by some extra bytes at end of file?).<br/>
 
 #### Jersey Devil .BZZ (MagDemo10: JD\\*.BZZ)
 Resembles .BZE, but without the Type entries in Header and File List, and
@@ -2170,7 +2170,7 @@ There can be several files with same type in one .RC archive. Type values are:<b
 ```
 
 #### Mat Hoffman's Pro BMX (new demo) (MagDemo48: MHPB\BMXCD.HED+WAD)
-This format is used by the NEW demo version on MagDemp48 (the OLD demo version
+This format is used by the NEW demo version on MagDemo48 (the OLD demo version
 on MagDemo39 did use Spider-Man-style HED/WAD format with filenames).<br/>
 ```
  HED:
@@ -2196,11 +2196,11 @@ Note: HED is processed at 80052AC0h in MagDemo48.<br/>
   ...  ..    Zeropadding to SectorSize boundary
   ...  ..    Files (with above sizes, each zeropadded to SectorSize boundary)
 ```
-Dummy files have filesize=1 (but they do nethertheless occupy a whole data
+Dummy files have filesize=1 (but they do nevertheless occupy a whole data
 sector).<br/>
 Unknown why the FMV file in MADN00 is using SectorSize=920h (it appears to be
 FORM2 related, although the file seems to be stored in FORM1 sectors, but the
-STR movie appears to work okay despite of the odd size).<br/>
+STR movie appears to work okay despite the odd size).<br/>
 
 #### Croc 2 (MagDemo22: CROC2\CROCII.DIR\FESOUND.WAD)
 #### Disney's The Emperor's New Groove (MagDemo39:ENG\KINGDOM.DIR\FESOUND.WAD)
@@ -2208,7 +2208,7 @@ STR movie appears to work okay despite of the odd size).<br/>
 ```
   000h 4     Total Filesize-4
   004h N*14h File List (2 entries in Croc2, 3 entries in Aladdin/Emperor)
-  ...  ..    File Data area (SPU-ADPCM( (.VB files with leading zeroes)
+  ...  ..    File Data area (SPU-ADPCM) (.VB files with leading zeroes)
  File List entries:               (Aladdin/Emperor) (Croc2)
   000h 4     Sample Rate in Hertz (AC44h=44100Hz)   (5622h=22050Hz)
   004h 2     Sample Rate Pitch    (1000h=44100Hz)   (0800h=22050Hz)
@@ -2235,7 +2235,7 @@ File List entries:<br/>
  File List entries, type 0 and 7:
   000h 4     Type (0=Data (or .BS pictures), 7=CompressedData)
   004h 4     Size
-  008h 4     RAM Addresss (80000000h..801FFFFFh)
+  008h 4     RAM Address (80000000h..801FFFFFh)
   00Ch 4     Zero
   010h (10h) Zerofilled
  File List entries, type 1 and 2 and 8:
@@ -2261,7 +2261,7 @@ File List entries:<br/>
   00Eh 2     Unknown (0..2)  ;/
   010h (10h) Zerofilled
  File List entries, type 6 and 9:
-  The EXE code does also accept type 6 and 9 (type 6 is handled same as
+  The EXE code does also accept type 6 and 9 (type 6 is handled the same as
   type 0, and type 9 is ignored), but the actual archives don't seem to
   contain any files with those types.
  File List entries, padding for unused entries:
@@ -2270,19 +2270,19 @@ File List entries:<br/>
 ```
 Size Notes:<br/>
 ```
- Bitmaps and Palettes can have following sizes:
+ Bitmaps and Palettes can have the following sizes:
   Width*Height*2                       ;normal case
   Width*Height*2 + Align(1000h)        ;eg. Dino Crisis 1 DOOR*.DAT
   Width*Height*2 + Align(800h)         ;eg. Dino Crisis 2 DOOR27.DAT
- CompressedBitmaps can have following sizes in compressed form:
+ CompressedBitmaps can have the following sizes in compressed form:
   Less than Width*Height*2             ;normal case
   Less than Width*Height*2 + 1000h     ;eg. Dino Crisis 2 M_RESULT,ST002.DAT
- CompressedBitmaps can have following sizes after decompression:
+ CompressedBitmaps can have the following sizes after decompression:
   Width*Height*2 + 8                   ;normal case
   Width*Height*2 + Align(1000h?) + 8   ;eg. Dino Crisis 2 M_RESULT,ST002.DAT
 ```
 Note: Dino Crisis DEMO version (MagDemo28: DINO\TRIAL.DAT) does also contain
-"dummy header" DAT archives (but, unlike as in retail version, they are hidden
+"dummy header" DAT archives (but, unlike in retail version, they are hidden
 somewhere inside of the headerless 14Mbyte TRIAL.DAT archive).<br/>
 Type 7 and 8 are using LZSS compression:<br/>
 [CDROM File Compression LZSS (Dino Crisis 1 and 2)](compression.md#cdrom-file-compression-lzss-dino-crisis-1-and-2)<br/>
@@ -2296,9 +2296,9 @@ Chunk-based archives have chunk headers for each file, but don't have a central
 directory. That's mainly useful when loading the whole archive to memory.<br/>
 
 #### Interchange File Format (IFF)
-IFF has been invented by Electronic Arts in 1985 on Amiga (hence using 2-byte
+IFF was invented by Electronic Arts in 1985 on Amiga (hence using 2-byte
 alignment and big-endian size values).<br/>
-IFF does mainly define a standarized file structure for use with custom
+IFF does mainly define a standardized file structure for use with custom
 group/chunk types (it does also define some Amiga-specific standard audio/video
 types, but those are barely useful on PSX).<br/>
 The files are starting with a Group Header, followed by Chunks:<br/>
@@ -2306,7 +2306,7 @@ The files are starting with a Group Header, followed by Chunks:<br/>
  Group Header:
   000h 4     Group ID ("FORM") (or "LIST" or "CAT " or "PROP")
   004h 4     Group Size-08h (SIZ) (filesize-8) (big-endian)
-  008h 4     Group Type (4-character ASCII) (should be an unique identifier)
+  008h 4     Group Type (4-character ASCII) (should be a unique identifier)
   00Ch SIZ-4 Chunk(s), and/or nested Group(s)
  Chunk Format:
   000h 4     Chunk Type (4-character ASCII) (meaning depends on Group Type)
@@ -2382,11 +2382,11 @@ Contains several simple chunks with filenames:<br/>
   010h SIZ   Chunk Data (usually VAGp files, in VAG.WAD)
 ```
 There is no end-marker in last chunk (it simply ends at total filesize).<br/>
-Red Sun VAG\_WAD is a bit odd: The "extension" is \_WAD instead .WAD, the chunk
+Red Sun VAG\_WAD is a bit odd: The "extension" is \_WAD instead of .WAD, the chunk
 names include prefix "RedSun\", which leaves only 5 chars for the actual name,
-causig duplicated names like "RedSun\laser" (which were supposedly meant to be
-named laser1, laser2, laser3 or the like), and many of the Red Dun VAG files
-contain damaged 30h-byte VAG header entries, eg. zero instead of ID "VAGp").<br/>
+causing duplicated names like "RedSun\laser" (which were supposedly meant to be
+named laser1, laser2, laser3 or the like), and many of the Red Sun VAG files
+contain damaged 30h-byte VAG header entries, eg. zero instead of ID "VAGp".<br/>
 
 #### Mat Hoffman's Pro BMX (new demo) (MagDemo48: MHPB\STILLS.BIN)
 Contains .BS files in several chunks:<br/>
@@ -2504,7 +2504,7 @@ Chunk Type values:<br/>
   11h  DOT1 with stuff              ST*.BIN
   Note: Type=05h can be uncompressed TXT or compressed TIM.
 ```
-For detection, the existing .BIN files start with following values:<br/>
+For detection, the existing .BIN files start with the following values:<br/>
 ```
   07 00 00 00 xx xx 00 00 41 00 00 00 ..   TMD Model ("A")
   0C 00 00 00 xx xx 00 00 70 51 45 53 ..   SEQ Midi  ("pQES")
@@ -2520,7 +2520,7 @@ The game's Inflate function does ignore the 2bit blocktype: All blocks must
 have dynamic trees (fixed trees and uncompressed blocks aren't supported).<br/>
 
 #### Blaster Master (DATA\\\*.IDX, DATA\\\*.DAT)
-DATA\GRP.IDX, DATA\MAP.IDX, DATA\SEQ.IDX DATA\VAB.IDX:<br/>
+DATA\GRP.IDX, DATA\MAP.IDX, DATA\SEQ.IDX, DATA\VAB.IDX:<br/>
 ```
   000h N*2  Chunk List (16bit Offset/800h to Part-1-Chunks in .DAT files)
   ...  ..   Zeropadding to 800h-byte boundary
@@ -2607,7 +2607,7 @@ See also: PKG (a WAD.WAD variant with folders)<br/>
 ```
  Overall File Structure
   JFS for root                                   ;\
-  JFS for 1st folder   ;\these are dupicated,    ; header with complete list
+  JFS for 1st folder   ;\these are duplicated,   ; header with complete list
   JFS for 2nd folder   ; also stored in below    ; of all file/folder names
   JFS for 3rd folder   ; data area               ;
   etc.                 ;/                        ;/
@@ -2742,7 +2742,7 @@ Folder end marker (with [00h]=00h or 80h):<br/>
 ```
 
 #### Twisted Metal 4 (MagDemo30: TM4DATA\\*.MR and \*.IMG)
-These are relative small archives with hundreds of tiny chunks (with registry
+These are relatively small archives with hundreds of tiny chunks (with registry
 style Symbol=Value assignments), and a few bigger chunks (with .mod .vab .bit
 .clt files).<br/>
 ```
@@ -2867,7 +2867,7 @@ Used in PSX Lightspan Online Connection CD (CD.TOC, CD.DAT, CD.LAY).<br/>
   CD.LAY devkit leftover (list of filenames to be imported from PC to TOC/DAT)
 ```
 The .TOC file doesn't have any file header, it does just start with the first
-File/Folder folder entry in root directory. The directory chains with
+File/Folder entry in root directory. The directory chains with
 file/folder entries are sorted alphabetically, each chain is terminated by a
 final entry which does point to parent directory.<br/>
 
@@ -2926,7 +2926,7 @@ subdirectories with 1- or 2-character names.<br/>
 Notes: There are also regular files with underscores which are unrelated to
 folders (eg. F\_SKY01). There are also 0-byte dummy files (eg. MAP17 in first
 entry MAP17.WAD). And there's a 0-byte dummy file with name ENDOFWAD in last
-file list entry (at least, it's present versions with compression support).<br/>
+file list entry (at least, it's present in versions with compression support).<br/>
 
 #### LZSS Decompression
 Compression is indicated by Filename[0].bit7=1. The compressed size is
@@ -2959,7 +2959,7 @@ More info: <http://doomwiki.org/wiki/WAD>
 
 ##   CDROM File Archive WAD (Cardinal Syn/Fear Effect)
 #### .WAD files (Cardinal Syn/Fear Effect)
-This format exists in two version:<br/>
+This format exists in two versions:<br/>
 ```
   Old format: Without leading Header Size entry (Cardinal Syn MagDemo03: SYN\*)
   New format: With leading Header Size entry    (eg. Fear Effect)
@@ -2999,7 +2999,7 @@ Type, eg. Fear Effect GSHELLE.WAD\CREDIT has 5 type list entries (with
 2xGroup0, 2xGroup1, 1xGroup2).<br/>
 
 The Type List, Group Type and File Type stuff seems to have no function, apart
-from faster look up (the types are also implied in the filename extension).
+from faster lookup (the types are also implied in the filename extension).
 Except, Fear Effect .RMD .VB .VH have some unknown stuff encoded in File Type
 bit16-19.<br/>
 Group Type is usually 0 (except for .TIM .VB .VH .MSG .SPU .OFF).<br/>
@@ -3065,7 +3065,7 @@ Format of the DIR file:<br/>
   ...  ..  Child Directories (can contain files) (maybe also sub-folders?)
 ```
 Extension List contains several uppercase 3-character ASCII extensions, in a
-hex editor this will appear as a continous string of gibberish (dots=00h):<br/>
+hex editor this will appear as a continuous string of gibberish (dots=00h):<br/>
 ```
   In Viewpoint: "...VCSVCFBINTXTVH.VB.STRST1ST2ST3......//..."
   In One:       "...VCTVCKSNDBINCPEINI..................//..."
@@ -3090,7 +3090,7 @@ values:<br/>
              bit7-6  7th character, lower 2bit (if any)   ;\6th byte (if any)
              bit5-0  8th character, whole 6bit (if any)   ;/
              bitN-0  Zeropadding in LSBs of last byte     ;-zeropadding
-           The 6bit characters codes are:
+           The 6bit character codes are:
              00h..09h="0..9", 0Ah..23h="a..z", 24h="_", 25h..3Fh=Unused
   ...  4   Filesize and End Flag
              bit31   End of Directory Flag   (0=Not last entry, 1=Last entry)
@@ -3114,7 +3114,7 @@ WEAP, HAND), each type requires different efforts to compute the chunk size.<br/
   004h 4     With Tags (0=No, 1=Yes) (or "DRAM" when empty 4-byte chunk)
   008h (4)   Number of Tagged items (N) (0=None)  ;\only when [4]=1
   00Ch N*10h Tagged Item(s)                       ;/(not so in LEVELS\*\VIEW*)
-  ...  ..    Scanline Rows(s)
+  ...  ..    Scanline Row(s)
   ...  4     End code (00000000h) (aka final Scanline Row with width=0)
  Tagged Item(s) (IMG, LINE, GLOW, FLARE, BALLE, BLINK, COURIER7, BMP_xxx):
   000h 8     Tag (ASCII, if less than 8 chars: terminate by 00h, pad by FDh)
@@ -3181,7 +3181,7 @@ Followed by VRAM and G3DB chunks.<br/>
   00Ch 4      ID "DSEQ"    ;\Size
   010h ..     Data         ;/
  VAB Blocks:
-  Apparently inspired on Sony's .VAB format (but the ID is spelled other way
+  Apparently inspired by Sony's .VAB format (but the ID is spelled the other way
   around, Lists have variable size, and entries have different format).
   000h 4      ID "VABp"  (this is: not pBAV, unlike normal .VAB files)
   004h 4      Unknown (0)
@@ -3194,7 +3194,7 @@ Followed by VRAM and G3DB chunks.<br/>
   01Ch N1*10h List 1
   ...  N2*10h List 2
   ...  N3*2   Sample Size List (size of each SPU-ADPCM sample)
-  ...  SIZ    SPU-APDCM Sample(s)
+  ...  SIZ    SPU-ADPCM Sample(s)
 ```
 
 #### DSND Chunks (Sounds) (in various files)
@@ -3297,7 +3297,7 @@ The actual data for the files (and audio stream) is stored in STAGE0.CDF.<br/>
 
 #### STAGE1.CDF .. STAGE5.CDF
 ```
-  0000h 800h  Root: Folder List (100h entries, 8-byte each, unused=zeropadded)
+  0000h 800h  Root: Folder List (100h entries, 8-bytes each, unused=zeropadded)
   0800h ..    1st Folder (File/Streaming List and Data)
   ...   ..    2nd Folder (File/Streaming List and Data)
   ...   ..    etc.
@@ -3320,7 +3320,7 @@ Folder format:<br/>
 #### File List entries (in STAGE0 and STAGE1-5)
 ```
   000h 4  File ID (increasing, eg. 0,1,2,3,4,etc.) (or 99) (or N*100+x)
-  004h 4  File Offset/800h in in .CDF (from begin of current Folder)
+  004h 4  File Offset/800h in .CDF (from begin of current Folder)
 ```
 For STAGE0, file list ends with ID/Offset=FFFFFFFFh at end of HED file. For
 STAGE1-5, file list ends with unused/zeropadded entries with
@@ -3362,9 +3362,9 @@ Chunk Types:<br/>
   05h=Room backgrounds        .bs
   06h=SPK/MPK music program   .spk  ;stereo/mono, sound/music, single/multiple?
   07h=ASCII text              .txt     (eg. stage0\20101..20132)
- ;Reportedy also (but wrong):
+ ;Reportedly also (but wrong):
  ;60h=Sounds                  .pe2snd  (but nope, that's wrong, see below)
- ;60h is a MDEC movie from Streaming List (unrelated to File List chunks),
+ ;60h is an MDEC movie from Streaming List (unrelated to File List chunks),
  ;60h is 20h-byte .STR header each 800h-bytes (occurs in "stage1\folder501")
 ```
 There are some chunkless files:<br/>
@@ -3386,7 +3386,7 @@ There are some chunkless files:<br/>
   014h 2    Picture Height (00F0h = 224 decimal)
   016h 2    Unknown (0000h)
   018h 2    Unknown (0000h or 0018h)   maybe 24bpp or 24fps
-  01Ah 2    Unknown (73Ah or 359h or 3DCh)  (Size? but it's slighty too large?)
+  01Ah 2    Unknown (73Ah or 359h or 3DCh)  (Size? but it's slightly too large?)
   01Ch 6    Unknown (zero)
   022h 2    Unknown (0 or 1) (often 1 when [024h]>0, but not always)
   024h 2    Movie number in INTERx.STR, 1 and up? (or 0=Movie is in STAGEx.CDF)
@@ -3395,7 +3395,7 @@ There are some chunkless files:<br/>
 The size of movie streams in .CDF can be computed in similar fashion as for
 File List entries (see there for details).<br/>
 The size of movie streams in .STR cannot be computed easily (the next stream
-isn't neccassarily stored at the next higher offset; even if it's within same
+isn't necessarily stored at the next higher offset; even if it's within same
 folder). As workaround, one could create a huge list with all streams from all
 Folders in all STAGEx.CDFs (or scan the MDEC .STR headers in .STR file; and
 check when the increasing frame number wraps to next stream).<br/>
@@ -3422,7 +3422,7 @@ The size of audio streams can be computed in similar fashion as for File List
 entries (see there for details).<br/>
 
 #### Audio Stream Data (stored alongsides with file data in STAGEx.CDF file)
-This contains a 800h-byte header a list of 32bit indices:<br/>
+This contains an 800h-byte header with a list of 32bit indices:<br/>
 ```
   000h 800h Whatever increasing 32bit index/timing values? FFFFFFFFh=special?
   ;That header exists in stage0\ and stage3\folder101\
@@ -3477,7 +3477,7 @@ ECTS.IND contains FOLDER info:<br/>
   0024h 4     Filesize-1000h (size excluding last 1000h-byte padding)
   0028h 4     Unknown (17E0h)
   002Ch 4     Unknown (5)
-  0030h N*10h Folder List, starting with Root in first 10h-byte
+  0030h N*10h Folder List, starting with Root in first 10h bytes
   2CF0h 4     Small Padding (34h-filled)
   2CF4h 1000h Final Padding (34h-filled)
  Folder List entries that refer to Child Folders in ECTS.IND:
@@ -3516,7 +3516,7 @@ ECTS.WAD contains FILE info and actual FILE data:<br/>
  one char (eg. "D" for Long name "DTex"), in such cases short names CAN be
  lowercase (eg. "z" for  Long name "zTrans").
  The Long Names are scattered around in the NAMELIST files in ECTS.WAD file,
- so they aren't suitable for lookup (unless when loading all NAMELIST's).
+ so they aren't suitable for lookup (unless loading all NAMELIST's).
 ```
 
 
@@ -3545,7 +3545,7 @@ File List entries:<br/>
 ```
 Bonkers List entries:<br/>
 ```
-  000h 4     File Offset (to Data, inreasing, 4-byte aligned, A6B8h and up)
+  000h 4     File Offset (to Data, increasing, 4-byte aligned, A6B8h and up)
   004h 4     Folder Number where the file is stored (00h..0Fh)
 ```
 Offsets/Indices in Folder/File list are unsorted (not increasing).<br/>
@@ -3568,7 +3568,7 @@ format, without folder structure).<br/>
 ```
   000h 2     Number of Folders (175h in retail, 0Ah in demo)
   002h 2     Zero
-  004h N*8   Folder List (8-byte per Folder)
+  004h N*8   Folder List (8 bytes per Folder)
   ...  ..    Zeropadding (to 800h-byte boundary)
   ...  ..    1st Folder (with File List, and File Data for that folder)
   ...  ..    2nd Folder (with File List, and File Data for that folder)
@@ -3583,9 +3583,9 @@ Folder List entries:<br/>
 ```
 Folder format:<br/>
 ```
-  000h 2     Number of Files (same value as FolderistEntry[002h]) ;\encrypted
+  000h 2     Number of Files (same value as FolderListEntry[002h]);\encrypted
   002h 2     Zero                                                 ; by 16bit
-  004h N*10h File List (10h-byte per Folder)                      ; XOR value
+  004h N*10h File List (10h bytes per Folder)                     ; XOR value
   ...  ..    Zeropadding (to 800h-byte boundary)                  ;/
   ...  ..    File Data for this folder                            ;-unencrypted
 ```
@@ -3597,8 +3597,8 @@ File List entries:<br/>
   00Ch 4     Unknown (random? filename hash? encrypted name?)
 ```
 Encryption:<br/>
-The file header, the first some Folder headers (those in first quarter or so),
-and (all?) File Data is unencrypted (aka XORed with 0000h).<br/>
+The file header, the first several Folder headers (those in first quarter or so),
+and (all?) File Data are unencrypted (aka XORed with 0000h).<br/>
 The Folder headers at higher offsets are encrypted with a 16bit XOR value. That
 XOR value is derived from Subchannel Q via LibCrypt:<br/>
 [CDROM Protection - LibCrypt](../cdromformat.md#cdrom-protection-libcrypt)<br/>
@@ -3630,7 +3630,7 @@ FF8DISC1.IMG or FF8.EXE+FF8TRY.IMG for demo versions).<br/>
 The directories contain ISO sector numbers (originated from begin of the ISO
 area at sector 00:02:00). Accordingly, it's best to extract data from the whole
 disc image (in CUE/BIN format or the like). When having only the raw IMG file,
-one most know/guess the starting sector number (eg. assume that the first Root
+one must know/guess the starting sector number (eg. assume that the first Root
 File is located on the sector after the Root Directory, and convert sector
 numbers ISO-to-IMG accordingly).<br/>
 Another oddity is that many files contain RAM addresses (80000000h-801FFFFFh),
@@ -3668,7 +3668,7 @@ versions; namely the Demo version might end with gibberish instead of having
 800h-byte sector padding).<br/>
 
 #### Fields Directory
-The Fields Directory is located in Root file 0002h. First of, decompress that
+The Fields Directory is located in Root file 0002h. First off, decompress that
 file, then search the following byte sequences to find the start/end of the
 directory:<br/>
 ```
@@ -3677,7 +3677,7 @@ directory:<br/>
   demo.start    76DF326F34A8D0B863C8C0EC4BE817F8
   demo.end      0000000000000000000000000000000000100010
 ```
-The bytes between those start/end pattern contain the Directory, with entries
+The bytes between those start/end patterns contain the Directory, with entries
 in same format as Root directory:<br/>
 ```
   000h 4    ISO Sector Number (origin at 00:02:00)
@@ -3722,7 +3722,7 @@ File List entries:<br/>
   004h 4     File Size in bytes (can be odd)
 ```
 Quirk: All files are zeropadded with 1-4 bytes to 4-byte boundary (ie. files
-that do end on a 4-byte boundary will be nethertheless padded with 4 zeroes).<br/>
+that do end on a 4-byte boundary will be nevertheless padded with 4 zeroes).<br/>
 Note: The PADBUG archives resemble LNK archives in  O.D.T. (though those LNK
 archives have a different unique 4-byte padding quirk).<br/>
 
@@ -3877,7 +3877,7 @@ actual file, ie. for File(N-2).<br/>
   To compute the filesize: Size=(Entry[N+1] AND FFFFF800h)-Entry[N]
 ```
 File/Folder Name List entries, in File(1):<br/>
-Contains information for all files, excpet File(0), File(1), File(N-1), plus
+Contains information for all files, except File(0), File(1), File(N-1), plus
 extra entries for Folders, plus ".." entries for links to Parent folders.<br/>
 ```
   000h 4     Unknown (379xxxxxh) (maybe timestamp?)
@@ -3891,7 +3891,7 @@ The game does use several archive formats: GTFS (including nested GTFS inside
 of main GTFS) and WAD.WAD and DOT1.<br/>
 The game does use some GT-ZIP compressed files, and many GZIP compressed files
 (albeit with corrupted/zeropadded GZIP footers; due to DOT1 filesize 4-byte
-padding and (unneccessarily) GTFS 800h-byte padding).<br/>
+padding and (unnecessarily) GTFS 800h-byte padding).<br/>
 [CDROM File Compression GT-ZIP (Gran Turismo 1 and 2)](compression.md#cdrom-file-compression-gt-zip-gran-turismo-1-and-2)<br/>
 [CDROM File Compression ZIP/GZIP/ZLIB (Inflate/Deflate)](compression.md#cdrom-file-compression-zipgzipzlib-inflatedeflate)<br/>
 To extract the decompressed size from the corrupted GZIP footers, one could
@@ -3926,7 +3926,7 @@ FDTBL.DAT (Folder List):<br/>
 ```
  FDLTBL.DAT seems to be used to divide the file list in CDRTBL.DAT into
  separate folders. The Folder List entries are containing the first file number
- for each folder. Empty folders have same file number as next entry.
+ for each folder. Empty folders have the same file number as next entry.
  The last folder contains the specified file number plus all remaining files.
   000h 56h*2 Folder List (16bit File Numbers, increasing from 0004h to 0xxxh)
   0ACh 748h  Zerofilled
@@ -4081,7 +4081,7 @@ File List entries:<br/>
   000h 3    24bit Offset (increasing sector number, or 0=special)
   003h 4    32bit Size   (filesize in bytes, or negative or 0=special)
 ```
-The Offset/Size can have following meanings:<br/>
+The Offset/Size can have the following meanings:<br/>
 ```
   offset=curr,    size=+N    file at sector=curr, size N bytes
   offset=curr,    size=-N    begin of sub-directory, with N files
@@ -4215,7 +4215,7 @@ Used by Jonah Lomu Rugby (LOMUDEMO\SFX\\\*.VBS, ENGLISH\\\*.VBS)<br/>
 Used by Judge Dredd (\*.CAP and \*.MAD)<br/>
 Used by Spyro 2 Ripto's Rage (SPYRO2\WAD.WAD, and nested WAD's therein)<br/>
 Used by Spyro 3 Year of the Dragon (SPYRO3\WAD.WAD, and nested WAD's therein)<br/>
-Used by Men: Mutant Academy (MagDemo33: PSXDATA\WAD.WAD\\\*, childs in PWF)<br/>
+Used by X-Men: Mutant Academy (MagDemo33: PSXDATA\WAD.WAD\\\*, children in PWF)<br/>
 ```
   000h N*8  File List
   ...  ..   Zeropadding to 4-byte or 800h-byte boundary (or garbage padding)
@@ -4232,10 +4232,10 @@ ie. not in 4-byte aligned files, and not in case of garbage padding).<br/>
 The last entry has Offset+Size+Align = Total WAD filesize (except, Speed Racer
 doesn't have alignment padding after the last file).<br/>
 The WAD.WAD format doesn't have folder entries, however, it is often used with
-nested WADs inside of the main WAD, which is about same as folders.<br/>
+nested WADs inside of the main WAD, which is about the same as folders.<br/>
 The alignment can be 4-byte or 800h-byte: N2O uses 4-byte for the main WADs.
 Madden NFL '98 uses 800h-byte for main WAD and 4-byte for child WADs (file
-08h,0Ah,0Ch in TIBURON\MODEL01.DAT and file 76h in PIX01.DAT). Crash Bandicoor
+08h,0Ah,0Ch in TIBURON\MODEL01.DAT and file 76h in PIX01.DAT). Crash Bandicoot
 3 and Crash Team Racing use 800h-byte for both main &amp; child WADs (although
 with garbage padding instead of zeropadding in child WAD headers).<br/>
 Unused entries have Offset=0, Size=0.<br/>
@@ -4286,7 +4286,7 @@ Offsets for Child entries are 4-byte aligned, relative to Parent Folder Offset.<
 The last Child entry has Offset+Size+Align(4) = Parent Folder Size.<br/>
 The last Root entry has Offset+Size+Align(800h) = Total PKG filesize.<br/>
 The last Root entry is usually followed by the ASCII string (which looks like
-junk, but it is useful because it equals to NextOffset=Nonzero=NoChilds).<br/>
+junk, but it is useful because it equals NextOffset=Nonzero=NoChilds).<br/>
 ```
 <B>  Example</B>
   00003800h,00000666h   ;root00h          (file 666h bytes, padded=800h)
@@ -4332,7 +4332,7 @@ Filetypes in the archive include...<br/>
   file 08h,09h are nested BIG archives, but with FileEntry[00h]=FF53EC8Bh
   file D9h,DAh are nested BIG archives, but with FileEntry[00h]=83FFFFFFh
 ```
-FileEntry[04h] sometimes has similar continous values (maybe caused by similar
+FileEntry[04h] sometimes has similar continuous values (maybe caused by similar
 filenames, and using a simple checksum, not CRC32).<br/>
 
 
@@ -4380,7 +4380,7 @@ LZ Decompression:<br/>
 Filetypes in the archive include...<br/>
 ```
   standard TIM  (eg. file 01h,02h)
-  malformed TIM (eg. file 0Fh,14h) (with [8]=2*cx*cy+4 instead 2*cx*cy+0Ch)
+  malformed TIM (eg. file 0Fh,14h) (with [8]=2*cx*cy+4 instead of 2*cx*cy+0Ch)
   crippled VAB  (eg. file 0Eh,13h) (with hdr=filesize-4 plus raw ADPCM samples)
   several DNSa  (eg. file 0Dh,12h,17h,BCh) SND sound? (also used by kain)
   PMSa          (eg. Gex 3, World Racing) (SMP spu-adpcm samples)
@@ -4488,7 +4488,7 @@ archives.<br/>
 Demo: The archives in demo version (MagDemo01: ACE2.\*) contain only a handful
 of files; the two EXE files in demo DAT archive are only 800h-byte dummy files,
 and demo STP is corrupted: Recorded as CDROM image with 920h-byte sectors,
-instead of as actual CD-XA sectors).<br/>
+instead of as actual CD-XA sectors.<br/>
 
 #### Ace Combat 3 Electrosphere (Namco 1999) (ACE.BPH/BPB and ACE.SPH/SPB)
 There are two archives, stored in four files:<br/>
@@ -4520,9 +4520,9 @@ File List entries (64bit), when Bit31=1 (normal entries):<br/>
 ```
 File List entries (64bit), when Bit31=0:<br/>
 ```
-  For unknown purpose, the normal entries with Bit31=1 are occassionally   followed by one or more entries with Bit31=0.
+  For unknown purpose, the normal entries with Bit31=1 are occasionally   followed by one or more entries with Bit31=0.
   Unknown if those entries do affect the actual storage (like switching to
-  different channel numbers, or jumping to non-continous sector numbers).
+  different channel numbers, or jumping to non-continuous sector numbers).
   That unknown stuff exists in Japanese version only, not in US version.
   0-18   19bit Unknown (maybe some snippet size value in whatever units?)
   19-23  5bit  Always 0     (instead of Channel)
@@ -4550,7 +4550,7 @@ types data/audio/video depending on Flags).<br/>
   Whereas D=data, S=Stereo/Audio, M=Mono/Audio, v=Video, .=Other channels
 ```
 As shown above, interval 1:2 and 1:4 are grouped as 4:8 and 2:8 (ie. 4 or 2
-continous sectors per 8 sectors).<br/>
+continuous sectors per 8 sectors).<br/>
 The Subheader's Channel number is specified in the above directory entries,
 Subheader's File number is fixed (0 for BPB, and 1 for SPB).<br/>
 [CDROM XA Subheader, File, Channel, Interleave](../cdromformat.md#cdrom-xa-subheader-file-channel-interleave)<br/>
@@ -4563,7 +4563,7 @@ The SPB file contains movies with non-standard STR headers (and also uncommon:
 interleaved videos on different channels, at least so in the japanese version).<br/>
 Demo: The archives do also exist on the demo version (MagDemo30: AC3\\*), but
 the .SPB file is corrupted: Recorded as a RIFF/CDXAfmt file, instead of as
-actual CD-XA sectors).<br/>
+actual CD-XA sectors.<br/>
 
 
 
@@ -4573,7 +4573,7 @@ actual CD-XA sectors).<br/>
   v0  Crash Bandicoot Prototype (oldest known prototype from 08 Apr 1996)
   v1  Crash Bandicoot 1         (retail: S*\*.NSD and .NSF)
   v2  Crash Bandicoot 2         (MagDemo02: CRASH\S0\*.NSD and .NSF)
-  v3  Crash Bandicoot 3 Warped  (MagDemo26,50: (S0\*.NSD and .NSF)
+  v3  Crash Bandicoot 3 Warped  (MagDemo26,50: S0\*.NSD and .NSF)
 ```
 
 #### NSD
@@ -4606,11 +4606,11 @@ Note: v0 is mainly used by the Crash Bandicoot prototype, but the Crash
 Bandicoot 1 retail version does also have a few v0 files.<br/>
 
 ##### NSD Lookup
-The lookup table allows to find files (by filenames) in the NSF files. It does
+The lookup table allows finding files (by filenames) in the NSF files. It does
 merely contain the NSF chunk number, so one must load/decompress that chunk to
 find the file's exact size/location in that chunk.<br/>
 One can create a complete file list by scanning the whole NSF file without
-using the NDS lookup table.<br/>
+using the NSD lookup table.<br/>
 ```
  Lookup File List entries (indexed via Lookup Table):
   00h 4   Chunk Number in .NSF file
@@ -4692,7 +4692,7 @@ smaller files/items.<br/>
   002h 2    Chunk Family (1=Texture)
   004h 4    Filename (five 6bit characters)
   008h 4    File Type (5=Texture)
-  00Ch 4    Checksum (sum of bytes ar [0..FFFFh], with initial [0Ch]=00000000h)
+  00Ch 4    Checksum (sum of bytes at [0..FFFFh], with initial [0Ch]=00000000h)
   010h ...  Zerofilled
   020h ...  Texture data (raw VRAM data, FFE0h bytes?)
  64Kbyte-NonTexture-chunks:
@@ -4700,7 +4700,7 @@ smaller files/items.<br/>
   002h 2    Chunk Family (0=Misc or 2..5=Sound)
   004h 4    Chunk Number*2+1
   008h 4    Number of Files (N) (can be 0, eg. prototype S0000003 chunk21h)
-  00Ch 4    Checksum (sum of bytes ar [0..FFFFh], with initial [0Ch]=00000000h)
+  00Ch 4    Checksum (sum of bytes at [0..FFFFh], with initial [0Ch]=00000000h)
   010h N*4  File List (Offsets from ID=1234h to entries) (4-byte aligned)
   ...  ..   Offset for end of last File
   ...  ..   File Data (NSF Child Archives) (includes Type/Filename)
@@ -4714,7 +4714,7 @@ smaller files/items.<br/>
   008h 4    File Type (01h..04h, or 06h..15h)
   00Ch 4    Item Count (I)
   010h I*4  Item List (Offsets from ID=0100FFFFh to items) (...unaligned?)
-  ...  ..   Offset for end last item
+  ...  ..   Offset for end of last item
   ...  ..   Data (Items)
 ```
 
@@ -4750,7 +4750,7 @@ bytes tall (10000h bytes after decompression).<br/>
 ```
 As shown above, the chunk is intended to be loaded to the end of the
 decompression buffer, so trailing uncompressed bytes would be already in place
-without needing further relocation (despite of that intention, the actual game
+without needing further relocation (despite that intention, the actual game
 code is uselessly relocating src to dst, even when src=dst).<br/>
 Note: All compressed files seem to have an uncompressed copy with same filename
 in another chunk (the NSD Lookup table does probably(?) point to the compressed
@@ -4793,7 +4793,7 @@ files), and a more verbose description.<br/>
 ```
 As shown above, Type 0Ch is used with family 02h/03h, and Type 0Fh,11h,14h have
 two variants each (with different extensions). The Extensions do usually
-corresponding with the Types (although extension V,D are used for two different
+correspond with the Types (although extensions V,D are used for two different
 types each).<br/>
 
 ##### See also:
@@ -4874,7 +4874,7 @@ Combinations of Family/Type characters are:<br/>
   .c,FFh End of Family="c" area                             ;nickname=dar?
 ```
 Files are starting on 800h-byte boundaries. Files with Family="c" are special,
-they contain an Offset entries instead of a Size entries, that Offsets are
+they contain Offset entries instead of Size entries, those Offsets are
 4-byte aligned (relative to the 800h-byte aligned offset of the first
 Family="c" entry), the list of Family="c" entries is terminated by an entry
 with Family="c" and Type=FFh (which contains the end-offset of the last
@@ -4903,7 +4903,7 @@ The content of each block is:<br/>
 ```
 Type 0 Files in FACE.DAT:<br/>
 ```
- This type use a single palette for all frames, and only the first frame is
+ This type uses a single palette for all frames, and only the first frame is
  full 52x89pix, the other frames contain only the update sections (eg. eyes).
   000h 4     Offset to 200h-byte palette       (usually 20h)    ;\Main
   004h 4     Offset to Main Bitmap (52x89pix) (usually 220h)    ;/
@@ -4923,7 +4923,7 @@ Type 0 Files in FACE.DAT:<br/>
 ```
 Type 1 Files in FACE.DAT:<br/>
 ```
- This type use separate palettes for each frame, all frames are full 52x89pix.
+ This type uses separate palettes for each frame, all frames are full 52x89pix.
   000h 4     Number of frames
   004h N*0Ch Frame List
   ...  200h  1st Frame Palette
@@ -4960,7 +4960,7 @@ blocks in text format:<br/>
   "0xNNNNNNNN name",0Ah
 ```
 VOX.DAT does (among others) contain SPU-ADPCM chunks with 2004h bytes or less,
-that is, a 1+3 byte chunk header (01h=SPU-ADPCM, 002004h=Size), plus 2000h byte
+that is, a 1+3 byte chunk header (01h=SPU-ADPCM, 002004h=Size), plus 2000h bytes
 or less SPU-ADPCM data.<br/>
 
 #### RADIO.DAT:
@@ -5003,10 +5003,10 @@ guess/find them by looking for 0A,05,01,01/08 on 800h-byte boundaries).<br/>
 #### STAGE.DIR\\\*\\\*.sb - stage binary/header
 This is the first file in most folders (except "init\*" folders).<br/>
 The file contains MIPS binary program code. And, there are ascii strings near
-end of .sb files, which include filenames, alike:<br/>
+end of .sb files, which include filenames, like:<br/>
 ```
   "name.c",00h + garbage-padding to 4-byte boundary  ;<-- maybe source code?
-  "pat_lamp",00h + zero- padding to 4-byte boundary  ;<-- name for File ID !
+  "pat_lamp",00h + zero-padding to 4-byte boundary   ;<-- name for File ID !
 ```
 Those filenames do cover some (not all) of the name checksums in the STAGE.DIR
 folder.<br/>
@@ -5016,12 +5016,12 @@ MGS is using customized/corrupted PCX files as standard texture format (in
 STAGE.DIR\\\*\\\*.cp, STAGE.DIR\\\*\\\*.nd\\\*.p, and BRF.DAT\\\*).<br/>
 For details on PCX format (and MGS-specific customizations), see:<br/>
 [CDROM File Video Texture/Bitmap (PCX)](graphics.md#cdrom-file-video-texturebitmap-pcx)<br/>
-Apart from PCX, there's also custom texture format for animated bitmaps (in
+Apart from PCX, there's also a custom texture format for animated bitmaps (in
 FACE.DAT), and a few TIM images (in STAGE.DIR\init\*\\\*.rd\\\*.r)<br/>
 
 #### STAGE.DIR\\\*\\\*.nd - texture archive (with .PCX files)
 #### STAGE.DIR\init\*\\*.rd - misc archive (with misc files)
-These archives contain several chunks in following format:<br/>
+These archives contain several chunks in the following format:<br/>
 ```
   000h 2     File ID (checksum on name?)
   002h 1     File Type (one of following chars: "p" for .nd, or "kors" for .rd)
@@ -5114,7 +5114,7 @@ Other filenames are unknown.<br/>
   010h 10h   Zero
   020h N*10h File List
   ...  ..    Zeropadding to 800h-byte boundary
-  ...  ..    Fild Data area
+  ...  ..    File Data area
 ```
 File List entries:<br/>
 ```
@@ -5257,7 +5257,7 @@ CROCFILE.DIR and CROCFILE.1:<br/>
   000h ..    File Data (referenced from .DIR)
  File List entries:
   000h 0Ch   Filename ("FILENAME.EXT", zeropadded if shorter)
-  00Ch 4     File Size in bytes (can be odd) (including 8 byte for size/chksum)
+  00Ch 4     File Size in bytes (can be odd) (including 8 bytes for size/chksum)
   010h 4     File Offset in .1 file (unaligned, can be odd, increasing)
   014h 4     Zero (0)
 ```
@@ -5283,7 +5283,7 @@ CROCFILE.DIR\\\*.WAD:<br/>
   000h 4    Size-8 of whole file
   004h 4    Offset-8 to SPU-ADPCM data area
   008h ..   Data File area (model.MOD anim.ANI, bytecode.BIN, header.CVG, etc.)
-  ...  ..   SPU-ADPCM data area (if any, note in CROCSLID.WAD and OPTIONS.WAD)
+  ...  ..   SPU-ADPCM data area (if any, not in CROCSLID.WAD and OPTIONS.WAD)
   The Data File area contains several "files" but doesn't have any directory
   with filename/offset/size. The only way to find the separate files seems to
   be to detect the type/filesize of each file, and then advance to next file
@@ -5372,7 +5372,7 @@ CROCFILE.DIR\\\*.BIN:<br/>
   004h N*18h Whatever
   ...  4     Checksum (sum of above bytes)
   Unknown purpose, retail version has one such file (with 0Ah entries), demo
-  version has two such files (with 0Ah and 4Eh entries. The files start with:
+  version has two such files (with 0Ah and 4Eh entries). The files start with:
   0A,00,00,00,00,00,00,00,00,00,64,00,00,00,EB,FF,...  ;demo+retail
   4E,00,00,00,00,00,64,00,00,00,50,00,00,00,64,00,...  ;demo
 ```
@@ -5415,7 +5415,7 @@ CROCFILE.DIR\\\*.MOD<br/>
   05Ch 4     Reserved/garbage (usually 0022xxxxh)                    ;
   060h 2     Number of collision info1? (X)                          ;
   062h 2     Number of collision info2? (Y)                          ;
-  064h 4     Reserved/garbage (usually 0022xxxxh) or xxxxxxxxh)      ;/
+  064h 4     Reserved/garbage (usually 0022xxxxh or xxxxxxxxh)       ;/
   DataArrays(N*Var) with sizes V,F,X,Y from corresponding Subheader:
   (if ext.hdr is present, then below exists only for models listed in ext.hdr)
   000h V*8   Vectors (4x16bit: X,Y,Z,0)                              ;\
@@ -5435,16 +5435,16 @@ CROCFILE.DIR\\\*.MOD<br/>
  Arrays to some other data source.
  The 100h-byte files don't have any header or checksum, they contain up to 9Ch
  entries (so there's always some zeropadding to 100h), the existing 100h-byte
- files contain following values in first 4 bytes (as 32bit value):
+ files contain the following values in first 4 bytes (as 32bit value):
   04141401h, 0C040017h, 01010101h, 09030503h, 0A0B0A0Bh, 03020102h, 0C060900h,
   00060501h, 04040201h, 01010203h, 01030201h, 05000302h, 0C040317h, or Zero.
   To distinguish from other files: BIN/MAP files start with a 4-byte aligned
   Size value; if Size=0 or (Size AND 3)>0 or Size>RemainingSize then it's
-  probably a 100h-byte file. Best also check if last some bytes are zeropadded.
+  probably a 100h-byte file. Best also check if the last few bytes are zeropadded.
  Exceptions:
   Retail MP090..MP100_*.WAD has model with ext.hdr, but no 100h-byte file
   Demo MP041_00.WAD has model with ext.hdr, with zerofilled 100h-byte file
- Note: Some models have ALL models listed in ext.hdr (which is about same as
+ Note: Some models have ALL models listed in ext.hdr (which is about the same as
  not having any ext.hdr at all; except, they ARE bundled with 100h-byte file).
 ```
 CROCFILE.DIR\MP\*.DEM<br/>
@@ -5513,7 +5513,7 @@ STRAT.DIR (in retail version with extra copy in CROCFILE.DIR\STRAT.DIR):<br/>
  List entries are:
   demo:   entrysize=18h  ;Filename(0Ch)+Size(4)+Zeroes(8)
   retail: entrysize=14h  ;Filename(0Ch)+        Zeroes(8)
- The list contains hundreds of filenames, with following extensions:
+ The list contains hundreds of filenames, with the following extensions:
   *.BIN  byte-code strategies
   *.MOD  models
   *.ANI  animations
@@ -5544,7 +5544,7 @@ CUTS\\\*.AN2 (looks like cut-scenes with polygon-streaming):<br/>
 [CDROM File Video Polygon Streaming](streaming.md#cdrom-file-video-polygon-streaming)<br/>
 Note: MOD/ANI files contain many Reserved/Garbage/Pointer entries which are
 replaced by pointers after loading (the initial values seem to have no purpose;
-they are aften set to constants with value 002xxxxxh which could be useful for
+they are often set to constants with value 002xxxxxh which could be useful for
 file type detection, but they vary in different game versions).<br/>
 See also:<br/>
 <https://github.com/vs49688/CrocUtils/> (for PC version, PSX support in progress)<br/>
@@ -5589,10 +5589,10 @@ XSPT Chunk (Textures):<br/>
   That is: Width=256 halfwords, height 256*NumTexturePages lines. There seems
   to be only one RLE16 compression block for all Texture Pages, rather than one
   RLE16 block for each Page.
- BUG #1: Decompressed data in Aladding/Emperor does often contain only
+ BUG #1: Decompressed data in Aladdin/Emperor does often contain only
   1FFFEh,3FFFEh,5FFFEh,7FFFEh bytes (the decompressed data has correct size
   when appending ONE halfword with random/zero value).
- BUG #2: Compressed data in Croc 2 ends with a RLE16 length value (-LEN), but
+ BUG #2: Compressed data in Croc 2 ends with an RLE16 length value (-LEN), but
   lacks the corresponding RLE16 filldata (the decompressed data is 7FFFEh when
   filling those LEN halfwords with random/zero values).
 ```
@@ -5655,15 +5655,15 @@ Some games use files that contain several files badged together. For example,<br
   Blaster Master, DATA\MENU\*\*.PRT contains three smaller TIMs badged together
   Blaster Master, DATA\MENU\*\*.BG contains three bigger TIMs badged together
   Misadventures of Tron Bonne, KATWA\*.BIN contains headerless archives (with TIMs and audio)
-  Headerless BSS files contain several BS files with huge padding inbetween
+  Headerless BSS files contain several BS files with huge padding in between
 ```
 To some level one could detect &amp; resolve such cases, eg. TIM contains
 information about the data block size(s), if the file is bigger, then there may
 be further file(s) appended.<br/>
 Some corner cases may be: Files with odd size may insert alignment padding
 before next file. Archives with 800h-byte filesize resolution will have
-zeropadding (or garbage) if the real size isn't a mutiple of 800h. Regardless
-of that two cases, archives may use zeropadding to 800h-byte or even
+zeropadding (or garbage) if the real size isn't a multiple of 800h. Regardless
+of those two cases, archives may use zeropadding to 800h-byte or even
 10000h-byte boundaries (as workaround one could skip zeroes until reaching a
 well-aligned nonzero word or double word (assuming that most files start with
-nonzero values; though not always, eg. raw ADPCM or raw bitmaps).<br/>
+nonzero values; though not always, eg. raw ADPCM or raw bitmaps)).<br/>

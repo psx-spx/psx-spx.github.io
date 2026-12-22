@@ -9,7 +9,7 @@ Some of the below functions are allowing to use Vblank IRQs as a fourth
 "timer". However, Vblank IRQs are internally used by the BIOS for handling
 joypad and memory card accesses. One could theoretically use two separate
 Vblank IRQ handlers, one for joypad, and one as "timer", but the BIOS is much
-too unstable for such "shared" IRQ handling (it may occassionally miss one of
+too unstable for such "shared" IRQ handling (it may occasionally miss one of
 the two handlers).<br/>
 So, although Vblank IRQs are most important for games, the PSX BIOS doesn't
 actually allow to use them for purposes other than joypad access. A possible

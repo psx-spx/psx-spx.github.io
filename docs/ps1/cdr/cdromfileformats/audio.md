@@ -18,7 +18,7 @@ PSX Perfect Assassin, DATA.JFS:\AUDIO\\\*.VAG and DATA.JFS:\SND\\\*.VAG<br/>
   ...  ..   ADPCM Data for channel(s) (usually at offset 030h)
 ```
 VAG files are used on PSX, PSP, PS2, PS3, PS4. The overall 1-channel mono
-format is same for consoles. But there are numerous different variants for
+format is the same for consoles. But there are numerous different variants for
 interleaved 2-channel stereo data.<br/>
 
 #### VAG Filename Extensions
@@ -50,7 +50,7 @@ interleaved 2-channel stereo data.<br/>
   00000020h   v2.0 PC (most common, eg. PSX Perfect Assassin)
   00000004h   ? (later games, uh when/which?)
   00000006h   ? (vagconf, uh when/which?)
-  00020001h   v2.1 (vagconf2)   ;\with HEVAG coding instead SPU-ADPCM
+  00020001h   v2.1 (vagconf2)   ;\with HEVAG coding instead of SPU-ADPCM
   00030000h   v3.0 (vagconf2)   ;/(eg. PS4/Vita)
   40000000h   ? (eg. PS2 Killzone) (1-channel, little endian header)
 ```
@@ -79,7 +79,7 @@ This does reportedly contain some default "base" settings for the PSX SPU:<br/>
 #### Reserved Header entries for Version=00020001h and Version=00030000h
 ```
   01Ch 2  Zero                                      ;if non-zero: force Mono
-  01Eh 1  Number of channels (0 or 1=Mono, 2=Stereo ;if 10h..FFh: force Mono
+  01Eh 1  Number of channels (0/1=Mono, 2=Stereo)   ;if 10h..FFh: force Mono
   01Fh 1  Zero                                      ;if non-zero: force Mono
 ```
 Unknown if the above "force Mono" stuff is really needed (maybe it was intended
@@ -105,7 +105,7 @@ Version=40000000h has most or all header entries in little endian (perhaps
 including the version being meant to be 00000040h).<br/>
 
 #### VAG Channels
-VAGs can be 1-channel (mono) or 2-channel (stereo). There is no standarized way
+VAGs can be 1-channel (mono) or 2-channel (stereo). There is no standardized way
 to detect the number of channels (it can be implied in the Filename Extension,
 Header ID, in Reserved Header entries, in the Name string at [020h..02Fh], in
 optional stuff at [030h], or in a separate VAG Header in the middle of the
@@ -211,7 +211,7 @@ Tone Attributes (20h-byte per Tone, max 10h tones per Program)<br/>
 ```
 
 #### VAB Binary (VB) (ADPCM data) (to be loaded to SPU RAM)
-This can contain max 254 "VAG files" (maybe because having two (?) reserved
+This can contain max 254 "VAG files" (maybe because of having two (?) reserved
 8bit numbers?).<br/>
 Sony wants the total size of the ADPCM data to be max 7E000h bytes (which would
 occupy most of the 512Kbyte SPU RAM, leaving little space for the echo buffer
@@ -237,7 +237,7 @@ Used by many other games.<br/>
   00Fh ... Score data, uh?    (with many MIDI KeyOn's: xx,9x,xx,xx)
   ...  3   End of SEQ (2Fh=End of Track)    (FFh,2Fh,00h)
 ```
-The "Score data" seems to be more or less same as in Standard Midi Format (.smf
+The "Score data" seems to be more or less the same as in Standard Midi Format (.smf
 files), ie. containing timing values and MIDI commands/parameters.<br/>
 
 #### SEP - Multi-Track Sequences
@@ -255,7 +255,7 @@ Sequences:<br/>
   002h 2   Resolution per quarter note      (01h,80h)         ;\
   004h 3   Tempo 24bit                      (07h,27h,0Eh)     ; as in SEQ files
   007h 2   Rhythm (NN/NN)                   (04h,02h)         ;/
-  009h 4   Data size (big endian, from 00Dh up to including End of SEQ(
+  009h 4   Data size (big endian, from 00Dh up to and including End of SEQ)
   00Dh ... Score data, uh?                  (...)             ;\as in SEQ files
   ...  3   End of SEQ (2Fh=End of Track)    (FFh,2Fh,00h)     ;/
 ```
@@ -364,7 +364,7 @@ Tone
 
 ###### Data 2 - Breath waves
 ```
-  000h 2     Beath wave upper bound
+  000h 2     Breath wave upper bound
   002h 2*n   Breath wave offsets
   ...  40h*n Breath waves (Only 60 out of the 64 values are used. And each represents 1 step in a 1 sec cycle at the lowest breath speed)
 ```
@@ -393,7 +393,7 @@ Tone
 ```
 
 #### DNSa/PMSa/FNSa/FMSa
-There are four four file types:<br/>
+There are four file types:<br/>
 ```
   "DNSa"  (aka SouND backwards)         ;sequence data
   "PMSa"  (aka SaMPles backwards)       ;samples with small header
@@ -449,7 +449,7 @@ These are whatever tiny files (with filesize 1Ch or 2Ch).<br/>
 ```
 
 #### AKAO
-There a several games that have sound files with ID "AKAO".<br/>
+There are several games that have sound files with ID "AKAO".<br/>
 ```
   XXX does that include different AKAO formats... for Samples and Midi?
 ```
@@ -472,7 +472,7 @@ Audio streaming is usually done by interleaving the .STR or .BS file's Data
 sectors with XA-ADPCM audio sectors (the .STR/.BS headers don't contain any
 audio info; because XA-ADPCM sectors are automatically decoded by the CDROM
 controller).<br/>
-Raw XA-ADPCM files (without video) are usually have .XA file extension.<br/>
+Raw XA-ADPCM files (without video) usually have .XA file extension.<br/>
 
 
 
