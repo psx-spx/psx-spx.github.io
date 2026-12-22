@@ -31,11 +31,12 @@ condition of Mode CMP, but make the counter run until FFFFh and wrap around to
   1-2   GATM  Synchronization Mode   (0-3, see lists below)
                 Synchronization Modes for Counter 0:
                   0 = Pause counter during Hblank(s)
-                  1 = Reset counter to 0000h at Hblank(s)
-                  2 = Reset counter to 0000h at Hblank(s) and pause outside of Hblank
-                  3 = Pause until Hblank occurs once, then switch to Free Run
+                  1 = Reset counter to 0000h at the end of each Hblank
+                  2 = Count from 0000h during each Hblank, and stay at 0000h outside of Hblank
+                  3 = Pause until the end of the first Hblank, then switch to Free Run
                 Synchronization Modes for Counter 1:
                   Same as above, but using Vblank instead of Hblank
+                (Hblank/Vblank are the times outside of the GP1(06h)/GP1(07h) range)
                 Synchronization Modes for Counter 2:
                   0 or 3 = Stop counter at current value (forever, no h/v-blank start)
                   1 or 2 = Free Run (same as when Synchronization Disabled)
@@ -45,7 +46,9 @@ condition of Mode CMP, but make the counter run until FFFFh and wrap around to
   6     REPT  IRQ Once/Repeat Mode      (0=One-shot, 1=Repeatedly)
   7     LEVL  IRQ Pulse/Toggle Mode     (0=Short INTF=0 Pulse, 1=Toggle INTF on/off)
   8     EXTC  (Timers 0/1) Clock Source (0=System Clock, 1=Dotclock/Hblank)
+              (Timer 2)    No effect
   9     PSCL  (Timer 2) Prescaler       (0=Divide by 1, 1=Divide by 8)
+              (Timers 0/1) No effect
   10    INTF  Interrupt Request         (0=Yes, 1=No) (Set after Writing)    (W=1) (R)
   11    EQUF  Reached COMP Value        (0=No, 1=Yes) (Reset after Reading)        (R)
   12    OVFF  Reached FFFFh Value       (0=No, 1=Yes) (Reset after Reading)        (R)
@@ -54,7 +57,7 @@ condition of Mode CMP, but make the counter run until FFFFh and wrap around to
 ```
 In one-shot mode, the IRQ is pulsed/toggled only once (one-shot mode doesn't
 stop the counter, it just suppresses any further IRQs until a new write to the
-Mode register occurs; if both IRQ conditions are enabled in Bit4-5, then
+Mode register or to the Current value occurs; if both IRQ conditions are enabled in Bit4-5, then
 one-shot mode triggers only one of those conditions; whichever occurs first).
 
 Normally, Pulse mode should be used (INTF is permanently set, except for a few
@@ -99,8 +102,8 @@ When wrapping around at FFFFh (ZRET not set), it will stay at 0000h for only
 When being reset to 0000h by reaching the Target value (ZRET set), it will
 stay at 0000h for 2 clock cycles.
 
-On Timer 2 this only lengthens the period on the system clock source: a
-target of T repeats every T+2 cycles. With System Clock/8 the period is
+With the system clock, a target of T repeats every T+2 cycles on all
+timers. With System Clock/8 on Timer 2, the period is
 exactly T*8 cycles, so target 21168 at /8 gives 169344 cycles, exactly 5 ms.
 Wrapping at FFFFh takes exactly 10000h counts on both sources.
 
