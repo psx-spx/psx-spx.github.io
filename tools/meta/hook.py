@@ -38,7 +38,8 @@ def outline(page, section):
         if len(longer) >= LIMIT:
             break
         text = longer
-    return text + '.'
+    # The theme prints this inside double quotes without escaping it.
+    return text.replace('"', "'") + '.'
 
 
 def on_config(config):

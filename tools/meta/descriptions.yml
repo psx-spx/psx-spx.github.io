@@ -7,7 +7,7 @@ arcade/konami/573/builtin-io.md: "Konami ASIC registers from 0x1f400000 on Syste
 arcade/konami/573/drives.md: "CD-ROM drives known to work or to be incompatible as replacements in Konami System 573, the PS1-based arcade board."
 arcade/konami/573/expansion-io.md: "System 573 I/O boards for PS1-based Konami arcade games, including the analog GX700-PWB(F) and digital GX894-PWB(B)A boards and their registers."
 arcade/konami/573/external-modules.md: "External System 573 add-ons: DDR stage I/O board, PS1 controller and memory card adapter, e-Amusement network unit and master calendar."
-arcade/konami/573/games.md: "Game-specific details for Konami System 573 arcade titles: DDR and DrumMania connectors and light mapping, PCMCIA cards and homebrew guidelines."
+arcade/konami/573/games.md: "Game-specific details for Konami System 573 arcade titles: DDR connectors, DDR and DrumMania light mapping, PCMCIA cards and homebrew guidelines."
 arcade/konami/573/index.md: "Overview of Konami System 573, the PlayStation-based arcade board behind Dance Dance Revolution, and how its hardware differs from a PS1."
 arcade/konami/573/pinouts.md: "Konami System 573 main board pinouts for the PS1-based GX700-PWB(A): RGB output, analog input, I/O board connectors and security cartridge slot."
 arcade/konami/573/registers.md: "System 573 register map for the Konami arcade board based on PS1 hardware, including the IDE registers of the ATAPI drive at 0x1f480000."
