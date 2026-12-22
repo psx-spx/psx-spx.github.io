@@ -159,16 +159,16 @@ where rows and pixels are the rows and pixels actually drawn.<br/>
   and 3). A single cached 16x16 semi-transparent rectangle takes about 475 to
   505 cycles on the v0 GPU and 310 to 380 on the v2 GPU (225 to 255 and 185 to
   210 when opaque), with the fixed-size and the variable-size command alike.
-- Drawing a sprite twice: after GP0(01h), a sprite that fits in one cache block
-  (see [Texture Caching](texture-caching.md)) and is drawn again without a
-  texture window costs the cached figure the second time, also when it starts 8
-  or 16 texels into a block. In a larger sprite, a texel is still cached for the
-  second draw only if no other texel of the same sprite uses its cache entry: a
-  4bpp 96x64 sprite costs about what 32 cached and 64 uncached columns would, an
-  8bpp 96x32 one 32 cached and 64 uncached, a 15bpp 48x32 one 16 cached and 32
-  uncached, and a 4bpp 128x64 or 64x128, 8bpp 32x64 or 15bpp 64x32 sprite costs
-  the uncached figure again (minus the CLUT load, which stays cached). Both
-  GPUs.
+- Drawing a sprite twice: this is about a sprite drawn after GP0(01h) and then
+  drawn again without a texture window. If it fits in one cache block (see
+  [Texture Caching](texture-caching.md)), it costs the cached figure the second
+  time, also when it starts 8 or 16 texels into a block. In a larger sprite, a
+  texel is still cached for the second draw only if no other texel of the same
+  sprite uses its cache entry. A 4bpp 96x64 sprite costs about what 32 cached and
+  64 uncached columns would, an 8bpp 96x32 one 32 cached and 64 uncached, and a
+  15bpp 48x32 one 16 cached and 32 uncached. A 4bpp 128x64 or 64x128, 8bpp 32x64
+  or 15bpp 64x32 sprite costs the uncached figure again (minus the CLUT load,
+  which stays cached). Both GPUs.
 - A textured quad not mapped 1:1 costs its cached figure plus a cost per
   texture cache miss, counting misses on the block geometry of
   [Texture Caching](texture-caching.md). Fitted over 1:1, 2:1 shrunk, 1:2
@@ -177,8 +177,8 @@ where rows and pixels are the rows and pixels actually drawn.<br/>
   9.9 on the v2 GPU (10.1 to 11.5 when semi-transparent). Texels are counted at
   the pixel's UV rounded half up. One figure fits the four mappings to within
   about 1100 cycles on the v0 GPU and 1500 on the v2 GPU (3800 for 15bpp
-  semi-transparent), and on the v2 GPU an enlarged semi-transparent quad pays
-  more per miss, about 12.6 to 14 cycles.
+  semi-transparent). On the v2 GPU an enlarged semi-transparent quad pays more
+  per miss, about 12.6 to 14 cycles.
 - A quad is drawn as two triangles, so its per-row cost is about twice a
   triangle's and, unless it is flat and untextured, its setup is higher.
 - The setup of untextured and cached primitives is the same on both GPUs. Setup
@@ -189,10 +189,10 @@ where rows and pixels are the rows and pixels actually drawn.<br/>
   0.6 to 1.3 cycles for each row it would have covered (0 to 0.7 for gouraud and
   textured quads). A rectangle of width 0 costs as much as one outside the drawing
   area; one of height 0 costs only its setup. A triangle entirely outside
-  can cost its setup alone (about 45 cycles): of three flat triangles above and
-  left of the drawing area, the one listed (64,64) (192,64) (64,192) walked its
-  rows, the same one listed (64,192) (192,64) (64,64) and a triangle (192,64)
-  (192,192) (64,192) did not. Both GPUs.
+  can cost its setup alone (about 45 cycles). Take three flat triangles above and
+  left of the drawing area. The one listed (64,64) (192,64) (64,192) walked its
+  rows. The same one listed (64,192) (192,64) (64,64) did not, and neither did a
+  triangle (192,64) (192,192) (64,192). Both GPUs.
 - A primitive cut by the drawing area costs its setup plus the rows and pixels
   it draws. Pixels cut off the right of a drawn row cost nothing. Pixels cut
   off the left cost almost nothing: a rectangle 32 pixels wide on screen costs
@@ -247,11 +247,11 @@ where rows and pixels are the rows and pixels actually drawn.<br/>
   to 32 pixels), paid for every row copied.
 - Large untextured primitives on the v2 GPU vary by up to about 9% between
   identical draws, on the v0 GPU by up to about 2%.
-- Fully transparent texels (0000h) are skipped but not free. A raw 15bpp
-  64x64 rectangle whose texels are all 0000h draws about 0.08 cycles per pixel
-  faster than one with visible texels on the v0 GPU and 0.02 faster on the v2
-  GPU when the texels are cached, and 0.26 (v0) and 0.35 (v2) faster when they
-  are not.
+- Fully transparent texels (0000h) are skipped but not free. The example is a raw
+  15bpp 64x64 rectangle whose texels are all 0000h, compared with one with
+  visible texels. When the texels are cached, it draws about 0.08 cycles per
+  pixel faster on the v0 GPU and 0.02 faster on the v2 GPU. When they are not,
+  it draws 0.26 (v0) and 0.35 (v2) faster.
 - Opaque rectangles are drawn in pixel pairs: an odd width costs the same as the
   even width below it, at even and odd X alike.
 - On the v2 GPU, rectangles narrower than 8 pixels cost more per row: about 4.5
