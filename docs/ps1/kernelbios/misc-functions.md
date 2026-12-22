@@ -193,7 +193,7 @@ crash when returning from the exception handler.<br/>
 #### A(57h..5Ah,73h..77h,79h..7Bh,7Dh,7Fh..80h,82h..8Fh,B0h..B1h,B3h), and
 #### C(0Eh..11h,14h) - N/A - Returns 0
 No function. Simply returns with r2=00000000h.<br/>
-Reportedly, A(85h) is CdStop, but that seems to be wrong, though this is unsure.<br/>
+Reportedly, A(85h) is CdStop. That seems to be wrong, but it is not certain.<br/>
 
 #### SYS(00h) - NoFunction()
 No function. Simply returns without changing any registers or memory locations,
