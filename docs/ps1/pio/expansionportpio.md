@@ -3,11 +3,11 @@ The Expansion Port can contain ROM, RAM, I/O Ports, etc. For ROM, the first 256
 bytes would contain the expansion ROM header.
 
 - For DEV0, the CPU outputs a chip select signal (CPU Pin 98).
-- For DEV8, the CPU doesn't produce a chip select signal (the region is intended
-  to contain multiple I/O ports, which require an address decoder anyways, that
+- For DEV8, the CPU doesn't produce a chip select signal. The region is intended
+  to contain multiple I/O ports, which require an address decoder anyway. That
   address decoder could treat any /RD or /WR with A13=Hi and A23=Hi and A22=Lo
-  as access to DEV8 (for /WR, A22 may be ignored; assuming that the BIOS is
-  read-only)).
+  as access to DEV8. For /WR, A22 may be ignored, assuming that the BIOS is
+  read-only.
 
 #### Size/Bus-Width
 The BIOS initializes DEV0 to 512Kbyte with 8bit bus, and DEV8 to 128 bytes with
@@ -33,24 +33,24 @@ Not used by retail BIOSes, nor by any known games. Seems to contain 1Mbyte RAM w
 16bit databus (ie. 512Kx16) in DTL-H2000, whose BIOS copies code there.<br/>
 
 #### Other Expansions
-Aside from the above, the Expansion regions can be used for whatever purpose,
-however, mind that the BIOS is reading from the ROM header region, and is
-writing to the POST register (so 1F000000h-1F0000FFh and 1F802041h should be
-used only if the hardware isn't disturbed by those accesses).<br/>
+Aside from the above, the Expansion regions can be used for any purpose.
+However, the BIOS reads from the ROM header region and writes to the POST
+register. So 1F000000h-1F0000FFh and 1F802041h should be used only if the
+hardware isn't disturbed by those accesses.<br/>
 Most arcade boards have their custom I/O registers (and sometimes game ROMs)
 mapped into the DEV0 and/or DEV8 regions.<br/>
 
 #### Missing Expansion Port
-The expansion port is installed only on older PSX boards, newer PSX boards and
+The expansion port is installed only on older PSX boards. Newer PSX boards and
 all PSone boards don't have that port. However, the CPU should still output all
 expansion signals, and there should be big soldering points on the board, so
-it'd be easy to upgrade the console.<br/>
+it would be easy to upgrade the console.<br/>
 
 #### Latched Address Bus
-Note that A0..A23 are latched outputs, so they can be used as general purpose
-24bit outputs, provided that the system bus isn't used for other purposes (such
-as /BIOS, /SPU, /CD accesses) (A0..A23 are not affected by Main RAM and GPU
-addressing, nor by internal I/O ports like Timer and IRQ registers).<br/>
+A0..A23 are latched outputs, so they can be used as general purpose 24bit
+outputs, provided that the system bus isn't used for other purposes (such as
+/BIOS, /SPU, /CD accesses). A0..A23 are not affected by Main RAM and GPU
+addressing, nor by internal I/O ports like Timer and IRQ registers.<br/>
 
 
 
@@ -66,12 +66,13 @@ addressing, nor by internal I/O ports like Timer and IRQ registers).<br/>
   1F0000B0h 50h Not used     (should be zero, but may contain code/data/io)
   1F000100h ..  Code, Data, I/O Ports, etc.
 ```
-The entrypoints are called if their corresponding ID strings are present, return
-address to BIOS is passed in R31, so the expansion ROM may return control to
-BIOS, if that should be desired.<br/>
-Aside from verifying the IDs, the BIOS will also display "PIO SHELL for
-PlayStation(tm)", then the Post-Boot ID string (and the following message
-string) via TTY (done right before calling the Post-Boot Entrypoint).<br/>
+The entrypoints are called if their corresponding ID strings are present. The
+return address to the BIOS is passed in R31, so the expansion ROM may return
+control to the BIOS if desired.<br/>
+Aside from verifying the IDs, the BIOS also displays a message via TTY, right
+before calling the Post-Boot Entrypoint. It consists of "PIO SHELL for
+PlayStation(tm)", then the Post-Boot ID string and the message string that
+follows it.<br/>
 In SCPH-1001 the checks are at BFC0703Ch (Pre-Boot, 1F000084h) and BFC070ACh
 (Post-Boot, 1F000004h), comparing against the string at BFC0E288h, and the
 entrypoints are called through [1F000080h] at BFC0711Ch and through [1F000000h]
@@ -79,23 +80,23 @@ at BFC07148h.<br/>
 
 #### Pre-Boot Function
 The Pre-Boot function is called almost immediately after Reset, with only some
-Memory Control registers initialized, the BIOS function vectors at A0h, B0h,
-and C0h are NOT yet initialized, so the Pre-Boot function can't use them.<br/>
+Memory Control registers initialized. The BIOS function vectors at A0h, B0h,
+and C0h are not yet initialized, so the Pre-Boot function can't use them.<br/>
 
 #### Post-Boot Function
 The Post-Boot function gets called while showing the "PS" logo, but before
 loading the .EXE file. The BIOS function vectors at A0h, B0h, and C0h are
 already installed and can be used by the Post-Boot Function.<br/>
-Note that the Post-Boot Function is called ONLY when the "PS" logo is shown
-(ie. not if the CDROM drive is empty, or if it contains an Audio CD).<br/>
+The Post-Boot Function is called only when the "PS" logo is shown. It is not
+called if the CDROM drive is empty, or if it contains an Audio CD.<br/>
 
 #### Mid-Boot Hook
 One common trick to hook the Kernel after BIOS initialization, but before CDROM
-loading is to use the Pre-Boot handler to set a COP0 opcode fetch hardware
-breakpoint at 80030000h (after returning from the Pre-Boot handler, the Kernel
-will initialize important things like A0h/B0h/C0h tables, and will then break
-again when starting the GUI code at 80030000h) (this trick is used by Action
-Replay v2.0 and up).<br/>
+loading, is to use the Pre-Boot handler to set a COP0 opcode fetch hardware
+breakpoint at 80030000h. After returning from the Pre-Boot handler, the Kernel
+initializes important things like the A0h/B0h/C0h tables. It then breaks again
+when starting the GUI code at 80030000h. This trick is used by Action Replay
+v2.0 and up.<br/>
 
 #### Note
 Expansion ROMs are most commonly used in cheat devices,<br/>
@@ -105,8 +106,8 @@ Expansion ROMs are most commonly used in cheat devices,<br/>
 
 ##   DEV8 Dual Serial Port (for TTY Debug Terminal)
 #### SCN2681 Dual Asynchronous Receiver/Transmitter (DUART)
-The PSX/PSone retail BIOS contains some TTY Debug Terminal code; using an
-external SCN2681 chip which can be connected to the expansion port.<br/>
+The PSX/PSone retail BIOS contains some TTY Debug Terminal code. It uses an
+external SCN2681 chip, which can be connected to the expansion port.<br/>
 Whilst supported by all PSX/PSone retail BIOSes on software side, the only
 known PSX hardware with a DUART on the expansion port is Sony's
 [DEBUG BOX2](../../dtl/psxdevboardchipsets.md#sony-debug-box2-expansion-port-debug-board)
@@ -120,11 +121,14 @@ DUART sits at the 1F8020xxh addresses that the BIOS uses.<br/>
 ```
   7-0  Data (aka Character)
 ```
-The hardware can hold max 2 Tx characters per channel (1 in the THR register,
-and one currently processed in the Tx Shift Register), and max 4 Rx characters
-(3 in the RHR FIFO, plus one in the Rx Shift Register) (when receiving a 5th
-character, the "old newest" value in the Rx Shift Register is lost, and the
-overrun flag is set).<br/>
+The hardware can hold the following number of characters per channel:<br/>
+
+- Tx: max 2 characters, 1 in the THR register and one currently processed in the
+  Tx Shift Register.
+- Rx: max 4 characters, 3 in the RHR FIFO plus one in the Rx Shift Register.
+
+When receiving a 5th character, the "old newest" value in the Rx Shift Register
+is lost, and the overrun flag is set.<br/>
 
 #### 1F802020h/FirstAccess - MR1A - DUART Mode Register 1.A (R/W)
 #### 1F802028h/FirstAccess - MR1B - DUART Mode Register 1.B (R/W)
@@ -160,9 +164,9 @@ Add 0.5 to values shown for 0..7 if channel is programmed for 5 bits/char.<br/>
   7-4  Rx Clock Select  (0..0Ch=See Table, 0Dh=Timer, 0Eh=16xIP, 0Fh=1xIP)
   3-0  Tx Clock Select  (0..0Ch=See Table, 0Dh=Timer, 0Eh=16xIP, 0Fh=1xIP)
 ```
-The 2681 has some sets of predefined baud rates (set1/set2 selected via ACR.7),
-additionally, in BRG Test Mode, set3/set4 are used instead of set1/set2, the
-baud rates for selections 00h..0Ch are:<br/>
+The 2681 has some sets of predefined baud rates. ACR.7 selects set1 or set2. In
+BRG Test Mode, set3/set4 are used instead of set1/set2. The baud rates for
+selections 00h..0Ch are:<br/>
 ```
   Rate 00h  01h 02h   03h   04h   05h   06h    07h  08h   09h  0Ah   0Bh  0Ch
   Set1 50   110 134.5 200   300   600   1200   1050 2400  4800 7200  9600 38400
@@ -249,9 +253,9 @@ Counter/Timer Mode and Clock Source Settings:<br/>
 ```
 In Counter Mode, the Counter Ready flag is set on any underflow, and the
 counter wraps to FFFFh and keeps running (but may get stopped by software).<br/>
-In Timer Mode, automatic reload occurs on any underflow, the counter flag
-(which can be output to OP3) is toggled on any underflow, but the Counter Ready
-flag is set only on each 2nd underflow (unlike in Counter mode).<br/>
+In Timer Mode, automatic reload occurs on any underflow. The counter flag, which
+can be output to OP3, is toggled on any underflow. Unlike in Counter Mode, the
+Counter Ready flag is set only on each 2nd underflow.<br/>
 
 #### 1F802024h/Read - IPCR - DUART Input Port Change Register (R)
 ```
@@ -303,7 +307,7 @@ Additionally, the OP0 and OP1 outputs are controlled via MR2A.5 and MR2B.5.<br/>
   7-0  Not used (just issue a dummy-read to toggle the test mode on/off)
 ```
 BRG Test switches between Baud Rate Set1/Set2 and Set3/Set4.<br/>
-1X/16X Test switches between whatever...?<br/>
+It is unknown what the 1X/16X Test switches between.<br/>
 
 #### 1F80202Eh/Read - CT\_START - DUART Start Counter Command (Read=Strobe)
 #### 1F80202Fh/Read - CT\_STOP - DUART Stop Counter Command (Read=Strobe)
@@ -337,15 +341,15 @@ The DEBUG BOX2 board uses the 40pin version (SCN2681AC1N40).<br/>
 Note: The Motorola 68681 should be the same as the Philips/Signetics 2681.<br/>
 
 #### Notes
-Unknown if the Interrupt signal is connected to the PSX... there seems to be no
-spare IRQ for it, though it &lt;might\> share an IRQ with whatever other
-hardware...?<br/>
+It is unknown if the Interrupt signal is connected to the PSX. There seems to be
+no spare IRQ for it, though it might share an IRQ with some other
+hardware.<br/>
 The BIOS driver supports both channels (device "tty", minor 0=Channel A,
 1=Channel B), std\_io uses one of them:<br/>
 [BIOS TTY Console (std_io)](../kernelbios/tty-console-std-io.md#tty-console-std_io)<br/>
 Aside from the external DUART, the PSX additionally contains an internal UART,<br/>
 [Serial Interfaces (SIO)](../sio/serialinterfacessio.md)<br/>
-The DTL-H2000 devboard uses a non-serial "ATCONS" channel for TTY stuff,<br/>
+The DTL-H2000 devboard uses a non-serial "ATCONS" channel for TTY,<br/>
 [DEV8 DTL-H2000 I/O Ports](#dev8-dtl-h2000-io-ports)<br/>
 
 #### BIOS DUART driver
@@ -401,9 +405,9 @@ words (see [DTL-H2000 devboard protocol](../../dtl/psxdevboardprotocol.md)).
   0-7  TTY/Atcons RX/TX Data
 ```
 TTY channel for message output (TX) and debug console keyboard input (RX). The
-DTL-H2000 is using this "ATCONS" stuff instead of the DUART stuff used in
-retail console BIOSes ("CONS" seems to refer to "Console", and "AT" might refer
-to PC/AT or whatever).<br/>
+DTL-H2000 uses this "ATCONS" channel instead of the DUART used in retail console
+BIOSes. "CONS" seems to refer to "Console". "AT" might refer to PC/AT, or to
+something else.<br/>
 
 #### 1F802004h - DTL-H2000: DEV8:  - ATCONS DATA16 (R and W)
 ```
@@ -416,8 +420,8 @@ through this register, reading words with LHU and writing them with SH. The 8bit
 channel at 1F802002h carries the connect byte and the single-byte result codes.
 
 #### 1F802030h - DTL-H2000: Secondary IRQ10 Controller (IRQ Flags)
-This register does expand IRQ10 (Lightgun) to more than one IRQ source. The
-enable bit for bit 0 is in 1F802032h (none is known for Lightguns). Bits 0 and 5
+This register expands IRQ10 (Lightgun) to more than one IRQ source. The enable
+bit for bit 0 is in 1F802032h. No enable bit is known for Lightguns. Bits 0 and 5
 were measured on a DTL-H2700, which has the same port.<br/>
 ```
   0    Atcons RX IRQ (write: 0=No change, 1=Acknowledge) (read: 0=None, 1=IRQ)
@@ -431,9 +435,9 @@ were measured on a DTL-H2700, which has the same port.<br/>
   6-7  Unknown/unused (write: 0=Normal)
   8-31 Not used by DTL-H2000 BIOS (but Lightgun games write 0 to these bits)
 ```
-Retail games that support IRQ10-based "Konami" Lightguns are containing code
-for detecting and accessing port 1F802030h. The detection works by examining a
-value in the BIOS ROM like so:<br/>
+Retail games that support IRQ10-based "Konami" Lightguns contain code for
+detecting and accessing port 1F802030h. The detection examines a value in the
+BIOS ROM:<br/>
 ```
   IF [BFC00104h]=00002000h then Port 1F802030h does exist     (DTL-H2000)
   IF [BFC00104h]=00002500h then Port 1F802030h does NOT exist
@@ -441,15 +445,15 @@ value in the BIOS ROM like so:<br/>
   IF [BFC00104h]= <other>  then the games assume it does NOT exist
 ```
 The DTL-H2700 has 00002702h there, although it does have the port.<br/>
-Normal consoles don't include Port 1F802030h, and IRQ10 is wired directly to
+Normal consoles don't include Port 1F802030h. On them, IRQ10 is wired directly to
 the controller port, and the value at [BFC00104h] is always 00000003h.
 Accordingly, one cannot upgrade the console just by plugging a Secondary IRQ10
-controller into the expansion port (instead, one would need to insert the
+controller into the expansion port. Instead, one would need to insert the
 controller between the CPU and controller plug, and to install a BIOS with
-[BFC00104h]=00002000h).<br/>
-The DTL-H2000 BIOS accesses 1F802030h with 8bit load/store opcodes, however,
-the Lightgun games use 32bit load/store - which is theoretically overlapping
-port 1F802032h, though maybe the memory system does ignore the upper bits.<br/>
+[BFC00104h]=00002000h.<br/>
+The DTL-H2000 BIOS accesses 1F802030h with 8bit load/store opcodes. However, the
+Lightgun games use 32bit load/store, which theoretically overlaps port
+1F802032h. Maybe the memory system ignores the upper bits.<br/>
 
 #### 1F802032h - DTL-H2000: DEV8:  - IRQ enable
 Measured on a DTL-H2700:<br/>
@@ -466,10 +470,10 @@ Measured on a DTL-H2700:<br/>
 ```
   0-7  DIP Value (00h..FFh, but should be usually 00h..02h)
 ```
-This register selects the DTL-H2000 boot mode, for whatever reason it's called
-"DIP Switch" register, although the DTL-H2000 boards don't seem to contain any
-such DIP Switches (instead, it's probably configured via some I/O ports on PC
-side). Possible values are:<br/>
+This register selects the DTL-H2000 boot mode. It is called "DIP Switch"
+register, although the DTL-H2000 boards don't seem to contain any such DIP
+Switches. Instead, it's probably configured via some I/O ports on the PC side.
+Possible values are:<br/>
 ```
   DIP=0 --> .. long delay before TTY?   with "PSX>" prompt, throws CDROM cmds
   DIP=1 --> .. long delay before TTY?   no "PSX>" prompt           PSY-Q?
@@ -492,13 +496,15 @@ side). Possible values are:<br/>
   0-3  Current Boot Status (00h..0Fh)
   4-7  Not used by BIOS    (always set to 0)
 ```
-During boot, the BIOS writes incrementing values to this register, allowing to
-display the current boot status on an external 7 segment display (much the same
-as Port 80h used in PC BIOSes).<br/>
-In SCPH-1001 the writes go through BFC01A60h (boot code values 01h..09h, 0Eh,
-0Fh; the DUART driver also writes 0Ah+channel, 0Bh and 0Ch) and through the
-kernel copy at RAM 00004360h (ROM BFC13E60h, values 01h..06h around device
-installation).<br/>
+During boot, the BIOS writes incrementing values to this register. An external
+7 segment display can use them to show the current boot status, much the same as
+Port 80h used in PC BIOSes.<br/>
+In SCPH-1001 the writes go through:<br/>
+
+- BFC01A60h, for the boot code values 01h..09h, 0Eh, 0Fh, and for the values
+  0Ah+channel, 0Bh and 0Ch that the DUART driver writes.
+- The kernel copy at RAM 00004360h (ROM BFC13E60h), for the values 01h..06h
+  around device installation.
 
 #### 1F802070h - POST2 - Unknown? (W) - PS2
 Might be a configuration port, or it's another POST register (which is used
