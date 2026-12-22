@@ -1,7 +1,7 @@
 #   Memory Control
-The Memory Control registers are initialized by the BIOS, and, normally
-software doesn't need to change those settings. Some registers are useful for
-expansion hardware (allowing you to increase the memory size and bus width).<br/>
+The Memory Control registers are initialized by the BIOS. Normally, software
+doesn't need to change those settings. Some registers are useful for expansion
+hardware (allowing you to increase the memory size and bus width).<br/>
 
 #### 1F801000h - DEV0 Base Address (usually 1F000000h)
 ```
@@ -15,19 +15,19 @@ bottommost N bits (where N = number of address lines, as set in register
 setting this register to 1F000000h or 1F0000FFh has the same effect.<br/>
 When performing a PIO DMA transfer, however, all bits of this register are
 output on the bus regardless of the currently set region size, and stay there
-for the whole transfer: with the base set to 1F4812A4h, DMA5 drives 4812A4h,
-while a CPU write to 1F480000h drives 480000h..480003h. The System 573
-relies on this behavior as it changes the base address to 1F480000h prior to
-reading data from the IDE CD-ROM using DMA (and does not reset it to 1F000000h
-afterwards).<br/>
+for the whole transfer. With the base set to 1F4812A4h, DMA5 drives 4812A4h,
+while a CPU write to 1F480000h drives 480000h..480003h. The System 573 relies on
+this behavior: it changes the base address to 1F480000h prior to reading data
+from the IDE CD-ROM using DMA, and does not reset it to 1F000000h
+afterwards.<br/>
 Note: presumably the masking lets the bus interface compute addresses quickly by
 replacing masked off bits with the LSBs of the incoming address value from the
 CPU, thus only requiring a few multiplexers instead of a full adder.<br/>
 
 #### 1F801004h - DEV8 Base Address (usually 1F802000h)
-Same as 1F801000h, however trying to use ANY other value than 1F802000h seems to
-disable the DEV8 region, rather than mapping it to the specified address
-(ie. Port 1F801004h doesn't seem to work).<br/>
+Same as 1F801000h. However, trying to use any other value than 1F802000h seems
+to disable the DEV8 region, rather than mapping it to the specified address (ie.
+Port 1F801004h doesn't seem to work).<br/>
 For DEV1, the address seems to be fixed (1FA00000h).<br/>
 
 #### 1F801008h - DEV0 Delay/Size (usually 0013243Fh) (512Kbytes, 8bit bus) (573: 24173F47h)
@@ -210,7 +210,7 @@ and to the 200h-byte unknown region at 1F801E00h.<br/>
   16-31 Unknown/unused (read: always 0000h)
 ```
 This register contains clock cycle offsets that can be added to the Access Time
-values in Port 1F801008h..1Ch. Works (somehow) like so:<br/>
+values in Port 1F801008h..1Ch. It works roughly like this:<br/>
 ```
   1ST=0, SEQ=0, MIN=0
   IF Use_COM0 THEN 1ST=1ST+COM0-1, SEQ=SEQ+COM0-1
@@ -227,9 +227,9 @@ cycles more with COM0=0Ch. Each further unit of a wide access changes by as
 much as COM0 does, as the SEQ term says.<br/>
 The total access time is the sum of First Access, plus any Sequential
 Access(es), eg. for a 32bit access with 8bit bus: Total=1ST+SEQ+SEQ+SEQ.<br/>
-If the access is done from code in (uncached) RAM, then 0..4 cycles are added
-to the Total value (the exact number seems to vary depending on the used COMx
-values or so).<br/>
+If the access is done from code in (uncached) RAM, then 0..4 cycles are added to
+the Total value. The exact number seems to vary depending on the used COMx
+values or so.<br/>
 
 #### 1F801060h - DRAM\_CTRL? (R/W) (usually 00000B88h) (or 00000888h)
 ```
@@ -316,7 +316,7 @@ System 573 (700B01 if ASIC revision bit = 0):
 Several retail games (Puzzle Bobble, Gundam Battle Assault 2, likely more) and
 homebrew (the FreePSXBoot BIOS shell exploit) are known to rely on the three
 accidental "mirrors" created by the BIOS incorrectly configuring the DRAM
-controller for an 8MB bank instead of 2MB; this sometimes happens due to
+controller for an 8MB bank instead of 2MB. This sometimes happens due to
 developers forgetting to move the stack down from 807FFFxxh to 801FFFxxh.
 Wipeout uses the SetMem() BIOS function to shrink the bank size to 2MB.
 
@@ -464,8 +464,8 @@ A usable version of this code
 [is available](https://github.com/pcsx-redux/nugget/blob/main/common/hardware/flushcache.s).<br/>
 ##### "D-cache" mode (RAM=0, DS=1)
 Bit 3 may be cleared to unmap the scratchpad from memory and use it as a data
-cache instead, however doing so produces an unusual fill behavior due to the
-scratchpad SRAM not being equipped with tag memory; each cache line's "tag" is
+cache instead. However, doing so produces an unusual fill behavior due to the
+scratchpad SRAM not being equipped with tag memory: each cache line's "tag" is
 hardcoded to its respective scratchpad address. The address tag of any
 non-scratchpad load will therefore never match, and every load is a cache miss
 that fills scratchpad as a side effect.<br/>
