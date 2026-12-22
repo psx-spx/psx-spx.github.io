@@ -4474,7 +4474,7 @@ to RAM, and the exact behavior depends on which bus the target
 register sits on:</p>
 <ul>
 <li><strong>On-die MMIO</strong> (IRQ control at <code>0x1F801070-77h</code>, DMA control
-  registers at <code>0x1F8010F0-F7h</code>, GPU control, MDEC, etc.) sits on
+  registers at <code>0x1F8010F0-F7h</code>, MDEC, etc.) sits on
   the 32-bit data fabric internal to the CPU package. Byte enables
   are ignored; partial-word stores latch a shifted source word in
   full.</li>
@@ -4485,18 +4485,18 @@ register sits on:</p>
   configured as 8-bit; SPU is configured as 16-bit; expansion
   ports can use either. For a 32-bit CPU access, the bus interface
   unit decomposes the access into either 2 (16-bit device) or 4
-  (8-bit device) consecutive transactions, keeping <code>!CS</code> active
+  (8-bit device) consecutive bus cycles, keeping <code>!CS</code> active
   and stepping the address. The SPU specifically latches halfwords
   whenever <code>SBUS./WR0</code> strobes; <code>SBUS./WR1</code> alone is ignored.</li>
 </ul>
 <p>The practical upshot is that idioms like "write one byte of a
 register" do not work for hardware registers, and an <code>sw</code> to a
 16-bit SPU register also writes the neighboring register.</p>
-<p>All numbers below are hardware-verified on a single SCPH-5501.
-The SBUS rules below were measured against SPU registers only;
-behavior at CD-ROM and BIOS ROM (8-bit-configured) is expected
-to differ in the number of transactions per access and has not
-been measured here.</p>
+<p>All numbers below are hardware-verified on a single SCPH-5501,
+except where noted. The SBUS rules below were measured against
+SPU registers only; behavior at CD-ROM and BIOS ROM
+(8-bit-configured) is expected to differ in the number of bus
+cycles per access and has not been measured here.</p>
 <h2 id="methodology">Methodology</h2>
 <p>For each (target register, op, byte offset, baseline pattern,
 source pattern) the test:</p>
@@ -4652,10 +4652,9 @@ regardless of which byte enables are asserted.</p>
 value. The pre-write contents do not contribute - results are
 identical with baselines <code>0x00000000</code>, <code>0xFFFFFFFF</code>, and
 <code>0x11223344</code>. Byte enables do not gate the latch.</p>
-<p><code>IMASK</code> follows the same pattern in its 11 valid bits. The
-upper 21 bits read as <code>0xBF800xxx</code>, the upper half of the
-IMASK address itself echoing on open-bus lanes during the
-read phase.</p>
+<p><code>IMASK</code> follows the same pattern in its 11 valid bits. Bits
+11-15 read as zero and bits 16-31 are garbage, usually <code>0xBF80</code>
+in this test.</p>
 <p>The SIO1 halfword registers at <code>0x1F80105C</code> and <code>0x1F80105E</code> (BR)
 take the same shifted bus value, each latching its own 16 bits of it:
 <code>sb +1</code> writes <code>0x1F80105C</code> with <code>src &lt;&lt; 8</code>, and <code>sw</code> at
@@ -4680,10 +4679,10 @@ not consume it.</p>
 <p>Because the SBUS data path is at most 16 bits wide, a
 32-bit CPU access cannot fit in one bus cycle. The bus
 interface unit (BIU) decomposes each CPU access into a
-sequence of consecutive transactions: 2 transactions for
-a 32-bit access on a 16-bit device, 4 transactions for
+sequence of consecutive bus cycles: 2 cycles for
+a 32-bit access on a 16-bit device, 4 cycles for
 the same on an 8-bit device, with <code>!CS</code> held active and
-the address stepped between transactions.</p>
+the address stepped between cycles.</p>
 <p>The rules in this section were measured against SPU
 registers (16-bit configured). The 16-bit-bus dispatch
 rules apply unchanged for any 16-bit-configured SBUS
@@ -4691,12 +4690,12 @@ device that latches on <code>/WR0</code>. The 8-bit case (CD-ROM,
 BIOS ROM) was not measured here and would be a separate
 matrix.</p>
 <h3 id="biu-dispatch-rules">BIU dispatch rules</h3>
-<p><strong>Number of transactions:</strong></p>
+<p><strong>Number of bus cycles:</strong></p>
 <ul>
-<li>4-byte CPU access (<code>sw</code>, <code>swl +3</code>, <code>swr +0</code>): TWO transactions,
+<li>4-byte CPU access (<code>sw</code>, <code>swl +3</code>, <code>swr +0</code>): TWO cycles,
   one per halfword.</li>
 <li>1-, 2-, or 3-byte access (<code>sb</code>, <code>sh</code>, all other <code>swl</code>/<code>swr</code>):
-  ONE transaction, at the halfword containing the lowest enabled
+  ONE cycle, at the halfword containing the lowest enabled
   byte. Bytes outside that halfword are silently dropped.</li>
 </ul>
 <p><strong>Strobe assertion per issued halfword:</strong></p>
@@ -4710,7 +4709,11 @@ matrix.</p>
 </ul>
 <p><strong>SPU latch rule:</strong> the SPU latches the full 16 bits of <code>SBUS.D</code>
 into the addressed register whenever <code>/WR0</code> strobes. <code>/WR1</code>
-strobing alone does nothing.</p>
+strobing alone does nothing. With the usual Delay/Size value
+(<code>0x200931E1</code>) the SPU sometimes misses the first halfword of a
+4-byte store: the lower register then keeps its old value, while
+the upper one is always written. See
+<a href="../../spu/soundprocessingunitspu/#unstable-and-delayed-io">Unstable and Delayed I/O</a>.</p>
 <h3 id="sbus-writes-to-mainvol_l">SBUS writes to MAINVOL_L</h3>
 <p>Test target: <code>SPU_VOL_MAIN_LEFT</code> at <code>0x1F801D80</code>. Neighbor:
 <code>SPU_VOL_MAIN_RIGHT</code> at <code>0x1F801D82</code>. Source <code>0xAABBCCDD</code>,
@@ -4769,7 +4772,7 @@ baseline <code>0x0000</code> for both registers.</p>
 <td>1</td>
 <td>high</td>
 <td><code>/WR1</code> only</td>
-<td><code>0xCC00</code></td>
+<td><code>0xDD00</code></td>
 <td><code>0x0000</code></td>
 <td><code>0x0000</code></td>
 </tr>
@@ -4850,19 +4853,19 @@ baseline <code>0x0000</code> for both registers.</p>
 <p>Reading the table:</p>
 <ul>
 <li><code>sb +1</code> and <code>sb +3</code> are silent no-ops because their single
-  transaction asserts only <code>/WR1</code>, which the SPU does not
+  bus cycle asserts only <code>/WR1</code>, which the SPU does not
   consume. The register is unchanged regardless of baseline.</li>
 <li><code>sb +2</code> lands in MAINVOL_R, not MAINVOL_L. A "byte 2" address
-  decodes to the high halfword on SBUS, so the transaction
+  decodes to the high halfword on SBUS, so the bus cycle
   targets MAINVOL_R.</li>
 <li><code>swl +2</code> writes 3 bytes (bytes 0+1+2). The lowest enabled byte
-  is byte 0, so the transaction issues at the low halfword. The
+  is byte 0, so the bus cycle issues at the low halfword. The
   byte 2 portion that would have spanned into MAINVOL_R is
   silently dropped.</li>
 <li><code>swr +1</code> symmetrically writes 3 bytes (bytes 1+2+3) and issues
   at the low halfword. The byte 2+3 portion that would have
   spanned into MAINVOL_R is dropped.</li>
-<li><code>swr +0</code> (full 32-bit access) splits into two transactions and
+<li><code>swr +0</code> (full 32-bit access) splits into two bus cycles and
   hits both registers. This is why an <code>sw</code> to a 16-bit SPU
   register also clobbers its neighbor.</li>
 </ul>
@@ -4879,7 +4882,9 @@ on lane 0. The SPU does not byte-mask within a halfword.</p>
 <p>Per-op behavior at every byte offset, for the two bus types.
 "latch full word/halfword" means the register is overwritten
 with the full bus payload regardless of byte enables. "drop"
-means the register is unchanged.</p>
+means the register is unchanged. For 4-byte stores (seen with <code>sw</code>
+and <code>swl +3</code>), the SPU can miss the low halfword, see the SPU latch
+rule above.</p>
 <table>
 <thead>
 <tr>
@@ -5002,35 +5007,38 @@ means the register is unchanged.</p>
   is harmless but the store becomes an <code>sb</code> and clobbers the
   entire register per the rules above.</li>
 <li><code>sw</code> to a 16-bit SPU register also writes the neighboring
-  register. Use <code>sh</code> for single-register writes.</li>
+  register, and can lose the low one. Use <code>sh</code> for SPU writes, two
+  of them for a register pair.</li>
 <li><code>sb</code> to the high byte of a halfword in any SBUS region (lane
   1 or lane 3 within the addressed word) is a silent no-op on
   the SPU. Other SBUS devices (CD-ROM, BIOS ROM) may behave
   differently; only the SPU was tested directly.</li>
 <li><code>swl</code> and <code>swr</code> to MMIO are well-defined but not particularly
   useful for register access: they latch a shifted source
-  identical to <code>sb</code>/<code>sh</code> patterns, and on SBUS they drop bytes
-  that span halfword boundaries.</li>
+  (<code>swr</code> shifts left like <code>sb</code>, <code>swl</code> shifts right), and on SBUS
+  they drop bytes that span halfword boundaries.</li>
 <li>Misaligned <code>sh</code> (<code>+1</code>/<code>+3</code>) AdES-traps cleanly without
   modifying the target register.</li>
 </ul>
 <h2 id="caveats">Caveats</h2>
 <ul>
-<li>Hardware-verified on a single retail SCPH-5501. Other PSX
-  revisions have not been measured. The on-die MMIO behavior
+<li>Except for the SIO1 pair, all results come from a single retail
+  SCPH-5501. Only the dropped <code>sb +1</code> and the <code>sw</code> behavior on the
+  SPU were also measured on SCPH-1001, on the reverb and voice 0
+  ADSR registers. The on-die MMIO behavior
   is expected to be identical across revisions; the SBUS
   dispatch rules are properties of the bus interface unit on
   the CPU die and should also be revision-stable, but the
   per-strobe SPU latch behavior may differ on SPU revisions
   shipped in other consoles.</li>
-<li>Only IMASK, DPCR, SPU registers (MAINVOL_L and voice 0
-  volumes) and SIO1 <code>0x1F80105C</code>/<code>0x1F80105E</code> were tested
+<li>Only IMASK, DPCR, SPU registers (MAINVOL_L, voice 0 volumes
+  and ADSR, reverb) and SIO1 <code>0x1F80105C</code>/<code>0x1F80105E</code> were tested
   directly; the SIO1 pair on SCPH-1001, SCPH-5501 and SCPH-7001. The on-die behavior is
   expected to apply uniformly to all on-die MMIO; the SBUS
   behavior is expected to apply to other 16-bit-configured
   SBUS devices but has not been verified there. CD-ROM and
   BIOS ROM are 8-bit-configured (Delay/Size bit 12 = 0) so the
-  number of transactions per CPU access differs - their write
+  number of bus cycles per CPU access differs - their write
   semantics were not measured.</li>
 <li>GPU GP0/GP1 (VBUS, 32-bit, single decoded address bit, no
   byte masking) and timer mode registers (R/W with side

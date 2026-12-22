@@ -4464,7 +4464,7 @@ for other renamed registers.<br/></p>
 </svg>
 </div>
 <p><div class="highlight"><pre><span></span><code>  0-3   TBX   Texture page X Base   (N*64)                              ;GP0(E1h).0-3
-  4     TBY   Texture page Y Base 1 (N*256) (ie. 0, 256, 512 or 768)    ;GP0(E1h).4
+  4     TBY   Texture page Y Base 1 (N*256) (0 or 256, plus bit 15)     ;GP0(E1h).4
   5-6   ABR   Semi-transparency     (0=B/2+F/2, 1=B+F, 2=B-F, 3=B+F/4)  ;GP0(E1h).5-6
   7-8   TPF   Texture page colors   (0=4bit, 1=8bit, 2=15bit, 3=Reserved)GP0(E1h).7-8
   9     DTD   Dither 24bit to 15bit (0=Off/strip LSBs, 1=Dither Enabled);GP0(E1h).9
@@ -4484,7 +4484,7 @@ for other renamed registers.<br/></p>
   24    IRQ   Interrupt Request (IRQ1)    (0=Off, 1=IRQ)       ;GP0(1Fh)/GP1(02h)
   25    DREQ  DMA / Data Request, meaning depends on GP1(04h) DMA Direction:
                 When GP1(04h)=0 ---&gt; Always zero (0)
-                When GP1(04h)=1 ---&gt; GP0 write FIFO not full (0=Full, 1=Not Full)
+                When GP1(04h)=1 ---&gt; GP0 write FIFO below 9 words (0=No, 1=Yes)
                 When GP1(04h)=2 ---&gt; Same as WFEP
                 When GP1(04h)=3 ---&gt; Same as RFFL
   26    IDLE  Ready to receive Cmd Word   (0=No, 1=Ready)  ;GP0(...) ;via GP0 write
@@ -4614,7 +4614,7 @@ all data words are received; used as DMA request in DMA Mode 3. While it is set
 the GPU runs no GP0 command: words written meanwhile wait in the FIFO and run
 once the last GPUREAD word has been read. During that time bit 26 reads 0 and
 bit 28 reads 1 only while nothing is queued. Bit 25 follows bit 28 with
-GP1(04h)=2; with GP1(04h)=1 it still means FIFO not full, and falls one word
+GP1(04h)=2; with GP1(04h)=1 it still means fewer than 9 words counted, and falls one word
 earlier than behind a drawing command (at the 9th or 10th word written), so a
 DMA2 transfer in that mode keeps sending words during the read. GP1(01h) clears
 bit 27 and ends the transfer.<br/>

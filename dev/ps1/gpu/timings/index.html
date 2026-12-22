@@ -4501,7 +4501,8 @@ tolerance.<br/>
 On at least one SCPH-1001, selecting PAL mode stops the video timing
 altogether: hblank, dotclock and vblank stop until NTSC mode is selected
 again. SCPH-1000 and SCPH-5501 consoles run PAL mode normally.<br/>
-Dotclocks:<br/>
+Dotclocks, with the 53.2224 MHz video clock above (an NTSC console's are 0.9%
+higher, except the GunCon's own 8 MHz clock):<br/>
 <div class="highlight"><pre><span></span><code>  PSX.256-pix Dotclock =  5.322240MHz (44100Hz*300h*11/7/10)
   PSX.320-pix Dotclock =  6.652800MHz (44100Hz*300h*11/7/8)
   PSX.368-pix Dotclock =  7.603200MHz (44100Hz*300h*11/7/7)
@@ -4532,9 +4533,11 @@ timer advances by the same whole number on every scanline:<br/>
 These counts are the same on NTSC and PAL video clocks, and 320 pixels in
 interlaced mode also counts 426 in both modes.<br/></p>
 <h4 id="frame-rates">Frame Rates</h4>
+<p>With the 53.2224 MHz video clock above (an NTSC console runs NTSC mode at 59.826
+Hz, see <a href="#vertical-refresh-rates">Vertical Refresh Rates</a>):<br/>
 <div class="highlight"><pre><span></span><code>  PAL:  53.222400MHz/314/3405   = ca. 49.78 Hz (ie. almost 50Hz)
   NTSC: 53.222400MHz/263/3412.5 = ca. 59.30 Hz (ie. almost 60Hz)
-</code></pre></div>
+</code></pre></div></p>
 <h4 id="note">Note</h4>
 <p>Above values include "hidden" dots and scanlines (during horizontal and
 vertical blanking/retrace).<br/></p>
