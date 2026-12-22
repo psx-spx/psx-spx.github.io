@@ -1207,7 +1207,7 @@ The reverb hardware spends one 44100Hz cycle on left calculations, and the next
 shows left/right simultaneously at 22050Hz.<br/>
 
 #### Reverb Disable
-ATTR.bit7 disables writes to the reverb buffer, but reads from the reverb buffer
+ATTR.bit7=0 disables writes to the reverb buffer, but reads from the reverb buffer
 still occur. If vAPF2 is zero, the unit simply reads "Lout=[mLAPF2-dAPF2]" and
 "Rout=[mRAPF2-dAPF2]". If vAPF2 is nonzero, it additionally uses data from APF1.
 If vAPF1 and vAPF2 are both nonzero, it also uses data from COMB. However, the
@@ -1505,10 +1505,10 @@ Read [UNRELATED ADR ? Not related to current block...]
 
 ### Notes
 - Remaining cycles.
-    - With 24x8 + 4x8 + 14x8 = 720 cycles out of 768 cycles.
+    - With 24x24 + 4x8 + 14x8 = 720 cycles out of 768 cycles.
     - That would mean 6 READ/WRITE should still be possible.
 - UNRELATED READ in voices : probably used for transfer from [CPU->SPU RAM] or [SPU RAM->CPU]
-    - That would equate to a transfer performance of 24 x 2 byte x 44100 Khz = 2,116,800 bytes/sec
+    - That would equate to a transfer performance of 24 x 2 byte x 44100 Hz = 2,116,800 bytes/sec
 - The fixed READ timing would also explain why the CPU can't directly read SPU RAM, as the SPU needs to be the master to push the data.
     - It only works with DMA waiting for the data to be sent.
 
