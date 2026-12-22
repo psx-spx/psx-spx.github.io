@@ -537,16 +537,19 @@ started, the current volume level increases to +7FFFh, or decreases to
 The current level can be read back from VOLXL/VOLXR (1F801E00h+N\*4). Sweep
 steps at the same rate as an ADSR envelope with the same Shift value: with
 Shift=12 the step is applied every other sample, with Shift=16 every 32nd
-sample (tested for shift values 12, 13 and 16). Step sizes, the linear
-saturation points and the Exponential Increase slowdown from 6000h are as in
-the envelope pseudo code below.<br/>
+sample (tested for shift values 12, 13 and 16). Step sizes, the end of a
+decrease and the Exponential Increase slowdown from 6000h are as in the envelope
+pseudo code below. SCPH-1001, SCPH-5501 and SCPH-7001 go through the same levels
+as the pseudo code in all eight modes. That was tested for the first 13 steps, with
+Shift=0..16, every Step and six start levels, spread over the volumes of Voice 1 and
+22 and the main volume.<br/>
 Negative Phase with Increase moves the volume towards -8000h using the
 decrease step sizes (-8..-5), from either a positive or a negative start
 (a positive volume goes down through zero), and saturates at -8000h.
 Negative Phase with Decrease, from a negative volume, moves towards zero and
-stops at 0000h.<br/>
+stops at 0000h, in linear mode after up to one step past it.<br/>
 In Exponential Decrease mode from a negative volume the Phase bit decides. With
-Phase=0 the volume goes to 0000h at the first step, at any Shift and Step. With
+Phase=0 the volume goes to 0000h with the next sample, at any Shift and Step. With
 Phase=1 it moves towards zero and stops at a level set by bits 0-6:<br/>
 ```
   Bits 0-6   00h   10h   20h   28h   2Ch   2Dh   2Eh   2Fh   30h   34h
@@ -567,14 +570,14 @@ the ability to convert stereo CD output to mono, or to swap left/right channels)
 
 #### Envelope Operation depending on Shift/Step/Mode/Direction
 ```
-  ; Precalculation, can be cached on phase begin.
+  ; Precalculation, depends on AdsrLevel in the exponential modes.
   ; StepValue is 0 for Decay and Release.
   AdsrStep = 7 - StepValue
   IF (Decreasing AND exponential) OR (Decreasing XOR PhaseNegative) THEN
     AdsrStep = NOT AdsrStep ; +7,+6,+5,+4 => -8,-7,-6,-5
   AdsrStep = AdsrStep SHL Max(0,11-ShiftValue)
   CounterIncrement = 8000h SHR Max(0,ShiftValue-11) 
-  IF exponential AND increase AND AdsrLevel>=6000h THEN
+  IF exponential AND increase AND (AdsrLevel>=6000h OR AdsrLevel<-6000h) THEN
     IF ShiftValue >= 30 THEN
       CounterIncrement = 8000h SHR (ShiftValue-25)  ;hardware glitch, see below
     ELSE IF ShiftValue < 10 THEN
@@ -593,29 +596,44 @@ the ability to convert stereo CD output to mono, or to swap left/right channels)
     CounterIncrement = MAX(CounterIncrement, 1)
 
   ; Runs once per 44.1kHz clock.
-  Counter += CounterIncrement
-  IF (Counter & 8000h) == 0 THEN
+  Counter = (Counter AND 7FFFh) + CounterIncrement
+
+  ; A decrease that is at zero or past it ends here, at any rate, 7Fh and 1Fh included.
+  IF decreasing THEN
+    IF (PhaseNegative=0 AND AdsrLevel<=0) OR
+       (PhaseNegative=1 AND linear AND AdsrLevel>=0) THEN
+      AdsrLevel = 0
+      RETURN
+
+  IF (Counter AND 8000h) = 0 THEN
     RETURN ; No step this cycle.
 
-  ; Saturate depending on mode.
-  AdsrLevel = AdsrLevel + AdsrStep
-  IF NOT decreasing THEN
-    AdsrLevel = CLAMP(AdsrLevel, -8000h..+7FFFh)
-  ELSE IF PhaseNegative THEN
-    AdsrLevel = CLAMP(AdsrLevel, -8000h..0h)
-  ELSE ; decreasing
-    AdsrLevel = MAX(AdsrLevel, 0)
+  AdsrLevel = CLAMP(AdsrLevel + AdsrStep, -8000h..+7FFFh)
 ```
 
-The sustain level is part of the step too: a voice in its Decay phase compares
-AdsrLevel with it only after applying a step, never on the samples in between.
-So even with a sustain level of 0Fh, a Decay takes one step before Sustain
-starts.
+So the last step of a linear decrease can go past zero. The level is then on the
+other side for exactly one sample, with the sample inverted, before it is 0. For
+example, a linear Release with Shift=0 from 2222h reads 2222h, E222h, 0000h in
+ENVX. This was tested for Sustain, Release and volume sweeps.
+
+The changes between the phases are also looked at on every sample, before the
+step (ENVX written during Attack and Decay, on SCPH-1001, SCPH-5501 and SCPH-7001):
+```
+  IF Attack AND AdsrLevel=7FFFh THEN go to Decay
+  IF Decay AND ((AdsrLevel SHR 11) AND 0Fh)<=N AND AdsrLevel<>7FFFh THEN go to Sustain
+```
+N is the Sustain Level field. With N=0Fh a Decay from 7FFFh therefore holds that
+level until its first step, and then goes to Sustain. The compare leaves the sign
+out: during Decay with N=5, a written level of AFFFh goes to Sustain at once, and an
+increasing Sustain goes on from there, while B000h goes to 0.
 
 The steps of all voices come from one free-running counter that Key On does not
 reset. Two voices with the same rate step on the same samples, whenever each was
 keyed on, and the first step of a slow envelope can come at any time within its
-period. The Counter of the pseudo code above stands for this shared one. Volume
+period. The Counter of the pseudo code above stands for this shared one: with a
+sample count n that all voices share and P = 8000h / CounterIncrement, a step comes
+when n modulo P is P/2, also right after the rate has changed. So the steps of
+different periods never fall on the same sample, unless one of them is 1. Volume
 sweeps use the same counter: a voice volume sweep, a main volume sweep and an
 envelope with the same rate step in the same 44.1kHz cycle, whenever each was
 started (less than one cycle apart when tested with Shift=11h, Step=0, linear
@@ -623,27 +641,27 @@ increase, and the envelope in Attack, on SCPH-1000, SCPH-1001, SCPH-5501 and
 SCPH-7001).
 
 Exponential Increase is not really exponential. It simply changes to a slower
-linear increase rate at higher volume levels.
+linear increase rate at higher volume levels, positive or negative.
 
 Phase invert causes the step to be positive in decreasing mode, otherwise
 negative.
 
-Using a step value of all-ones causes the volume to never step, and
-additionally never saturate. i.e. 0x7f, or 0x1f for release.
+Using a step value of all-ones causes the volume to never step, i.e. 0x7f, or 0x1f
+for release. A decrease from the wrong side of zero still goes to 0 with the next
+sample, except in exponential mode with inverted phase.
 
 Rates that step at all do so at least every 8000h samples (0.74 seconds): shift
 values 26 to 31 all have that period, and differ only in the step value. The
-exception is Exponential Increase at 6000h and above with a shift value of 30 or
-31, which steps every 32 samples (30) or every 64 samples (31), with the normal
+exception is Exponential Increase in its slower part, from 6000h on, with a shift
+value of 30 or 31, which steps every 32 samples (30) or every 64 samples (31), with the normal
 step of +7,+6,+5,+4. Measured on SCPH-5501 and SCPH-7001 for ADSR and for voice
-volume sweeps with positive phase, and the exception on SCPH-1000 as well.
+volume sweeps with positive phase, and the exception on SCPH-1000 as well. With a
+sweep below -6000h the exception was measured on SCPH-1001, SCPH-5501 and SCPH-7001.
 
-Phase invert behaves as follows. If the volume is positive, it will decrease to
-zero, then increase back to maximum negative (inverted) volume. The exception is
-decrementing, where it snaps straight to zero. Simply clamping to int16 range
-will be fine for incrementing, because the volume never decreases past zero. If
-the volume _was_ negative, and is incrementing, hardware tests show that it only
-clamps to max, not 0.
+Phase invert behaves as follows. In increasing mode a positive volume decreases
+through zero, then goes on to the maximum negative (inverted) volume, and saturates
+only there. In decreasing mode a positive volume goes to zero with the next sample if
+linear, and decays to zero if exponential.
 
 Phase inversion is commonly used in "Dolby Surround" for simulating sound
 effects that should play through the rear speakers. There are also some cases
@@ -655,19 +673,19 @@ louder but with phase inversion.
 
 #### `0x1f801c0c + 0x10*N`: `ENVX` (voice envelope volume)
 ```
-  15-0  Current ADSR Volume  (0..+7FFFh) (or -8000h..+7FFFh on manual write)
+  15-0  Current ADSR Volume  (-8000h..+7FFFh)
 ```
-Reportedly Release can go down to -1 (FFFFh), but that isn't true. Release ends
-at 0, or that may depend on an END flag found in the sample data (this is
-unsure).<br/>
+Negative levels come from a manual write, or from a linear decrease, which can go
+below 0 for one sample by up to one step (see the pseudo code above).<br/>
 The register is read/writeable. A write lets the ADSR generator "jump" to the
 written level: the next steps go on from there, in the phase the voice is in.
 Attack, Decay, Sustain and Release all do so. A rate that never steps holds the
-written level. After Key Off, a voice whose level has reached 0 is still in its
+written level, except for a negative one in a decrease, and for 7FFFh in Attack,
+which goes on to Decay. After Key Off, a voice whose level has reached 0 is still in its
 Release phase, so a write makes it audible again, until Release brings it back
 to 0. A voice ended by an End flag without Repeat, or by ATTR.Bit15=0, stays
 silent: ENVX goes back to 0, until the next Key On. Negative levels invert the
-sample, and a Release step sets them to 0.<br/>
+sample, and a decreasing Sustain or a Release sets them to 0 with the next sample.<br/>
 Two kinds of write are lost. One is a level written between a KON write and the
 start of the Attack phase (see Key On latency), however often it is written. The
 other is a write that falls into a window of less than 16 CPU cycles, which comes
