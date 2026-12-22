@@ -24,11 +24,11 @@
 ##   CDROM Disk Format
 #### Overview
 The PSX uses an ISO 9660 filesystem, with data stored on CD-XA (Mode2) Sectors.
-ISO 9660 is standard for CDROM disks, although newer CDROMs may use extended
-filesystems, allowing to use long filenames and lowercase filenames, the PSX
-Kernel doesn't support such stuff, and, in fact, it's putting some restrictions
-on the ISO standard: it's limiting file names to MSDOS-style 8.3 format, and
-it's allowing only a limited number of files and directories per disk.<br/>
+ISO 9660 is standard for CDROM disks. Newer CDROMs may use extended filesystems,
+which allow long filenames and lowercase filenames. The PSX Kernel doesn't
+support those. It even puts some restrictions on the ISO standard: it limits
+file names to MSDOS-style 8.3 format, and it allows only a limited number of
+files and directories per disk.<br/>
 
 #### CDROM Filesystem (ISO 9660 aka ECMA-119)
 ```
@@ -60,13 +60,12 @@ it's allowing only a limited number of files and directories per disk.<br/>
 ```
 
 #### Available Documentation
-ISO documents are commercial standards (not available for download), however,
-they are based on ECMA standards (which are free for download, however, the
-ECMA stuff is in PDF format, so one may treat it as commercial bullshit, too).
-CD-ROM XA is commercial only (not available for download), and, CD-XA doesn't
-seem to have become very popular outside of the PSX-world, so there's very
-little information available, portions of CD-XA are also used in the CD-i
-standard (which may be a little better or worse documented).<br/>
+ISO documents are commercial standards (not available for download). However,
+they are based on ECMA standards, which are free for download in PDF format.
+CD-ROM XA is commercial only (not available for download). CD-XA doesn't seem to
+have become very popular outside of the PSX-world, so there's very little
+information available. Portions of CD-XA are also used in the CD-i standard,
+which may be a little better or worse documented.<br/>
 
 #### Stuff
 ```
@@ -82,12 +81,13 @@ standard (which may be a little better or worse documented).<br/>
 ```
 
 #### Track.Index (stored in subchannel, in BCD format)
-Multiple Tracks are usually used only on Audio Disks (one track for each song,
-numbered 01h and up), a few Audio Disks may also split Tracks into separate
-fragments with different Index values (numbered 01h and up, but most tracks
-have only Index 01h). A simple Data Disk would usually contain only one Track
-(all sectors marked Track=01h and Index=01h), although some more complex Data
-Disks may have multiple Data tracks and/or Audio tracks.<br/>
+Multiple Tracks are usually used only on Audio Disks, with one track for each
+song, numbered 01h and up. A few Audio Disks may also split Tracks into separate
+fragments with different Index values, numbered 01h and up. Most tracks have
+only Index 01h.<br/>
+A simple Data Disk would usually contain only one Track, with all sectors marked
+Track=01h and Index=01h. Some more complex Data Disks may have multiple Data
+tracks and/or Audio tracks.<br/>
 
 #### Minute.Second.Sector (stored in subchannel, and in Data sectors, BCD format)
 The sectors on CDROMs and CD Audio disks are numbered in Minutes, Seconds, and
@@ -95,21 +95,21 @@ The sectors on CDROMs and CD Audio disks are numbered in Minutes, Seconds, and
 drives, ie. the normal CD Audio playback speed).<br/>
 Minute.Second.Sector is stored twice in the subchannel (once the "absolute"
 time, and once the "local" time).<br/>
-The "absolute" sector number (counted from the beginning of the disk) is mainly
-relevant for Seek purposes (telling the controller if the drive head is on the
-desired location, or if it needs to move the head backwards or forwards).<br/>
-The "local" sector number (counted from the beginning of the track) is mainly
-relevant for Audio Players, allowing to pass the data directly to the
+The "absolute" sector number is counted from the beginning of the disk. It is
+mainly relevant for Seek purposes: it tells the controller if the drive head is
+on the desired location, or if it needs to move the head backwards or
+forwards.<br/>
+The "local" sector number is counted from the beginning of the track. It is
+mainly relevant for Audio Players, which can pass it directly to the
 Minute:Second display, without needing to subtract the start address of the
 track.<br/>
-Data disks are additionally storing the "absolute" values in their Data Areas,
-basically that's just the subchannel data duplicated, but more precisely
-assigned - the problem with the subchannel data is that the CD Audio standard
-seems to lack a clear definition that would assign the beginning of the sub-channel
-block to the exact beginning of a sector; so, when using only the subchannel data,
-some Drive Controllers may assign the beginning of a new sector to another location
-than other Controllers do, for Audio Disks that isn't too much of a problem,
-but for Data Disks it'd be fatal.<br/>
+Data disks additionally store the "absolute" values in their Data Areas. That is
+basically the subchannel data duplicated, but more precisely assigned. The CD
+Audio standard seems to lack a clear definition that would assign the beginning
+of the sub-channel block to the exact beginning of a sector. So, when using only
+the subchannel data, some Drive Controllers may assign the beginning of a new
+sector to another location than other Controllers do. For Audio Disks that isn't
+too much of a problem, but for Data Disks it would be fatal.<br/>
 
 #### Subchannels
 Each frame contains 8 subchannel bits (named P,Q,R,S,T,U,V,W). So, a sector
@@ -117,57 +117,57 @@ Each frame contains 8 subchannel bits (named P,Q,R,S,T,U,V,W). So, a sector
 [CDROM Subchannels](#cdrom-subchannels)<br/>
 
 #### Error Correction
-Each Frame contains 8 bytes Error Correction information, which is mainly used
-for Audio Disks, but it isn't 100% fail-proof, for that reason, Data Disks
-contain additional Error Correction in the 930h-byte data area (the audio
-correction is probably focusing on repairing the MSBs of the 16bit samples, and
-gives less priority to the LSBs). Error Correction is some kind of a huge
-complex checksum, which allows to detect the location of faulty bytes, and to
-fix them.<br/>
+Each Frame contains 8 bytes Error Correction information. It is mainly used for
+Audio Disks, but it isn't 100% fail-proof. For that reason, Data Disks contain
+additional Error Correction in the 930h-byte data area. The audio correction
+probably focuses on repairing the MSBs of the 16bit samples, and gives less
+priority to the LSBs. Error Correction is a kind of large, complex checksum,
+which allows to detect the location of faulty bytes, and to fix them.<br/>
 
 #### 930h-Byte Sectors
 The "user" area for each sector is 930h bytes (2352 bytes). That region is
 composed of the 24-byte data per frame (and excludes the 8-byte audio error
 correction info, and the 1-byte subchannel data).<br/>
-Most CDROM Controllers are only giving access to this 930h-byte region (ie.
-there's no way to read the audio error correction info by software, and only
-limited access to the subchannel data, such as allowing to read only the
-Q-channel for showing track/minute/second in audio playback mode).<br/>
-On Audio disks, the 930h bytes are plain data, on Data disks those bytes
-contain headers, error correction, and usually only 800h bytes user data
-(for more info see Sector Encoding chapter).<br/>
+Most CDROM Controllers give access only to this 930h-byte region. On those,
+there's no way to read the audio error correction info by software. They also
+give only limited access to the subchannel data, for example reading only the
+Q-channel for showing track/minute/second in audio playback mode.<br/>
+On Audio disks, the 930h bytes are plain data. On Data disks those bytes contain
+headers, error correction, and usually only 800h bytes user data (for more info
+see [CDROM Sector Encoding](#cdrom-sector-encoding)).<br/>
 
 #### Sessions
 Multi-Sessions are mainly used on CDR's, allowing to append newer data at the
-end of the disk at a later time. First of all, the old session must contain a flag
-indicating that there may be a newer session, telling the CDROM Controller to
-search if one such exists (and if that is equally flagged, to search for an
-even newer session, and so on until reaching the last and newest session).<br/>
+end of the disk at a later time. The old session must contain a flag indicating
+that there may be a newer session. That flag tells the CDROM Controller to
+search if one such exists. If that one is equally flagged, the controller
+searches for an even newer session, and so on until reaching the last and newest
+session.<br/>
 Each session contains a complete new ISO Volume Descriptor, and may
 additionally contain new Path Tables, new Directories, and new Files. The
-Drive Controller is usually recursing only the Volume Descriptor of the newest
+Drive Controller usually reads only the Volume Descriptor of the newest
 session. However, the various Directory Records of the new session may refer to
-old files or old directories from previous sessions, allowing to "import" the
-older files, or to "rename" or "delete" them by assigning new names to those
-files, or by removing them from the directory.<br/>
-The PSX is reportedly not supporting multi-session disks, but that doesn't seem
-to be correct, namely, the Setsession command is apparently intended for that
-purpose... though not sure if the PSX Kernel is automatically searching the
-newest session... otherwise the boot executable in the first session would need
-to do that manually by software, and redirect control to the boot executable in
-the last session.<br/>
+old files or old directories from previous sessions. This allows to "import" the
+older files, to "rename" them by assigning new names to those files, or to
+"delete" them by removing them from the directory.<br/>
+The PSX reportedly does not support multi-session disks, but that doesn't seem
+to be correct: the Setsession command is apparently intended for that purpose.
+It is not certain that the PSX Kernel automatically searches the newest session.
+If it doesn't, the boot executable in the first session would need to do that by
+software, and redirect control to the boot executable in the last
+session.<br/>
 
 
 
 ##   CDROM Subchannels
 #### Subchannel P
-Subchannel P contains some kind of a Pause flag (to indicate muted areas
-between Audio Tracks). This subchannel doesn't have any checksum, so the data
-cannot be trusted to be intact (except when sensing a longer stream of
-all-ones, or all zeros). Theoretically, the 98 pause bits are somehow
-associated with the 98 audio frames (with 24 audio bytes each) of the sector.
-However, reportedly, Subchannel P does contain two sync bits, if that is true,
-then there'd be only 96 pause flags for 98 audio frames. Strange.<br/>
+Subchannel P contains a kind of Pause flag, to indicate muted areas between
+Audio Tracks. This subchannel doesn't have any checksum, so the data cannot be
+trusted to be intact, except when sensing a longer stream of all-ones, or all
+zeros. Theoretically, the 98 pause bits are somehow associated with the 98 audio
+frames (with 24 audio bytes each) of the sector. However, Subchannel P
+reportedly contains two sync bits. If that is true, then there would be only 96
+pause flags for 98 audio frames.<br/>
 Note: Another way to indicate "paused" regions is to set Subchannel Q to ADR=1
 and Index=00h.<br/>
 
@@ -250,8 +250,8 @@ The first few digits contain a country code (EAN only, not UPC), followed by a
 manufacturer code, followed by a serial number. The last digit contains a
 checksum, which can be calculated as 250 minus the sum of the first 12 digits,
 minus twice the sum of each second digit, modulo 10.<br/>
-ADR=2 isn't included on all CDs, and, many CDs do have ADR=2, but the 13 digits
-are all zero. Most CDROM drives do not allow to read EAN/UPC numbers.<br/>
+ADR=2 isn't included on all CDs. Many CDs do have ADR=2, but the 13 digits are
+all zero. Most CDROM drives do not allow to read EAN/UPC numbers.<br/>
 If present, ADR=2 should exist in at least 1 out of 100 consecutive sectors.
 ADR=2 may occur also in Lead-in.<br/>
 
@@ -266,8 +266,8 @@ ADR=2 may occur also in Lead-in.<br/>
   4    Reserved          (zero)
   8    Absolute Sector number (BCD, 00h..74h) (always 00h during Lead-in)
 ```
-Most CDROM drives for PC's do not allow to read ISRC numbers (or even worse,
-they may accidentally return the same ISRC number on every two tracks).<br/>
+Most CDROM drives for PC's do not allow to read ISRC numbers. Or even worse, they
+may accidentally return the same ISRC number on every two tracks.<br/>
 If present, ADR=3 should exist in at least 1 out of 100 consecutive sectors.
 However, reportedly, ADR=3 should not occur in Lead-in.<br/>
 
@@ -349,11 +349,11 @@ Subchannels R..W are usually unused, except for some extended formats:<br/>
 ```
 Most CDROM drives do not allow to read these subchannels. CD-TEXT was designed
 by Sony and Philips in 1997, so it should be found only on (some) newer discs.
-Most CD/DVD players don't support it (the only exception is that CD-TEXT seems
-to be popular for car hifi equipment). Most record labels don't support
-CD-TEXT, even Sony seems to have discontinued it on their own records after
-some years (so CD-TEXT is very rare on original disks, however, CDR software
-does often allow to write CD-TEXT on CDRs).<br/>
+Most CD/DVD players don't support it. The only exception is that CD-TEXT seems
+to be popular for car hifi equipment.<br/>
+Most record labels don't support CD-TEXT. Even Sony seems to have discontinued
+it on their own records after some years, so CD-TEXT is very rare on original
+disks. However, CDR software does often allow to write CD-TEXT on CDRs.<br/>
 
 #### Subchannel R..W, when used for CD-TEXT in the Lead-In area
 CD-TEXT is stored in the six Subchannels R..W. Of the 12.25 bytes (98 bits) per
@@ -421,12 +421,12 @@ Example Data (generated with CDRWIN):<br/>
 ```
 Each Text string is terminated by a 00h byte (or 0000h for 16bit character
 set). If there's still room in the 12-byte data region, then the first characters
-for the next Text string (for the next track) are appended after the 00h byte
-(if there's no further track, then the remaining bytes should be padded with
-00h).<br/>
-The "Blocksize" (ID1=8Fh) consists of three packs with 24h bytes of data (first
-0Ch bytes stored with ID2=00h, next 0Ch bytes with ID2=01h, and last 0Ch bytes
-with ID2=02h):<br/>
+for the next Text string (for the next track) are appended after the 00h byte.
+If there's no further track, then the remaining bytes should be padded with
+00h.<br/>
+The "Blocksize" (ID1=8Fh) consists of three packs with 24h bytes of data. The
+first 0Ch bytes are stored with ID2=00h, the next 0Ch bytes with ID2=01h, and
+the last 0Ch bytes with ID2=02h:<br/>
 ```
   00h  1   Character set (00h,01h,80h,81h,82h = see below)
   01h  1   First track number (usually/always 01h)
@@ -588,18 +588,17 @@ calc\_q\_parity(sector) = calc\_parity(sector,43\*4,26,0,2\*44,2\*43)<br/>
 
 ##   CDROM Scrambling
 #### Scrambling
-Scrambling does XOR the data sectors with random values (done to avoid regular
-patterns). The scrambling is applied to Data sector bytes[00Ch..92Fh] (not to
-CD-DA audio sectors, and not to the leading 12-byte Sync mark in Data sectors).<br/>
+Scrambling XORs the data sectors with random values, to avoid regular patterns.
+It is applied to Data sector bytes[00Ch..92Fh]. It is not applied to CD-DA audio
+sectors, nor to the leading 12-byte Sync mark in Data sectors.<br/>
 The (de-)scrambling is done automatically by the CDROM controller, so disc
-images should usually contain unscrambled data (there are some exceptions such
-as CD-i discs that have audio and data sectors mixed inside of the same
-track; which may confuse the CDROM controller about whether or not to apply
-scrambling to which sectors; so one may need to manually XOR the faulty sectors
-in the disc image).<br/>
+images should usually contain unscrambled data. There are some exceptions, such
+as CD-i discs that have audio and data sectors mixed inside of the same track.
+That may confuse the CDROM controller about which sectors to apply scrambling
+to, so one may need to manually XOR the faulty sectors in the disc image.<br/>
 The scrambling pattern is derived from a 15bit polynomial counter (much like a
 noise generator in sound chips). The data bits are XORed with the counter's low
-bit, and the counter's lower 2bit are XORed with each other, and shifted in to
+bit. The counter's lower 2bit are XORed with each other, and shifted in to
 the counter's upper bit. To compute 8 bits at once, and store them in a
 924h-byte table:<br/>
 ```
@@ -615,17 +614,19 @@ The resulting table content should be:<br/>
   80h,60h,60h,28h,28h,1Eh,9Eh,88h,68h,66h,AEh,AAh,FCh,7Fh,01h,E0h,
   etc.
 ```
-After scrambling, the data is reportedly "shuffled and byte-swapped". Unknown
-what shuffling means. And unknown what/where/why byte-swapping is done (it does
-reportedly swap each two bytes in the whole(?) 930h-byte (data-?) sector; which
-might date back to different conventions for disc images to contain "16bit
-audio samples" in big- or little-endian format).<br/>
+After scrambling, the data is reportedly "shuffled and byte-swapped". It is
+unknown what shuffling means. It is also unknown what is byte-swapped, where and
+why. Reportedly each two bytes are swapped in the 930h-byte sector. It is not
+certain that this covers the whole sector, or that it applies to data sectors.
+The swapping might date back to different conventions for disc images to contain
+"16bit audio samples" in big- or little-endian format.<br/>
 
 
 
 ##   CDROM XA Subheader, File, Channel, Interleave
-The Sub-Header for normal data sectors is usually 00h,00h,08h,00h (some PSX
-sectors have 09h instead of 08h, indicating the end of "something" or so?)<br/>
+The Sub-Header for normal data sectors is usually 00h,00h,08h,00h. Some PSX
+sectors have 09h instead of 08h, possibly indicating the end of
+something.<br/>
 
 #### 1st Subheader byte - File Number (FN)
 ```
@@ -637,7 +638,7 @@ sectors have 09h instead of 08h, indicating the end of "something" or so?)<br/>
   0-4 Channel Number (00h..1Fh) (for Audio/Video Interleave, see below)
   5-7 Should be always zero
 ```
-Whilst not officially allowed, PSX Ace Combat 3 Electrosphere does use
+Although it is not officially allowed, PSX Ace Combat 3 Electrosphere uses
 Channel=FFh for unused gaps in interleaved streaming sectors.<br/>
 
 #### 3rd Subheader byte - Submode (SM)
@@ -651,10 +652,10 @@ Channel=FFh for unused gaps in interleaved streaming sectors.<br/>
   6   Real Time (RT)
   7   End of File (EOF) (or end of Directory/PathTable/VolumeTerminator)
 ```
-The EOR bit is set in all Volume Descriptor sectors, the last sector (ie. the
-Volume Descriptor Terminator) additionally has the EOF bit set. Moreover, EOR
-and EOF are set in the last sector of each Path Table, and last sector of each
-Directory, and last sector of each File.<br/>
+The EOR bit is set in all Volume Descriptor sectors. The last of these sectors
+(ie. the Volume Descriptor Terminator) additionally has the EOF bit set.
+Moreover, EOR and EOF are set in the last sector of each Path Table, the last
+sector of each Directory, and the last sector of each File.<br/>
 
 #### 4th Subheader byte - Codinginfo (CI)
 When used for Data sectors:<br/>
@@ -671,12 +672,12 @@ When used for XA-ADPCM audio sectors:<br/>
 ```
 
 #### Audio/Video Interleave (Multiple Files/Channels)
-The CDROM drive mechanics are working best when continuously following the data
-spiral on the disk, that works fine for uncompressed Audio Data at normal
-speed, but for compressed Audio Data the disk is spinning much too fast. To avoid
-the drive needing to pause reading or to do permanent backwards seeking, CD-XA
-allows to store data interleaved in separate files/channels. With common
-interleave values like so:<br/>
+The CDROM drive mechanics work best when continuously following the data spiral
+on the disk. That works fine for uncompressed Audio Data at normal speed, but
+for compressed Audio Data the disk spins much too fast. To avoid the drive
+needing to pause reading or to do permanent backwards seeking, CD-XA allows to
+store data interleaved in separate files/channels. Common interleave values
+are:<br/>
 ```
   Interleave   Data Format
   1/1 (none)   44100Hz Stereo CD Audio at normal speed
@@ -691,8 +692,8 @@ interleave values like so:<br/>
   (Crash Team Racing uses 37800Hz Mono at Double speed, so 1/16 must work).
 ```
 For example, 1/8 means that the controller processes only each 8th sector (each
-having the same File Number and Channel Number), and ignores the next 7 sectors
-(which must have other File Number and/or other Channel Number). There are
+having the same File Number and Channel Number), and ignores the next 7 sectors.
+Those must have other File Number and/or other Channel Number. There are
 various ways to arrange multiple files or channels, for example,<br/>
 ```
   one file with eight 1/8 audio channels
@@ -701,54 +702,55 @@ various ways to arrange multiple files or channels, for example,<br/>
   eight different files with one 1/8 audio channel each
   etc.
 ```
-(\*) If the Audio and Video data belongs together then both should use the SAME
+(\*) If the Audio and Video data belongs together then both should use the same
 channel.<br/>
-Note: Above interleave values are assuming that PSX Game Disks are always
-running at double speed (that's fastest for normal data files, and ADPCM files
-are usually using the same speed; otherwise it'd be necessary to change the
-drive speed every time when switching between Data and ADPCM modes).<br/>
-Note: The file/channel numbers can be somehow selected with the Setfilter
-command. No idea if the controller is automatically switching to the next
-channel or so when reaching the end of the file?<br/>
+Note: Above interleave values assume that PSX Game Disks are always running at
+double speed. That's fastest for normal data files, and ADPCM files usually use
+the same speed. Otherwise it would be necessary to change the drive speed every
+time when switching between Data and ADPCM modes.<br/>
+Note: The file/channel numbers can be somehow selected with the Setfilter command.
+It is unknown if the controller automatically switches to the next channel or
+similar when reaching the end of the file.<br/>
 
 #### Unused sectors in Interleave
 There are different ways to mark unused sectors in interleaved streams. Ace
-Combat 3 uses Channel=FFh=Invalid. Tron Bonne uses Submode=00h=Nothing
-(notably, that game has a 74Mbyte XA file that leaves about 75% unused).<br/>
+Combat 3 uses Channel=FFh=Invalid. Tron Bonne uses Submode=00h=Nothing. That
+game has a 74Mbyte XA file that leaves about 75% unused.<br/>
 ```
   Subheader bytes: 01h,FFh,64h,01h   ;Ace Combat 3 Electrosphere
   Subheader bytes: 01h,00h,00h,00h   ;Misadventures of Tron Bonne (XA\*.XA)
 ```
 
 #### Real Time Streaming
-With the above Interleave, files can be played continuously at real time - that,
-unless read-errors do occur. In that case the drive controller would usually
-perform time-consuming error-correction and/or read-retries. For video/audio
-streaming the resulting delay would tend to be more annoying than
-processing or skipping the incorrect data.<br/>
-In such cases the drive controller is allowed to ignore read errors; that
-probably on sectors that have the Real Time (RT) flag set in their subheaders.
-The controller is probably doing some read-ahead buffering (so, if it has
+With the above Interleave, files can be played continuously at real time, unless
+read-errors occur. In that case the drive controller would usually perform
+time-consuming error-correction and/or read-retries. For video/audio streaming
+the resulting delay would tend to be more annoying than processing or skipping
+the incorrect data.<br/>
+In such cases the drive controller is allowed to ignore read errors, probably on
+sectors that have the Real Time (RT) flag set in their subheaders. The
+controller is probably doing some read-ahead buffering. If so, and if it has
 buffered enough data, then it may still perform read retries and/or error
-correction, as long as it doesn't affect real time playback).<br/>
+correction, as long as it doesn't affect real time playback.<br/>
 
 
 
 ##   CDROM XA Audio ADPCM Compression
 CD-ROM XA ADPCM is used for Audio data compression. Each 16bit sample is
-encoded in 4bit nibbles; so the compression rate is almost 1:4 (only almost 1:4
-because there are 16 header bytes within each 128-byte portion). The data is
-usually/always stored on 914h-byte sectors (without error correction).<br/>
+encoded in 4bit nibbles, so the compression rate is almost 1:4. It is only
+almost 1:4 because there are 16 header bytes within each 128-byte portion. The
+data is usually/always stored on 914h-byte sectors (without error
+correction).<br/>
 
 #### Subheader
-The Subheader (see previous chapter) contains important info for ADPCM: The
-file/channel numbers for Interleaved data, and the codinginfo flags:
-mono/stereo flag, 37800Hz/18900Hz sampling rate, 4bit/8bit format, and
-emphasis.<br/>
+The Subheader (see [CDROM XA Subheader, File, Channel, Interleave](#cdrom-xa-subheader-file-channel-interleave))
+contains important info for ADPCM: the file/channel numbers for Interleaved
+data, and the codinginfo flags. Those are the mono/stereo flag, 37800Hz/18900Hz
+sampling rate, 4bit/8bit format, and emphasis.<br/>
 
 #### ADPCM Sectors
-Each sector consists of 12h 128-byte portions (=900h bytes) (the remaining 14h
-bytes of the sector's 914h-byte data region are 00h filled).<br/>
+Each sector consists of 12h 128-byte portions (=900h bytes). The remaining 14h
+bytes of the sector's 914h-byte data region are 00h filled.<br/>
 The separate 128-byte portions consist of a 16-byte header,<br/>
 ```
   00h..03h  Copy of below 4 bytes (at 04h..07h)
@@ -790,9 +792,9 @@ What stereo does with the previous block of the other channel is unknown.<br/>
   6-7   Unused (should be 0) (ignored by the decoder)
 ```
 Note: The 4bit (or 8bit) samples are expanded to 16bit by left-shifting them by
-12 (or 8), that 16bit value is then right-shifted by the selected 'shift'
-amount. For 8bit ADPCM shift should be 0..8 (with 9..12 the LSB(s) of the 8bit
-value only survive in the old/older values, this isn't useful).<br/>
+12 (or 8). That 16bit value is then right-shifted by the selected 'shift'
+amount. For 8bit ADPCM shift should be 0..8. With 9..12 the LSB(s) of the 8bit
+value only survive in the old/older values, which isn't useful.<br/>
 Reserved shift values 13..15 replace the shifted sample by its sign: -40h for a
 negative nibble, 0 otherwise. The filter is still applied. SPU-ADPCM has the same
 effect with -80h instead of -40h.<br/>
@@ -864,11 +866,11 @@ Note: XA-ADPCM supports only four filters (0..3), unlike SPU-ADPCM which
 supports five filters (0..4).<br/>
 
 #### Old/Older Values
-The incoming old/older values are usually those from the previous part, or
-garbage (in case of decoding errors in the previous part), or whatever (in case
-there was no previous part) (ie. maybe zero on power-up?) (and maybe there's
-also a way to reset the values to zero at the beginning of a new file, or \*maybe\*
-it's silently done automatically when issuing seek commands?).<br/>
+The incoming old/older values are usually those from the previous part. They are
+garbage in case of decoding errors in the previous part. In case there was no
+previous part, the values are unknown, maybe zero on power-up. Maybe there's
+also a way to reset the values to zero at the beginning of a new file, or maybe
+that is silently done automatically when issuing seek commands.<br/>
 
 #### XA-ADPCM Resampling (Zigzag Interpolation)
 The CDROM decoder resamples the 37800Hz (or 18900Hz) XA-ADPCM output to 44100Hz.
@@ -964,17 +966,17 @@ This was measured with mono sectors. Whether CD-DA tracks with pre-emphasis go t
 Note: The Emphasis feature isn't used by any known PSX games.<br/>
 
 #### Uninitialized Six-step Counter
-The hardware does contain some six-step counter (for interpolating 37800Hz to
-44100Hz, ie. to insert one extra sample after each six samples). The 900h-byte
-sectors contain a multiple of six samples, so the counter will always be the same
-before & after playing a sector. However, the initial counter value on
-power-up is uninitialized random (and the counter will fall back to that initial
-random setting after each 900h-byte sector).<br/>
+The hardware contains a six-step counter for interpolating 37800Hz to 44100Hz,
+ie. to insert one extra sample after each six samples. The 900h-byte sectors
+contain a multiple of six samples, so the counter will always be the same before
+and after playing a sector. However, the initial counter value on power-up is
+uninitialized random, and the counter will fall back to that initial random
+setting after each 900h-byte sector.<br/>
 
 #### RIFF Headers (on PCs)
 When reading files that consist of 914h-byte sectors on a PC, the PC seems to
-automatically insert a 2Ch-byte RIFF fileheader. Like so, for ADPCM audio
-files:<br/>
+automatically insert a 2Ch-byte RIFF fileheader. For ADPCM audio files, it looks
+like this:<br/>
 ```
   00h 4   "RIFF"
   04h 4   Total Filesize (minus 8)
@@ -985,11 +987,11 @@ files:<br/>
   24h 4   "data"
   28h 4   Size of following data (usually N*930h)
 ```
-That RIFF stuff isn't stored on the CDROM (at least not in the file area)
-(however, some of that info, like the "=UXA" stuff, is stored in the directory
-area of the CDROM).<br/>
-After the RIFF header, the normal sector data is appended, that, with the full
-930h bytes per sector (ie. the 914h data bytes preceded by sync bytes, header,
+That RIFF header isn't stored on the CDROM, at least not in the file area.
+However, some of that info, like the "=UXA" part, is stored in the directory
+area of the CDROM.<br/>
+After the RIFF header, the normal sector data is appended with the full 930h
+bytes per sector (ie. the 914h data bytes preceded by sync bytes, header,
 subheader, and followed by the EDC value).<br/>
 The Channel Interleave doesn't seem to be resolved, ie. the Channels are kept
 arranged as they are stored on the CDROM. However, File Interleave
@@ -1000,7 +1002,7 @@ be included in the file.<br/>
 
 ##   CDROM ISO Volume Descriptors
 #### System Area (prior to Volume Descriptors)
-The first 16 sectors on the first track are the system area, for a Playstation
+The first 16 sectors on the first track are the system area. For a Playstation
 disk, it contains the following:<br/>
 ```
   Sector 0..3   - Zerofilled (Mode2/Form1, 4x800h bytes, plus ECC/EDC)
@@ -1024,14 +1026,15 @@ The Playstation Logo in sectors 5..11 contains data like so,<br/>
   0020h ..   ...
   3278h 588h FF-filled (remaining bytes on sector 11)
 ```
-the Logo contains a .TMD header, polygons, vertices and normals for the "PS"
-logo (which is displayed when booting from CDROM). Some BIOS versions are
-comparing these 3278h bytes against an identical copy in ROM, and refuse to
-boot if the data isn't 1:1 the same:<br/>
+The Logo contains a .TMD header, polygons, vertices and normals for the "PS"
+logo (which is displayed when booting from CDROM). Some BIOS versions compare
+these 3278h bytes against an identical copy in ROM, and refuse to boot if the
+data isn't exactly the same:<br/>
 
 - NTSC US/ASIA BIOS always accepts changed logos.<br/>
 - PAL  EU BIOS accepts changed logos up to v3.0E (and refuses in v4.0E and up).<br/>
-- NTSC JP BIOS never accepts changed logos (and/or changed license strings?).<br/>
+- NTSC JP BIOS never accepts changed logos.
+  It is not certain if the same goes for changed license strings.<br/>
 
 Note: A region-patch-modchip causes PAL BIOS to behave same as US/ASIA BIOS.<br/>
 
@@ -1137,9 +1140,9 @@ In practice, this is used for Joliet:<br/>
 
 ##   CDROM ISO File and Directory Descriptors
 The location of the Root Directory is described by a 34-byte Directory Record
-being located in Primary Volume Descriptor entries 09Ch..0BDh. The data therein
-is: Block Number (usually 22 on PSX disks), LEN\_FI=01h, Name=00h, and,
-LEN\_SU=00h (due to the 34-byte limit).<br/>
+in Primary Volume Descriptor entries 09Ch..0BDh. The data therein is: Block
+Number (usually 22 on PSX disks), LEN\_FI=01h, Name=00h, and LEN\_SU=00h (due to
+the 34-byte limit).<br/>
 
 #### Format of a Directory Record
 ```
@@ -1204,15 +1207,15 @@ Directory sectors do usually have zeropadding at the end of each sector:<br/>
   use a lookup file instead of actually parsing the whole ISO directory).
 ```
 Names are alphabetically sorted, no matter if the names refer to files or
-directories (ie. SUBDIR would be inserted between STRFILE.EXT and SYSFILE.EXT).
-The first two entries (with non-ascii names 00h and 01h) are referring to
+directories. For example, SUBDIR would be inserted between STRFILE.EXT and
+SYSFILE.EXT. The first two entries (with non-ascii names 00h and 01h) refer to
 current and parent directory.<br/>
 
 #### Path Tables
-The Path Tables contain a summary of the directory names (the same information
-is also stored in the directory records, so programs may either use path tables
-or directory records; the path tables are allowing to read the whole directory
-tree quickly at once, without needing to seek from directory to directory).
+The Path Tables contain a summary of the directory names. The same information
+is also stored in the directory records, so programs may use either path tables
+or directory records. The path tables allow to read the whole directory tree
+quickly at once, without needing to seek from directory to directory.
 
 Path Table 1 is in Little-Endian format, Path Table 3 contains the same data in
 Big-Endian format. Path Tables 2 and 4 are optional copies of Tables 1 and 3. The
@@ -1231,7 +1234,7 @@ size and location of the tables are stored in Volume Descriptor entries
 ```
 
 The first entry (directory number 0001h) is the root directory. The root
-does not have a name nor a parent; the name field contains a 00h byte rather
+has neither a name nor a parent. The name field contains a 00h byte rather
 than ASCII text, LEN\_DI is 01h, and parent is 0001h, making the root its own
 parent.
 
@@ -1265,9 +1268,9 @@ Logical Block. It shall have the following contents.<br/>
   FAh LEN_AU  Application Use
   xxh LEN_ESC Escape Sequences
 ```
-Unknown WHERE that data is located... the Directory Records can specify the
-Extended Attribute Length, but not the location... maybe it's meant to be
-located in the first few bytes or blocks of the File or Directory...?<br/>
+It is unknown where that data is located. The Directory Records can specify the
+Extended Attribute Length, but not the location. Maybe it's meant to be located
+in the first few bytes or blocks of the File or Directory.<br/>
 
 
 
@@ -1279,11 +1282,11 @@ Little-Endian order, and then in Big-Endian Order. For example,<br/>
   2x16bit value 1234h     ---> stored as 34h,12h,12h,34h
   2x32bit value 12345678h ---> stored as 78h,56h,34h,12h,12h,34h,56h,78h
 ```
-Exceptions are the 16bit Permission Flags which are stored only in
+There are two exceptions. The 16bit Permission Flags are stored only in
 Little-Endian format (although the flags are four 4bit groups, so that isn't a
-real 16bit number), and, the Path Tables are stored in both formats, but
-separately, ie. one table contains only Little-Endian numbers, and the other
-only Big-Endian numbers.<br/>
+real 16bit number). The Path Tables are stored in both formats, but separately:
+one table contains only Little-Endian numbers, and the other only Big-Endian
+numbers.<br/>
 
 #### d-characters (Filenames)
 ```
@@ -1304,10 +1307,10 @@ The Volume Descriptors contain a number of fixed-length string/filename fields
 (unlike the Directory Records and Path Tables which have variable lengths).
 These fields should be padded with SPACE characters if they are empty, or if
 the string is shorter than the maximum length.<br/>
-Filename fields in Volume Descriptors are referring to files in the Root
-Directory. On PSX disks, the filename fields are usually empty, but some disks
-are mis-using the Copyright Filename to store the Company Name (although no
-such file exists on the disk).<br/>
+Filename fields in Volume Descriptors refer to files in the Root Directory. On
+PSX disks, the filename fields are usually empty, but some disks misuse the
+Copyright Filename to store the Company Name (although no such file exists on
+the disk).<br/>
 
 #### Volume Descriptor Timestamps
 The various timestamps occupy 17 bytes each, in the form of<br/>
@@ -1317,8 +1320,8 @@ The various timestamps occupy 17 bytes each, in the form of<br/>
 ```
 The first 16 bytes are ASCII Date and Time digits (Year, Month, Day, Hour,
 Minute, Second, and 1/100 Seconds). The last byte is Offset from Greenwich Mean
-Time in number of 15-minute steps from -48 (West) to +52 (East); or actually:
-to +56 when including Kiribati's new timezone.<br/>
+Time in number of 15-minute steps from -48 (West) to +52 (East). The upper end
+is actually +56 when including Kiribati's new timezone.<br/>
 Note: PSX games manufactured in year 2000 were accidentally marked to be created
 in year 0000.<br/>
 
@@ -1359,10 +1362,10 @@ by this Directory Record then bit positions 3 and 4 shall be set to ZERO.<br/>
   8-11  Permissions for upper-class users
   12-15 Permissions for normal users
 ```
-This is a bit bizarre, an upper-class owner is "an owner who is a member of a
-group of the System class of user". An upper-class user is "any user who is a
-member of the group specified by the Group Identification field". The separate
-4bit permission codes are:<br/>
+An upper-class owner is "an owner who is a member of a group of the System class
+of user". An upper-class user is "any user who is a member of the group
+specified by the Group Identification field". The separate 4bit permission
+codes are:<br/>
 ```
   Bit0  Permission to read the file    (0=Yes, 1=No)
   Bit1  Must be set (1)
@@ -1384,17 +1387,17 @@ compatibility, and the Joliet one with longer filenames and Unicode characters.<
   Sector .. - Path Tables and Directory Records (for Joliet)
   Sector .. - File Data Sectors (shared for ISO and Joliet)
 ```
-There is no way to determine which ISO name belongs to which Joliet name
-(except, filenames do usually point to the same file data sectors, but that
-doesn't work for empty files, and doesn't work for folder names).<br/>
-The ISO names can be max 31 chars (or shorter for compatibility with DOS short
-names: Nero does truncate them to max 14 chars "FILENAME.EXT;1", all uppercase,
-with underscores instead of spaces, and somehow assigning names like
-"FILENAMx.EXT;1" in case of duplicated short names).<br/>
+There is no way to determine which ISO name belongs to which Joliet name, with
+one exception: filenames do usually point to the same file data sectors. That
+doesn't work for empty files, and doesn't work for folder names.<br/>
+The ISO names can be max 31 chars. They can be shorter for compatibility with
+DOS short names. For example, Nero truncates them to max 14 chars
+"FILENAME.EXT;1", all uppercase, with underscores instead of spaces. In case of
+duplicated short names it somehow assigns names like "FILENAMx.EXT;1".<br/>
 
 #### Secondary Volume Descriptor (aka Supplementary Volume Descriptor)
-This is using the same format as ISO Primary Volume Descriptor (but with some
-changed entries).<br/>
+This uses the same format as ISO Primary Volume Descriptor, but with some
+changed entries.<br/>
 [CDROM ISO Volume Descriptors](#cdrom-iso-volume-descriptors)<br/>
 Changed entries are:<br/>
 ```
@@ -1416,8 +1419,8 @@ zeropadding), indicating the ISO 2022 Unicode charset:<br/>
 ```
 
 #### Directory Records and Path Tables
-This is using the standard ISO format (but with 16bit Unicode characters
-instead of 8bit ASCII chars).<br/>
+This uses the standard ISO format, but with 16bit Unicode characters instead of
+8bit ASCII chars.<br/>
 [CDROM ISO File and Directory Descriptors](#cdrom-iso-file-and-directory-descriptors)<br/>
 
 #### File and Directory Name Characters
@@ -1442,7 +1445,7 @@ verbose names (eg. "Interprete - Title (version).mp3"). Microsoft later changed
 the limit to up to 110 chars.<br/>
 The 110/103-char limit is caused by the 8bit "LEN\_DR=(33+LEN\_FI+pad+LEN\_SU)"
 entry in the Directory Records.<br/>
-Joliet allows to exceed the 8-level ISO directory nesting limit, however, it
+Joliet allows to exceed the 8-level ISO directory nesting limit. However, it
 doesn't allow to exceed the 240-byte (120-Unicode-char) limit in ISO 9660
 section 6.8.2.1 for the total "path\filename" lengths.<br/>
 
@@ -1467,20 +1470,21 @@ normal CD writers. The last letter varies depending on the region:<br/>
 ```
 If the string is missing (or if it doesn't match up for the local region) then
 the PSX refuses to boot. The verification is done by the Firmware inside of the
-CDROM Controller (not by the PSX BIOS, so there's no way to bypass it by
-patching the BIOS ROM chip).<br/>
+CDROM Controller, not by the PSX BIOS. So there's no way to bypass it by
+patching the BIOS ROM chip.<br/>
 
 #### Wobble Groove and Absolute Time in Pregroove (ATIP) on CD-R's
 A "blank" CDR contains a pre-formatted spiral on it. The number of windings in
 the spiral varies depending on the number of minutes that can be recorded on
 the disk. The spiral isn't made of a straight line (------), but rather a
 wobbled line (/\/\/\), which is used to adjust the rotation speed during
-recording; at normal drive speed, wobble should produce a 22050Hz sine wave.<br/>
-Additionally, the CDR wobble is modulated to provide ATIP information, ATIP is
-used for locating and positioning during recording, and contains information
+recording. At normal drive speed, wobble should produce a 22050Hz sine
+wave.<br/>
+Additionally, the CDR wobble is modulated to provide ATIP information. ATIP is
+used for locating and positioning during recording. It contains information
 about the approximate laser power necessary for recording, the last possible
 time location that lead out can start, and the disc application code.<br/>
-Wobble is commonly used only on (recordable) CDRs, ie. usually NOT on
+Wobble is commonly used only on (recordable) CDRs, ie. usually not on
 (readonly) CDROMs and Audio Disks. The copyprotected PSX CDROMs have a
 short CDR-style wobble period in the first few seconds, which seems to contain
 the "SCEx" string instead of ATIP information.<br/>
@@ -1497,10 +1501,10 @@ forum thread t=1266).<br/>
 
 #### Other Protections
 Aside from the SCEx string, PSX disks are required to contain region and
-licence strings (in the ISO System Area, and in the .EXE file headers), and the
-"PS" logo (in the System Area, too). This data can be reproduced with normal CD
-writers, although it may be illegal to distribute unlicensed disks with licence
-strings.<br/>
+licence strings, and the "PS" logo. The strings are in the ISO System Area, and
+in the .EXE file headers. The logo is in the System Area, too. This data can be
+reproduced with normal CD writers, although it may be illegal to distribute
+unlicensed disks with licence strings.<br/>
 
 
 
@@ -1518,9 +1522,9 @@ Once the PSX has recognized a disk with the "SCEx" signal, it'll be
 satisfied until a new disk is inserted, which is sensed by the SHELL\_OPEN
 switch. When having that switch blocked, it is possible to insert a CDR without
 the PSX noticing that the disk was changed.<br/>
-Additionally, the trick requires some boot software that stops the drive motor
-(so the new disk can be inserted, despite the PSX thinking that the drive
-door is still closed), and that does then start the boot executable on the new
+Additionally, the trick requires some boot software that stops the drive motor,
+so the new disk can be inserted, despite the PSX thinking that the drive door is
+still closed. The boot software then starts the boot executable on the new
 disk.<br/>
 The boot software can be stored on a special boot-disk (that does have the "SCEx"
 string on it). Alternately, a regular PSX game disk could be used, with the
@@ -1528,31 +1532,30 @@ boot software stored somewhere else (eg. on Expansion ROM, or BIOS ROM
 replacement, or Memory Card).<br/>
 
 #### Booting via BIOS ROM or Expansion ROM
-The PSX can be quite easily booted via Expansion ROM, or BIOS ROM replacements,
-allowing to execute code that is stored in the ROM, or that is received via
-whatever serial or parallel cable connection from a PC.<br/>
+The PSX can be quite easily booted via Expansion ROM, or BIOS ROM replacements.
+These allow to execute code that is stored in the ROM, or that is received via
+some serial or parallel cable connection from a PC.<br/>
 However, even with a BIOS replacement, the protection in the CDROM controller
 is still active, so the ROM can't read "clean" data from the CDROM Drive
 (unless the Disk-Swap trick is used).<br/>
-Whereas, no "clean" data doesn't mean no data at all. The CDROM controller does
-still seem to output "raw" data (without removing the sector header, and
-without handling error correction, and with only limited accuracy on the sector
-position). So, eventually, a customized BIOS could convert the "raw" data to
-"clean" data.<br/>
+No "clean" data doesn't mean no data at all. The CDROM controller does still
+seem to output "raw" data, without removing the sector header, without handling
+error correction, and with only limited accuracy on the sector position. So,
+eventually, a customized BIOS could convert the "raw" data to "clean" data.<br/>
 
 #### Secret Unlock Commands
 There is an "official" backdoor that allows to disable the SCEx protection by
-software via secret commands (for example, sending those commands can be done
-via BIOS patches, nocash BIOS clone, or Expansion ROMs).<br/>
+software via secret commands. For example, those commands can be sent via BIOS
+patches, nocash BIOS clone, or Expansion ROMs.<br/>
 [CDROM - Secret Unlock Commands](cdromdrive.md#cdrom-secret-unlock-commands)<br/>
 
 #### Booting via Memory Card
 Some games that load data from memory cards may get confused if the save data
-isn't formatted how they expect it - with some fine tuning you can get them
-to "crash" in a manner that they do accidentally execute bootcode stored on the
+isn't formatted how they expect it. With some fine tuning you can get them
+to "crash" in a manner that they accidentally execute bootcode stored on the
 memory card. This is how tonyhax's game exploits and FreePSXBoot's BIOS shell
 exploit work.<br/>
-Requires a tool to write to the memory card (eg. parallel port cable), and the
+This requires a tool to write to the memory card (eg. parallel port cable), the
 memory card data customized for a specific game, and an original CDROM with
 that specific game. Once the memory card code is booted, the Disk-Swap
 trick can be used.<br/>
@@ -1607,35 +1610,35 @@ For newer PSX and PSone boards (data/sync):<br/>
   PM-41(2)     CXD2941R.Pin36   CXD2941R.Pin84  ;newer PSone boards
 ```
 On the mainboard should be a big SMD capacitor (connected to the "data" pin),
-and a big testpoint (connected to the "sync" pin); it's easier to connect the
+and a big testpoint (connected to the "sync" pin). It's easier to connect the
 signals to those locations than to the tiny CXD-chip pins.<br/>
 gate and data must be tristate outputs, or open-collector outputs (or normal
 high/low outputs passed through a diode).<br/>
 
 #### Note on "data" pin (all boards)
-Transfers the "SCEx" data. Note that the signal produced by the modchip is
-looking entirely different than the signal produced by original disks, the real
-signal would be modulated 22050Hz wobble, while the modchip is simply dragging
-the signal permanently LOW throughout "1" bits, and leaves it floating for "0"
-bits. Anyways the "faked" signal seems to be accurate enough to work.<br/>
+Transfers the "SCEx" data. The signal produced by the modchip looks entirely
+different than the signal produced by original disks. The real signal would be
+modulated 22050Hz wobble. The modchip simply drags the signal permanently LOW
+throughout "1" bits, and leaves it floating for "0" bits. The "faked" signal
+seems to be accurate enough to work.<br/>
 
 #### Note on "gate" pin (older PSX boards only)
-The "gate" pin needs to be LOW only for use with original licensed disks
-(reportedly otherwise the SCEx string on those disks would conflict with the
-SCEx string from the modchip).<br/>
+The "gate" pin needs to be LOW only for use with original licensed disks.
+Reportedly, the SCEx string on those disks would otherwise conflict with the
+SCEx string from the modchip.<br/>
 At the mainboard side, the "gate" signal is an input, and "data" is an inverted
-output of the gate signal (so dragging gate to low, would cause data to go
-high).<br/>
+output of the gate signal. So dragging gate to low would cause data to go
+high.<br/>
 
 #### Note on "sync" pin (newer PSX and PSone boards only)
-The "sync" pin is a testpoint on the mainboard, which does (at single speed)
-output a frequency of circa 44.1kHz/6 (of which some clock pulses seem to be
-longer or shorter, probably to indicate adjustments to the rotation speed).<br/>
-Some modchips are connected directly to "sync" (so they are apparently
-synchronizing the data output with that signal; which is not implemented in the
-above source code).<br/>
-Anyways, other modchips are using a more simplified connection: The modchip
-itself connects only to the "data" pin, and "sync" is required to be wired to
+The "sync" pin is a testpoint on the mainboard. At single speed, it outputs a
+frequency of circa 44.1kHz/6. Some of its clock pulses seem to be longer or
+shorter, probably to indicate adjustments to the rotation speed.<br/>
+Some modchips are connected directly to "sync", so they are apparently
+synchronizing the data output with that signal. This is not implemented in the
+above source code.<br/>
+Other modchips use a more simplified connection: The modchip itself connects
+only to the "data" pin, and "sync" is required to be wired to
 IC723.Pin17.<br/>
 
 #### Note on Multi-Region chips
@@ -1649,10 +1652,10 @@ The Stealth connection is required for some newer games with anti-modchip
 protection, ie. games that refuse to run if they detect a modchip. The
 detection relies on the fact that the SCEx signal is normally received only
 when booting the disk, whilst older modchips were sending that signal
-permanently. Stealth modchips are sending the signal only on power-up (and when
-inserting a new disk, which can be sensed via SHELL\_OPEN signal).<br/>
-Modchip detection reportedly works like so (not too sure if all commands are
-required, some seem to be rather offtopic):<br/>
+permanently. Stealth modchips send the signal only on power-up, and when
+inserting a new disk, which can be sensed via SHELL\_OPEN signal.<br/>
+Modchip detection reportedly works as follows. It is not certain that all
+commands are required, some seem to be rather unrelated:<br/>
 ```
   1.  Com 19h,20h   ;Retrieve CDROM Controller timestamp
   2.  Com 01h       ;CdlNop: Get CD status
@@ -1669,19 +1672,20 @@ required, some seem to be rather offtopic):<br/>
   13. Com 09h       ;CdlPause: Stop command 19h.
 ```
 If GetSCExInfo returns nonzero values, then the console is equipped with a
-modchip, and if so, anti-modchip games would refuse to work (no matter if the
-disk is an illegal copy, or not).<br/>
+modchip. In that case, anti-modchip games would refuse to work, no matter if the
+disk is an illegal copy or not.<br/>
 
 #### NTSC-Boot BIOS Patch
-Typically connects to two or three BIOS address/data lines, apparently watching
-those signals, and dragging a data line LOW at certain times, to skip software
-based region checks (eg. allowing to play NTSC games on PAL consoles).<br/>
+Typically connects to two or three BIOS address/data lines. It apparently
+watches those signals, and drags a data line LOW at certain times, to skip
+software based region checks (eg. allowing to play NTSC games on PAL
+consoles).<br/>
 Aside from the modchip connection, that additionally requires to adjust the
-video signal (in 60Hz NTSC mode, the PSX defaults to generate an NTSC video
-signal) (whilst most PAL screens can handle 60Hz refresh, they can't handle
-NTSC colors) (on PSone boards, this can be fixed simply by grounding the /PAL
-pin; IC502.Pin13) (on older PSX boards it seems to be required to install an
-external color clock generator).<br/>
+video signal. In 60Hz NTSC mode, the PSX defaults to generate an NTSC video
+signal. Most PAL screens can handle 60Hz refresh, but they can't handle NTSC
+colors. On PSone boards, this can be fixed simply by grounding the /PAL pin,
+IC502.Pin13. On older PSX boards it seems to be required to install an external
+color clock generator.<br/>
 
 #### MODCHIP Connection Example
 Connection for 8pin "12C508" mod chip from fatcat.co.nz for a PAL PSone with
@@ -1701,27 +1705,27 @@ The chip can be used in a Basic connection (with only pin1,5,6,8 connected), or
 Stealth and NTSC-Boot connection (additionally pin2,3,4,7 connected). Some
 other modchips (those without an internal oscillator) are additionally connected to
 a 4MHz or 4.3MHz signal on the mainboard. Some early modchips also connected to
-a bunch of additional pins that were reportedly for power-on timings (whilst
-newer chips use hardcoded power-on delays).<br/>
+several additional pins that were reportedly for power-on timings. Newer chips
+use hardcoded power-on delays.<br/>
 
 #### Nocash BIOS "Modchip" Feature
-The nocash PSX bios outputs the "data" signal on the A20 address line, so
-(aside from the BIOS chip) one only needs to install a 1N4148 diode and two
-wires to unlock the CDROM:<br/>
+The nocash PSX bios outputs the "data" signal on the A20 address line. So, aside
+from the BIOS chip, one only needs to install a 1N4148 diode and two wires to
+unlock the CDROM:<br/>
 ```
   SPU.Pin42 "data" -------|>|------ CPU.Pin149 (A20)
   SPU.Pin5  "sync" ---------------- IC723.Pin17
 ```
-With the "sync" connection, the SCEx signal from the disk is disabled (ie. even
+With the "sync" connection, the SCEx signal from the disk is disabled. Even
 original licensed disks are no longer recognized, unless SCEx is output via A20
-by software). For more variants, see:<br/>
+by software. For more variants, see:<br/>
 [CDROM Protection - Chipless Modchips](#cdrom-protection-chipless-modchips)<br/>
 
 
 
 ##   CDROM Protection - Chipless Modchips
 The nocash kernel clone outputs a SCEX signal via A20 and A21 address lines,
-(so one won't need a separate modchip/microprocessor):<br/>
+so one won't need a separate modchip/microprocessor:<br/>
 ```
   A20 = the normal SCEX signal (inverted ASCII, eg. "A" = BEh)   ;all boards
   A21 = uninverted SCEX signal (uninverted ASCII, eg. "A" = 41h) ;PU-7..PU-20
@@ -1729,8 +1733,8 @@ The nocash kernel clone outputs a SCEX signal via A20 and A21 address lines,
 ```
 When using the clone bios as internal ROM replacement, A20 can be used with
 simple wires/diodes. Doing that with external expansion ROMs would cause the
-console to stop working when unplugging the ROM, hence needing a slightly more
-complex circuit with transistors/logic chips.<br/>
+console to stop working when unplugging the ROM. So external ROMs
+need a slightly more complex circuit with transistors/logic chips.<br/>
 
 #### External Expansion ROM version, for older boards (PU-7 through PU-20):
 ```
@@ -1805,13 +1809,13 @@ There are some variants on how the Subchannel Q data is modified:<br/>
      CRC-16 is recalculated and XORed with 0x0080.
      Games: Ape Escape (S) et al.
 ```
-Anyways, the relevant part is that the modified sectors have wrong CRCs (which
-means that the PSX cdrom controller will ignore them, and the GetlocP command
-will keep returning position data from the previous sector).<br/>
+The relevant part is that the modified sectors have wrong CRCs. This means that
+the PSX cdrom controller will ignore them, and the GetlocP command will keep
+returning position data from the previous sector.<br/>
 
 #### LibCrypt sectors
-The modified sectors could be theoretically located anywhere on the disc,
-however, all known protected games have them located on the same sectors:<br/>
+The modified sectors could be theoretically located anywhere on the disc.
+However, all known protected games have them located on the same sectors:<br/>
 ```
   No.    <------- Minute=03/Normal ------->  <------- Minute=09/Backup ------->
   Bit15  14105 (03:08:05)  14110 (03:08:10)  42045 (09:20:45)  42050 (09:20:50)
@@ -1831,26 +1835,26 @@ however, all known protected games have them located on the same sectors:<br/>
   Bit1   16101 (03:34:51)  16106 (03:34:56)  44159 (09:48:59)  44164 (09:48:64)
   Bit0   16167 (03:35:42)  16172 (03:35:47)  44312 (09:50:62)  44317 (09:50:67)
 ```
-Each bit is stored twice on Minute=03 (five sectors apart). For some reason,
-there is also a "backup copy" on Minute=09 (however, the libcrypt software
-doesn't actually support using that backup stuff, and, some discs don't have
-the backup at all (namely, discs with less than 10 minutes on track 1?)).<br/>
+Each bit is stored twice on Minute=03 (five sectors apart). There is also a
+"backup copy" on Minute=09, for an unknown reason. The libcrypt software doesn't
+actually support using that backup. Some discs don't have the backup at all.
+Those are possibly the discs with less than 10 minutes on track 1.<br/>
 A modified sector means a "1" bit, an unmodified means a "0" bit. The 16bit
-keys of the existing games always have eight "0" bits, and eight "1" bits
-(meaning that there are 16 modified sectors on Minute=03, and, if present,
-another 16 ones on Minute=09).<br/>
+keys of the existing games always have eight "0" bits, and eight "1" bits. So
+there are 16 modified sectors on Minute=03, and, if present, another 16 on
+Minute=09.<br/>
 
 #### Example (Legacy of Kain)
-Legacy of Kain (PAL) is reading the LibCrypt data during the title screen, and
-does then display GOT KEY!!! on TTY terminal (this, no matter if the correct
-16bit key was received).<br/>
-The actual protection jumps in a bit later (shortly after learning to glide,
-the game will hang when the first enemies appear if the key isn't okay).
+Legacy of Kain (PAL) reads the LibCrypt data during the title screen, and then
+displays GOT KEY!!! on TTY terminal, no matter if the correct 16bit key was
+received.<br/>
+The actual protection takes effect a bit later. If the key isn't okay, the game
+will hang when the first enemies appear, shortly after learning to glide.
 Thereafter, the 16bit key keeps being used now and then to decrypt 800h-byte
 sector data via simple XORing.<br/>
 The 16bit key (and some other related counters/variables) isn't stored in RAM,
-but rather in COP0 debug registers (which are mis-used as general-purpose
-storage in this case), for example, the 16bit key is stored in LSBs of the
+but rather in COP0 debug registers, which are misused as general-purpose
+storage in this case. For example, the 16bit key is stored in LSBs of the
 "cop0r3" register.<br/>
 In particular, the encryption is used for some of the BIGFILE.DAT folder
 headers:<br/>
