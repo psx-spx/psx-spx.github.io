@@ -5,7 +5,7 @@
   80pin "MC68HC705L16CFU" - MC68HC705L16, on-chip ROM (DTL-H100x, and PU-9)
   52pin "SC4309xx" - MC68HC05G6, on-chip ROM (newer retail consoles)
 ```
-The early DTL-H2000 devboard is also using a 80pin CPU (with piggyback EPROM
+The early DTL-H2000 devboard is also using an 80pin CPU (with piggyback EPROM
 socket), but that CPU is a Sony CXP82300 SPC700 CPU, not a Motorola HC05 CPU.<br/>
 
 #### IC304 - "C 3060, SC430943PB, G63C 185" (PAL/PSone) - CDROM Controller
@@ -38,7 +38,7 @@ Called "MC68HC05G6PB" in service manual (=8bit CPU).<br/>
   25 NC     NC     ;NC                                             ;PortC.Bit1
   26 SQCK   SPU80  ;CXD2510Q.67                                    ;PortC.Bit2
   27 SPEED  IC722.Pin3 (SW)                                        ;PortC.Bit3
-  28 AL/TE         ;transisor aka MIRROR=..   (in SCPH-5500);ISN'T PortB.Bit1 !
+  28 AL/TE         ;transistor aka MIRROR=..  (in SCPH-5500);ISN'T PortB.Bit1 !
   29 ROMSEL        ;NC        aka ROMSEL=SCLK (in SCPH-5500)       ;PortC.Bit5
   30 /XINT  SPU79  ;CXD1815Q.14                                    ;PortC.Bit6
   31 SCOR   SPU77  ;CXD2510Q.63                                    ;PortC.Bit7
@@ -68,7 +68,7 @@ This chip isn't connected directly to the CPU, but rather to a Fifo Interface,
 which is then forwarding data to/from the CPU. On older PSX boards, that Fifo
 Interface has been located in a separate chip, on newer PSX boards and PSone
 boards, the Fifo stuff is contained in the SPU chip. The CDROM has a 32K
-buffer, which is also implemeted at the Fifo Interface side.<br/>
+buffer, which is also implemented at the Fifo Interface side.<br/>
 OSC input (internally HC05 is running at OSC/2, ie. around 2MHz):<br/>
 ```
   PU-8      4.0000MHz from separate 4.000MHz oscillator (X302)
@@ -168,7 +168,7 @@ OSC input (internally HC05 is running at OSC/2, ie. around 2MHz):<br/>
 
 #### HC05 - 32pin/64pin Versions
 Sony's Digital Joypad and Mouse contain 32pin CPUs, which are probably also
-HC05's:<br/>
+HC05s:<br/>
 [Component List and Chipset Pin-Outs for Digital Joypad, SCPH-1080](component-list-and-chipset-pin-outs-for-digital-joypad-scph-1080.md#component-list-and-chipset-pin-outs-for-digital-joypad-scph-1080)<br/>
 Moreover, some old memory cards contain a 64pin Motorola SC419510FU (probably
-also a HC05) with separate Atmel AT29LV010A (128Kx8 FLASH).<br/>
+also an HC05) with separate Atmel AT29LV010A (128Kx8 FLASH).<br/>

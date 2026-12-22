@@ -7,7 +7,7 @@ them.<br/>
 Of course, that applies also for most other BIOS functions. But it's becoming
 most obvious for these small functions; memcpy takes circa 160 cycles per byte
 (reasonable would be less than 4 cycles), and bzero takes circa 105 cycles per
-byte (reasonable would be less than 1 cycles).<br/>
+byte (reasonable would be less than 1 cycle).<br/>
 
 #### A(2Ah) - memcpy(dst, src, len)
 `void *memcpy(void *dst, const void *src, size_t len);`<br/>
@@ -26,7 +26,7 @@ incoming "dst" value (or zero, when len=0 or len\>7FFFFFFFh).<br/>
 Same as memcpy, but (attempts) to support overlapping src/dst regions, by using
 a backwards transfer when src&lt;dst&lt;src+len. In all other cases, it uses the same
 forwards transfer as memcpy.<br/>
-BUG: The backwards variant accidently transfers len+1 bytes from [src+len..src]
+BUG: The backwards variant accidentally transfers len+1 bytes from [src+len..src]
 down to [dst+len..dst].<br/>
 
 #### A(2Dh) - memcmp(src1, src2, len) - bugged
@@ -35,7 +35,7 @@ Compares len bytes at [src1..src1+len-1] with [src2..src2+len-1], and
 (attempts) to return the difference between the first mismatching bytes, ie.
 [src1+N]-[src2+N], or 0 if there are no mismatches. Refuses to compare data
 when src1 or src2 is 00000000h, and returns 0 in that case.<br/>
-BUG: Accidently returns the difference between the bytes AFTER the first
+BUG: Accidentally returns the difference between the bytes AFTER the first
 mismatching bytes, ie. [src1+N+1]-[src2+N+1].<br/>
 That means that a return value of 0 can mean absolutely anything: That the
 memory blocks are identical, or that a mismatch has been found (but that the
@@ -44,15 +44,15 @@ to src1 or src2 being 00000000h).<br/>
 
 #### A(2Eh) - memchr(src, scanbyte, len)
 `void *memchr(const void *src, int scanbyte, size_t len);`<br/>
-Scans [src..src+len-1] for the first occurence of scanbyte. Refuses to scan any
+Scans [src..src+len-1] for the first occurrence of scanbyte. Refuses to scan any
 data when src=00000000h or when len\>7FFFFFFFh. Returns the address of that
-first occurence, or 0 if the scanbyte wasn't found.<br/>
+first occurrence, or 0 if the scanbyte wasn't found.<br/>
 
 #### A(27h) - bcopy(src, dst, len)
 `void *bcopy(const void *src, void *dst, size_t len);`<br/>
 Same as "memcpy", but with "src" and "dst" exchanged. That is, the first
-parameter is "src", the refuse occurs when "src" is 00000000h, and, returns the
-incoming "src" value (whilst "memcpy" uses "dst" in that places).<br/>
+parameter is "src", the refusal occurs when "src" is 00000000h, and, returns the
+incoming "src" value (whilst "memcpy" uses "dst" in those places).<br/>
 
 #### A(28h) - bzero(dst, len)
 `void *bzero(void *dst, size_t len);`<br/>

@@ -13,25 +13,25 @@ and icon bitmap(s). For details, see:<br/>
 The filesize must be a multiple of 2000h bytes (one block), the maximum size
 would be 1E000h bytes (when using all 15 blocks on the memory card). The
 filesize must be specified when creating the file (ie. accessmode bit9=1, and
-bit16-31=number of blocks). Once when the file is created, the BIOS does NOT
+bit16-31=number of blocks). Once the file is created, the BIOS does NOT
 allow to change the filesize (unless by deleting and re-creating the file).<br/>
 When reading/writing files, the amount of data must be a multiple of 80h bytes
-(one sector), and the file position must be aligned to a 80h-byte boundary,
+(one sector), and the file position must be aligned to an 80h-byte boundary,
 too. There's no restriction on fragmented files (ie. one may cross 2000h-byte
 block boundaries within the file).<br/>
 
 #### Poor Memcard Performance
 PSX memory card accesses are typically super-slow. That, not so much because
-the hardware would be slow, but rather because of improper inefficent code at
+the hardware would be slow, but rather because of improper inefficient code at
 the BIOS side. The original BIOS tries to synchronize memory card accesses with
 joypad accesses simply by accessing only one sector per frame (although it
-could access circa two sectors). To the worst, the BIOS accesses Slot 1 only on
-each second frame, and Slot 2 only each other frame (although in 99% of all
+could access circa two sectors). To make matters worse, the BIOS accesses Slot 1 only on
+each second frame, and Slot 2 only on each other frame (although in 99% of all
 cases only one slot is accessed at once, so the access time drops to 0.5
 sectors per frame).<br/>
 Moreover, the memory card id, directory, and broken sector list do occupy 26
 sectors (although the whole information would fit into 4 or 5 sectors) (a
-workaround would be to read only the first some bytes, and to skip the
+workaround would be to read only the first few bytes, and to skip the
 additional unused bytes - though that'd also mean to skip the checksums which
 are unfortunately stored at the end of the sector).<br/>
 And, anytime when opening a file (in synchronous mode), the BIOS does
@@ -47,26 +47,26 @@ of the time on inactivity) (except in nocash PSX bios, which has better
 performance), whilst asynchronous access means that the BIOS function returns
 immediately after invoking the access (which does then continue on interrupt
 level, and does return an event when finished).<br/>
-The file "read" and "write" functions act asynchronous when accessmode
+The file "read" and "write" functions act asynchronously when accessmode
 bit15 is set when opening the file. Additionally, the A(ACh)
 \_card\_load(port) function can be used to tell the BIOS to load
 the directory entries and broken sector list to its internal RAM buffers (eg.
-during the games title screen, so the BIOS doesn't need to load that data once
+during the game's title screen, so the BIOS doesn't need to load that data
 when the game enters its memory card menu). All other functions like erase
-or format always act synchronous. The open/findfirst/findnext
+or format always act synchronously. The open/findfirst/findnext
 functions do normally complete immediately without accessing the card at all
 (unless the directory wasn't yet read; in that case the directory is loading in
 synchronous fashion).<br/>
 Unfortunately, the asynchronous response doesn't rely on a single callback
 event, but rather on a bunch of different events which must be all allocated
 and tested by the game (and of which, one event is delivered on completion)
-(which one depends on whether function completed okay, or if an error
+(which one depends on whether the function completed okay, or if an error
 occurred).<br/>
 
 #### Multitap Support (and Multitap Problems)
 The BIOS does have some partial support for accessing more than two memory
 cards (via Multitap adaptors). Device/port names "bu01:", "bu02:", "bu03:"
-allow to access extra memory carts in slot1 (and "bu11:", "bu12:", "bu13:" in
+allow to access extra memory cards in slot1 (and "bu11:", "bu12:", "bu13:" in
 slot2). Namely, those names will send values 82h, 83h, 84h to the memory card
 slot (instead of the normal 81h value).<br/>
 However, the BIOS directory\_buffer and broken\_sector\_list do support only two
@@ -75,7 +75,7 @@ cards may cause great data corruption (though there might be a way to get the
 BIOS to reload those buffers before accessing a different memory card).<br/>
 Aside from that problem, the BIOS functions are very-very-very slow even when
 accessing only two memory cards. Trying to use the BIOS to access up to eight
-memory cards would be very-extremly-very slow, which would be more annoying
+memory cards would be very-extremely-very slow, which would be more annoying
 than useful.<br/>
 
 #### B(4Ah) - InitCARD2(pad\_enable)  ;uses/destroys k0/k1 !!!
@@ -97,7 +97,7 @@ than useful.<br/>
 `int _card_info_subfunc(int port);`<br/>
 Can be used to check if the most recent call to \_card\_write has completed
 okay. Issues an incomplete dummy read command (similar to B(4Fh) -
-\_card\_read). The read command is aborted once when receiving the status
+\_card\_read). The read command is aborted when receiving the status
 byte from the memory card (the actual data transfer is skipped).<br/>
 
 #### A(AFh) - card\_write\_test(port)  ;not supported by old CEX-1000 version
@@ -165,7 +165,7 @@ BIOS functions about (un-)successful completion of memory card I/O commands.<br/
 #### B(58h) - \_card\_chan()
 `int _card_chan(void);`<br/>
 This is a subfunction for the five bufs\_cb_\_xxx functions (indicating
-whether the callback occured for a slot1 or slot2 access).<br/>
+whether the callback occurred for a slot1 or slot2 access).<br/>
 
 #### A(ACh) - \_card\_load(port)
 `int _card_load(int port);`<br/>
@@ -180,7 +180,7 @@ Can be used to enable/disable auto format (0=off, 1=on). The \_bu\_init function
 initializes auto format as disabled. If auto format is enabled, then the BIOS
 does automatically format memory cards if it has failed to read the "MC" ID
 bytes on sector 0. Although potentially useful, activating this feature is
-rather destructive (for example, read errors on sector 0 might occur accidently
+rather destructive (for example, read errors on sector 0 might occur accidentally
 due to improperly inserted cards with dirty contacts, so it'd be better to
 prompt the user whether or not to format the card, rather than doing that
 automatically).<br/>
@@ -191,5 +191,5 @@ automatically).<br/>
 `int get_card_find_mode(void);`<br/>
 Allows to get/set the card find mode (0=normal, 1=find deleted files), the mode
 setting affects only the firstfile2/nextfile functions. All other file functions
-are used fixed mode settings (always mode=0 for open, rename,
+are using fixed mode settings (always mode=0 for open, rename,
 erase, and mode=1 for undelete).<br/>

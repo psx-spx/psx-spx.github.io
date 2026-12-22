@@ -15,7 +15,7 @@ hold game-specific connectors and instead has a fixed set of ports exposed:
   four are also exposed on the JAMMA connector. Wired to `CN5` on the
   motherboard.
 - **Reel connector** (back side): 3x3 Molex connector wired to the
-  `GE765-PWB(B)A` fishing controller I/O board included on systems that
+  `GE765-PWB(B)A` fishing controller I/O board included on systems
   that came with Fisherman's Bait.
 
 ### DDR I/O connectors
@@ -120,7 +120,7 @@ making use of most of the available inputs.
 | Player 2 button 5 | Right button        |
 | Player 2 start    | _Unused_ (shorted?) |
 
-The light mapping is currently unknown. Solo cabinets have less lights compared
+The light mapping is currently unknown. Solo cabinets have fewer lights compared
 to their 2-player counterparts (e.g. arrow panel lamps are missing).
 
 ### DrumMania light mapping
@@ -180,7 +180,7 @@ instead:
 
 While the vast majority of 573 games can be trivially installed by inserting the
 respective game disc (or sometimes a separate install disc) and a new security
-cartridge, there are a few ones that require more complex installation
+cartridge, there are a few that require more complex installation
 procedures:
 
 - **Games without a CD-ROM**: for what should be obvious reasons, such games

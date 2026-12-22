@@ -19,7 +19,7 @@ have been allocated via B(00h).<br/>
 #### C(09h) - SysInitKernelVariables()
 `void SysInitKernelVariables(void);`<br/>
 Zerofills all Kernel variables; which are usually at [00007460h..0000891Fh].<br/>
-Note: During the boot process, the BIOS accidently overwrites the first opcode
+Note: During the boot process, the BIOS accidentally overwrites the first opcode
 of this function (by the last word of the A0h table), so, thereafter, this
 function won't work anymore (nor would it be of any use).<br/>
 

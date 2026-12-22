@@ -20,7 +20,7 @@ The TAP byte should be usually zero, unless one wants to activate Multitap
 (multi-player mode), for details, see<br/>
 [Controller and Memory Card Multitap Adaptor](controller-and-memory-card-multitap-adaptor.md#controller-and-memory-card-multitap-adaptor)<br/>
 The two MOT bytes are meant to control the rumble motors (for normal non-rumble
-controllers, that bytes should be 00h). The SCPH-1150 takes them directly, newer
+controllers, those bytes should be 00h). The SCPH-1150 takes them directly, newer
 pads can map them to two motors via config commands, for details, see<br/>
 [Configuration Commands](controllers-configuration-commands.md#configuration-commands)<br/>
 [Vibration/Rumble Control](controllers-vibration-rumble-control.md#vibrationrumble-control)<br/>

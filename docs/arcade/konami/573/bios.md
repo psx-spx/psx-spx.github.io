@@ -238,7 +238,7 @@ The following tests are done:
     - error code = 1
 
 It is currently unclear if any data is actually sent to the JVS bus during step
-4, as the shell may reset the MCU it before it starts sending the packet.
+4, as the shell may reset the MCU before it starts sending the packet.
 
 ### DVD-ROM support
 
@@ -265,7 +265,7 @@ the DVD's root.
 
 Homebrew 573 software can be distributed as an ISO9660 image larger than 650 MB
 meant to be burned to a DVD-R, if sacrificing PS1 compatibility and CD-DA
-support is an option. In such case the image shall be distributed as an `.iso`
+support is an option. In such a case the image shall be distributed as an `.iso`
 file with 2048-byte sectors, rather than the typical `.bin` and `.cue` file pair
 used for PS1 games with 2352-byte Mode 2 sectors.
 
@@ -312,7 +312,7 @@ indeed running on a 573 equipped with an appropriate mod board. In other words,
 copies of a bootleg CD-ROM and forcing them to buy bootleg kits from whoever
 produced them instead. *Oh the irony.*
 
-The added authentication circuitry will not create any issues with official nor
+The added authentication circuitry will not create any issues with official or
 homebrew software, however most of these boards feature an additional party
 trick: *the shell executable is altered to load a differently named executable*,
 making bootleg discs unable to boot on a stock 573 and vice versa. The following

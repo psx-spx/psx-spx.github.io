@@ -120,7 +120,7 @@ Drive Motor related.<br/>
   27 to pin1
   28 +7.5V (Pre VCC)
 ```
-Additionally to the above 28pins, the chip has two large grounded pins (between
+In addition to the above 28pins, the chip has two large grounded pins (between
 pin 7/8 and 21/22) for shielding or cooling purposes.<br/>
 
 #### IC703 - 20pin - "SONY CXA1791N" (RF Amplifier) (on PU-18 boards)
@@ -192,13 +192,13 @@ CXA2570N/CXA2571N/CXA1791N datasheets).<br/>
   9-M1     to IC723.Pin8
   10-VR    via 91 ohm to GND
   11-GND   GND
-  12-LS    /POS0 (switch, GNDed when at head is at inner-most position)
+  12-LS    /POS0 (switch, GNDed when head is at inner-most position)
   13-FCS+  TRACKING COIL (2)   ;\
   14-TRK+  FOCUS COIL (2)      ; or swapped?
   15-TRK   FOCUS COIL (1)      ;
   16-FCS   TRACKING COIL (1)   ;/
 ```
-PU-23 and PM-41 board seem to be using exactly the same Drive, the only
+PU-23 and PM-41 boards seem to be using exactly the same Drive, the only
 difference is the length (and folding) of the attached cable.<br/>
 
 #### CN701 CDROM Motor socket (PU-8, PU-18, PU-23, PM-41 boards)

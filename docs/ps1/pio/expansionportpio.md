@@ -1,5 +1,5 @@
 #   Expansion Port (PIO)
-Expansion Port can contain ROM, RAM, I/O Ports, etc. For ROM, the first 256
+The Expansion Port can contain ROM, RAM, I/O Ports, etc. For ROM, the first 256
 bytes would contain the expansion ROM header.
 
 - For DEV0, the CPU outputs a chip select signal (CPU Pin 98).
@@ -7,7 +7,7 @@ bytes would contain the expansion ROM header.
   to contain multiple I/O ports, which require an address decoder anyways, that
   address decoder could treat any /RD or /WR with A13=Hi and A23=Hi and A22=Lo
   as access to DEV8 (for /WR, A22 may be ignored; assuming that the BIOS is
-  read-only).
+  read-only)).
 
 #### Size/Bus-Width
 The BIOS initializes DEV0 to 512Kbyte with 8bit bus, and DEV8 to 128 bytes with
@@ -47,9 +47,9 @@ expansion signals, and there should be big soldering points on the board, so
 it'd be easy to upgrade the console.<br/>
 
 #### Latched Address Bus
-Note that A0..A23 are latched outputs, so they can be used as general purpuse
+Note that A0..A23 are latched outputs, so they can be used as general purpose
 24bit outputs, provided that the system bus isn't used for other purposes (such
-like /BIOS, /SPU, /CD accesses) (A0..A23 are not affected by Main RAM and GPU
+as /BIOS, /SPU, /CD accesses) (A0..A23 are not affected by Main RAM and GPU
 addressing, nor by internal I/O ports like Timer and IRQ registers).<br/>
 
 
@@ -161,7 +161,7 @@ Add 0.5 to values shown for 0..7 if channel is programmed for 5 bits/char.<br/>
   3-0  Tx Clock Select  (0..0Ch=See Table, 0Dh=Timer, 0Eh=16xIP, 0Fh=1xIP)
 ```
 The 2681 has some sets of predefined baud rates (set1/set2 selected via ACR.7),
-additionally, in BRG Test Mode, set3/set4 are used instead of set1/set2), the
+additionally, in BRG Test Mode, set3/set4 are used instead of set1/set2, the
 baud rates for selections 00h..0Ch are:<br/>
 ```
   Rate 00h  01h 02h   03h   04h   05h   06h    07h  08h   09h  0Ah   0Bh  0Ch
@@ -170,7 +170,7 @@ baud rates for selections 00h..0Ch are:<br/>
   Set3 4800 880 1076  19200 28800 57600 115200 1050 57600 4800 57600 9600 38400
   Set4 7200 880 1076  14400 28800 57600 115200 2000 57600 4800 14400 9600 19200
 ```
-Selection 0Eh/0Fh are using an external clock source (derived from
+Selections 0Eh/0Fh are using an external clock source (derived from
 IP3,IP4,IP5,IP6 pins; for TxA,RxA,TxB,RxB respectively).<br/>
 
 #### 1F802022h/Write - CRA - DUART Command Register A (W)
@@ -251,7 +251,7 @@ In Counter Mode, the Counter Ready flag is set on any underflow, and the
 counter wraps to FFFFh and keeps running (but may get stopped by software).<br/>
 In Timer Mode, automatic reload occurs on any underflow, the counter flag
 (which can be output to OP3) is toggled on any underflow, but the Counter Ready
-flag is set only on each 2nd underflow (unlike as in Counter mode).<br/>
+flag is set only on each 2nd underflow (unlike in Counter mode).<br/>
 
 #### 1F802024h/Read - IPCR - DUART Input Port Change Register (R)
 ```
@@ -265,7 +265,7 @@ Reading from this register automatically resets IPCR.7-4 and ISR.7.<br/>
   7    Not used (always 1)
   6-0  Current IP6-IP0 Input states (0=Low, 1=High)  ;LSBs = Same as IPCR.3-0
 ```
-IP0-6 can be used as general purpose inputs, or for following special purposes:<br/>
+IP0-6 can be used as general purpose inputs, or for the following special purposes:<br/>
 ```
   IP6 External RxB Clock     ;see CSRB.7-4
   IP5 External TxB Clock     ;see CSRB.3-0
@@ -302,7 +302,7 @@ Additionally, the OP0 and OP1 outputs are controlled via MR2A.5 and MR2B.5.<br/>
 ```
   7-0  Not used (just issue a dummy-read to toggle the test mode on/off)
 ```
-BGR Test switches between Baud Rate Set1/Set2 and Set3/Set4.<br/>
+BRG Test switches between Baud Rate Set1/Set2 and Set3/Set4.<br/>
 1X/16X Test switches between whatever...?<br/>
 
 #### 1F80202Eh/Read - CT\_START - DUART Start Counter Command (Read=Strobe)
@@ -320,7 +320,7 @@ Stop-in-Timer-Mode: Resets ISR.3, but doesn't stop the timer.<br/>
 #### 1F802027h/Write - CTLR - DUART Counter/Timer Reload Value, Lower/Bit7-0 (W)
 The CTLR/CTUR reload value is copied to CTL/CTU upon Start Counter Command. In
 Timer mode (not in Counter mode), it is additionally copied automatically when
-the timer undeflows.<br/>
+the timer underflows.<br/>
 
 #### 1F80202Ch - N/A - DUART Reserved Register (neither R nor W)
 Reserved.<br/>
@@ -444,7 +444,7 @@ The DTL-H2700 has 00002702h there, although it does have the port.<br/>
 Normal consoles don't include Port 1F802030h, and IRQ10 is wired directly to
 the controller port, and the value at [BFC00104h] is always 00000003h.
 Accordingly, one cannot upgrade the console just by plugging a Secondary IRQ10
-controller to the expansion port (instead, one would need to insert the
+controller into the expansion port (instead, one would need to insert the
 controller between the CPU and controller plug, and to install a BIOS with
 [BFC00104h]=00002000h).<br/>
 The DTL-H2000 BIOS accesses 1F802030h with 8bit load/store opcodes, however,

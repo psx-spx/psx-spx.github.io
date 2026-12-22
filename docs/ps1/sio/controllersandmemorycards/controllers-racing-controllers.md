@@ -57,7 +57,7 @@ all analog buttons.<br/>
 #### SANKYO N.ASUKA aka Nasca Pachinco Handle (SLPH-00007)
 Another cut-down variant of the neGcon (with ID=5A23h, too). But, this one
 seems to have only one button. Unlike Namco's volume controller it doesn't look
-featureless. It looks pretty much as shown in the ascii-arts image below. Seems
+featureless. It looks pretty much as shown in the ascii-art image below. Seems
 to be supported by several irem titles. No idea what exactly it is used for,
 it's probably not a sewing machine controller, nor an electronic amboss.<br/>
 ```
@@ -93,13 +93,13 @@ FFh). When not using the pedals, the I/II buttons on the wheel can be used
        |___________________________|
 ```
 
-Unlike the neGon, the controller has Select, \>&lt; and [] buttons, and a
+Unlike the neGcon, the controller has Select, \>&lt; and [] buttons, and a
 second set of L/R buttons (at the rear-side of the wheel) (no idea if L1/R1 or
 L2/R2 are at front?). Aside from the neGcon mode, the controller can be also
 switched to Digital mode (see below for button chart).<br/>
 
 #### MadCatz Dual Force Racing Wheel
-Same as above, but with a new Analog mode (additionally to Digital and neGcon
+Same as above, but with a new Analog mode (in addition to Digital and neGcon
 modes). The new mode is for racing games that support only Analog Joypads
 (instead of neGcon). Additionally it supports vibration feedback.<br/>
 
@@ -157,7 +157,7 @@ mode (similar to the Analog button on other pads), not sure if the mode can be
 also changed by software via configuration commands...? Unknown how the motor
 is controlled; probably somewhat similar to vibration motors, ie. by the M1
 and/or M2 bytes, but there must be also a way to select clockwise and
-anticlockwise direction)...? The controller does reportedly support config
+anticlockwise direction...? The controller does reportedly support config
 command 4Dh (same as analog rumble).<br/>
 ```
        ___       ________       ___

@@ -18,7 +18,7 @@ The string can contain C-style escape codes (prefixed by "%" each):<br/>
   p,x,X     display unsigned Hex number (p=lower/force32bit, x=lower, X=upper)
   n         write 32bit/16bit string length to [parameter] (default32bit)
 ```
-Additionally, following prefixes (inserted between "%" and escape code):<br/>
+Additionally, the following prefixes (inserted between "%" and escape code):<br/>
 ```
   + or SPC  show leading plus or space character in positive signed numbers
   NNN       fixed width (for padding or so) (first digit must be 1..9) (not 0)
@@ -27,7 +27,7 @@ Additionally, following prefixes (inserted between "%" and escape code):<br/>
   .*        variable width
   -         force ending space padding (in case of width being specified)
   #         show leading "0x" or "0X" (hex), or ensure 1 leading zero (octal)
-  0         show leading zero's
+  0         show leading zeros
   L         unknown/no effect?
   h,l       force 16bit (h=halfword), or 32bit (l=long/word)
 ```
@@ -35,7 +35,7 @@ The force32bit codes (D,U,O,p,l) are kinda useless since the PSX defaults to
 32bit parameters anyways. The force16bit code (h) may be useful as "%hn"
 (writeback 16bit value), otherwise it's rather useless, unless signed 16bit
 parameters have garbage in upper 16bit, for unsigned 16bit parameters it
-doesn't work at all (accidently sign-expands 16bit to 32bit, and then displays
+doesn't work at all (accidentally sign-expands 16bit to 32bit, and then displays
 that signed 32bit value as giant unsigned value). Printf supports only octal,
 decimal, and hex (but not binary).<br/>
 
@@ -47,12 +47,12 @@ decimal, and hex (but not binary).<br/>
 Like "printf", but doesn't resolve any "%" operands. Empty strings are handled
 in a special way: If R4 points to a 00h character then nothing is output (as
 one would expect it), but, if R4 is 00000000h then "&lt;NULL\>" is output
-(only that six letters; without appending any CR or LF).<br/>
+(only those six letters; without appending any CR or LF).<br/>
 
 #### A(3Dh) or B(3Eh) - gets(dst) - Read string from TTY (keyboard input)
 `char *gets(char *dst);`<br/>
 ```
-  in: r4=dst (pointer to a 128-byte buffer) - out: r2=dst (same is incoming r4)
+  in: r4=dst (pointer to a 128-byte buffer) - out: r2=dst (same as incoming r4)
 ```
 Internally uses "getchar" to receive the separate characters (which are
 thus masked by 7Fh). The received characters are stored in the buffer, and are
@@ -66,7 +66,7 @@ return from the gets function).<br/>
 The sequence 16h,NNh forces NNh to be stored in the buffer (even if NNh is a
 special character like 00h..1Fh or 7Fh). If the buffer is full (circa max 125
 chars, plus one extra byte for the ending 00h), or if an unknown control code
-in range of 00h..1Fh is received without the 16h prefix, then 07h (BELL) is
+in the range of 00h..1Fh is received without the 16h prefix, then 07h (BELL) is
 sent to the TTY.<br/>
 
 #### A(3Bh) or B(3Ch) - getchar() - Read character from TTY
@@ -95,10 +95,10 @@ Removes, re-mounts, and flushes the TTY device, the parameter selects whether
 to mount the real DUART-TTY device (r4=1), or a Dummy-TTY device (r4=0), the
 latter one sends any std\_out to nowhere. Values other than r4=0 or r4=1 do
 remove the device, but do not re-mount it (which might result in problems).<br/>
-Caution: Trying to use r4=1 on a PSX that does not has the DUART hardware
+Caution: Trying to use r4=1 on a PSX that does not have the DUART hardware
 installed causes the BIOS to hang (so one should first detect the DUART
 hardware, eg. by writing two different bytes to Port 1F802020h.1st/2nd access,
-and the read and verify that two bytes).<br/>
+and then read and verify those two bytes).<br/>
 
 #### Activating std\_io
 The std\_io functions can be enabled via C(1Bh) KernelRedirect(ttyflag), the
@@ -133,4 +133,4 @@ installed devices. Doesn't do anything else. There's no return value.<br/>
 #### Note
 Several BIOS functions are internally using printf to output status
 information, timeout, and error messages, etc. So, trying to close the TTY file
-handles (fd=0 and fd=1) would cause such functions to work unstable.<br/>
+handles (fd=0 and fd=1) would cause such functions to work unstably.<br/>

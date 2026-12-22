@@ -43,12 +43,12 @@ Ports P10..P17 have multiple functions (I/O port, data bus, serial, etc):<br/>
   P10/DQ0/SEPMOD       P12/DQ2/FSI0  P14/DQ4    P16/DQ6/SI0/FSTART
   P11/DQ1/SCLK0/FSCLK  P13/DQ3       P15/DQ5    P17/DQ7/SO0/FRW
 ```
-In March 1998, Sanyo has originally announced the LC86F8604A as an 8bit CPU
+In March 1998, Sanyo originally announced the LC86F8604A as an 8bit CPU
 with "2.8V FLASH, achieved for the first time in the industry", however,
 according to their datasheet, what they have finally produced is an 8bit CPU
 with "3.5V EEPROM". Although, maybe the 3.5V EEPROM version came first, and the
 2.8V FLASH was announced to be a later low-power version of the old chip;
-namely, otherwise, it'd be everyones guess what kind of memory Sony used in
+namely, otherwise, it'd be everyone's guess what kind of memory Sony used in
 memory cards before 1998?<br/>
 
 #### Note

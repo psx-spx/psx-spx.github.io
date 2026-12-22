@@ -62,7 +62,7 @@
   17 Bit4 SW-UP
   18 Bit3 SW-START
   19 Bit2 (HI) (would be R3 on Analog Pads) ;\unused, but working button inputs
-  20 Bit1 (HI) (would be L3 on Analog Pads) ;/(each fitted with a RN2 pullup)
+  20 Bit1 (HI) (would be L3 on Analog Pads) ;/(each fitted with an RN2 pullup)
   21 Bit0 SW-SELECT
   22
   23

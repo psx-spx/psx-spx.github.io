@@ -51,7 +51,7 @@ Analog mode can be (de-)activated manually by pushing the Analog button.
 Alternately, analog mode can be (de-)activated by software via rumble
 configuration commands (though that's supported only on newer pads; those with
 two rumble motors). It is essential that emulators and any third-party hardware have a way of manually toggling analog mode, similar to original analog controllers, as certain games like Gran Turismo 1 will not attempt to enter analog mode on their own, even if they support analog controls and detect an analog controller.<br/>
-Since analog pads boot in digital mode and will return the same ID byte as digital controllers, the most common way of distinguishing between the 2 is to send a Dualshock-only command (Typically command 43h - enter/exit config mode) and seeing how the controller responds to it.<br/>
+Since analog pads boot in digital mode and will return the same ID byte as digital controllers, the most common way of distinguishing between the 2 is to send a Dualshock-only command (Typically command 43h - enter/exit config mode) and see how the controller responds to it.<br/>
 The analog sticks are mechanically restricted to a "circular field of motion"
 (most joypads can reach "min/max" values only in "straight" horizontal or
 vertical directions, but not in "diagonal" directions).<br/>
@@ -94,15 +94,15 @@ Example min/center/max values for three different pads:<br/>
 Values may vary for other pads and/or different temperatures.<br/>
 
 #### Dual Analog Pad in LED=Green Mode
-Basically same as normal analog LED=Red mode, with following differences:<br/>
+Basically the same as normal analog LED=Red mode, with the following differences:<br/>
 ```
   ID is 5A53h (identifying itself as analog stick) (rather than analog pad)
   Left/right joy-buttons disabled (as for real analog stick, bits are always 1)
   Some buttons are re-arranged: bit9=L1 bit10=[] bit11=/\ bit12=R1 bit15=R2
 ```
 Concerning the button names, the real analog-stick does NOT have re-arranged
-buttons (eg. it's L1 button is in bit10), however, concerning the button
-locations, the analog stick's buttons are arranged completely differently as on
+buttons (eg. its L1 button is in bit10), however, concerning the button
+locations, the analog stick's buttons are arranged completely differently than on
 analog pads (so it might be rather uncomfortable to play analog stick games on
 analog pads in LED=Red mode; the LED=Green mode is intended to solve that
 problem).<br/>

@@ -7,7 +7,7 @@
   27-31  Not used (usually sign-extension, but ignored by hardware)
 ```
 Size Restriction: The maximum distance between two vertices is 1023
-horizontally, and 511 vertically. Polygons and lines that are exceeding that
+horizontally, and 511 vertically. Polygons and lines that are exceeding those
 dimensions are NOT rendered. For example, a line from Y1=-300 to Y2=+300 is NOT
 rendered, a line from Y1=-100 to Y2=+400 is rendered (as far as it is within
 the drawing area).<br/>
@@ -38,12 +38,12 @@ single clock cycle), or if it's (slowly) processing them pixel by pixel?<br/>
   0-7   Rn   Red   (0..FFh)
   8-15  Gn   Green (0..FFh)
   16-23 Bn   Blue  (0..FFh)
-  24-31 ...  Command (in first paramter) (don't care in further parameters)
+  24-31 ...  Command (in first parameter) (don't care in further parameters)
 ```
 Caution: For untextured graphics, 8bit RGB values of FFh are brightest.
 However, for modulation, 8bit values of 80h are brightest (values
 81h..FFh are "brighter than bright" allowing to make textures about twice as
-bright as than they were originially stored in memory; of course the results
+bright as they were originally stored in memory; of course the results
 can't exceed the maximum brightness, ie. the 5bit values written to the
 framebuffer are saturated to max 1Fh).<br/>
 
@@ -82,11 +82,11 @@ Specifies the location of the CLUT data within VRAM.<br/>
   14-23       Not used (should be 0)
   24-31 CODE  Command  (E1h)
 ```
-The GP0(E1h) command is required only for Lines, Rectangle, and
+The GP0(E1h) command is required only for Lines, Rectangles, and
 untextured polygons (for textured polygons, the data is specified through the
 texture page attribute; except that, Bits 9-10 can be changed only via GP0(E1h),
 not via the page attribute).<br/>
-Texture page colors setting 3 (reserved) is same as setting 2 (15bit).<br/>
+Texture page colors setting 3 (reserved) is the same as setting 2 (15bit).<br/>
 Bits 4 and 11 are the LSB and MSB of the 2-bit texture page Y coordinate.
 Normally only bit 4 is used as retail consoles only have 1 MB VRAM. Setting bit
 11 (Y>=512) on a retail console with a v2 GPU will result in textures
@@ -94,7 +94,7 @@ disappearing if 2 MB VRAM support was previously enabled using GP1(09h), as the
 VRAM chip select will no longer be active. Bit 11 is always ignored by v0 GPUs
 that do not support 2 MB VRAM.<br/>
 Note: GP0(00h) seems to be often inserted between texture page and rectangle
-commands, maybe it acts as a NOP, which may be required between that commands,
+commands, maybe it acts as a NOP, which may be required between those commands,
 for timing reasons...?<br/>
 
 #### GP0(E2h) - Texture Window setting

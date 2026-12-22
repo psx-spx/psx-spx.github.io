@@ -31,7 +31,7 @@
 ##   Pocketstation Overview
 #### Sony's Pocketstation (SCPH-4000) (1998)
 The Pocketstation is a memory card with built-in LCD screen and buttons; aside
-from using it as memory storage device, it can be also used as miniature
+from using it as a memory storage device, it can be also used as miniature
 handheld console.<br/>
 
 ```
@@ -64,12 +64,12 @@ flags, RTC-reset communication commands, RTC-reset parameters, RTC-reset
 exceptions, RTC-reset sounds, and RTC-reset animations that it seems as if Sony
 actually WANTED the Time/Date to be destroyed as often as possible.<br/>
 The only possible reason for doing this is that the clock hardware is so
-inaccurate that Sony must have decided to "solve" the problem at software
+inaccurate that Sony must have decided to "solve" the problem at the software
 engineering side, by erasing the RTC values before the user could even notice
 time inaccuracies.<br/>
 
 #### CPU Specs
-For details on the ARM7TDMI CPUs opcodes and exceptions, check GBATEK at,<br/>
+For details on the ARM7TDMI CPU's opcodes and exceptions, check GBATEK at,<br/>
 <http://problemkaputt.de/gbatek.htm> (or .txt)<br/>
 The GBA uses an ARM7TDMI CPU, too.<br/>
 
@@ -153,7 +153,7 @@ Thanks to Exophase, Orion, Fezzik, Dr.Hell for Pocketstation info.<br/>
 BIOS and FLASH can be read only in 16bit and 32bit units (not 8bit).<br/>
 Upon reset, BIOS ROM is mirrored to address 00000000h (instead of RAM).<br/>
 For most I/O ports, it is unknown if they are (R), (W), or (R/W)...?<br/>
-I/O ports are usually accessed at 32bit width, occassionally some ports are
+I/O ports are usually accessed at 32bit width, occasionally some ports are
 (alternately) accessed at 16bit width. A special case are the F\_SN registers
 which seem to be required to be accessed at 16bit (not 32bit).<br/>
 
@@ -169,8 +169,8 @@ Memory Access Time for Data Read/Write:<br/>
   WRAM (and some F_xxx ports)                    1 cycle
   VIRT/PHYS/XTRA_FLASH, BIOS, VRAM, I/O          2 cycles
 ```
-For data access, it doesn't matter if the access is 8bit/16bit/32bit (unlike as
-for opcode fetch, where 16bit/thumb can be faster than 32bit/arm). There seems
+For data access, it doesn't matter if the access is 8bit/16bit/32bit (unlike
+for opcode fetch, where 16bit/thumb can be faster than 32bit/arm). There seem
 to be no timing differences for sequential/non-sequential access.<br/>
 Additional memory waitstates can be added via F\_WAIT2 (and F\_WAIT1 maybe).<br/>
 
@@ -235,7 +235,7 @@ For ARM code, the "prefetch" is the 2nd next opcode after the LDRB:<br/>
 ```
 For THUMB code, the "prefetch" is the 2nd next opcode after the LDRB (no matter
 if that opcode is word-aligned or not), combined with the most recent ARM
-opcode prefetch (eg. from the BX opcode switched from ARM to THUMB mode; that
+opcode prefetch (eg. from the BX opcode that switched from ARM to THUMB mode; that
 value may get changed on interrupts):<br/>
 ```
   prefetch.bit0-15  = [recent_arm_opcode_addr+8]  ;-eg. from arm BX to thumb
@@ -432,14 +432,14 @@ game starts.<br/>
 
 #### 02000000h - FLASH1 - Flash ROM (virtual file-mapped addresses in this region)
 This region usually contains the currently selected file (including its title
-and icon sectors), used to execute the file in this region, mapped to continous
+and icon sectors), used to execute the file in this region, mapped to continuous
 addresses at 2000000h and up.<br/>
 
 #### 08000000h - FLASH2 - Flash ROM (128K) (physical addresses in this region)
 This region is used by the BIOS when reading the memory card directory (and
 when writing data to the FLASH memory). The banking granularity is 2000h bytes
 (one memory card block), that means that the hardware cannot map Replacement
-Sectors which may be specified in the for Broken Sector List.<br/>
+Sectors which may be specified in the Broken Sector List.<br/>
 
 #### 04000000h - BIOS ROM (16K) - Kernel and GUI
 ```
@@ -449,7 +449,7 @@ Sectors which may be specified in the for Broken Sector List.<br/>
   4001E00h 2200h Begin of GUI (usually 2200h bytes)
   4003FFCh 4     Japanese GUI Version (usually "J061" or "J110")
 ```
-The "110" version does contain some patches, but does preserve same function
+The "110" version does contain some patches, but does preserve the same function
 addresses as the "061" version, still it'd be no good to expect the BIOS to
 contain any code/data at fixed locations (except maybe the GUI version string).
 Kernel functions can be accessed via SWI Opcodes, and, from the PSX-side, via
@@ -464,7 +464,7 @@ can be freely read/written in 8bit, 16bit, and 32bit units.<br/>
 Unknown if and how many waitstates are applied to the different memory regions.
 The F\_WAIT1 and F\_WAIT2 registers seem to be somehow waitstate related. FLASH
 memory does probably have a 16bit bus, so 32bit data/opcode fetches might be
-slower then 16bit reads...? Similar delays might happen for other memory and
+slower than 16bit reads...? Similar delays might happen for other memory and
 I/O regions...?<br/>
 
 
@@ -499,7 +499,7 @@ the button-side is facing towards the PSX, so the screen coordinates become
 vice-versa, which can be "undone" by the Rotation flag.<br/>
 
 #### 0D000004h - LCD\_CAL - LCD Calibration (maybe contrast or so?)
-Upon the reset, the kernel sets LCD\_CAL = F\_CAL AND 0000003Fh. Aside from that,
+Upon reset, the kernel sets LCD\_CAL = F\_CAL AND 0000003Fh. Aside from that,
 it doesn't use LCD\_CAL.<br/>
 
 #### 0D000100h..D00017Fh - LCD\_VRAM - 32x32 pixels, 1bit color depth (R/W)
@@ -518,11 +518,11 @@ The LCD\_VRAM area is reportedly mirrored to whatever locations?<br/>
 
 #### 0D800010h - DAC\_CTRL - Audio Control (R/W)
 ```
-  0     Audio Enable enable    (0=Off, 1=On)
+  0     Audio Enable    (0=Off, 1=On)
   1-31  Unknown, usually zero
 ```
 Note: Aside from the bit in DAC\_CTRL, audio must be also enabled/disabled via
-IOP\_STOP/IOP\_START bit5. Unknown if/which different purposes that bits have.<br/>
+IOP\_STOP/IOP\_START bit5. Unknown if/which different purposes those bits have.<br/>
 
 #### 0D800014h - DAC\_DATA - Audio D/A Converter
 The official Sony devref names this register DACData and defines the output as a
@@ -569,8 +569,8 @@ probably increased anyways when the speaker is enabled).<br/>
 ```
 The buttons are usually read directly from this register (rather than being
 configured to trigger IRQs) (except in Sleep mode, where the Fire Button IRQ is
-usually used to wakeup). Also, bit9-11 are often read from this register.<br/>
-The direction keys seem to be separate buttons, ie. unlike as on a joystick or
+usually used to wake up). Also, bit9-11 are often read from this register.<br/>
+The direction keys seem to be separate buttons, ie. unlike on a joystick or
 DPAD, Left/Right (and Up/Down) can be simultaneously pressed...?<br/>
 
 #### 0A000008h - INT\_MASK\_SET - Set Interrupt Mask (W)
@@ -581,7 +581,7 @@ DPAD, Left/Right (and Up/Down) can be simultaneously pressed...?<br/>
   INT_MASK_CLR  Disable Interrupt Flags        (0=No change, 1=Disable)  (W)
   INT_MASK_READ Current Interrupt Enable Flags (0=Disabled, 1=Enabled)   (R)
 ```
-The locations of the separate bits are same as in INT\_INPUT (see there).<br/>
+The locations of the separate bits are the same as in INT\_INPUT (see there).<br/>
 
 #### 0A000000h - INT\_LATCH - Interrupt Request Flags (R)
 #### 0A000010h - INT\_ACK - Acknowledge Interrupts (W)
@@ -589,7 +589,7 @@ The locations of the separate bits are same as in INT\_INPUT (see there).<br/>
   INT_LATCH Latched Interrupt Requests   (0=None, 1=Interrupt Request)   (R)
   INT_ACK   Clear Interrupt Requests     (0=No change, 1=Acknowledge)    (W)
 ```
-The locations of the separate bits are same as in INT\_INPUT (see there).<br/>
+The locations of the separate bits are the same as in INT\_INPUT (see there).<br/>
 The interrupts seem to be edge-triggered (?), ie. when the corresponding bits
 in INT\_INPUT change from 0-to-1. Unknown if the request bits get set when the
 corresponding interrupt is disabled in INT\_MASK...?<br/>
@@ -632,7 +632,7 @@ Writes to this register are ignored if the timer isn't stopped?<br/>
 ```
 Timer interrupts: The timers will automatically raise interrupts if they're
 enabled, there's no need to set a bit anywhere for IRQs (but you need to enable
-the respect interrupts in INT\_MASK).<br/>
+the respective interrupts in INT\_MASK).<br/>
 
 #### 0A800008h - T0\_MODE - Timer 0 Control
 #### 0A800018h - T1\_MODE - Timer 1 Control
@@ -664,10 +664,10 @@ The selection bits can be:<br/>
   06h = Year          ;/
   07h = Unknown       ;-usually used when RTC isn't paused
 ```
-When paused, the RTC IRQ bit in INT\_INPUT.9 runs at 4096Hz (instead 1Hz).<br/>
+When paused, the RTC IRQ bit in INT\_INPUT.9 runs at 4096Hz (instead of 1Hz).<br/>
 
 #### 0B800004h - RTC\_ADJUST - Modify value (write only)
-Writing a value here seems to increment the current selected parameter (by the
+Writing a value here seems to increment the currently selected parameter (by the
 RTC control). What is perhaps (?) clear is that you have to wait for the RTC
 interrupt signal to go low before writing to this.<br/>
 
@@ -679,8 +679,8 @@ interrupt signal to go low before writing to this.<br/>
   24-31 Day of week (1=Sunday, ..., 7=Saturday)
 ```
 Reading RTC\_TIME seems to be somewhat unstable: the BIOS uses a read/retry
-loop, until it has read twice the same value (although it does read the whole
-32bit at once by a LDR opcode, the data is maybe passed through a 8bit or 16bit
+loop, until it has read the same value twice (although it does read the whole
+32bit at once by an LDR opcode, the data is maybe passed through an 8bit or 16bit
 bus; so the LSBs might be a few clock cycles older than the MSBs...?).<br/>
 
 #### 0B80000Ch - RTC\_DATE - Real-Time Clock Date (read only) (R)
@@ -729,20 +729,20 @@ pulses. Where long is usually twice as long as short.<br/>
 Unknown? Reportedly reserved.<br/>
 
 #### INT\_INPUT.12 - IRQ - Infrared RX Interrupt
-Seems to get triggered on raising or falling (?) edges of incoming data. The
+Seems to get triggered on rising or falling (?) edges of incoming data. The
 interrupt handler seems to read the current counter value from one of the
 timers (usually Timer 2, with reload=FFFFh) to determine the length of the
 incoming IR pulse.<br/>
 
 #### IR Notes
-Mind that IR hardware usually adopts itself to the normal light conditions, so
+Mind that IR hardware usually adapts itself to the normal light conditions, so
 if it receives an IR signal for a longer period, then it may treat that as the
 normal light conditions (ie. as "OFF" state). To avoid that, one would usually
 send a group of ON-OFF-ON-OFF pulses, instead of sending a single long ON
 pulse:<br/>
 ```
-   ___------------------___  One HIGH bit send as SINGLE-LONG-ON pulse   (BAD)
-   ___-_-_-_-_-_-_-_-_-____  One HIGH bit send as MULTIPLE-ON-OFF pulses (OK)
+   ___------------------___  One HIGH bit sent as SINGLE-LONG-ON pulse   (BAD)
+   ___-_-_-_-_-_-_-_-_-____  One HIGH bit sent as MULTIPLE-ON-OFF pulses (OK)
 ```
 that might be maybe done automatically by the hardware...?<br/>
 
@@ -811,7 +811,7 @@ RAM or BIOS ROM). Normally it is set to the following values:<br/>
   F_WAIT1=00000000h when CPU Speed = 00h..07h
   F_WAIT1=00000010h when CPU Speed = 08h..0Fh
 ```
-Note: The kernels Docking/Undocking IRQ-11 handler does additionally do this:
+Note: The kernel's Docking/Undocking IRQ-11 handler does additionally do this:
 "F\_WAIT1=max(08h,(CLK\_MODE AND 0Fh))" (that is a bug, what it actually wants to
 do is to READ the current F\_WAIT.Bit4 setting).<br/>
 
@@ -879,22 +879,22 @@ FLASH memory, so the above code must be executed either in RAM, or in BIOS ROM
   0-15  Data
 ```
 This seems to be an additional "header" region of the FLASH memory
-(additionally to the 128K of data). The F\_SN registers contain a serial number
+(in addition to the 128K of data). The F\_SN registers contain a serial number
 or so (purpose unknown, maybe intended as some kind of an "IP" address for more
 complex infrared network applications), the two LO/HI registers must be read by
 separate 16bit LDRH opcodes (not by a single 32bit LDR opcode). The F\_CAL
 register contains a 6bit calibration value for LCD\_CAL (contrast or so?).<br/>
 Although only the above 3 halfwords are used by the BIOS, the "header" is
-unlike to be 6 bytes in size, probably there are whatever number of additional
+unlikely to be 6 bytes in size, probably there are whatever number of additional
 "header" locations at 06000300h and up...?<br/>
 Note: Metal Gear Solid Integral uses F\_SN as some kind of copy protection (the
-game refuses to run and displays "No copy" if F\_SN is different as when the
+game refuses to run and displays "No copy" if F\_SN is different from when the
 pocketstation file was initially created).<br/>
 
 #### F\_BANK\_VAL and F\_BANK\_FLG Notes
 Observe that the physical\_bank number (p) is used as array index, and that the
 virtual bank number (v) is stored in that location, ie. table[p]=v, which is
-unlike as one may have expected it (eg. on a 80386 CPU it'd be vice-versa:
+unlike what one may have expected (eg. on an 80386 CPU it'd be vice-versa:
 table[v]=p).<br/>
 Due to the table[p]=v assignment, a physical block cannot be mirrored to
 multiple virtual blocks, instead, multiple physical blocks can be mapped to the
@@ -914,7 +914,7 @@ ANDed together).<br/>
 
 #### 0C000008h - COM\_DATA - Com RX/TX Data
 ```
-  0-7   Data (Write: to be transmitted to PSX, Read: been received from PSX)
+  0-7   Data (Write: to be transmitted to PSX, Read: received from PSX)
   8-31  Unknown
 ```
 
@@ -966,7 +966,7 @@ Used values are:<br/>
   00000001h = unknown?  used before AND after each byte-transfer
   00000003h = unknown?  used after LAST byte of command (and when init/reset)
 ```
-Maybe that two bits acknowledge the ready/error bits?<br/>
+Maybe those two bits acknowledge the ready/error bits?<br/>
 
 #### INT\_INPUT.6  FIQ (!) COM    for the COM\_registers?      (via /SEL Pin?)
 ```
@@ -974,13 +974,13 @@ Maybe that two bits acknowledge the ready/error bits?<br/>
 ```
 
 #### INT\_INPUT.11 IRQ Docked ("IOP")  (0=Undocked, 1=Docked to PSX)
-Probably senses the voltage on the cartridge slots VCC Pin. Becomes zero when
+Probably senses the voltage on the cartridge slot's VCC Pin. Becomes zero when
 Undocked (and probably also when the PSX is switched off).<br/>
 The Kernel uses IRQ-11 for BOTH sensing docking and undocking, ie. as if the
-IRQ would be triggered on both 0-to-1 and 1-to-0 transistions... though maybe
+IRQ would be triggered on both 0-to-1 and 1-to-0 transitions... though maybe
 that feature just relies on switch-bounce. For the same reason (switch bounce),
 the IRQ-11 handler performs a delay before it checks the new INT\_INPUT.11
-setting (ie. the delay skips the unstable switch bound period, and allows the
+setting (ie. the delay skips the unstable switch bounce period, and allows the
 signal to stabilize).<br/>
 
 #### IOP\_START/IOP\_STOP.Bit1
@@ -998,7 +998,7 @@ Break-Thru by Jason) won't work on real hardware. That, unless the game would
 change the undef instruction vector at [04h] in Kernel RAM, either replacing it
 by a MOVS R15,R14 opcode (ignore exception and return to next opcode), or by
 adding exception handling that outputs the character via IR or via whatever
-cable connection. Observe that an uninitialized FUNC3 accidently destroys
+cable connection. Observe that an uninitialized FUNC3 accidentally destroys
 [04h], so first init FUNC3 handler via SWI 17h, before trying to change [04h],
 moreover, mind that SWI 05h may reset FUNC3, causing the problem to reappear.<br/>
 Altogether, it'd be MUCH more stable to write TTY characters to an unused I/O
@@ -1073,7 +1073,7 @@ never use that register.<br/>
 #### 0D800008h - IOP\_START (W) - Clear IOP\_DATA Bits
 These two ports are probably accessing a single register, writing "1" bits to
 IOP\_STOP sets bits in that register, and writing "1" bits to IOP\_START clears
-bits... or vice-versa...? Writing "0" bits to either port seems to leave that
+bits... or vice-versa...? Writing "0" bits to either port seems to leave those
 bits unchanged. The meaning of most bits is still unknown:<br/>
 ```
   0    Unknown, STARTED by Kernel upon reset
@@ -1085,7 +1085,7 @@ bits unchanged. The meaning of most bits is still unknown:<br/>
   6    Unknown, STOPPED by Kernel upon reset
   7-31 Unknown, never STARTED nor STOPPED by BIOS
 ```
-Aside from Bit1, it's probably not neccessary to change the unknown bits...?<br/>
+Aside from Bit1, it's probably not necessary to change the unknown bits...?<br/>
 Sound is usually disabled by setting IOP\_STOP=00000020h. IOP\_STAT is rarely
 used. Although, one piece of code in the BIOS disables sound by setting
 IOP\_STOP=IOP\_STAT OR 00000020h, that is probably nonsense, probably intended to
@@ -1105,7 +1105,7 @@ current status of the register, and that the bits in that register seem to be
 ```
 Unknown. Not used by the BIOS. Reportedly this register is 0010h if IR
 Connection...? This register is read by Rewrite ID, and by Harvest Moon. Maybe
-bit4 doesn't mean &lt;if\> IR connection exist, but rather &lt;contains\>
+bit4 doesn't mean &lt;if\> an IR connection exists, but rather &lt;contains\>
 the received IR data level...?<br/>
 
 #### 0D800020h - BATT\_CTRL - Low-Voltage Detection Control (official: LVDControl)
@@ -1260,7 +1260,7 @@ byte is reserved and must be masked when used as font data).<br/>
 #### SWI Function Summary
 BIOS functions can be called via SWI opcodes (from both ARM and THUMB mode) (in
 ARM mode, the SWI function number is in the lower 8bit of the 24bit field;
-unlike as for example on the GBA, where it'd be in the upper 8bit). Parameters
+unlike for example on the GBA, where it'd be in the upper 8bit). Parameters
 (if any) are passed in r0,r1,r2. Return value is stored in r0 (all other
 registers are left unchanged).<br/>
 ```
@@ -1315,10 +1315,10 @@ returning control to the GUI, so there's no need to restore the values by
 software.<br/>
 
 #### IRQ and FIQ Callbacks
-Registers r0,r1,r12 are pushed by the kernels FIQ/IRQ handlers (so the
-callbacks can use that registers without needing to push them). The FIQ handler
+Registers r0,r1,r12 are pushed by the kernel's FIQ/IRQ handlers (so the
+callbacks can use those registers without needing to push them). The FIQ handler
 can additionally use r8..r11 without pushing them (the CPU uses a separate set
-of r8..r12 registers in FIQ mode, nethertheless, the kernel DOES push r12 in
+of r8..r12 registers in FIQ mode, nevertheless, the kernel DOES push r12 in
 FIQ mode, without reason). Available stack is 70h bytes for the FIQ callback,
 and 64h bytes for the IRQ callback.<br/>
 The callbacks don't receive any incoming parameters, and don't need to respond
@@ -1330,7 +1330,7 @@ the century if the year wrapped from 99h to 00h).<br/>
 And the kernel FIQ handler does (before the FIQ callback) process IRQ-6 (COM)
 (which does, if ComFlags.Bit9 is set, handle bu\_cmd's) (both IRQs and FIQs are
 disabled, and the main program is stopped until the bu\_cmd finishes, or until a
-joypad command is identified irrelevant, among others that means that
+joypad command is identified as irrelevant, among other things that means that
 sound/timer IRQs aren't processed during that time, so audio output may become
 distorted when docked).<br/>
 When docked, the FIQ callback should consist of only a handful of opcodes, eg.
@@ -1341,10 +1341,10 @@ handle incoming commands.<br/>
 
 #### SWI 02h - CustomSwi2(r0..r6,r8..r10)      out: r0
 Calls the SWI2 callback function (which can be set via SWI 01h). The default
-callback address is 00000000h (so, by default, it behaves identically as SWI
+callback address is 00000000h (so, by default, it behaves identically to SWI
 00h). Any parameters can be passed in r0..r6 and r8..r10 (the other registers
 aren't passed to the callback function). Return value can be stored in r0 (all
-other registers are pushed/popped by the swi handler, as usually). Available
+other registers are pushed/popped by the swi handler, as usual). Available
 space on the swi stack is 38h bytes.<br/>
 SWI2 can be useful to execute code in privileged mode (eg. to initialize FIQ
 registers r8..r12 for a FIQ based sound engine) (which usually isn't possible
@@ -1365,18 +1365,18 @@ value of CLK\_MODE, anded with 0Fh.<br/>
 
 ##   Pocketstation SWI Communication Functions
 Communication (aka BU Commands, received from the PSX via the memory card slot)
-can be handled by the pocketstations kernel even while a game is running.
+can be handled by the pocketstation's kernel even while a game is running.
 However, communications are initially disabled when starting a game, so the
 game should enable them via SWI 11h, and/or via calling SWI 05h once per frame.<br/>
 
 #### SWI 11h - SetComOnOff(flag)
 Can be used to enable/disable communication. When starting an executable,
-communication is initially disabled, so it'd be a good idea to enable them
+communication is initially disabled, so it'd be a good idea to enable it
 (otherwise the PSX cannot communicate with the Pocketstation while the game is
 running).<br/>
-When flag=0, disables communication: Intializes the COM\_registers, disables
+When flag=0, disables communication: Initializes the COM\_registers, disables
 IRQ-6 (COM), and clears ComFlags.9. When flag=1, enables communication:
-Intializes the COM\_registers, enables IRQ-6 (COM), sets ComFlags.9 (when
+Initializes the COM\_registers, enables IRQ-6 (COM), sets ComFlags.9 (when
 docked), or clears Sys.Flags.9 (when undocked), and sets FAST cpu\_speed=7 (only
 when docked). The function returns garbage (r0=retadr to swi\_handler).<br/>
 
@@ -1437,7 +1437,7 @@ The GUI is calling SWI 05h once per frame. The overall purpose is unknown. It's
 a good idea to reset FUNC3 and to Enable Communication (although that'd be
 required only when docked, not when undocked), but SWI 05h is doing that only
 on (un-)docking transitions (not when it was already docked). In general, it'd
-make more sense to do proper initializations via SWI 11h and SWI 17h as than
+make more sense to do proper initializations via SWI 11h and SWI 17h than
 trusting SWI 05h to do the job. The only possibly useful effect is that SWI 05h
 does set/clear ComFlags.9 when docked/undocked.<br/>
 
@@ -1445,9 +1445,9 @@ does set/clear ComFlags.9 when docked/undocked.<br/>
 Returns a pointer to a halfword in RAM which contains the FUNC3 address (for
 bu\_cmd\_5bh and bu\_cmd\_5ch). The address is only 16bit, originated at 02000000h
 in FLASH (ie. it can be only in the first 64K of the file), bit0 can be set for
-THUMB code. The default address is zero, which behaves bugged: It accidently
+THUMB code. The default address is zero, which behaves bugged: It accidentally
 sets [00000004h]=00000000h, ie. replaces the Undefined Instruction exception
-vector by a "andeq r0,r0,r0" opcode, due to that NOP-like opcode, any Undefined
+vector by an "andeq r0,r0,r0" opcode, due to that NOP-like opcode, any Undefined
 Instruction exceptions will run into the SWI vector at [00000008h], and
 randomly execute an SWI function; with some bad luck that may execute one of
 the FlashWrite functions and destroy the saved files.<br/>
@@ -1468,12 +1468,12 @@ SetCallbacks(index,proc), and BU Command 5Dh for details.<br/>
 #### SWI 08h - PrepareExecute(flag,dir\_index,param)
 dir\_index should be 0=GUI, or 1..15=First block of game. When calling
 DoExecute, param is passed to the entrypoint of the game or GUI in r0 register
-(see notes on GUI &lt;param\> values belows). For games, param may be
+(see notes on GUI &lt;param\> values below). For games, param may be
 interpreted in whatever way.<br/>
 When flag=0, the function simply returns the old dir\_index value. When flag=1,
 the new dir\_index and param values are stored in Kernel RAM (for being used by
 DoExecute); the values are stored only if dir\_index=0 (GUI), or if dir\_index
-belongs to a file with "SC" and "MCX0" or "MCX1" IDs in it's title sector. If
+belongs to a file with "SC" and "MCX0" or "MCX1" IDs in its title sector. If
 dir\_index was accepted, then the new dir\_index value is returned, otherwise the
 old dir\_index is returned.<br/>
 
@@ -1507,7 +1507,7 @@ executable (when dir\_index=1..15). Prior to calling DoExecute, parameters
 should be set via PrepareExecute(1,dir\_index,param), when not doing that,
 DoExecute would simply restart the current executable (which may be a desired
 effect in some cases).<br/>
-The "snapshot\_saving\_flag" can be ommited for normal (MCX0) files, that
+The "snapshot\_saving\_flag" can be omitted for normal (MCX0) files, that
 parameter is used only for special (MCX1) files (see Snapshot Notes for
 details).<br/>
 Caution: DoExecute fails (and returns r0=unchanged) when ComFlags.9=1 (which
@@ -1525,7 +1525,7 @@ then it does instead return the "alternate" dir\_index (as set via SWI 15h).<br/
 Applies the specified dir\_index as "alternate" dir\_index (for being retrieved
 via SWI 16h for whatever purpose). The dir\_index is applied only when flag=1,
 and only if dir\_index is 0=none, or if it is equal to the dir\_index of the
-currently executed file (ie. attempts to make other files being the "alternate"
+currently executed file (ie. attempts to make other files the "alternate"
 one are rejected). If successful, the new dir\_index is returned, otherwise the
 old dir\_index is returned (eg. if flag=0, or if the index was rejected).<br/>
 
@@ -1538,9 +1538,9 @@ snapshot header. If so, it returns r0=1, and otherwise returns r0=0.<br/>
 Snapshots are somewhat automatically loaded/saved when calling DoExecute:<br/>
 If the old file (the currently executed file) contains "SC" AND "MCX1" IDs in
 the title sector, then the User Mode CPU registers and User RAM at 200h..7FFh
-are automatically saved in the files snapshot region in FLASH memory, with the
+are automatically saved in the file's snapshot region in FLASH memory, with the
 snapshot\_saving\_flag being applied as bit0 of the 0xh,00h,"SE" ID of the
-snapshot header).<br/>
+snapshot header.<br/>
 If the new file (specified in dir\_index) contains load-able snapshot data (ie.
 if it has "SC" and "MCX1" IDs in title sector, and 01h,00h,"SE" ID in the
 snapshot region), then the BIOS starts the saved snapshot data (instead of
@@ -1554,7 +1554,7 @@ to underflow after loading one or two snapshots...?<br/>
 
 ##   Pocketstation SWI Date/Time/Alarm Functions
 #### SWI 0Ch - SetBcdDateTime(date,time)
-Sets the time and date, the parameters are having the same format as SWI 0Dh
+Sets the time and date, the parameters have the same format as SWI 0Dh
 and SWI 0Eh return values (see there). The SWI 0Ch return value contains only
 garbage (r0=RTC\_DATE/10000h).<br/>
 
@@ -1650,7 +1650,7 @@ McxExecFlag (see BU Command 57h).<br/>
 
 ##   Pocketstation SWI Useless Functions
 #### SWI 00h - Reset()   ;don't use, destroys RTC settings
-Reboots the pocketstation, similar as when pressing the Reset button. Don't
+Reboots the pocketstation, similar to when pressing the Reset button. Don't
 use! The BIOS bootcode does (without any good reason) reset the RTC registers
 and alarm/century settings in RAM to Time 00:00:00, Date 01 Jan 1999, and Alarm
 00:00 disabled, so, after reset, the user would need to re-enter these values.<br/>
@@ -1658,13 +1658,13 @@ Aside from the annoying destroyed RTC settings, the function is rather
 unstable: it does jump to address 00000000h in RAM, which should usually
 redirect to 04000000h in ROM, however, most pocketstation games are programmed
 in C language, where "pointer" is usually pronounced "pointer?" without much
-understanding of whether/why/how to initialize that "strange things", so
+understanding of whether/why/how to initialize those "strange things", so
 there's a good probability that one of the recently executed games has
-accidently destroyed the reset vector at [00000000h] in battery-backed RAM.<br/>
+accidentally destroyed the reset vector at [00000000h] in battery-backed RAM.<br/>
 
 #### SWI 14h - GetPtrToPtrToSwiTable()
 Returns a pointer to a word in RAM, which contains another pointer which
-usually points to SWI table in ROM. Changing that word could be (not very)
+usually points to the SWI table in ROM. Changing that word could be (not very)
 useful for setting up a custom SWI table in FLASH or in RAM. When doing that,
 one must restore the original setting before returning control to the GUI or to
 another executable (the setting isn't automatically restored).<br/>
@@ -1761,11 +1761,11 @@ and for info on the FLAG response value, see:<br/>
 
 #### BU Command 52h (Read Sector)
 Works much as on normal memory cards, except that, on the Pocketstation, the
-Read Sector command return 00h as dummy values; instead of the "(pre)" dummies
+Read Sector command returns 00h as dummy values; instead of the "(pre)" dummies
 that occur on normal memory cards.<br/>
 The Read Sector command does reproduce the strange delay (that occurs between
-5Ch and 5Dh bytes), similar as on normal original Sony memory cards, maybe
-original cards did (maybe) actually DO something during that delay period, the
+5Ch and 5Dh bytes), similar to normal original Sony memory cards, maybe
+original cards did actually DO something during that delay period, the
 pocketstation BIOS simply blows up time in a wait loop (maybe for compatibility
 with original cards).<br/>
 
@@ -1774,7 +1774,7 @@ The Get ID command (53h) returns exactly the same values as normal original
 Sony memory cards. libmcx sends it in the undocumented McxGetInfo function.<br/>
 
 #### BU Command 57h (Write Sector)
-The Write Sector command has two new error codes (additonally to the normal
+The Write Sector command has two new error codes (in addition to the normal
 47h="G"=Good, 4Eh="N"=BadChecksum, FFh=BadSector responses). The new error
 codes are (see below for details):<br/>
 ```
@@ -1795,29 +1795,29 @@ Pocketstation can read that byte via SWI 18h.<br/>
 
 #### Write Error Code FEh (Directory Entries of currently executed file)
 The FEh error code is intended to prevent the PSX bootmenu (or other PSX games)
-to delete the currently executed file (which would crash the pocketstation -
-once when the deleted region gets overwritten by a new file), because the PSX
+from deleting the currently executed file (which would crash the pocketstation -
+once the deleted region gets overwritten by a new file), because the PSX
 bootmenu and normal PSX games do not recognize the new FEh error code the
 pocketstation does additionally set FLAG.3 (new card), which should be
 understood by all PSX programs.<br/>
 The FEh error code occurs only on directory sectors of the file (not on its
 data blocks). However, other PSX games should never modify files that belong to
 other games (so there should be no compatibility problem with other PSX
-programs that aren't aware of the file being containing currently executed
+programs that aren't aware of the file containing currently executed
 code).<br/>
 However, the game that has created the executable pocketstation file must be
 aware of that situation. If the file is broken into a Pocketstation Executable
 region and a PSX Gameposition region, then it may modify the Gameposition stuff
-even while the Executable is running. If the PSX want to overwrite the
+even while the Executable is running. If the PSX wants to overwrite the
 executable then it must first ensure that it isn't executed (eg. by retrieving
 the dir\_index of the currently executed file via BU Command 5Ah, and comparing
-it against the first block number in the files FCB at the PSX side; for file
+it against the first block number in the file's FCB at the PSX side; for file
 handle "fd", the first block is found at "[104h]+fd\*2Ch+24h" in PSX memory).<br/>
 
 #### Write Error Code FDh (write-protected Broken Sector region, sector 16..55)
 The write-protection is enabled by ComFlags.bit10 (which can be set/cleared via
 BU Command 5Dh). That bit should be set before writing Pocketstation
-excecutables (the Virtual Memory banking granularity is 2000h bytes, which
+executables (the Virtual Memory banking granularity is 2000h bytes, which
 allows to map whole blocks only, but cannot map single sectors, which would be
 required for files with broken sector replacements).<br/>
 Unlike Error FEh, this error code doesn't set FLAG.3 for notifying normal PSX
@@ -1916,7 +1916,7 @@ and arg as parameter; a negative aplno is sent as FFFEh.<br/>
   (0)  TIME  Send dummy/zero, receive BCD Hour                 (00h..23h)
   (0)  TIME  Send dummy/zero, receive BCD Day of Week          (01h..07h)
 ```
-At midnight, the function may accidently return the date for the old day, and
+At midnight, the function may accidentally return the date for the old day, and
 the time for the new day.<br/>
 Sent by libmcx McxAllInfo ("Get all PDA information"), which stores the 18
 bytes in a state buffer.<br/>
@@ -1995,7 +1995,7 @@ minute, hour, day of week), and sends the day of week plus 1.<br/>
 #### BU Command 5Dh (Execute Custom Download Notification Function)
 Can be used to notify the GUI (or games that do support this function) about
 following "download" operations (or uploads or other BU commands).<br/>
-BU commands are handled inside of the kernels FIQ handler, that means both IRQs
+BU commands are handled inside of the kernel's FIQ handler, that means both IRQs
 and FIQs are disabled during a BU command transmission, so any IRQ or FIQ based
 audio frequency generators will freeze during BU commands. To avoid distorted
 noise, it's best to disable sound for the duration specified in bit0-7. If the
@@ -2012,21 +2012,21 @@ has completed.<br/>
   VAL  (0)   Send receive value.0-7 (download duration), receive dummy/zero
 ```
 The Download Notification callback address can be set via SWI 01h,
-SetCallbacks(3,proc), see there for details. At kernel side, the function
+SetCallbacks(3,proc), see there for details. At the kernel side, the function
 execution is like so:<br/>
 ```
   If value.8-15 = 00h, then ComFlags.bit10=1, else ComFlags.bit10=0.
   If download_callback<>0 then call download_callback with r0=value.0-23.
 ```
-In the GUI, the bu\_cmd\_5dh\_hook/callback handles parameter bits as so (and
-games should probably handle that bits in the same fashion, too):<br/>
+In the GUI, the bu\_cmd\_5dh\_hook/callback handles parameter bits like so (and
+games should probably handle those bits in the same fashion, too):<br/>
 ```
   bit0-7  download duration   (in whatever units... 30Hz, RTC, seconds...?)
   bit8    download finished   (0=no, 1=yes, cancel any old/busy duration)
   bit9-23 not used by gui
 ```
 If PSX games send any of the standard commands (52h,53h,57h) to access the
-memory card without using command 5Dh, then GUI automatically sets the duration
+memory card without using command 5Dh, then the GUI automatically sets the duration
 to 01h (and pauses sound only for that short duration).<br/>
 Sent by libmcx McxShowTrans(dir,timeout) and McxHideTrans ('Show/Hide the
 "data transfer" display'). The first value byte is dir (00h=PDA to PSX,
@@ -2045,11 +2045,11 @@ LEN1 is 00h (no parameters), and LEN2 is 08h (eight data bytes):<br/>
   TIME  Get or Send BCD Hour        (00h..23h)
   TIME  Get or Send BCD Day of Week (01h..07h)
 ```
-At midnight, the function may accidently return the date for the old day, and
+At midnight, the function may accidentally return the date for the old day, and
 the time for the new day.<br/>
 
 #### FUNC 01h - Get or Set Memory Block (FUNC1)
-LEN1 is 05h (five parameters bytes):<br/>
+LEN1 is 05h (five parameter bytes):<br/>
 ```
   ADDR  Send Pocketstation Memory Address.bit0-7
   ADDR  Send Pocketstation Memory Address.bit8-15
@@ -2088,7 +2088,7 @@ LEN1 is 00h (no parameters), and LEN2 is 08h (eight data bytes):<br/>
 Changing the alarm value while the GUI is running works only with some
 trickery: For a sinister reason, the GUI copies the alarm setting to User RAM
 when it gets started, that copy isn't affected by FUNC2, so the GUI believes
-that the old alarm setting does still apply (and writes that old values back to
+that the old alarm setting does still apply (and writes those old values back to
 Kernel RAM when leaving the GUI). The only workaround is:<br/>
 Test if the GUI is running, if so, restart it via Command 59h (with
 dir\_index=0, and param=0120h or similar, ie. with param.bit8 set), then execute
@@ -2099,7 +2099,7 @@ AreaCode (bit20-22, read-only), RtcSet (bit23), and Font (the charset address,
 read-only).<br/>
 
 #### FUNC 03h - Custom Function 3 (aka FUNC3)
-LEN1 is 04h (fixed) (four parameters bytes):<br/>
+LEN1 is 04h (fixed) (four parameter bytes):<br/>
 ```
   VAL   Send Parameter Value.bit0-7
   VAL   Send Parameter Value.bit8-15
@@ -2113,7 +2113,7 @@ LEN2 is variable (depends on the return value of the 1st function call):<br/>
 The function address can be set via SWI 17h, GetPtrToFunc3addr(), see there for
 details.<br/>
 Before using FUNC 03h one must somehow ensure that the desired file is loaded
-(and that it does have initialized the function address via SWI 17h, otherwise
+(and that it has initialized the function address via SWI 17h, otherwise
 the pocketstation would crash).<br/>
 The FUNC3 address is automatically reset to 0000h when (if) SWI 05h
 (SenseAutoCom) senses new docking.<br/>
@@ -2128,11 +2128,11 @@ LEN2 is variable (depends on the return value of the 1st function call):<br/>
 ```
   ...   Get or Send LEN2 Data byte(s), max 80h bytes (clipped to max=80h)
 ```
-The function addresses (and LEN1 values) are stored in the Function Table FLASH
+The function addresses (and LEN1 values) are stored in the Function Table in FLASH
 memory (see Pocketstation File Header for details).<br/>
 ```
       ;above LEN1 should be 00h..80h (the parameters are stored
-      ;in a 80h-byte buffer in kernel RAM, so len LEN1=81h..FFh would
+      ;in an 80h-byte buffer in kernel RAM, so LEN1=81h..FFh would
       ;destroy the kernel RAM that is located after that buffer)
 ```
 Before using FUNC 80h..FFh one must somehow ensure that the desired file is
@@ -2149,7 +2149,7 @@ Return Value on 1st Function Call:<br/>
 ```
   r0 = Pointer to 64bit memory location (or r0=00000000h=Failed)
 ```
-That 64bits are:<br/>
+Those 64bits are:<br/>
 ```
   0-31    BUF2 address of data buffer (src/dst)
   32-63   LEN2 (00000000h..00000080h) (clipped to max 00000080h if bigger)
@@ -2172,7 +2172,7 @@ Return Value on 2nd Function Call:<br/>
 #### Function flags (r0)
 For each function, there is only one single function vector which is called for
 both To- and From-PSX, and both Pre- and Post-Data, and also on errors. The
-function must decipher the flags in r0 to figure out which of that operations
+function must decipher the flags in r0 to figure out which of those operations
 it should handle:<br/>
 ```
   0    To-PSX   (when used by Command 5Bh)
@@ -2182,7 +2182,7 @@ it should handle:<br/>
   4    Post-Data
   5-31 Not used (zero)
 ```
-There are only six possible flags combinations:<br/>
+There are only six possible flag combinations:<br/>
 ```
   09h Pre-Data to PSX
   0Ah Pre-Data from PSX
@@ -2198,7 +2198,7 @@ needs to be handled only by FUNC 80h..FFh, not by FUNC 03h.)<br/>
 
 ##   Pocketstation File Header/Icons
 #### Pocketstation File Content
-Pocketstation files consists of the following elements (in that order):<br/>
+Pocketstation files consist of the following elements (in that order):<br/>
 ```
   PSX Title Sector              ;80h bytes
   PSX Colored Icon(s)           ;(hdr[02h] AND 0Fh)*80h bytes
@@ -2210,7 +2210,7 @@ Pocketstation files consists of the following elements (in that order):<br/>
 ```
 The Title sector contains some information about the size of the above regions,
 but not about their addresses (ie. to find a given region, one must compute the
-size of the preceeding regions).<br/>
+size of the preceding regions).<br/>
 
 #### Special "P" Filename in Directory Sector
 For pocketstation executables, the 7th byte of the filename must be a "P" (for
@@ -2269,7 +2269,7 @@ The File Viewer Icon is shown in the Directory Viewer (which is activated when
 holding the Down-button pressed for some seconds in the GUI screen with the
 speaker and memory card symbols, and which shows icons for all files, including
 regular PSX game positions, whose colored icons are converted without any
-contrast optimizations to unidentify-able dithered monochrome icons). If the
+contrast optimizations to unidentifiable dithered monochrome icons). If the
 animation length of the File Viewer Icon is 0000h, then the Directory Viewer
 does instead display the first Executable Mono Icon.<br/>
 Each icon frame is 32x32 pixels with 1bit color depth (32 words, =128 bytes),<br/>
@@ -2331,7 +2331,7 @@ Pocketstation files are normally stored in standard Memory Card images,<br/>
 [Memory Card Images](controllersandmemorycards/memory-card-images.md#memory-card-images)<br/>
 
 #### Pocketstation specific files
-Aside from that standard formats, there are two Pocketstation specific formats,
+Aside from those standard formats, there are two Pocketstation specific formats,
 the "SC" and "SN" variants. Both contain only the raw file, without any
 Directory sectors, and thus not including a "BESLESP12345"-style filename
 string. The absence of the filename means that a PSX game couldn't (re-)open
@@ -2357,8 +2357,8 @@ title sector, and without any icons.<br/>
   non-executable file.
   So, that fileformat is apparently working only on whatever emulators,
   apparently on the one developed by SN Systems.
-  If one should want to use that files on real hardware, one could add
-  a 2000h byte stub at the begin of the file; with valid headers, and
+  If one should want to use those files on real hardware, one could add
+  a 2000h byte stub at the beginning of the file; with valid headers, and
   with a small executable that remaps the "SN" stuff to 02000000h via
   the F_BANK_VAL registers.
   Ah, and the "SN" files seem to access RAM at 01000000h and up, unknown
@@ -2374,9 +2374,9 @@ boundaries required).<br/>
 
 
 ##   Pocketstation XBOO Cable
-This circuit allows to connect a pocketstation to PC parallel port, allowing to
+This circuit allows to connect a pocketstation to a PC parallel port, allowing to
 upload executables to real hardware, and also allowing to download TTY debug
-messages (particulary useful as the 32x32 pixel LCD screen is way too small to
+messages (particularly useful as the 32x32 pixel LCD screen is way too small to
 display any detailed status info).<br/>
 
 #### POC-XBOO Circuit
@@ -2395,13 +2395,13 @@ connector) and then build a small adaptor like this:<br/>
   SUPPLY.5V --|>|---|>|-- 5 3.5V (VCC) (eg. PC's +5V via two 1N4001 diodes)
   SUPPLY.0V ------------- 4 GND (not needed when same as GND on CNTR/DB25)
 ```
-The circuit is same as for "Direct Pad Pro" (but using a memory card connector
+The circuit is the same as for "Direct Pad Pro" (but using a memory card connector
 instead of joypad connector, and needing +5V from PC power supply instead of
 using parallel port D3..D7 as supply). Note: IRQ7 is optional (for faster/early
 timeout).<br/>
 
 #### POC-XBOO Upload
-The upload function is found in no$gba "Utility" menu. It does upload the
+The upload function is found in the no$gba "Utility" menu. It does upload the
 executable and autostart it via standard memory card/pocketstation commands
 (ie. it doesn't require any special transmission software installed on the
 pocketstation side).<br/>
@@ -2416,14 +2416,14 @@ handler should simply point to a MOVS PC,LR opcode).<br/>
 That kind of TTY output works in no$gba's pocketstation emulation. It can be
 also used via no$gba's POC-XBOO cable, but requires some small customization in
 the executable:<br/>
-First of, the executable needs "TTY+" ID in some reserved bytes of the title
+First off, the executable needs a "TTY+" ID in some reserved bytes of the title
 sector (telling the xboo uploader to stay in transmission mode and to keep
 checking for TTY messages after the actual upload):<br/>
 ```
   TitleSector[58h] = "TTY+"
 ```
 With that ID, and with the XBOO-hardware being used, the game will be started
-with with "TTY+" in R0 (notifying it that the XBOO hardware is present, and
+with "TTY+" in R0 (notifying it that the XBOO hardware is present, and
 that it needs to install special transmission handlers):<br/>
 ```arm
  ;------------------

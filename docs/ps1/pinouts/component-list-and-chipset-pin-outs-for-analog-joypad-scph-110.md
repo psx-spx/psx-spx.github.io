@@ -4,7 +4,7 @@
   Case "SONY, ANALOG CONTROLLER, SonyCompEntInc. A, SCPH-110 MADE IN CHINA"
   PCB1 "SA1Q22A, <PF-LP>, KPC, 7694V-0" (mainboard with joysticks onboard)
   PCB2 "..." (membrane/foil with digital buttons)
-  U1  44pin "SD707, 039 107"" (4x11pin)
+  U1  44pin "SD707, 039 107" (4x11pin)
   Q1   3pin "KA" (big transistor for left/big M1 rumble motor)
   Q2   3pin "LG" (small transistor for right/small M2 rumble motor)
   D1   2pin diode (for large motor, reference Z-diode with pull-up?)

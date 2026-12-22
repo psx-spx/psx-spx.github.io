@@ -1,7 +1,7 @@
 #   Memory Control
 The Memory Control registers are initialized by the BIOS, and, normally
-software doesn't need to change that settings. Some registers are useful for
-expansion hardware (allowing to increase the memory size and bus width).<br/>
+software doesn't need to change those settings. Some registers are useful for
+expansion hardware (allowing you to increase the memory size and bus width).<br/>
 
 #### 1F801000h - DEV0 Base Address (usually 1F000000h)
 ```
@@ -62,7 +62,7 @@ released only after the last one. For example, a 32bit read from the 8bit
 BIOS ROM is one /CS assertion with four /RD pulses.<br/>
 When booting, all these registers are using the maximum cycle delays for both
 reads and writes. Then, the BIOS will immediately select a faster read
-access delay, resulting in a visible speed up after the first few instructions.
+access delay, resulting in a visible speedup after the first few instructions.
 The effects aren't immediate however. The BIOS boots using the following instructions:
 
 ```mips
@@ -81,7 +81,7 @@ When using a logic analyzer to monitor the boot sequence, the instruction at
 bfc00014 is still read using the old timings since reset, and then the instruction
 at bfc00018 is finally read using the sped up timings.
 
-Reads and writes access times aren't symmetrical, and are each controlled with
+Read and write access times aren't symmetrical, and are each controlled with
 their own values. By default, DEV0 will be set to 16 cycles when writing, which
 is the slowest possible. If the programmer wants to write to a flash chip on
 DEV0, or communicate with a computer, speeding up write access is recommended.
@@ -198,8 +198,8 @@ Trying to access addresses that exceed the selected size causes a bus exception.
 Maximum size would be DEV0 = 17h (8MB), DEV2 = 16h (4MB), DEV8 = 0Dh (8KB),
 DEV1 = 15h (2MB). Trying to select larger sizes would overlap the internal I/O
 ports, and crash the PSX. The Size bits seem to be ignored for SPU/CDROM. The
-SPU timings seem to be applied for both the 200h-byte SPU region at 1F801C00h
-and for the 200h-byte unknown region at 1F801E00h.<br/>
+SPU timings seem to be applied to both the 200h-byte SPU region at 1F801C00h
+and to the 200h-byte unknown region at 1F801E00h.<br/>
 
 #### 1F801020h - COM\_DELAY / COMMON\_DELAY (00031125h or 0000132Ch or 00001325h)
 ```

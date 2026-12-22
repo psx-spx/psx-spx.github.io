@@ -67,20 +67,20 @@ or via DMA transfers (DMA4).<br/>
 
 #### Voices
 The SPU has 24 hardware voices. These voices can be used to reproduce sample
-data, noise or can be used as frequency modulator on the next voice. Each voice
-has it's own programmable ADSR envelope filter. The main volume can be
+data, noise or can be used as a frequency modulator on the next voice. Each voice
+has its own programmable ADSR envelope filter. The main volume can be
 programmed independently for left and right output.<br/>
 
 #### Voice Capabilities
 All 24 voices are having exactly the same capabilities(?), with the exception
 that Voice 1 and 3 are having a special Capture feature (see SPU Memory map).<br/>
 There seems to be no way to produce square waves (without storing a square
-wavefrom in memory... although, since SPU RAM isn't connected to the CPU bus,
-the "useless" DMA for square wave data wouldn't slowdown the CPU bus)?<br/>
+waveform in memory... although, since SPU RAM isn't connected to the CPU bus,
+the "useless" DMA for square wave data wouldn't slow down the CPU bus)?<br/>
 
 #### Additional Sound Inputs
 External Audio can be input (from the Expansion Port), and the CDROM drive can
-be commanded to playback normal Audio CDs (via Play command), or XA-ADPCM
+be commanded to play back normal Audio CDs (via Play command), or XA-ADPCM
 sectors (via Read command), and to pass that data to the SPU.<br/>
 
 #### Mono/Stereo Audio Output
@@ -119,7 +119,7 @@ exceptions), 8bit writes to EVEN addresses are executed as 16bit writes (e.g.
 
 ##   SPU ADPCM Samples
 The SPU supports only "bit rate reduction" (BRR) ADPCM compressed samples
-(uncompressed samples seem to be totally unsupported; leaving apart that one can
+(uncompressed samples seem to be totally unsupported; leaving aside that one can
 write uncompressed 16bit PCM samples to the Reverb Buffer, which can be then
 output at 22050Hz, as long as they aren't overwritten by the hardware).<br/>
 
@@ -134,9 +134,9 @@ The start address is copied to the current address upon Key On.<br/>
 
 #### `0x1f801c0e + 0x10*N`: `LSAX` (loop start address)
 If the hardware finds an ADPCM header with Loop-Start-Bit, then it copies the
-current address to the repeat addresss register.<br/>
+current address to the repeat address register.<br/>
 If the hardware finds an ADPCM header with Loop-Stop-Bit, then it copies the
-repeat addresss register setting to the current address; that, &lt;after\>
+repeat address register setting to the current address; that, &lt;after\>
 playing the current ADPCM block.<br/>
 ```
   15-0  Address sample loops to at end (in 8-byte units)
@@ -214,11 +214,11 @@ repeats, looping on itself):<br/>
 
 #### Looped and One-shot Samples
 The Loop Start/End flags in the ADPCM Header allow to play one or more sample
-block(s) in a loop, that can be either all block(s) endless repeated, or only
-the last some block(s) of the sample.<br/>
+block(s) in a loop, that can be either all block(s) endlessly repeated, or only
+the last few block(s) of the sample.<br/>
 There's no way to stop the output, so a one-shot sample must be followed by
-dummy block (with Loop Start/End flags both set, and all data nibbles set to
-zero; so that the block gets endless repeated, but doesn't produce any sound).<br/>
+a dummy block (with Loop Start/End flags both set, and all data nibbles set to
+zero; so that the block gets endlessly repeated, but doesn't produce any sound).<br/>
 
 #### SPU-ADPCM vs XA-ADPCM
 The PSX supports two BRR formats: SPU-ADPCM (as described above), and XA-ADPCM.
@@ -227,7 +227,7 @@ mixer, without needing to store the data in SPU RAM, nor needing to use a Voice
 channel.<br/>
 The compression method is the same for both formats, but the rounding given for
 XA-ADPCM and its reserved shift values do not apply to SPU-ADPCM (see Decoding
-above). Also, the XA nibbles are arranged in different order, and XA uses 2x28 nibbles per block
+above). Also, the XA nibbles are arranged in a different order, and XA uses 2x28 nibbles per block
 (instead of 2x14), XA blocks can contain mono or stereo data, XA supports only
 two sample rates, and, XA doesn't support looping.<br/>
 
@@ -239,7 +239,7 @@ two sample rates, and, XA doesn't support looping.<br/>
   0-15  Sample rate (0=stop, 3FFFh=fastest, 4000h..FFFFh=same as 3FFFh)
 ```
 Defines the ADPCM sample rate (1000h = 44100Hz). This register (and PMON) does
-affect only the ADPCM sample frequency (but not on the Noise frequency, which
+affect only the ADPCM sample frequency (but not the Noise frequency, which
 is defined - and shared for all voices - in the ATTR register).<br/>
 
 #### `0x1f801d90`: `PMON0` (voice 1..15 pitch modulation enable)
@@ -276,11 +276,11 @@ The pitch counter is adjusted at 44100Hz rate as follows:<br/>
   IF Step>3FFFh then Step=3FFFh   ;range +0000h..+3FFFh (0.. 176.4kHz)
   Counter = Counter + Step
 ```
-Counter.Bit12 and up indicates the current sample (within a ADPCM block).<br/>
+Counter.Bit12 and up indicates the current sample (within an ADPCM block).<br/>
 Counter.Bit4..11 are used as 8bit interpolation index.<br/>
 
 #### Maximum Sound Frequency
-The Mixer and DAC supports a 44.1kHz output rate (allowing to produce max
+The Mixer and DAC support a 44.1kHz output rate (allowing to produce max
 22.1kHz tones). The Reverb unit supports only half the frequency.<br/>
 The pitch counter supports sample rates up to 176.4kHz. However, exceeding the
 44.1kHz limit causes the hardware to skip samples (or actually: to apply
@@ -371,9 +371,9 @@ The Gauss table contains the following values (in hex):<br/>
   593Ah,5949h,5958h,5965h,5971h,597Ch,5986h,598Fh ;
   5997h,599Eh,59A4h,59A9h,59ADh,59B0h,59B2h,59B3h ;/
 ```
-The PSX table is a bit different as the SNES table: Values up to 3569h are
-smaller as on SNES, the remaining values are bigger as on SNES, and the width
-of the PSX table entries is 4bit higher as on SNES.<br/>
+The PSX table is a bit different from the SNES table: Values up to 3569h are
+smaller than on SNES, the remaining values are bigger than on SNES, and the width
+of the PSX table entries is 4bit higher than on SNES.<br/>
 The PSX table is normalized to 255/256 rather than to unity: each four values
 (gauss[000h+i], gauss[0FFh-i], gauss[100h+i], gauss[1FFh-i]) sum up to 7F80h,
 which is exactly 8000h\*255/256, and per-entry rounding spreads the actual sums
@@ -463,14 +463,14 @@ Sweep Volume Mode (when Bit15=1):<br/>
   6-2   Sweep Shift       (0..1Fh = Fast..Slow)
   1-0   Sweep Step        (0..3 = "+7,+6,+5,+4" or "-8,-7,-6,-5") (inc/dec)
 ```
-Sweep is another Volume envelope, additionally to the ADSR volume envelope
-(unlike ADSR, sweep can be used for stereo effects, such like blending from
+Sweep is another Volume envelope, in addition to the ADSR volume envelope
+(unlike ADSR, sweep can be used for stereo effects, such as blending from
 left to right).<br/>
 Sweep starts at the current volume (which can be set via Bit15=0, however,
 caution - the Bit15=0 setting isn't applied until the next 44.1kHz cycle; so
 setting the initial level with Bit15=0, followed by the sweep parameter with
 Bit15=1 works only if there's a suitable delay between the two operations).
-Once when sweep is started, the current volume level increases to +7FFFh, or
+Once sweep is started, the current volume level increases to +7FFFh, or
 decreases to 0000h.<br/>
 The current level can be read back from VOLXL/VOLXR (1F801E00h+N\*4). Sweep
 steps at the same rate as an ADSR envelope with the same Shift value: with
@@ -498,7 +498,7 @@ sweeps behave alike.<br/>
   0-15  Volume  (-8000h..+7FFFh)
 ```
 Note: The CD-ROM controller supports additional CD volume control (including
-ability to convert stereo CD output to mono, or to swap left/right channels).<br/>
+the ability to convert stereo CD output to mono, or to swap left/right channels).<br/>
 
 #### Envelope Operation depending on Shift/Step/Mode/Direction
 ```
@@ -550,7 +550,7 @@ period. The Counter of the pseudo code above stands for this shared one.
 Exponential Increase is a fake (simply changes to a slower linear increase
 rate at higher volume levels).
 
-Phase invert cause the step to be positive in decreasing mode, otherwise
+Phase invert causes the step to be positive in decreasing mode, otherwise
 negative.
 
 Using a step value of all-ones causes the volume to never step, and
@@ -561,7 +561,7 @@ as `AdsrCycles = 1 SHL Max(0,ShiftValue-11)`, however, this is incorrect
 for shift values above 26. Hardware tests show that a rate of 0x76 behaves
 like 0x6A, seems it's dependent on the Bit15=1.
 
-Phase invert acts very strange. If the volume is positive, it will decrease
+Phase invert acts very strangely. If the volume is positive, it will decrease
 to zero, then increase back to maximum negative (inverted) volume. Except
 when decrementing, then it snaps straight to zero. Simply clamping to int16
 range will be fine for incrementing, because the volume never decreases past
@@ -582,7 +582,7 @@ louder but with phase inversion.
 ```
 Reportedly Release can go down to -1 (FFFFh), but that isn't true; and release
 ends at 0... or does THAT depend on an END flag found in the sample-data?<br/>
-The register is read/writeable, writing allows to let the ADSR generator to
+The register is read/writeable, writing allows to let the ADSR generator
 "jump" to a specific volume level. But, ACTUALLY, the ADSR generator does
 overwrite the setting (from another internal register) whenever applying a new
 Step?!<br/>
@@ -672,15 +672,15 @@ Loop-Start-Bits to LSAX, whether or not the SPU IRQ is enabled.<br/>
 ```
 The bits get CLEARED when the voice is keyed on, on the first sample after Key
 On is serviced (see Key On latency).<br/>
-The bits get SET when reaching an LOOP-END flag in ADPCM header.bit0.<br/>
+The bits get SET when reaching a LOOP-END flag in ADPCM header.bit0.<br/>
 Some emulators do not implement this register.<br/>
 
 #### R/W
 Key On and Key Off should be treated as write-only (although, reading returns
-the most recently 32bit value, this doesn't doesn't provide any status
+the most recently written 32bit value, this doesn't provide any status
 information about whether sound is on or off).<br/>
-The on/off (status) (ENDX) register should be treated read-only (writing is
-possible in so far that the written value can be read-back for a short moment,
+The on/off (status) (ENDX) register should be treated as read-only (writing is
+possible in so far as the written value can be read back for a short moment,
 however, thereafter the hardware is overwriting that value).<br/>
 
 
@@ -780,8 +780,8 @@ the bit.<br/>
 Bit11 indicates if data is currently written to the first or second half of the
 four 1K-byte capture buffers (for CD Audio left/right, and voice 1/3). Note:
 Bit11 works only if Bit2 and/or Bit3 of Port 1F801DACh are set.<br/>
-The STATX register should be treated read-only (writing is possible in so far
-that the written value can be read-back for a short moment, however, thereafter
+The STATX register should be treated as read-only (writing is possible in so far
+as the written value can be read back for a short moment, however, thereafter
 the hardware is overwriting that value).<br/>
 
 
@@ -791,7 +791,7 @@ the hardware is overwriting that value).<br/>
 ```
   15-0  Address in sound buffer divided by eight
 ```
-Used for manual write and DMA read/write SPU memory. Writing to this register
+Used for manual write and DMA read/write of SPU memory. Writing to this register
 stores the written value in 1F801DA6h, and does additionally store the value
 (multiplied by 8) in another internal "current address" register (that internal
 register does increment during transfers, whilst the 1F801DA6h value DOESN'T
@@ -862,7 +862,7 @@ delay though).<br/>
 - Wait until DMA4 finishes (at CPU side)<br/>
 
 #### SPU RAM Manual-Read
-As by now, there's no known method for reading SPU RAM without using DMA.<br/>
+As of now, there's no known method for reading SPU RAM without using DMA.<br/>
 
 #### SPU RAM DMA-Read (stable reading, with DEV4\_CTRL.bit24-27 = nonzero)
 - Be sure that DEV4\_CTRL is set to 220931E1h (bit24-27 MUST be nonzero)<br/>
@@ -900,7 +900,7 @@ then the following is received:<br/>
 ```
 this time, all data is received, but after the transfer one must still remove
 the FFFFh values, and the duplicated halfwords by software. Aside from the
-&lt;inserted\> FFFFh values there are occassionaly some unstable halfwords
+&lt;inserted\> FFFFh values there are occasionally some unstable halfwords
 ORed by FFFFh (or ORed by other garbage values), this can be fixed by using
 "rep2" mode, which does then receive:<br/>
 ```
@@ -911,11 +911,11 @@ ORed by FFFFh (or ORed by other garbage values), this can be fixed by using
 again, remove the first halfword (FFFFh) and the last halfword, and, take the
 duplicated halfwords ANDed together. Unstable values occur only every 32
 halfwords or so (probably when the SPU is simultaneously reading ADPCM data),
-but do never occur on two continous halfwords, so, even if one halfword was
+but do never occur on two continuous halfwords, so, even if one halfword was
 ORed by garbage, the other halfword is always correct, and the result of the
 ANDed halfwords is 100% stable.<br/>
 Note: The unstable reading does NOT occur always, when resetting the PSX a
-couple of times it does occassionally boot-up with totally stable reading,
+couple of times it does occasionally boot up with totally stable reading,
 since there is no known way to activate the stable "mode" via I/O ports, the
 stable/unstable behaviour does eventually depend on internal clock
 dividers/multipliers, and whether they are starting in sync with the CPU or
@@ -961,9 +961,9 @@ setting the sample rate to zero?), all voices are permanently reading data from
 SPU RAM - even in Noise mode, even if the Voice Volume is zero, and even if the
 ADSR pattern has finished the Release period - so even inaudible voices can
 trigger IRQs. To prevent unwanted IRQs, best set all unused voices to an
-endless looped dummy ADPCM block.<br/>
+endlessly looped dummy ADPCM block.<br/>
 For stable IRQs, the IRQ address should be aligned to the 16-byte ADPCM blocks.
-If if the IRQ address is in the middle of a 16-byte ADPCM block, then the IRQ
+If the IRQ address is in the middle of a 16-byte ADPCM block, then the IRQ
 doesn't seem to trigger always (unknown why, but it seems to occasionally miss
 IRQs, even if the block gets repeated several times).<br/>
 
@@ -972,7 +972,7 @@ Setting the IRQ address to 0000h..01FFh (aka byte address 00000h..00FFFh) will
 trigger IRQs on writes to the four capture buffers. Each of the four buffers
 contains 400h bytes (=200h samples), so the IRQ rate will be around 86.13Hz
 (44100Hz/200h).<br/>
-CD-Audio capture is always active (even CD-Audio output is disabled in ATTR,
+CD-Audio capture is always active (even if CD-Audio output is disabled in ATTR,
 and even if the drive door is open). Voice capture is (probably) also always
 active (even if the corresponding voice is off).<br/>
 Capture IRQs do NOT occur if 1F801DACh.bit3-2 are both zero.<br/>
@@ -1085,7 +1085,7 @@ Reverb (delayed).<br/>
 #### Reverb Bits in ATTR Register (R/W)
 The ATTR register contains a Reverb Master Enable flag, and Reverb Enable flags
 for External Audio input and CD Audio input.<br/>
-When the Reverb Master Enable flag is cleared, the SPU stops to write any data
+When the Reverb Master Enable flag is cleared, the SPU stops writing any data
 to the Reverb buffer (that is useful when zero-filling the reverb buffer;
 ensuring that already-zero values aren't overwritten by still-nonzero values).<br/>
 However, the Reverb Master Enable flag does not disable output from Reverb
@@ -1145,13 +1145,13 @@ BufferAddress-2-size, outside the work area, and so does [mxAPFn-dAPFn] when
 dAPFn is larger than mxAPFn. Accesses below ESA\*8 also match the SPU IRQ
 address. Measured on SCPH-1001, SCPH-5501, SCPH-7001 and SCPH-9002.<br/>
 All data in the Reverb buffer consists of signed 16bit samples. The Left and
-Right Reverb Buffer addresses should be choosen so that one half of the buffer
+Right Reverb Buffer addresses should be chosen so that one half of the buffer
 contains Left samples, and the other half Right samples (ie. the data is
 L,L,L,L,... R,R,R,R,...; it is NOT interlaced like L,R,L,R,...), during
 operation, when the buffer address increases, the Left half will overwrite the
 older samples of the Right half, and vice-versa.<br/>
 The reverb hardware spends one 44100h cycle on left calculations, and the next
-44100h cycle on right calculations (unlike as shown in the above formula, where
+44100h cycle on right calculations (unlike what is shown in the above formula, where
 left/right are shown simultaneously at 22050Hz).<br/>
 
 #### Reverb Disable
@@ -1375,11 +1375,11 @@ Now the full job to do within those 768 cycles:
 
 By looking at the signal of the SPU RAM chip, it is possible to figure out what it is reading and writing.
 
-- A read or a write to the SPU Ram is happening in 8 clock cycles. (Did not check in detail, but probably allow refresh and everything)
+- A read or a write to the SPU Ram is happening in 8 clock cycles. (Did not check in detail, but probably allows refresh and everything)
 - Each channel is using 24 cycles. (3 operations of 8 cycles)
-    - Has TWO read for the current ADPCM block : one to the header of the currently played ADPCM block, one to the current 16 bit of the ADPCM.
-    - A unrelated READ (see later)
-- 8 Cycle for each operation : WRITE CD Left, WRITE CD Right, Voice 1 WRITE, Voice 3 WRITE.
+    - Has TWO reads for the current ADPCM block : one to the header of the currently played ADPCM block, one to the current 16 bits of the ADPCM.
+    - An unrelated READ (see later)
+- 8 Cycles for each operation : WRITE CD Left, WRITE CD Right, Voice 1 WRITE, Voice 3 WRITE.
 - Reverb operations : 14 memory operations of 8 cycles.
 
 ### Sequence of work
@@ -1402,14 +1402,14 @@ So we arbitrarily decide to start the loop at 'Voice 1' (voice being from 1 to 2
 - Voice 23
 - Voice 24
 
-As written earlier, each Voice is 3x RAM access (one unrelated), reverb is 14x RAM access, then 4x RAM access for the all write.
+As written earlier, each Voice is 3x RAM access (one unrelated), reverb is 14x RAM access, then 4x RAM access for all the writes.
 
 
 ### What we can guess from those information.
 - If system wants to keep reverb done in the end, and write in sync against Voice 1 and 3, then the loop would most likely start at Voice 2.
 - ADPCM decoder has to keep ADPCM decoder internal state about the samples. As the algorithm depends on the previous value inside a block, it can't do a direct access to a given sample in the block.
 - We also understand how reverb is using 22 Khz because of the lack of bandwidth to do everything in 768 cycles if done at 44.1 Khz.
-- Even when voices are not active, they always read something. It is possible to guess that the sample is simply ignored at some point in the data path (volume set to zero internally or mux not selecting the value). Interestingly, it may be possible if garbage is introduced in those read, to know how it is cancelled (enabling suddenly the channel and reading the sample out of the channel 1 or 3) -> DSP keeps history of sample for Gaussian Interpolation.
+- Even when voices are not active, they always read something. It is possible to guess that the sample is simply ignored at some point in the data path (volume set to zero internally or mux not selecting the value). Interestingly, it may be possible if garbage is introduced in those reads, to know how it is cancelled (enabling suddenly the channel and reading the sample out of the channel 1 or 3) -> DSP keeps a history of samples for Gaussian Interpolation.
 
 ### Reverb Computation Order
 ```
@@ -1429,7 +1429,7 @@ READ REVERB   mLAPF2 - dAPF2    mRAPF2 - dAPF2
 XXXX REVERB   mLAPF1            mRAPF1          <-- WRITE becomes READ if REVERB DISABLED.
 XXXX REVERB   mLAPF2            mRAPF2          <-- WRITE becomes READ if REVERB DISABLED.
 ```
-We anticipate that the easiest way in hardware to disable/enable the REVERB function would be to switch those WRITE into READ.
+We anticipate that the easiest way in hardware to disable/enable the REVERB function would be to switch those WRITEs into READs.
 
 ### Voices
 ```
@@ -1444,8 +1444,8 @@ Read [UNRELATED ADR ? Not related to current block...]
     - That would mean 6 READ/WRITE should still be possible.
 - UNRELATED READ in voices : probably used for transfer from [CPU->SPU RAM] or [SPU RAM->CPU]
     - That would equate to a transfer performance of 24 x 2 byte x 44100 Khz = 2,116,800 bytes/sec
-- The fixed READ timing would explain also why CPU can't read directly SPU RAM. As the SPU need to be the master to push the data.
+- The fixed READ timing would explain also why CPU can't read directly SPU RAM. As the SPU needs to be the master to push the data.
     - It only works with DMA waiting for the data to be sent.
 
-Everything is not fully clear yet, testing of SPU with proper tests to validate/invalidate various assumption.
-Our finding are based on a logic analyzer log using the PSX boot sounds, knowing the values of the registers thanks to emulators.
+Everything is not fully clear yet, testing of SPU with proper tests to validate/invalidate various assumptions.
+Our findings are based on a logic analyzer log using the PSX boot sounds, knowing the values of the registers thanks to emulators.

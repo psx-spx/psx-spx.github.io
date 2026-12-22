@@ -87,10 +87,10 @@ Pin 74,75,76,119,120 are connected via 22 ohm.<br/>
 Pin 103,104 are connected via 100 ohm.<br/>
 ZZnn = IC405 Pin nn (analog audio related, L/R/MUTE).<br/>
 Pin 103..142 = System Bus (BIOS,CPU). Pin 160..192 = Sound RAM Bus.<br/>
-Pin 178 used for both /CASL and /CASH (which are shortcut with each other).<br/>
+Pin 178 used for both /CASL and /CASH (which are shorted with each other).<br/>
 Pin 146 and 151 are 3.48V (another supply, not 3.5V).<br/>
 Pin 147 and 150 are connected via capacitors.<br/>
-Pin 195 and 197 testpoints are found below of the pin 206/207 testpoints.<br/>
+Pin 195 and 197 testpoints are found below the pin 206/207 testpoints.<br/>
 ```
  SPU155 (tst) always low         ;=maybe external audio (serial) this?
  SPU156 (tst) 45kHz  (22us)      ;=probably 44.1kHz (ext audio sample-rate)
@@ -120,11 +120,11 @@ SPU.Pin42 via capacitor to SPU.Pin41, and via resistor?/diode? to IC723.10<br/>
   SPU44   superslow hi/lo with superfast noise on it
   SPU73   mainly LOW with occasional HIGH levels...
   SPU71   LOW=SPIN_OK, PULSE=SPIN_UP/DOWN_OR_STOPPED
-  SPU72   similar as SPU71
+  SPU72   similar to SPU71
   SPU64   LOW=STOP, HI=SPIN
   SPU68   always low...?
   SPU65   whatever?
-  SPU75   mainly HIGH, short LOW pulses when changing speed up/down/break
+  SPU75   mainly HIGH, short LOW pulses when changing speed up/down/brake
 ```
 
 #### CXD2938Q CDROM/SPU Testpoints (on PM-41 board)

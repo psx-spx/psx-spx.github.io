@@ -29,7 +29,7 @@ attached to it, as well as a CLUT index.
 So each vertex data can be seen as the following set of words:
 ```
 Color      xxBBGGRR               - optional, only present for gouraud shading
-Vertex     YYYYXXXX               - required, two signed 16 bits values
+Vertex     YYYYXXXX               - required, two signed 16-bit values
 UV         ClutVVUU or PageVVUU   - optional, only present for textured polygons
 ```
 
@@ -64,7 +64,7 @@ Yyy4Xxx4
 0000V4U4
 ```
 
-Some combination of these flags can be seen as nonsense however, but it's important
+Some combinations of these flags can be seen as nonsense however, but it's important
 to realize that the GPU will still process them properly. For instance, specifying
 gouraud shading without modulation will force the user to send the colors for
 each vertex to satisfy the GPU's state machine, without them being actually used for

@@ -7,8 +7,8 @@ passed in registers rather than on stack, the sub-function is allowed to
 use/destroy these words at [SP+0..N\*4-1].<br/>
 BIOS Functions (and custom callback functions) are allowed to destroy registers
 R1-R15, R24-R25, R31 (RA), and HI/LO. Registers R16-R23, R29 (SP), and R30 (FP)
-must be left unchanged (if the function uses that registers, then it must
-push/pop them). R26 (K0) is reserved for exception handler and should be
+must be left unchanged (if the function uses those registers, then it must
+push/pop them). R26 (K0) is reserved for the exception handler and should be
 usually not used by other functions. R27 (K1) and R28 (GP) are left more or
 less unused by the BIOS, so one can more or less freely use them for whatever
 purpose.<br/>
@@ -177,7 +177,7 @@ The return value (if any) is stored in R2 register.<br/>
   A(9Eh) SetCdromIrqAutoAbort(type,flag)
   A(9Fh) SetMem(megabytes)
 ```
-Below functions A(A0h..B4h) not supported on pre-retail DTL-H2000 devboard:<br/>
+Below functions A(A0h..B4h) are not supported on pre-retail DTL-H2000 devboard:<br/>
 ```
   A(A0h) _boot()
   A(A1h) SystemError(type,errorcode)
@@ -280,7 +280,7 @@ Below functions A(A0h..B4h) not supported on pre-retail DTL-H2000 devboard:<br/>
   B(48h) DelDrv(device_name_lowercase)
   B(49h) PrintInstalledDevices()
 ```
-Below functions B(4Ah..5Dh) not supported on pre-retail DTL-H2000 devboard:<br/>
+Below functions B(4Ah..5Dh) are not supported on pre-retail DTL-H2000 devboard:<br/>
 ```
   B(4Ah) InitCARD2(pad_enable)  ;uses/destroys k0/k1 !!!
   B(4Bh) StartCARD2()

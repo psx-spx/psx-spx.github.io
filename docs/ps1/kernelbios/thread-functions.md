@@ -1,7 +1,7 @@
 #   Thread Functions
 #### B(0Eh) - OpenTh(reg\_PC,reg\_SP\_FP,reg\_GP)
 `int OpenTh(uint32_t reg_PC, uint32_t reg_SP_FP, uint32_t reg_GP);`<br/>
-Searches a free TCB, marks it as used, and stores the inital program counter
+Searches for a free TCB, marks it as used, and stores the initial program counter
 (PC), global pointer (GP aka R28), stack pointer (SP aka R29), and frame
 pointer (FP aka R30) (using the same value for SP and FP). All other registers
 are left uninitialized (eg. may contain values from an older closed thread,
@@ -44,11 +44,11 @@ thread).<br/>
 Note: The BIOS doesn't automatically switch from one thread to another. So, all
 other threads remain paused until the current thread uses ChangeTh to pass
 control to another thread.<br/>
-Each thread is having it's own CPU registers (R1..R31,HI,LO,SR,PC), the
+Each thread is having its own CPU registers (R1..R31,HI,LO,SR,PC), the
 registers are stored in the TCB of the old thread, and restored when switching
-back to that thread. Mind that other registers (I/O Ports or GTE registers
+back to that thread. Mind that other registers (I/O Ports or GTE registers)
 aren't stored automatically, so, when needed, they need to be pushed/popped by
-software before/after ChangeTh).<br/>
+software before/after ChangeTh.<br/>
 
 #### C(05h) - get\_free\_TCB\_slot()
 `int get_free_TCB_slot(void);`<br/>

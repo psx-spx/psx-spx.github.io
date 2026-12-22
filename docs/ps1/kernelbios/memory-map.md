@@ -68,22 +68,22 @@ File handles (fd=00h..0Fh) can be simply converted as fcb=[140h]+fd\*2Ch.<br/>
 Event handles (event=F10000xxh) as evcb=[120h]+(event AND FFFFh)\*1Ch.<br/>
 
 #### Garbage Area at Address 00000000h
-The first some bytes of memory address 00000000h aren't actually used by the
-Kernel, except for storing some garbage at that locations. However, this
+The first few bytes of memory address 00000000h aren't actually used by the
+Kernel, except for storing some garbage at those locations. However, this
 garbage is actually important for bugged games like R-Types and Fade to Black
 (ie. games that do read from address 00000000h due to using uninitialized
 pointers).<br/>
-Initially, the garbage area is containing a copy of the 16-byte exception
+Initially, the garbage area contains a copy of the 16-byte exception
 handler at address 80h, but the first 4-bytes are typically smashed (set to
 00000003h from some useless dummy writes in some useless CDROM delays). Ie. the
 16-bytes should have these values:<br/>
 ```
-  [00000000h]=3C1A0000h  ;<-- but overwritten by 00000003h after soon
+  [00000000h]=3C1A0000h  ;<-- but overwritten by 00000003h soon after
   [00000004h]=275A0C80h  ;<-- or 275A0C50h (in older BIOS)
   [00000008h]=03400008h
   [0000000Ch]=00000000h
 ```
-For R-Types, the halfword at [0] must non-zero (else the game will do a DMA to
+For R-Types, the halfword at [0] must be non-zero (else the game will do a DMA to
 address 0, and thereby destroy kernel memory). Fade to Black does several
 garbage reads from [0..9], a wrong byte value at [5] can cause the game to
 crash with an invalid memory access exception upon memory card access.<br/>

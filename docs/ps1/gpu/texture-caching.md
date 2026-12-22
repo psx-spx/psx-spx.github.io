@@ -6,7 +6,7 @@ GP0(01h) is issued.<br/>
 If polygons with texture are displayed, the GPU needs to read these from the
 frame buffer. This slows down the drawing process, and as a result the number
 of polygons that can be drawn in a given timespan. To speed up this process the
-GPU is equipped with a texture cache, so a given piece of texture needs not to
+GPU is equipped with a texture cache, so a given piece of texture need not
 be read multiple times in succession.<br/>
 The texture cache size depends on the color mode used for the textures.<br/>
 In 4 bit CLUT mode it has a size of 64x64, in 8 bit CLUT it's 64x32 and in
@@ -32,7 +32,7 @@ page.<br/>
 
 #### Cache entries
 Each cache block is divided into 256 cache entries, which are numbered
-sequentially, and are 8 bytes wide. So a cache entry holds 16 4bit clut pixels
+sequentially, and are 8 bytes wide. So a cache entry holds 16 4bit clut pixels,
 8 8bit clut pixels, or 4 15bitdirect pixels.<br/>
 ```
   4bit clut:                 8bit clut and 15bitdirect:

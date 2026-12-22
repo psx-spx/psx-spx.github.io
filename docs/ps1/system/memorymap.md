@@ -98,7 +98,7 @@ The i-cache is completely independent of the data write path. Writing new code
 to a cached address (via either KSEG0 or KSEG1) leaves the i-cache contents
 unchanged. The CPU will continue to execute the stale cached instructions until
 the cache is explicitly flushed. This behavior is relied upon by some games
-(e.g. Formula One 2001) that loads new code over itself and expect the cache to
+(e.g. Formula One 2001) that load new code over themselves and expect the cache to
 serve old instructions until an explicit FlushCache syscall.<br/>
 
 #### Scratchpad
@@ -118,16 +118,16 @@ The purpose of the scratchpad is to have a more flexible cache system available
 to the programmer. Neither the kernel nor the Sony libraries will try to make use
 of it, so it is therefore completely up for grabs to the programmer. A good example
 would be if you were to write a piece of code that's doing a lot of CRC computation,
-to use the 1KB scratchpad to initially load the CRC lookup tables, which incidentally,
+to use the 1KB scratchpad to initially load the CRC lookup table, which incidentally,
 is exactly 1KB large. Doing this will speed up reads from the lookup table,
 while also keeping the whole CRC code in the i-Cache, hence being more optimal than 
 what you'd get with an automatic d-Cache system where parts of the table would be evicted
 while reading the data to compute the CRC of. Unlike an automatic d-Cache system however, 
-there is no row burst reads, so memory throughput is still much lower than if a d-Cache was present.<br/>
+there are no row burst reads, so memory throughput is still much lower than if a d-Cache was present.<br/>
 Note that the scratchpad is NOT executable. Attempts to jump to this region will cause
 a bus error on the first instruction fetch (Cause.ExcCode=6, and EPC pointing into the
-scratchpad). Attemping to force the scratchpad to be 
-executable using the bit 17 "Swap cache mode" in cop0 r12/SR do not work, and 
+scratchpad). Attempting to force the scratchpad to be 
+executable using bit 17 "Swap cache mode" in cop0 r12/SR does not work, and 
 a bus error will still occur.<br/>
 
 #### Memory Mirrors
@@ -140,7 +140,7 @@ each other. Additional mirrors within these 512MB regions are:<br/>
   The seven DMA Control Registers at 1F8010x8h are mirrored to 1F8010xCh
 ```
 The size of the RAM, BIOS, Expansion regions can be configured by software, for
-Expansion Region it's also possible to change base address, see:<br/>
+Expansion Region it's also possible to change the base address, see:<br/>
 [Memory Control](memorycontrol.md)<br/>
 The Scratchpad is mirrored only in KUSEG and KSEG0, but not in KSEG1.<br/>
 
@@ -178,7 +178,7 @@ and 1F802100h onwards when Expansion 2 is configured for 256 bytes.<br/>
 For RAM, see [DRAM_CTRL](memorycontrol.md#1f801060h-dram_ctrl-rw-usually-00000b88h-or-00000888h).<br/>
 
 #### Write queue
-The MIPS CPU has a 4-words deep pass-through write queue, in order to relieve
+The MIPS CPU has a 4-word deep pass-through write queue, in order to relieve
 some bus contention when writing to memory. A read does not wait for the whole
 queue: a read that is pending when the bus becomes free between two queued
 stores is performed first, whether it is of RAM or of an I/O register. A RAM
@@ -220,7 +220,7 @@ for all hardware registers, and they then spend a lot of time writing 4 dummy va
 somewhere, in order to ensure the write queue has been flushed.
 
 The SN debugger in contrast is properly using the KSEG1 memory map for all the hardware
-registers, nullifying the need to flush the write queue when accessing it.
+registers, nullifying the need to flush the write queue when accessing them.
 
 It's also noteworthy that doing ANY KSEG1 access (read OR write) will automatically stall
 the CPU in order to flush the whole write queue before proceeding with the operation.

@@ -70,8 +70,8 @@ With the usual mapping, xx/yy are assigned like so:<br/>
   yy.bit0-7 ---> Left/Large Motor M1 (analog slow/fast) (00h=stop, FFh=fastest)
   xx.bit0   ---> Right/small Motor M2 (digital on/off)  (0=off, 1=on)
 ```
-The Left/Large motor starts spinning at circa min=50h..60h, and, once when
-started keeps spinning downto circa min=38h. The exact motor start boundary
+The Left/Large motor starts spinning at circa min=50h..60h, and, once
+started keeps spinning down to circa min=38h. The exact motor start boundary
 depends on the current position of the weight (if it's at the "falling" side,
 then gravity helps starting), and also depends on external movements (eg. it
 helps if the user or the other rumble motor is shaking the controller), and may
@@ -86,7 +86,7 @@ library's current limiter, see
   Send  01h 43h 00h xx  00h (zero padded...)   (...)
   Reply HiZ id  5Ah buttons (analog inputs...) (dualshock2 buttons...)
 ```
-When issuing command 43h from inside normal mode, the response is same as for
+When issuing command 43h from inside normal mode, the response is the same as for
 command 42h (button data) (and analog inputs when in analog mode) (but without
 M1 and M2 parameters). While in config mode, the ID bytes are always "F3h 5Ah"
 (instead of the normal analog/digital ID bytes).<br/>
@@ -97,7 +97,7 @@ M1 and M2 parameters). While in config mode, the ID bytes are always "F3h 5Ah"
 Controllers without config mode don't enter it (eg. the SCPH-1180 stops
 acknowledging after the ID byte), which is how software tells them apart from
 extended protocol controllers.<br/>
-Caution: Additionally to activating configuration commands, entering config
+Caution: In addition to activating configuration commands, entering config
 mode does also activate a Watchdog Timer which does reset the controller if
 there's been no communication for about 1 second or so. The watchdog timer
 remains active even when returning to normal mode via Exit Config command. The

@@ -16,20 +16,20 @@ be decoded using the following bitfield:
 So each vertex can be seen as the following list of words:
 ```
 Color      xxBBGGRR    - optional, only present for gouraud shading
-Vertex     YYYYXXXX    - required, two signed 16 bits values
+Vertex     YYYYXXXX    - required, two signed 16 bit values
 ```
 
 When polyline mode is active, at least two vertices must be sent to the GPU.
 The vertex list is terminated by the bits 12-15 and 28-31 equaling `0x5`, or
 `(word & 0xF000F000) == 0x50005000`. The terminator value occurs on the first
-word of the vertex (i.e. the color word if it's a gouraud shaded).<br/>
+word of the vertex (i.e. the color word if it's gouraud shaded).<br/>
 
 If the 2 vertices in a line overlap, then the GPU will draw a 1x1 rectangle in
 the location of the 2 vertices using the colour of the first vertex.<br/>
 
 #### Note
 Lines are displayed up to &lt;including\> their lower-right coordinates (ie.
-unlike as for polygons, the lower-right coordinate is not excluded).<br/>
+unlike for polygons, the lower-right coordinate is not excluded).<br/>
 If dithering is enabled (via texture page command), then both monochrome and
 shaded lines are drawn with dithering (this differs from monochrome polygons and
 monochrome rectangles).<br/>

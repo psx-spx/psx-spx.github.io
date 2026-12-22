@@ -43,7 +43,7 @@ cycles, depending on the device).<br/>
 
 #### /IRQ10 (/IRQ) Controller - Lightpen Interrupt
 Pin 8 on Controller Port. Routed directly to the Interrupt Controller (at
-1F80107xh). There are no status/enable bits in the SIO0\_registers (at
+1F80107xh). There are no status/enable bits in the SIO0 registers (at
 1F80104xh).<br/>
 
 #### Plugging and Unplugging Cautions
@@ -74,12 +74,12 @@ reading and writing files also work without \_bu\_init),<br/>
 
 #### Synchronous I/O
 The data is transferred in units of bytes, via separate input and output lines.
-So, when sending byte, the hardware does simultaneously receive a response
+So, when sending a byte, the hardware does simultaneously receive a response
 byte.<br/>
 One exception is the address byte (which selects either the controller,
-or the memory card) until that byte has been sent, neither the controller nor
+or the memory card); until that byte has been sent, neither the controller nor
 memory card are selected (and so the first "response" byte should be ignored;
 probably containing more or less stable high-z levels).<br/>
-The other exception is, when you have send all command bytes, and still want to
+The other exception is, when you have sent all command bytes, and still want to
 receive further data, then you'll need to send dummy command bytes (should be
 usually 00h) to receive the response bytes.<br/>

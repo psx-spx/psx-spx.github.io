@@ -24,7 +24,7 @@ Mask: Read/Write I\_MASK (0=Disabled, 1=Enabled)<br/>
 [DEV8 DTL-H2000 I/O Ports](../pio/expansionportpio.md#dev8-dtl-h2000-io-ports)<br/>
 
 #### Interrupt Request / Execution
-The interrupt request bits in I\_STAT are edge-triggered, ie. the get set ONLY
+The interrupt request bits in I\_STAT are edge-triggered, ie. they get set ONLY
 if the corresponding interrupt source changes from "false to true".<br/>
 If one or more interrupts are requested and enabled, ie. if "(I\_STAT AND
 I\_MASK)=nonzero", then cop0r13.bit10 gets set, and when cop0r12.bit10 and

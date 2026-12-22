@@ -49,7 +49,7 @@
 [CDROM File Compression UPX](#cdrom-file-compression-upx)<br/>
 [CDROM File Compression LZMA](#cdrom-file-compression-lzma)<br/>
 [CDROM File Compression FLAC audio](#cdrom-file-compression-flac-audio)<br/>
-Some other archvies that aren't used by any PSX games, but, anyways...<br/>
+Some other archives that aren't used by any PSX games, but, anyways...<br/>
 [CDROM File Compression ARJ](#cdrom-file-compression-arj)<br/>
 [CDROM File Compression ARC](#cdrom-file-compression-arc)<br/>
 [CDROM File Compression RAR](#cdrom-file-compression-rar)<br/>
@@ -78,8 +78,8 @@ two versions: Moto Racer 1 uses len+2, and Moto Racer 1 uses len+3. There is no
 version information in the header, one workaround is to decompress the whole
 file with len+2, and, if the resulting size is too small, retry with len+3.
 Observe that the attempt with len+2 may cause page faults (eg. if the sum of
-len values is smaller than disp; so allocate some extra space at begin of
-compression buffer, or do error checks),<br/>
+len values is smaller than disp; so allocate some extra space at the beginning of
+compression buffer, or do error checks).<br/>
 ```
   @@collect_more:
    flagbits=[src]+100h, src=src+1    ;8bit flags
@@ -121,8 +121,8 @@ Dino Crisis LZSS Decompression for files with type 7 and 8:<br/>
 ```
 The compressed file &amp; archive header don't contain any info on the
 decompressed size (except, for compressed bitmaps, the archive header does
-contain width/height entries, nethertheless the decompressed file is usually
-BIGGER then width\*height\*2 (it can contain padding, plus 8 bytes).<br/>
+contain width/height entries, nevertheless the decompressed file is usually
+BIGGER than width\*height\*2 (it can contain padding, plus 8 bytes)).<br/>
 
 
 
@@ -141,11 +141,11 @@ compressed TIM.<br/>
   ...  ..    Zeropadding to 800h-byte boundary
 ```
 Unknown how the game is accessing chunks (there is no chunk size info, so one
-would need read the whole file (or at least first 4-byte of each 800h-byte
+would need to read the whole file (or at least first 4 bytes of each 800h-byte
 sector) for finding chunks with ID="napk").<br/>
 
 #### Serial Experiments Lain (LAPKS.BIN on Disc 1 and 2)
-This a huge 14Mbyte file with 59 chunks. Each chunk contains one or more 24bpp
+This is a huge 14Mbyte file with 59 chunks. Each chunk contains one or more 24bpp
 .BS images with black background (the images in each chunk are forming a short
 animation sequence; width/height may vary because all images are cropped to
 rectangles containing non-black pixels).<br/>
@@ -404,7 +404,7 @@ oddities:<br/>
   LZ5 requires the ringbuf to be initially prefilled with constants
   LZ5 ringbuf is 1000h bytes tall and starts with write index FEEh
 ```
-LArc was discontinued in 1989, but LZ5-variants have been kept used on PSX and
+LArc was discontinued in 1989, but LZ5-variants have been kept in use on PSX and
 Nintendo DSi; those variants are just using the raw compression, without LArc
 archive headers.<br/>
 
@@ -484,7 +484,7 @@ Note: Power Spike 20h-filled initial BIZ ringbuf is required for sky pixels in:<
 SCRATCH compression is used in PAK archives (which are nested in PCK archive).
 The compressed &amp; decompressed size is stored in the PAK archive.<br/>
 Note: The decompressor uses half of the 1Kbyte Scratchpad RAM at 1F800000h as
-ringbuf (hence the name and unusual small 200h-byte ringbuf size).<br/>
+ringbuf (hence the name and unusually small 200h-byte ringbuf size).<br/>
 
 #### Alice in Cyberland (ALICE.PAC\\*.FA2)
 ```
@@ -613,8 +613,8 @@ IKI videos have a custom .BS header, including some GT-ZIP compressed data:<br/>
 ```
   000h 2   MDEC Size/4 (after huffman decompression) (rounded to 80h/4 bytes)
   002h 2   File ID (3800h)
-  004h 2   Bitmap Width in pixels     ;instead quant
-  006h 2   Bitmap Height in pixels    ;instead version
+  004h 2   Bitmap Width in pixels     ;instead of quant
+  006h 2   Bitmap Height in pixels    ;instead of version
   008h 2   Size of GT-ZIP compressed data (plus 2-byte alignment padding)
   00Ah ..  GT-ZIP compressed DC/Quant values (plus 2-byte alignment padding)
   ...  ..  Huffman compressed AC data blocks (Cr,Cb,Y1,Y2,Y3,Y4, Cr,Cb,Y1,Y2..)
@@ -632,7 +632,7 @@ for compressing the whole GT-ARC archive). The GT-ARC directory contains
 additional compression info, see GT-ARC description for details.<br/>
 The file GT\GAMEFONT.DAT is also GT-ZIP compressed, but lacks any ID or info on
 decompressed size, and there are at least two GAMEFONT.DAT versions (in
-MagDemo10 va MagDemo15), both versions are 8000h byte when decompressed, and
+MagDemo10 vs MagDemo15), both versions are 8000h bytes when decompressed, and
 compressed data starts with 00,FF,FF,00,00,00,80,00,00,01,17,07.<br/>
 
 #### Gran Turismo 2 (MagDemo27: GT2\GT2.VOL\arcade\arc\_other.tim\\*) - with header
@@ -737,7 +737,7 @@ Note: Uncompressed files can reportedly contain "NOGT" in the header, however,
 Rollcage does have compressed files (with GT20 header), and raw uncompressed
 files (without any NOGT header).<br/>
 <https://zenhax.com/viewtopic.php?t=13175> (specs)<br/>
-See also: <http://wiki.xentax.com/index.php/GT20_Archive> (blurp)<br/>
+See also: <http://wiki.xentax.com/index.php/GT20_Archive> (blurb)<br/>
 
 #### Pre-GT20 Compressed Files
 Used by Bloody Roar 1 (MagDemo06: BL\\\*.DAT\\\*)<br/>
@@ -749,7 +749,7 @@ Used by Bloody Roar 2 (MagDemo22: ASC,CMN,EFT,LON,SND,ST5,STU\\\*.DAT\\\*)<br/>
   00Ch SIZ  Compressed Data
   ...  ..   Garbagepadding to 4-byte boundary (in 4-byte aligned DAT files)
 ```
-This is apparently on older version of what was later called GT20. The PreGT20
+This is apparently an older version of what was later called GT20. The PreGT20
 decompression works as so:<br/>
 ```
  DecompressPreGT20:
@@ -899,7 +899,7 @@ length values, and it does support uncommon Len/Disp pairs like
 7bitLen/9bitDisp (though usually, it does use standard 4bitLen/12bitDisp).<br/>
 ```
   decompress_bzz:
-   method=byte[src], src=src+1       ;method (00h..1Fh) ;usually/always 0Bh)
+   method=byte[src], src=src+1       ;method (00h..1Fh) ;usually/always 0Bh
    shifter  = ((method/8) and 3)     ;00h..03h                ;usually 1
    len_bits = ((method and 7) xor 7) ;07h..00h                ;usually 4
    len_mask = (1 shl len_bits)-1     ;7Fh..00h                ;usually 0Fh
@@ -999,9 +999,9 @@ uncompressed TIMs in headerless archives, the archives can contain:<br/>
 ```
   Compressed 4bpp RLE4-TIM with uncompressed CLUT ;\only 4bpp can be compressed
   Compressed 4bpp RLE8-TIM with uncompressed CLUT ;/
-  Uncompressed 4bpp TIM with uncompressed CLUT    ;\only this type/combinations
+  Uncompressed 4bpp TIM with uncompressed CLUT    ;\only these types/combinations
   Uncompressed 8bpp TIM with uncompressed CLUT    ; are allowed if uncompressed
-  Uncompressed 16pp TIM without CLUT              ;/
+  Uncompressed 16bpp TIM without CLUT             ;/
   End code 00000000h (plus more zeropadding)      ;-end of headerless archive
 ```
 The compression method is indicated by changing a reserved halfword in the TIM
@@ -1218,7 +1218,7 @@ rarely used bytes.<br/>
 
 ##   CDROM File Compression RNC (Rob Northen Compression)
 #### Rob Northen compression
-Rob Northen compression (RNC) is a LZ/Huffman compression format used by
+Rob Northen compression (RNC) is an LZ/Huffman compression format used by
 various games for PC, Amiga, PSX, Mega Drive, Game Boy, SNES and Atari Lynx.<br/>
 Most RNC compressed files come in a standard 12h-byte header:<br/>
 ```
@@ -1383,7 +1383,7 @@ dictionary).<br/>
   dealloc(dict0), dealloc(dict1)
   ret
 ```
-There are one or more escape codes per sector (one to indicate the of the
+There are one or more escape codes per sector (one to indicate the end of the
 sector, plus further escape codes to swap the Dict buffers whenever the current
 Dict is full).<br/>
 The original decompressor is doing the forwarding in 800h-byte units, so Dict
@@ -1472,7 +1472,7 @@ Decompression function:<br/>
    ;  141h..3FFh = would be possible for short codes, but shouldn't be used
    x=table1[PeekBits(9)]
    if (x and 8000h)=0 then SkipBits(x/400h), return (x and 3FFh)  ;-short code
-   SkipBits(9)   ;skip first 9 bits, and process futher bit(s)..  ;\
+   SkipBits(9)   ;skip first 9 bits, and process further bit(s).. ;\
    x=x-0C000h    ;change C000h..C1FFh and up to 000h..1FFh        ; long code
   @@lop:                                                          ; (with more
    x=table2[x*2+GetBits(1)]             ;branch node0/node1       ; than 9bit)
@@ -1480,7 +1480,7 @@ Decompression function:<br/>
    return x                                                       ;/
 ```
 The bitstream is fetched in little endian 16bit units (the first bit is in bit7
-of second byte). PeekBits returns the next some bits without discarding them,
+of second byte). PeekBits returns the next few bits without discarding them,
 SkipBits does discard them, GetBits does combine PeekBits+SkipBits.<br/>
 Note: The decompression function in Running Wild (MagDemo15) is at 80029D10h.<br/>
 
@@ -1607,7 +1607,7 @@ uncompressed=50h).<br/>
 ```
   000h 2     Method (10FBh, or 11FBh,90FBh,91FBh) (big-endian)
   ...  (3/4) Compressed size   (24bit or 32bit)   (optional)
-  ...  3/4   Uncompressed size (24bit or 32bit)   (big-endoan)
+  ...  3/4   Uncompressed size (24bit or 32bit)   (big-endian)
   ...  ..    Compressed data
 ```
 The compression is some kind of LZSS/LZH variant (similar to Z-Axis .ZAL
@@ -1615,7 +1615,7 @@ files). The compressed data consists of a big-endian bit-stream (or
 byte-stream, as all codes are multiples of 8bits). The Compression codes are:<br/>
 ```
   0ddzzzrrdddddddd                  rawlen=r(2), lzlen=z(3)+3,  disp=d(10)+1
-  10zzzzzzrrdddddddddddddd          rawlen=r(2), lzlen=z(6)+4,  disp=d(14+1
+  10zzzzzzrrdddddddddddddd          rawlen=r(2), lzlen=z(6)+4,  disp=d(14)+1
   110dzzrrddddddddddddddddzzzzzzzz  rawlen=r(2), lzlen=z(10)+5, disp=d(17)+1
   111rrrrr                          rawlen=r(5)*4+4, lzlen=0
   111111rr                          rawlen=r(2), lzlen=0, endflag=1
@@ -1690,7 +1690,7 @@ refpack\_decompress:<br/>
    dat=FFh, index=0                                 ;
    while index<totalnumcodes                        ;
      n=GetVarLenCode+1               ;-             ; get/assign data values
-     while n>0  ;search Nth notyet defined entry    ;
+     while n>0  ;search Nth not yet defined entry   ;
        dat=(dat+1) AND FFh  ;wrap in 8bit range!    ;
        if data_defined_flags[dat]=0 then n=n-1      ;
      data_defined_flags[dat]=1                      ;
@@ -1843,7 +1843,7 @@ In PSX games, ZLIB is used by:<br/>
 ```
   Twisted Metal 4 (MagDemo30: TM4DATA\*.MR\* and *.IMG\*)
   Kula Quest / Kula World / Roll Away (*.PAK) (*.PAK\*)
-  (and probably more games... particulary files starting with "x")
+  (and probably more games... particularly files starting with "x")
 ```
 In PSX games, GZIP is used by:<br/>
 ```
@@ -1865,7 +1865,7 @@ In PSX games, Inflate (with ignored block type, dynamic tree only) is used by:<b
 ##   Inflate - Core Functions
 #### tinf\_uncompress(dst,src)
 ```
- tinf_init()                    ;init constants (needed to be done only once)
+ tinf_init()                    ;init constants (needs to be done only once)
  tinf_align_src_to_byte_boundary()
  repeat
   bfinal=tinf_getbit()          ;read final block flag (1 bit)
@@ -2087,7 +2087,7 @@ In PSX games, Inflate (with ignored block type, dynamic tree only) is used by:<b
 
 ##   CDROM File Compression LArc/LHarc/LHA (LZS/LZH)
 LHA (formerly LHarc) is an old DOS compression tool with backwards
-compatibility for LArc. LHA appears to have been particulary popular in Japan,
+compatibility for LArc. LHA appears to have been particularly popular in Japan,
 and in the Amiga scene.<br/>
 LHA archives are used by at least one PSX game:<br/>
 ```
@@ -2110,7 +2110,7 @@ files in the archive.<br/>
 Caution: There is a hacky test file (larc333\initial.lzs) with missing end byte
 (it does just end at filesize).<br/>
 LHA Header v2 Headersize=xx00h would conflict with End Byte (as workaround,
-insert a Nullbyte between Ext.Headers and Data to change Headersize to xx01h.<br/>
+insert a Nullbyte between Ext.Headers and Data to change Headersize to xx01h).<br/>
 
 #### LHA Header v0 (with [14h]=00h)
 ```
@@ -2125,7 +2125,7 @@ insert a Nullbyte between Ext.Headers and Data to change Headersize to xx01h.<br
   14h     1   Header level (must be 00h for v0)
   15h     1   Path\Filename Length
   16h     (F) Path\Filename (eg. "PATH\FILENAME.EXT")
-                     '\' may apper in the 2nd byte of Shift_JIS, processing
+                     '\' may appear in the 2nd byte of Shift_JIS, processing
                      of Shift_JIS is indispensable when you need full
                      implementation of reading Pathname.
   16h+F   2   CRC16 (with initial value 0000h) on uncompressed file
@@ -2148,7 +2148,7 @@ didn't have that CRC then they did perhaps behave as if E=(-2)?).<br/>
   13h     1   Reserved     (must be 20h) (but is 02h on Amiga)
   14h     1   Header level (must be 01h for v1)
   15h     1   Length of Filename (or 00h when name is in Extended Header)
-  16h     (F) Filename (eg. "FILENAME.EXT; path (if any) is in Extended Header)
+  16h     (F) Filename (eg. "FILENAME.EXT"; path (if any) is in Extended Header)
   16h+F   2   CRC16 (with initial value 0000h) on uncompressed file
   18h+F   1   Compression Tool OS ID (eg. "M"=MSDOS)
   19h+F   (E) Extended area (unused in v1, use Ext Headers instead)
@@ -2200,7 +2200,7 @@ Header and Ext.Headers to exceed 64Kbyte, which is rather useless.<br/>
   -lh0-  -  -   -        LHA  Uncompressed File
   -lhd-  -  -   -        LHA  Uncompressed Directory name entry
   -lzs-  2..17  2Kbyte   LArc LZSS-Compressed  (rare, very-very old)    ;-15bit
-  -lz5-  3..17  4Kbyte   LArc LZSS-Compressed  (LArc srandard)          ;-16bit
+  -lz5-  3..17  4Kbyte   LArc LZSS-Compressed  (LArc standard)          ;-16bit
   -lh1-  3..60  4Kbyte   LHA  LZHUF-Compressed (old LHA standard)
   -lh2-  3..256 8Kbyte   LHA  Obscure test     (used in self-extractor)
   -lh3-  3..256 8Kbyte   LHA  Obscure test     (experimental)
@@ -2208,7 +2208,7 @@ Header and Ext.Headers to exceed 64Kbyte, which is rather useless.<br/>
   -lh5-  3..256 8Kbyte   LHA  AR002-Compressed (new LHA standard)       ;/
   -lh6-  3..256 32Kbyte  LHA  AR002-Compressed (rare)                   ;\
   -lh7-  3..256 64Kbyte  LHA  AR002-Compressed (rare)                   ; 5bit
-  -lh8-  3..256 64Kbyte  LHA  AR002-Compressed (accidently same as lh7) ;
+  -lh8-  3..256 64Kbyte  LHA  AR002-Compressed (by mistake same as lh7) ;
   -lh9-  3..256 128Kbyte LHA  AR002-Compressed (unimplemented proposal) ;
   -lha-  3..256 256Kbyte LHA  AR002-Compressed (unimplemented proposal) ;
   -lhb-  3..256 512Kbyte LHA  AR002-Compressed (unimplemented proposal) ;
@@ -2329,16 +2329,16 @@ The dictionary size should be 1000h..20000000h bytes, computed as so:<br/>
   temp = 1 SHL (hdr[005h] AND 1Fh)
   dict_size = temp - (temp/10h)*(hdr[005h]/20h)
 ```
-The LZIP format doesn't really allow to determine the uncompressed size before
+The LZIP format doesn't really allow determining the uncompressed size before
 decompression (one must either decompress the whole file to detect the size, or
 one could try to find the Footer at end of file; which requires weird
-heuristics because the LZIP manual is explicitely stating that it's valid to
+heuristics because the LZIP manual is explicitly stating that it's valid to
 append extra data after the Footer).<br/>
 <http://www.nongnu.org/lzip/manual/lzip_manual.html#File-format>
 
 #### .chd (MAME compressed CDROM and HDD images)
 The CHD format has its own headers and supports several compression methods
-including LZMA. Leaving apart the CHD specific headers, the raw LZMA bitstreams
+including LZMA. Leaving aside the CHD specific headers, the raw LZMA bitstreams
 are stored as so:<br/>
 ```
   000h ..  LZMA bitstream (with lc=3, lp=0, pb=2) (without EOS end code)
@@ -2404,7 +2404,7 @@ Apart from the chunks, LZMA2 does usually contain a Dictionary Size byte:<br/>
   if (param AND 1)=1 then dict_size=1800h shl (param/2)
   if param=28h then dict_size=FFFFFFFFh   ;4GB-1
   if param>28h then error
- In .xz files, that byte is stored alongsides with the Filter ID.
+ In .xz files, that byte is stored alongside the Filter ID.
 ```
 
 #### LZMA Source code
@@ -2518,7 +2518,7 @@ The filter parameter is 1 byte tall:<br/>
 ```
   Distance-1 (00h..FFh = distance 1..100h)
 <B> unfilter_delta(buf,len,param_byte):</B>
-  dist=byte(param)+1, i=dist   ;init dist and skip first some unfiltered bytes
+  dist=byte(param)+1, i=dist   ;init dist and skip first "dist" unfiltered bytes
   while i<len, byte(buf[i]) = buf[i]+buf[i-dist], i=i+1
 ```
 
@@ -2532,9 +2532,9 @@ These filters can replace relative jump addresses by absolute values.<br/>
   07h  0 or 4 bytes  4 bytes    ARM filter (little endian)
   08h  0 or 4 bytes  2 bytes    ARM Thumb filter (little endian)
   09h  0 or 4 bytes  4 bytes    SPARC filter
-  0Ah,0Bh                       Inofficial hacks/proposals for ARM64?
+  0Ah,0Bh                       Unofficial hacks/proposals for ARM64?
 ```
-The filter parameter field can 0 or 4 bytes tall:<br/>
+The filter parameter field can be 0 or 4 bytes tall:<br/>
 ```
   if param_size=0 then offset=00000000h
   if param_size=4 then offset=LittleEndian32bit(param)
@@ -2626,12 +2626,12 @@ IDs, these values may contain max 63bit, stored in 1-9 bytes:<br/>
 XZ Utils for Windows is claimed to work on Win98 (that is, it will throw an
 error about missing MSVCRT.DLL:\_\_\_mb\_cur\_max\_func). XZ Utils for DOS does work
 on Win98.<br/>
-Official XZ file format specs for can be found at:<br/>
+Official XZ file format specs can be found at:<br/>
 
 <https://tukaani.org/xz/format.html>
 
 The BCJ filters aren't documented in XZ specs, but are defined in XZ source
-code, see src\liblzma\simple\\*.c). There's also this mail thread about
+code (see src\liblzma\simple\\*.c). There's also this mail thread about
 semi-official ARM64 filters:<br/>
 
 <https://www.mail-archive.com/xz-devel@tukaani.org/msg00537.html>
@@ -2704,7 +2704,7 @@ Source code for a compact FLAC decoder can be found here:<br/>
 ```
 
 #### ARJ main "comment" header, with [00Ah]=2
-This is stored at the begin of the archive. The format is same as for local
+This is stored at the beginning of the archive. The format is same as for local
 file header (but with file-related entries set to zero, or to global security
 settings).<br/>
 ```
@@ -2725,7 +2725,7 @@ settings).<br/>
   01Ch 2   Zero  (or Filespec position in filename) (0) (what is that??)
   01Eh 2   Zero  (or Security envelope size in bytes) (78h, if any)
   020h 1   Zero  (or >2.50?: Encryption version, 0-1=Old, 2=New, 4=40bit GOST)
-  021h 1   Zero  (or >2.50?: Last chapter (eg. 4 when having chapter 1..4)
+  021h 1   Zero  (or >2.50?: Last chapter (eg. 4 when having chapter 1..4))
   022h (1) Extra data: ARJ Protection factor                         ;\extra,
   023h (1) Extra data: ARJ Flags (bit0=ALTVOLNAME, bit1=ReservedBit) ; if any
   024h (2) Extra data: Spare bytes                                   ;/
@@ -2737,7 +2737,7 @@ settings).<br/>
 ```
 
 #### ARJ local file header, with [00Ah]=0,1,3,4
-This occurs at the begin of each file in the archive.<br/>
+This occurs at the beginning of each file in the archive.<br/>
 ```
   000h 2   ARJ ID (EA60h, aka 60000 decimal)
   002h 2   Header size (from 004h up to including Filename+Comment) (max 2600)
@@ -2873,7 +2873,7 @@ Note: The End Marker may be followed by PROTECT info and Security envelope.<br/>
 
 #### ARJ Method 1-3 (LHA/LZH compression)
 These methods are same as LHA's "-lh6-" compression method (albeit the three
-ARJ methods are allocating slighly less memory for the sliding window).<br/>
+ARJ methods are allocating slightly less memory for the sliding window).<br/>
 
 #### ARJ Method 4 (custom fastest compression)
 ```
@@ -2900,18 +2900,18 @@ get\_bits(N) is same as in method 1-3 (fetching N bits, MSB first, starting with
 bit7 of first byte).<br/>
 
 #### ARJ Glossary &amp; Oddities
-BACKUPs seem to keep old files (instead overwrting them by newer files)<br/>
-CHAPTERs seems to be a new backup type (instead of [008h].Bit5=Backup flag).<br/>
+BACKUPs seem to keep old files (instead of overwriting them by newer files)<br/>
+CHAPTERs seem to be a new backup type (instead of [008h].Bit5=Backup flag).<br/>
 COMMENTS can be text... with ANSI.SYS style ANSI escape codes?<br/>
 DATE/TIME stamps seem to be MSDOS format (16bit date plus 16bit time)<br/>
-EXTENDED headers seem to be unused, somewhat inspired on LHA format but with
-CRC32 instead CRC16 (unknown if the "1st extended header" can be followed by
+EXTENDED headers seem to be unused, somewhat inspired by LHA format but with
+CRC32 instead of CRC16 (unknown if the "1st extended header" can be followed by
 2nd, 3rd, and further extended headers in LHA fashion) (bug: older ARJ versions
 are reportedly treating the extended CRC32 as 16bit value).<br/>
 GARBLED seems to refer to encrypted password protected archives.<br/>
 PROTECTED seems to mean Error Correction added in newer ARJ archives.<br/>
 SECURED seems to mean archive with signature from registered manufacturers.<br/>
-SPLIT aka VOLUMEs means large ARJ's stored in fragments on multiple disks.<br/>
+SPLIT aka VOLUMEs means large ARJs stored in fragments on multiple disks.<br/>
 TEXT (aka [00Ah]=1 aka -t1 switch aka "C Text" aka "7-bit text") converts
 linebreaks from CR,LF to LF to save memory (the uncompressed size and
 uncompressed CRC32 entries refer to that converted LF format, not to the
@@ -2946,7 +2946,7 @@ The chunksize depends on the Method:<br/>
 ```
   Method 00h and 1Fh --> Chunksize=02h       (archive/subdir end markers)
   Method 01h         --> Chunksize=19h+[0Fh] (old uncompressed ARC archives)
-  Others Methods     --> Chunksize=1Dh+[0Fh] (normal case)
+  Other Methods      --> Chunksize=1Dh+[0Fh] (normal case)
 ```
 Compression Methods (aka "header versions"):<br/>
 ```
@@ -2956,13 +2956,13 @@ Compression Methods (aka "header versions"):<br/>
   03h     ARC v?     Packed    (RLE90)                   Used for small files
   04h     ARC v?     Squeezed  (RLE90+Huffman)           Based on CP/M Squeeze
   05h     ARC v4.00  Crunched  (OldRandomizedLZW)        Derived from LZWCOM
-  06h     ARC v4.10  Crunched  (RLE90+OldRandomizedLZW)  Alike CP/M Crunch v1.x
+  06h     ARC v4.10  Crunched  (RLE90+OldRandomizedLZW)  Like CP/M Crunch v1.x
   07h     ARC vBeta? Crunched  (RLE90+NewRandomizedLZW)  Leaked beta version?
   08h     ARC v5.00  Crunched  (RLE90+ClearGap12bitLZW)  Most common ARC method
-  09h     Inofficial Squashed  (ClearGap13bitLZW)        Used by PKARC/PKPAK
+  09h     Unofficial Squashed  (ClearGap13bitLZW)        Used by PKARC/PKPAK
   0Ah     ARC v7.xx  Trimmed   (RLE90+LZHUF)             Based on LHArc lh1
-  0Ah     Inofficial Crushed   (RLE90+LZW/LZMW?)         PAK
-  0Bh     Inofficial Distilled (LZ77+Huffman)            PAK v2.0
+  0Ah     Unofficial Crushed   (RLE90+LZW/LZMW?)         PAK
+  0Bh     Unofficial Distilled (LZ77+Huffman)            PAK v2.0
   14h-1Dh ARC v6.0 Used/reserved for Information items:
   14h     Archive info
   15h     Extended File info (maybe a prefix(?) for actual file entries?)
@@ -2975,7 +2975,7 @@ Compression Methods (aka "header versions"):<br/>
   80h-xxh Not used in ARC  ;-Spark archives (ARC-like, with extended headers)
 ```
 Information items use standard 1Dh-byte headers (with [002h]="",00h,
-[00Fh]=SizeOfAllItem(s), [019h]=Junk. The data part at offset 01Dh can contain
+[00Fh]=SizeOfAllItem(s), [019h]=Junk). The data part at offset 01Dh can contain
 one or more item(s) in following format:<br/>
 ```
   000h 2     Item size (LEN)
@@ -3003,9 +3003,9 @@ File attributes can contain following uppercase chars:<br/>
 Sub-directories are implemented as nested ARC files - about same as when
 storing the sub-directory files in SUBDIR.ARC, and including that SUBDIR.ARC
 file in the main archive with Method 02h. Except that:<br/>
-It's using Method 1Eh (instead Method 02h), with filename SUBDIR (instead
-SUBDIR.ARC), and with [019h]=Nonsense (instead uncompressed size), and the
-nested file ends with Method 1Fh (instead Method 00h).<br/>
+It's using Method 1Eh (instead of Method 02h), with filename SUBDIR (instead of
+SUBDIR.ARC), and with [019h]=Nonsense (instead of uncompressed size), and the
+nested file ends with Method 1Fh (instead of Method 00h).<br/>
 
 #### RLE90 (run-length compression with value 90h used as escape code)
 ARC does use raw RLE90 for small files (eg. 4-byte "aaaa"). ARC does also use
@@ -3062,7 +3062,7 @@ cannot compress repeating 90h-bytes).<br/>
     [dst]=(index XOR FFh) AND FFh), dst=dst+1           ;-store data
     goto @@decompress_lop
   return
- empty_tree dw FEFFh,FEFFh   ;upen empty tree, ARC defines two 1bit END codes
+ empty_tree dw FEFFh,FEFFh   ;upon empty tree, ARC defines two 1bit END codes
 ```
 <http://fileformats.archiveteam.org/wiki/Squeeze>
 
@@ -3103,10 +3103,10 @@ cannot compress repeating 90h-bytes).<br/>
 ```
 Codes are always 12bit (unlike normal LZW that often starts with 9bit codes).<br/>
 There won't be any new codes created if the table is full, the existing codes
-can be kept used if they do match the remaining data (unfortunatly this LZW
+can be kept in use if they do match the remaining data (unfortunately this LZW
 variant has no Clear code for resetting the table when they don't match).<br/>
 Instead of just using the first free entry, code allocation is using some weird
-pseudo-random-sibling logic (which is totally useless and will slowdown
+pseudo-random-sibling logic (which is totally useless and will slow down
 decompression, but compressed files do contain such randomized codes, so it
 must be reproduced here).<br/>
 
@@ -3143,7 +3143,7 @@ ARC end-marker (1Ah,00h) may be followed by additional padding bytes, or by
 additional information from third-party tools:<br/>
 ```
   PKARC/PKPAK adds comments (starting with "PK",AAh,55h)
-  PAK adds extended records (described in PAK.DOC file in the v2.51)
+  PAK adds extended records (described in PAK.DOC file in v2.51)
 ```
 
 #### See also
@@ -3190,7 +3190,7 @@ when RAR 1.5 got released.<br/>
  File Data blocks:
   000h 4     Filesize, compressed
   004h 4     Filesize, uncompressed
-  008h 2     Checksum on uncompressed? file (sum=LeftRotate16bit(sum+byte[i])
+  008h 2     Checksum on uncompressed? file (sum=LeftRotate16bit(sum+byte[i]))
   00Ah 2     Header Size (usually 0015h+FilenameLength)
   00Ch 4     File Modification Timestamp in MSDOS format
   010h 1     File Attribute in MSDOS format (20h=Normal)
@@ -3242,7 +3242,7 @@ Overall Chunk Format:<br/>
 ```
 
 Type 72h, Marker Block (MARK\_HEAD)<br/>
-This 7-byte ID occurs at the begin of RAR files (or after the executable in
+This 7-byte ID occurs at the beginning of RAR files (or after the executable in
 case of self-extracting files).<br/>
 ```
   000h 7       ID ("Rar!",1Ah,07h,00h) (or "Rar!",1Ah,07h,01h for RAR 5.0)
@@ -3370,14 +3370,14 @@ years. The different formats and their descriptions are as follows:<br/>
         o Utilizes a proprietary compression method that is not public.
         o Based off of version 1.5 of the RAR file format.
   * 3.0
-        o Utilizes the PPMII and Lempel-Ziv (LZSS)] algorithms.
+        o Utilizes the PPMII and Lempel-Ziv (LZSS) algorithms.
         o Encryption now uses cipher block chaining (AES?-CBC) instead of AES
         o Based off of version 1.5 of the RAR file format.
 ```
 
 #### See also
 Older RAR versions did include a TECHNOTE file describing the file format of
-those versions (TECHNOTE for 1.402 exist in unknown-language only, perhaps
+those versions (TECHNOTE for 1.402 exists in unknown-language only, perhaps
 russian, and TECHNOTE was discontinued somewhere between 2.5 and 2.9).<br/>
 There is official decompression source code for newer RAR versions.<br/>
 
@@ -3431,7 +3431,7 @@ There is official decompression source code for newer RAR versions.<br/>
   000h 4     ID (FDC4A7DCh)
   004h (30h) Zerofilled                                            ;-Type 1
   004h (1)   Fixed (02h)                                           ;\
-  005h (31h) Zerofilled                                            ; Tyoe 2
+  005h (31h) Zerofilled                                            ; Type 2
   036h (2)   CRC16 on Header (with [036h]=0000h) (always 83FCh)    ;/
   ...  (..)  Comments may be stored here (if added after archive creation)
   ...  (..)  Padding, if any (1Ah-filled in some files)
@@ -3442,15 +3442,15 @@ Method LZW is quite straight, the bitstream is fetched LSB first, codesize is
 initially 9bit, max 13bit, with two special codes (100h=Clear, 101h=Stop),
 there aren't any gaps after clear codes, the unusual part is that the bitstream
 does start with a clear code.<br/>
-Method LZH is slower, requires Zoo 2.10, and is used only when specifiying "h"
+Method LZH is slower, requires Zoo 2.10, and is used only when specifying "h"
 option in commandline. LZH has 8Kbyte window, same as LHA's "lh5", with an
 extra end marker (blocksize=0000h=end).<br/>
 Comments may be stored anywhere in the middle or at the end of the archive
 (even after the zerofilled last chunk) (depending on whether the comment or
-further files where last added to the archive).<br/>
+further files were last added to the archive).<br/>
 Zoo is from 1986-1991, long filenames were supported only for OSes that did
 support them at that time (ie. not for DOS/Windows).<br/>
-When adding new files, Zoo defaults to maintain backups of old files in the
+When adding new files, Zoo defaults to maintaining backups of old files in the
 archive (older files are marked as "deleted" via [01Eh]=1, but are kept in the
 archive; until the user issues command "P" for repacking/removing deleted
 files) (Zoo 2.xx can additionally use a "generation" limit of 0..15, which
@@ -3459,7 +3459,7 @@ All offsets are originated from begin of archive.<br/>
 
 #### Zoo Tiny format (single-file) (commandline "z" option)
 This format is called Tiny in Zoo source code, but isn't documented in the Zoo
-manual or Zoo help screen. Tiny can contain only a single file (alike gzip).
+manual or Zoo help screen. Tiny can contain only a single file (like gzip).
 The purpose appears to be using Tiny as temporary files when moving files from
 one archive to another (without needing to decompress &amp; recompress the
 file), for example:<br/>
@@ -3484,7 +3484,7 @@ Going by zoo source code, the format should look as so:<br/>
   016h 13  Short Filename
   023h ..  File data     ... plus comment, if any?
 ```
-But, files from Zoo DOS version are reportedly starting with 07h,01h (instead
+But, files from Zoo DOS version are reportedly starting with 07h,01h (instead of
 FEh,07h,01h).<br/>
 And, using Zoo DOS version with "z" option in Win98 does merely display "Zoo:
 FATAL: I/O error or disk full."<br/>
@@ -3492,7 +3492,7 @@ FATAL: I/O error or disk full."<br/>
 #### Zoo Filter format (for modem streaming) (commandline "f" command)
 This command is documented in the Zoo manual, although it isn't actually
 supported in Zoo DOS version. The intended purpose is to use Zoo as a filter to
-speedup modem transfers.<br/>
+speed up modem transfers.<br/>
 Going by some information snippets, the transfer format appears to be somewhat
 as so:<br/>
 ```
@@ -3501,11 +3501,11 @@ as so:<br/>
   ...  2   CRC16 on uncompressed file, or what (?)
 ```
 The transfer uses stdin/stdout instead of source/dest filenames (although, the
-OS commandline interface may allow to assign filenames via "\>" and "&lt;").<br/>
+OS commandline interface may allow assigning filenames via "\>" and "&lt;").<br/>
 There is no compression method entry (so both sides must know whether they
 shall use LZW or LZH).<br/>
 Unknown if there are any transfer size entries, or LZW/LZH end codes, or maybe
-the streaming is infinite (with CRCs inserted here ot there)?<br/>
+the streaming is infinite (with CRCs inserted here or there)?<br/>
 
 
 
@@ -3516,7 +3516,7 @@ nCompress is some kind of a Gzip predecessor. The program was originally called
 name.<br/>
 
 #### nCompress.Z
-The header is rather small and lacks info on decompressed size (ie. the one
+The header is rather small and lacks info on decompressed size (ie. one
 must process the whole bitstream to determine the size, and accordingly, the
 fileformat doesn't allow padding to be appended at end of file). To detect .Z
 files, examine the first three bytes, and best also check that the leading 9bit
@@ -3527,7 +3527,7 @@ each new code).<br/>
   002h 1    Mode (MaxBits(9..16) + bit7=WithClearCode) (usually 90h)
   003h ..   ClearGap LZW compressed data (or raw LZW when mode.bit7=0)
 ```
-Compression is relative straight LZW, resembling 8bit GIFs, with 9bit initial
+Compression is relatively straight LZW, resembling 8bit GIFs, with 9bit initial
 codesize, with preset codes 000h..0FFh=Data and (optional) 100h=Clear code
 (there is no End code). Codes are allocated from 101h and up (100h and up if
 without Clear code).<br/>
@@ -3541,7 +3541,7 @@ ClearGap LZW is also used by ARC Method 8 and 9.<br/>
 
 ##   CDROM File Compression Octal Oddities (TAR, CPIO, RPM)
 Below are file formats with unix/linux-style octal numbers (unknown if they are
-serious about using that formats, or if they do consider them as decently
+serious about using those formats, or if they do consider them as decently
 amusing, or whatever).<br/>
 
 #### Compression
@@ -3600,8 +3600,8 @@ The chunks are simple, but they do exist in five weirdly different variants:<br/
   Align 2, Binary, little-endian (but partial "big-endian" for 2x16bit pairs)
   Align 2, Binary, big-endian
   Align 1, Ascii, octal strings
-  Align 4, Ascii, hexadecimal lowercase strings, checksum=0)
-  Align 4, Ascii, hexadecimal lowercase strings, checksum=sum of bytes in file)
+  Align 4, Ascii, hexadecimal lowercase strings, checksum=0
+  Align 4, Ascii, hexadecimal lowercase strings, checksum=sum of bytes in file
 ```
 Binary, little-or-big-endian:<br/>
 ```
@@ -3838,7 +3838,7 @@ RLE90 Decompression:<br/>
 ```
 Decompressed Binary (big-endian):<br/>
 ```
-  The decompressed binary contains following data (similar as MacBinary):
+  The decompressed binary contains following data (similar to MacBinary):
     00h   1    Length of Filename (1..63)
     01h   ..   Filename ("FILENAME.EXT")
     01h+N 1    Version (00h)
@@ -3853,9 +3853,9 @@ Decompressed Binary (big-endian):<br/>
     ...   ..   Resource Fork
     ...   2    Resource Fork CRC16-XMODEM on uncompressed Resource Fork
     ...   ..   Padding (might reportedly occur in some files)
-  Caution: There is a document that does claim that the CRC field should be be
+  Caution: There is a document that does claim that the CRC field should be
   set to 0000h before CRC calculation, and that the CRC would be computed on
-  Size+2 bytes (up to including he CRC field), that appears to be nonsense,
+  Size+2 bytes (up to including the CRC field), that appears to be nonsense,
   the CRC is computed on Size+0 bytes, not Size+2.
 ```
 Multipart files:<br/>
@@ -4030,7 +4030,7 @@ archive), and are ordered as specified in file header entries [022h..041h].<br/>
 #### StuffIt 5 (.sit) (Macintosh, Windows) (1997) (big-endian)
 ```
  StuffIt Archive Header:
-  000h 82   ID "StuffIt (c)1997",...,"/StuffIt/",0Dh,0Ah,1Ah,00h)
+  000h 82   ID "StuffIt (c)1997",...,"/StuffIt/",0Dh,0Ah,1Ah,00h
   052h 1    Version (always 05h)
   053h 1    Flags (can be 00h, 10h, 80h) (bit4=what?, bit7=Encrypted)
   054h 4    Total size of archive
@@ -4043,7 +4043,7 @@ archive), and are ordered as specified in file header entries [022h..041h].<br/>
  Extra data can be:
   None (when [58h]=64h)                                  ;with Flags=00h
   05h,76h,35h,B9h,87h,11h             ;maybe 05h=Length? ;with Flags=80h=crypto
-  0Dh,A5h,A5h,"Reserved",A5h,A5h,00h) ;maybe 0Dh=Length? ;with Flags=10h=what?
+  0Dh,A5h,A5h,"Reserved",A5h,A5h,00h  ;maybe 0Dh=Length? ;with Flags=10h=what?
  File/Folder entries:
   000h ..   Base Header
   ...  ..   OS Header (depending on OS Type in Base Header)
@@ -4084,7 +4084,7 @@ archive), and are ordered as specified in file header entries [022h..041h].<br/>
   004h 4       Mac OS file type     ;\
   008h 4       Mac OS file creator  ; as so for Files
   00Ch 2       Mac OS Finder flags  ; (seems to contain
-  00Eh 2       Mac OS Unknown       ; other stfuff/junk
+  00Eh 2       Mac OS Unknown       ; other stuff/junk
   010h 4       Mac OS Unknown       ; for Folders)
   014h 4       Mac OS Unknown       ;
   018h 4       Mac OS Unknown       ;
@@ -4188,7 +4188,7 @@ LZSSHUF Compression:<br/>
  This uses LZSS-style flag bits (to distinguish between data and len/disp),
  combined with three Huffman trees (for data, len, disp values). The sliding
  window is 2000h bytes (8Kbytes). The format appears to be a simplified variant
- or LHA compression (but gets complicated by inventing weird corner cases).
+ of LHA compression (but gets complicated by inventing weird corner cases).
 ```
 DecompressLzsshuf:<br/>
 ```
@@ -4227,13 +4227,13 @@ GetLzsshufTree(tree,max):<br/>
 ```
   num=GetBits(8)*2, if num>max then goto error ;number of symbols (00h and up)
   for i=0 to num-1, codesizes[i]=GetBits(4)    ;sizes (1..15 bits, or 0=unused)
-  lzh_explode_tree(tree,codesizes,num)         ;alike LHA trees
+  lzh_explode_tree(tree,codesizes,num)         ;like LHA trees
   ret
 ```
 Minor Corner cases:<br/>
 ```
   Disp=0 acts as Disp=2000h (don't care when using ringbuf[index AND 1FFFh])
-  Len=0..1 could be definied in the len_tree (but are usually size=0bit=unused)
+  Len=0..1 could be defined in the len_tree (but are usually size=0bit=unused)
   Unknown if disp_tree & len_tree can be empty (when using data_tree only)?
   RLE ending with 81h,padding should only output 81h (see RLE8182 description)
 ```
@@ -4251,8 +4251,8 @@ End of Last Block<br/>
   directly to the RLE8182 decompressor (which does then check if uncompressed
   size is reached) (marked "RleOnTheFly" in above sample code).
   Alternately, one could decompress in separate steps (LZSSHUF to tempbuf, and
-  then tempbuf to RLE8182), but that requires to deal with padding bits.
-    - padding seems to be 16..31 bits (?) alike at end of blocksize
+  then tempbuf to RLE8182), but that requires dealing with padding bits.
+    - padding seems to be 16..31 bits (?) like at end of blocksize
     - padding bits are (always?) zeroes, which act as flag=0=compressed
     - compressed data occupies at least flg(1),len(1),disp(1),displsbs(6)=9bits
   That can lead to decoding a few extra codes (with lengths up to 3Fh each),
@@ -4275,7 +4275,7 @@ archive.<br/>
   MAC File Type,Creator IDs = "APPL","EXTR" (CompactPro).
   MAC File Type,Creator IDs = "APPL","DSEA" (DiskDoubler).
 ```
-There are some oddities for .sea files found in internet:<br/>
+There are some oddities for .sea files found on the internet:<br/>
 ```
   StuffIt .sea files: These are often raw StuffIt archives (apparently
     somebody had removed the MacBinary header and the resource fork with
@@ -4325,7 +4325,7 @@ archive and can be accessed with IDs and/or name strings.<br/>
   018h 2    Offset to Type List (from start of resource map) (usually 1Ch ?)
   01Ah 2    Offset to Name List (from start of resource map)
   ...  ..   Type List
-  ...  ..   Resource List (with one or more entry for each entry in Type List)
+  ...  ..   Resource List (with one or more entries for each entry in Type List)
   ...  ..   Name List (each name consists of 8bit NameLength, plus name string)
  Type List follows the header and contains an array of resource type records.
   000h 2    Number of Type Records, minus one (FFFFh=None, 0000h=One, etc.)
@@ -4353,7 +4353,7 @@ archive and can be accessed with IDs and/or name strings.<br/>
 ```
 Compressed Resources (when Attributes.bit0=1)<br/>
 ```
- Compressed resource have a standarized header, the decompression function(s)
+ Compressed resources have a standardized header, the decompression function(s)
  are supposed to be stored in separate "dmcp" resource (unknown if the OS is
  also providing standard decompression functions).
   000h 4      ID (always A89F6572h for compressed resource)
@@ -4409,14 +4409,14 @@ dummy files may have been needed during development with CDRs (though burning
 such large files doesn't exactly speed up development).<br/>
 There are different ways to make sure that the file is at end of the disc:<br/>
 
-- Some CDROM burning tools may allow to specify which file is where<br/>
+- Some CDROM burning tools may allow specifying which file is where<br/>
 - Some games have the file alphabetically sorted as last file in last folder<br/>
 - Some games have the file declared as audio track<br/>
 - Some games (additionally) have large zeropadding at end of their archive file<br/>
 
 #### XYZ Files
 To reduce seek times, it can make sense to have the boot files &amp; small
-files at the begin of the disc.<br/>
+files at the beginning of the disc.<br/>
 Some games seem to use alphabetically sorted file/folder names to tweak Movies
 and XA-audio to be located at the end of disc (eg. using ZMOVIE as folder
 name).<br/>

@@ -10,7 +10,7 @@
 
 #### Fuses
 There are a lot of SMD elements marked FBnnn, these are NOT fuses (at least
-they don't seem to blow-up whatever you do). The actual fuses are marked PSnnn,
+they don't seem to blow up whatever you do). The actual fuses are marked PSnnn,
 found near the power switch and near the power socket.<br/>
 
 #### IC601 3pin   +5.0V   "78M05, RZ125, (ON)"
@@ -40,7 +40,7 @@ Called "LP29851MX-3.5" in service manual.<br/>
   4      3      GND
   1,3,8  4      NC
 ```
-/RES is connected via 330 ohm to GPU/CPU, and via 5K6 SPU/IC722/IC304.<br/>
+/RES is connected via 330 ohm to GPU/CPU, and via 5K6 to SPU/IC722/IC304.<br/>
 Note: Either IC002 or IC003/Q004 can be installed on PM-41 boards. Most or all
 boards seem to contain IC003/Q004.<br/>
 Note: PSX consoles have something similar on the Power Supply boards (IC101:
@@ -92,7 +92,7 @@ maybe the expansion port?<br/>
 ```
   1 Brown   7.5V (actually 7.92V or so) (ie. higher than in PSone)
   2 Red     GND  Ground
-  3 Orange  3.5V (actually 3.53V or so) (ie. quite same as PSone)
+  3 Orange  3.5V (actually 3.53V or so) (ie. quite the same as PSone)
   4 Yellow  GND  Ground
   5 White   /RES Reset input (from power-on logic and reset button)
 ```

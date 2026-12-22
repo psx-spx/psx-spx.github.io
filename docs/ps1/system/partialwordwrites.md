@@ -258,7 +258,7 @@ specific register.
 
 When `/WR0` strobes, the entire 16-bit SBUS data halfword lands
 in the addressed register, even on `sb`. With baseline `0xFFFF`
-and source `0xAABBCCDD`, an `sb +0` produces got `0xCCDD`, not
+and source `0xAABBCCDD`, an `sb +0` produces `0xCCDD`, not
 `0xFFDD` - the high byte of the register is overwritten by the
 high byte of the bus data, even though the byte-enable was only
 on lane 0. The SPU does not byte-mask within a halfword.

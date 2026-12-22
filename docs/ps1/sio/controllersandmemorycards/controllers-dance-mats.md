@@ -3,7 +3,7 @@ PSX Dance Mats are essentially normal joypads with uncommonly arranged buttons,
 the huge mats are meant to be put on the floor, so the user could step on them.<br/>
 
 #### Dance Mat vs Joypad Compatibility
-There are some differences to normal joypads: First of, the L1/L2/R1/R2
+There are some differences to normal joypads: First off, the L1/L2/R1/R2
 shoulder buttons are missing in most variants. And, the mats are allowing to
 push Left+Right and Up+Down at once, combinations that aren't mechanically
 possible on normal joypads (some dancing games do actually require those
@@ -79,7 +79,7 @@ unlicensed; produced as MINI DDR, and also as Venom Mini Dance Pad).<br/>
 ```
 
 #### Stay Cool?
-Despite of the "Stay Cool!" slogan, the mat wasn't very cool - not at all! It
-offered only two steps back-and-forth, and also allowed to do extremly uncool
+Despite the "Stay Cool!" slogan, the mat wasn't very cool - not at all! It
+offered only two steps back-and-forth, and also allowed to do extremely uncool
 side-steps. Not to mention that it would melt when dropping a burning cigarette
 on it. Stay Away!<br/>

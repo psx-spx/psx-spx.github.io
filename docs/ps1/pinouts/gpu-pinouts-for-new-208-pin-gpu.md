@@ -1,5 +1,5 @@
 #   GPU Pinouts (for new 208-pin GPU)
-New 208-pin GPU is used LATE-PU-8 boards and up.<br/>
+New 208-pin GPU is used on LATE-PU-8 boards and up.<br/>
 
 #### GPU Pinouts (IC203)
 
@@ -59,7 +59,7 @@ New 208-pin GPU is used LATE-PU-8 boards and up.<br/>
 |  52 | `GND`       | 104 | `SGRAM.D10` | 156 | `CSYNC`      | 208 | `VDD`       |
 
 Pin 77..150 = Video RAM Bus. Pin 156..189 = Video Out Bus. Other = CPU Bus. Pin
-153: Sub Carrier (NC on newer boards whick pick color clock from IC204).<br/>
+153: Sub Carrier (NC on newer boards which pick color clock from IC204).<br/>
 
 #### GPU Pinout Notes
 - `SGRAM./CS1` is only used on arcade boards with 2 MB VRAM (two 1 MB chips).
@@ -93,7 +93,7 @@ Region America+Asia: MC151854FLTEG or so?<br/>
   4-R6    9-R3     14-G6   19-G1   24-B4  29-B1     34-NC     39-VDDa3 44-OUTR
   5-R5    10-R2    15-G5   20-G0   25-B3  30-B0     35-VDDa2  40-OUTG
 ```
-Used only LATE-PU-8 boards (and PU-16, which does even have two TDA8771AH
+Used only on LATE-PU-8 boards (and PU-16, which does even have two TDA8771AH
 chips: one on the mainboard, and one on the VCD daughterboard).<br/>
 Earlier boards are generating analog RGB via 64pin IC207, and later boards RGB
 via 48pin IC502.<br/>
@@ -126,5 +126,5 @@ Note: Rohm BH7240AKV has same pinout (XXX but with pin7/pin8 swapped?)<br/>
 
 #### Beware
 Measuring in the region near GPU Pin10 is the nocash number one source for
-blowing up components on the mainboard. If you want to measure that signals
+blowing up components on the mainboard. If you want to measure those signals
 while power is on, better measure them at the CPU side.<br/>

@@ -60,7 +60,7 @@ The SPU can miss the lower halfword of a 32bit write, see
 
 #### I/O Read Datasize
 In most cases, I/O ports can be read in 8bit, 16bit, or 32bit units, regardless
-of their size, among others allowing to read two 16bit ports at once with a
+of their size, among other things allowing to read two 16bit ports at once with a
 single 32bit read. If there's only one 16bit port within a 32bit region, then
 32bit reads often return garbage in the unused 16bits. Also, 8bit or 16bit VRAM
 data reads via GPUREAD probably won't work? The DEV8 region can be read in 8bit,
@@ -75,7 +75,7 @@ There are at least some special cases:<br/>
 ```
 
 #### I/O Write Datasize
-Performing a 8-bit or 16-bit write (`sb`/`sh`) will place the entirety of the GPR
+Performing an 8-bit or 16-bit write (`sb`/`sh`) will place the entirety of the GPR
 on the bus, regardless of the write size. Therefore, the data is **not** masked.
 This has an effect when performing a narrower write to a wider address, for example
 the DMA controller (except DMAx.LEN), but not others such as the CD-ROM controller.
@@ -124,10 +124,10 @@ Exception handlers cannot preserve all registers, before returning, they must
 load the return address into a general purpose register (conventionally R26 aka
 K0), so be careful not to use that register, unless you are 100% sure that no
 interrupts and no other exceptions can occur. Some exception handlers might
-also destroy R27 aka K1 (though exception handler in the PSX Kernel leaves that
+also destroy R27 aka K1 (though the exception handler in the PSX Kernel leaves that
 register unchanged).<br/>
 Some assemblers are internally using R1 aka AT
-as scratch register for some pseudo opcodes, including for a "sw rx,imm32"
+as a scratch register for some pseudo opcodes, including for a "sw rx,imm32"
 pseudo opcode (which is nearly impossible to separate from the normal "sw
 rx,imm16" opcode), be careful not to use R1, unless you can trust your
 assembler not to destroy that register behind your back.<br/>
@@ -156,7 +156,7 @@ these words; at [SP+0..N\*4-1].<br/>
   FFFE0140h 1FEC0h    ;/
 ```
 Trying to access these locations generates an exception. For KSEG0 and KSEG1,
-locked regions are same as for first 512MB of KUSEG, plus BF800000h-BF8003FFh
+locked regions are the same as for the first 512MB of KUSEG, plus BF800000h-BF8003FFh
 (the scratchpad is not reachable through KSEG1). The first word of DEV1
 (1FA00000h) can be read, and returns FFFFFFFFh when nothing is connected.<br/>
 
@@ -200,7 +200,7 @@ registers does return the 32bit opcode that is to be executed next (or at some
 locations, the opcode thereafter).<br/>
 
 #### PSX as Abbreviation for Playstation 1
-In gaming and programming scene, "PSX" is most commonly used as abbreviation
+In the gaming and programming scene, "PSX" is most commonly used as an abbreviation
 for the original Playstation series (occasionally including PSone). Sony has
 never officially used that abbreviation, however, the Playstation BIOS contains
 the ASCII strings "PSX" and "PS-X" here and there. The letters "PS" are widely
@@ -208,19 +208,19 @@ believed to stand for PlayStation, and the meaning of the "X" is totally
 unknown (although, actually it may stand for POSIX.1, see below).<br/>
 
 #### PSX as Abbreviation for POSIX.1
-According to JMI Software Systems, "PSX" is a trademark of themselves, and
+According to JMI Software Systems, "PSX" is a trademark of theirs, and
 stands for "single-user, single-group, subset of POSIX.1" (POSIX stands for
 something commonly used by HLL programmers under UNIX or so). That "PSX" kernel
 from JMI is available for various processors, including MIPS processors, and
 like the playstation, it does include functions like "atoi", and does support
 TTY access via Signetics 2681 DUART chips. The DTL-H2000 does also have
-POSIX-style "PSX\>" prompt. So, altogether, it's quite possible that Sony has
+a POSIX-style "PSX\>" prompt. So, altogether, it's quite possible that Sony has
 licensed the kernel from JMI.<br/>
 
 #### PSX as Abbreviation for an Extended Playstation 2
-As everybody agrees, PSX should be used only as abbreviation for Playstation 1,
-and nobody should never ever use it for the Playstation 2. Well, nobody, except
-Sony... despite of the common use as abbreviation for Playstation 1 (and
-despite of the JMI trademark)... in 2003, Sony has have released a "Playstation
+As everybody agrees, PSX should be used only as an abbreviation for Playstation 1,
+and nobody should ever use it for the Playstation 2. Well, nobody, except
+Sony... despite the common use as an abbreviation for Playstation 1 (and
+despite the JMI trademark)... in 2003, Sony has released a "Playstation
 2 with built-in HDD/DVD Videorecorder" and called that thing "PSX" for the best
 of confusion.<br/>

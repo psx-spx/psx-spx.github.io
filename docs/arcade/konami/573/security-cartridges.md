@@ -430,7 +430,7 @@ This cartridge has two connectors:
 
 #### PunchMania cartridge (`GX700-PWB(J)`)
 
-T-shaped cartridge used only by PunchMania/Fighting Mania series. Contains an
+T-shaped cartridge used only by the PunchMania/Fighting Mania series. Contains an
 X76F041, a DS2401 and an ADC0838 used to measure up to 8 analog inputs. The ADC
 uses the following pins:
 
@@ -446,7 +446,7 @@ This cartridge has two connectors:
 
 - Unknown (12-pin): analog input connector. As with the ADC built into the 573
   motherboard there seems to be no protection on the inputs, so only voltages in
-  0-5V range are accepted.
+  the 0-5V range are accepted.
 - `CN4` (10-pin): unknown purpose. Seems to be always unpopulated.
 
 #### Hyper Bishi Bashi Champ 2-player cartridge (`PWB0000068819`)
@@ -534,12 +534,12 @@ This cartridge has two connectors:
 #### Stripped down serial port cartridge (`GE949-PWB(D)B`)
 
 T-shaped cartridge that uses the same PCB as `GE949-PWB(D)A` but only has the
-ZS01, DS2401 and supporting parts are populated. Used by games that do not need
+ZS01, DS2401 and supporting parts populated. Used by games that do not need
 the RS-232 interface.
 
 ### Cartridge identifiers
 
-Most games use the security cartride's EEPROM to store, among other data such as
+Most games use the security cartridge's EEPROM to store, among other data such as
 the game code and region, a set of up to four 8-byte identifiers.
 
 #### SID (silicon/serial ID?)

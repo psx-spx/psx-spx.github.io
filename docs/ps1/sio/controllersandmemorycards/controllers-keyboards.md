@@ -10,9 +10,9 @@ There are two hardware variants of the adaptor:<br/>
   Adaptor with short cable to PSX-controller port (and prototype marking)
   Adaptor without cable, directly plugged into controller port (final version?)
 ```
-Unknown ^how to access those adaptors, and unknown if the two versions differ
-at software side. There seem to be not much more than a handful of people
-owning that adaptors, and none of them seems to know how to use it, or even how
+Unknown how to access those adaptors, and unknown if the two versions differ
+at the software side. There seem to be not much more than a handful of people
+owning those adaptors, and none of them seems to know how to use it, or even how
 to test if it's working with existing software...<br/>
 
 - Keyboard reading might work with the Online Connection CD.<br/>
@@ -20,7 +20,7 @@ to test if it's working with existing software...<br/>
 
 #### Lightspan Online Connection CD Keyboard (1997)
 The Online Connection CD is a web browser from the educational Lightspan
-series, the CD is extremly rare (there's only one known copy of the disc).<br/>
+series, the CD is extremely rare (there's only one known copy of the disc).<br/>
 The thing requires a dial-up modem connected to the serial port (maybe simply
 using the same RS232 adaptor as used by Yaroze). User input can be done via
 joypad, or optionally, via some external keyboard (or keyboard adaptor)
@@ -30,8 +30,8 @@ hardware:<br/>
   Reply HiZ 96h 5Ah num dat dat dat dat dat dat dat dat dat dat dat
 ```
 The num byte indicates number of following scancodes (can be num=FFh, maybe
-when no keyboard connected?, or num=00h..0Bh for max 11 bytes, unless the last
-some bytes should have other meaning, like status/mouse data or so).<br/>
+when no keyboard is connected?, or num=00h..0Bh for max 11 bytes, unless the last
+few bytes should have other meaning, like status/mouse data or so).<br/>
 The keyboard scancodes are in "PS/2 Keyboard Scan Code Set 2" format.<br/>
 The binary contains some (unused) code for sending data to the keyboard by
 changing the 4th-11th byte, and resuming normal operation by setting 4th and
@@ -43,7 +43,7 @@ changing the 4th-11th byte, and resuming normal operation by setting 4th and
 Maybe 4th and 11th byte are number of following bytes, with xxh being some
 command, and FFh's just being bogus padding; the xxh looks more like an
 incrementing value though.<br/>
-Despite of the mouse-based GUI, the browser software doesn't seem to support
+Despite the mouse-based GUI, the browser software doesn't seem to support
 mouse hardware (neither via PS/2 mice, nor PSX mice). Instead, the mouse arrow
 can be merely moved via joypad's DPAD, or (in a very clumsy fashion) via
 keyboard cursor keys.<br/>
@@ -122,7 +122,7 @@ thus work with most or all mouse compatible games). Additionally, it's sending
 keyboard flags/scancodes via unused mouse button bits.<br/>
 
 #### Runix hardware add-on USB Keyboard/Mouse Adaptor (2001) (PIO extension port)
-Runix is a homebrew linux kernel for PSX, it can be considered being the holy
+Runix is a homebrew linux kernel for PSX, it can be considered to be the holy
 grail of the open source scene because nobody has successfully compiled it in
 the past 16 years.<br/>
 
@@ -133,6 +133,6 @@ file: drivers/usb/sl811h.c<br/>
 
 #### TTY Console
 The PSX kernel allows to output "printf" debug messages via stdout. In the
-opposite direction, it's supporting to receive ASCII user input via
+opposite direction, it supports receiving ASCII user input via
 "std\_in\_gets" (there isn't any software actually using that feature though,
 except maybe debug consoles like DTL-H2000).<br/>

@@ -30,7 +30,7 @@ overlap does not change the copy's time (see [Drawing Timings](drawing-timings.m
   ...  Data              (...)      <--- usually transferred via DMA
 ```
 Transfers data from CPU to frame buffer. If the number of halfwords to be sent
-is odd, an extra halfword should be sent, as packets consist of 32bits words. The
+is odd, an extra halfword should be sent, as packets consist of 32bit words. The
 transfer is affected by Mask setting.<br/>
 On v2 GPUs the data is written to VRAM one complete row of the rectangle at a time:
 the words of a row that is not finished yet stay inside the GPU until more GP0
@@ -53,7 +53,7 @@ command.<br/>
 #### VRAM to CPU blitting - command 6 (110)
 ```
   1st  Command                       ;\
-  2nd  Source Coord      (YyyyXxxxh) ; write to GP0 port (as usually)
+  2nd  Source Coord      (YyyyXxxxh) ; write to GP0 port (as usual)
   3rd  Width+Height      (YsizXsizh) ;/
   ...  Data              (...)       ;<--- read from GPUREAD (or via DMA)
 ```
@@ -61,7 +61,7 @@ Transfers data from frame buffer to CPU. The parameters go through GP0 like any
 other command, but the image data comes back on GPUREAD (1F801810h when read),
 not through the GP0 command FIFO. Wait for bit27 of the status register to be
 set before reading the image data. When the number of halfwords is odd,
-an extra halfword is added at the end, as packets consist of 32bits words. It
+an extra halfword is added at the end, as packets consist of 32bit words. It
 holds the VRAM pixel that follows the last pixel of the last row, at X+Xsiz
 (wrapping from 1023 to 0) on that row.<br/>
 GP0 commands written during the transfer, settings and GP0(1Fh) included, wait
@@ -76,7 +76,7 @@ being read; it runs after the read.<br/>
   Xsiz=((Xsiz AND 3FFh)+0Fh) AND (NOT 0Fh)   ;range 0..400h, in steps of 10h
   Ysiz=((Ysiz AND 1FFh))                     ;range 0..1FFh
 ```
-Fill does NOT occur when Xsiz=0 or Ysiz=0 (unlike as for Copy commands).
+Fill does NOT occur when Xsiz=0 or Ysiz=0 (unlike for Copy commands).
 Xsiz=400h works only indirectly: Param=400h is handled as Xsiz=0, however,
 Param=3F1h..3FFh is rounded-up and handled as Xsiz=400h.<br/>
 

@@ -52,7 +52,7 @@ notifications from the BIOS).<br/>
   F0000004h,1000h ;IRQ3  (DMA)
   F0000005h,1000h ;IRQ4  (TMR0)
   F0000006h,1000h ;IRQ5  (TMR1)
-  F0000006h,1000h ;IRQ6  (TMR2) (accidently uses same event as TMR1)
+  F0000006h,1000h ;IRQ6  (TMR2) (accidentally uses same event as TMR1)
   F0000008h,1000h ;IRQ7  (joypad/memcard)
   F0000009h,1000h ;IRQ9  (SPU)
   F000000Ah,1000h ;IRQ10 (Joypad and PIO)

@@ -1,5 +1,5 @@
 #   Component List and Chipset Pin-Outs for Analog Joypad, SCPH-1150
-This applies for two controller versions:<br/>
+This applies to two controller versions:<br/>
 ```
   SCPH-1150 Analog Pad with Single Rumble Motor (japan only)
   SCPH-1180 Analog Pad without Rumble Motor

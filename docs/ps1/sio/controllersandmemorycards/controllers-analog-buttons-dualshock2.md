@@ -16,12 +16,12 @@ reply protocol.<br/>
   Send  01h 40h 00h Idx Val 00h 00h 00h 00h  ;<-- Set NEW Val, array[Idx]=Val
   Reply HiZ F3h 5Ah 00h 00h Val 00h 00h 5Ah  ;<-- Old Val (or FFh when Idx>0Bh)
 ```
-Allows to change twelve values (with Idx=00h..0Bh, and Val=00h..03h), one
+Allows changing twelve values (with Idx=00h..0Bh, and Val=00h..03h), one
 for each of the twelve analog buttons. When Idx>0Bh, both Val and the last
 reply byte are FFh. Default is Val=02h. The PS2 IOP controller driver (padman)
 sends this command for all twelve indices whenever it enables the analog
 buttons, with values set by the game (padSetVrefParam). The name suggests a
-reference level for each pressure sensor, but there is no noticable difference
+reference level for each pressure sensor, but there is no noticeable difference
 between Val=0,1,2,3. It might have subtle effects on things like...<br/>
 ```
   Digital button sensitivity, or Analog button sensitivity, or
@@ -71,7 +71,7 @@ enable/disable Reply bytes in the controller read command (Command 42h).<br/>
   18-39  Must be 0 (otherwise command is ignored)
   40-47  Unknown (no effect?)
 ```
-Usually, one would use one of the following command/values:<br/>
+Usually, one would use one of the following commands/values:<br/>
 ```
   Send  01h 4Fh 00h 03h 00h 00h 00h 00h 00h  Digital buttons
   Send  01h 4Fh 00h 3Fh 00h 00h 00h 00h 00h  Digital buttons + analog sticks
@@ -79,10 +79,10 @@ Usually, one would use one of the following command/values:<br/>
 ```
 The transfer order is 1st..21st byte as shown above (unless some bits are
 cleared, eg. if bit0-5=0 and bit6=1 then DPAD Right would appear as 4th byte
-instead of 10th byte). The command length increases/decreases depening on the
+instead of 10th byte). The command length increases/decreases depending on the
 number of enabled bits. The transfer length is always 3+N bytes (including a
 00h padding byte when the number of enabled bits is odd). The analog mode ID
-byte changes depending on number of halfwords.<br/>
+byte changes depending on the number of halfwords.<br/>
 CAUTION: Sending Command 44h does RESET the Command 4Fh setting (either to
 DigitalMode=000003h or AnalogMode=00003Fh; same happens when toggling mode via
 Analog button).<br/>
@@ -91,7 +91,7 @@ Note: In analog mode, the last (9th) reply byte of Commands 40h, 41h and 4Fh is 
 for Command 40h with Idx>0Bh). The other Config Mode commands return 00h there.<br/>
 
 #### Analog Button Sensitivity
-The pressure sensors are rather imprecise and results may vary on various
+The pressure sensors are rather imprecise and results may vary depending on various
 factors, including the pressure angle.<br/>
 ```
   00h       Button released
@@ -100,14 +100,14 @@ factors, including the pressure angle.<br/>
   FFh       Hard pressure
 ```
 Software can safely distinguish between soft and hard pressure.<br/>
-Medium pressure is less predictably: The values do not increase linearily, it's
-difficult to apply a specific amount of medium pressure (such like 80h..9Fh),
+Medium pressure is less predictable: The values do not increase linearly, it's
+difficult to apply a specific amount of medium pressure (such as 80h..9Fh),
 increasing pressure may sometimes jump from 24h to FFh, completely skipping the
 medium range.<br/>
-Relying on the medium range might work for accelleration buttons (where the
-user could still adjust the pressure when the accelleration is too high or too
+Relying on the medium range might work for acceleration buttons (where the
+user could still adjust the pressure when the acceleration is too high or too
 low); but it would be very bad practice to assign irreversible actions to
-medium pressure (such like Soft=Load, Medium=Save, Hard=Quit).<br/>
+medium pressure (such as Soft=Load, Medium=Save, Hard=Quit).<br/>
 
 #### Digital Button Sensitivity
 Digital inputs are converting the analog inputs as so:<br/>

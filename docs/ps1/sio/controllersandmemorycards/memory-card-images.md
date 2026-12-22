@@ -52,7 +52,7 @@ InterAct GME format, produced by the DexDrive.<br/>
   040h F00h Fifteen Description Strings (each one 100h bytes, padded with 00h)
   F40h 128K Memory Card Image (128K) (unused sectors 00h or FFh filled)
 ```
-This is a very strange file format, no idea where it comes from. It contains a
-F40h bytes header (mainly zerofilled), followed by the whole 128K of FLASH
+This is a very strange file format, no idea where it comes from. It contains an
+F40h-byte header (mainly zerofilled), followed by the whole 128K of FLASH
 memory (mainly zerofilled, too, since it usually contains only a small single
 executable file).<br/>

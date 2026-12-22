@@ -16,7 +16,7 @@
   Shield Video Ground
 ```
 The standard AV-cable connects only to Pins 7,9,10,11,12,Shield (with pin 1 and
-3 and Shield shortcut with each other, used for both audio and video ground).<br/>
+3 and Shield shorted with each other, used for both audio and video ground).<br/>
 The plug on that cable does have additional sparings for pin 1,3,5 (though
 without any metal-contacts installed in there) (pin 3,5 would be used as supply
 for external RF modulators) (no idea what pin 1 could be used for though?).<br/>
@@ -25,7 +25,7 @@ signal, if that doesn't work, note that /SYNC (and separate /VSYNC, /HSYNC
 signals) are found on the GPU pinouts, moreover, the GPU outputs 24bit digital
 RGB.<br/>
 Not sure if a VGA monitor can be connected? The SYNC signals are there (see GPU
-pinputs), but the vertical resolution is only 200/240 lines... standard VGA
+pinouts), but the vertical resolution is only 200/240 lines... standard VGA
 displays probably support only 400/480 lines (or higher resolutions for newer
 multisync SVGA displays) (as far as I know, the classic 200 lines VGA mode is
 actually outputting 400 lines, with each line repeated twice).<br/>

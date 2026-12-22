@@ -65,7 +65,7 @@ Decrementing means that SP gets decremented when allocating data (that's common
 for most CPUs) - Full means that SP points to the first ALLOCATED word on the
 stack, so the allocated memory is at SP+0 and above, free memory at SP-1 and
 below, Wasted means that when calling a sub-function with N parameters, then
-the caller must pre-allocate N works on stack, and the sub-function may freely
+the caller must pre-allocate N words on stack, and the sub-function may freely
 use and destroy these words; at [SP+0..N\*4-1].<br/>
 
 For example, "push ra,r16,r17" would be implemented as:<br/>
@@ -179,7 +179,7 @@ but do not necessarily trigger exceptions if set to nonzero values.<br/>
 Load instructions can read from the data cache (if the data is not in the
 cache, or if the memory region is uncached, then the CPU gets halted until it
 has read the data) (however, the PSX doesn't have a data cache).<br/>
-Load and store instructions can generate address error exceptions if the memory address is not properly aligned (To a halfword boundary for lh/lhu/sh or a word boundary for lw/sw. lwl/lwr/swl/swr can't access misaligned address as they force align the memory address).
+Load and store instructions can generate address error exceptions if the memory address is not properly aligned (To a halfword boundary for lh/lhu/sh or a word boundary for lw/sw. lwl/lwr/swl/swr can't access misaligned addresses as they force align the memory address).
 Additionally, accessing certain invalid memory locations will cause a bus error exception. If an exception occurs during a load instruction, the rt register is left untouched.<br/>
 
 #### Caution - Load Delay
@@ -261,7 +261,7 @@ alignment restriction for bytes.<br/>
   swl   rt,imm(rs)     store left  bits of rt to memory (usually imm+3)
 ```
 There's no delay required between lwl and lwr, so you can use them directly
-following eachother, eg. to load a word anywhere in memory without regard to
+following each other, eg. to load a word anywhere in memory without regard to
 alignment:<br/>
 ```
   lwl   r2,$0003(t0)   ;\no delay required between these
@@ -401,7 +401,7 @@ mul/div has completed. For multiply, the execution time depends on rs only, rt h
   Med   (9 cycles)   rs = 00000800h..000FFFFFh, or rs = FFF00000h..FFFFF7FFh
   Slow  (13 cycles)  rs = 00100000h..7FFFFFFFh, or rs = 80000000h..FFEFFFFFh
   __divu/div_execution_time________________________________________________
-  Fixed (36 cycles)  no matter of rs and rt values, rt=0 included
+  Fixed (36 cycles)  regardless of rs and rt values, rt=0 included
 ```
 For example, when executing "multu 123h,12345678h" and "mflo r1", one can
 insert up to six (cached) ALU opcodes, or read one value from PSX Main RAM
@@ -425,7 +425,7 @@ errors are returning the following values:<br/>
   div     -80000000h      -1  -->  0             -80000000h
 ```
 For divu, the result is more or less correct (as close to infinite as
-possible). For div, the results are total garbage (about furthest away from
+possible). For div, the results are total garbage (about as far away from
 the desired result as possible).<br/>
 Note: After accessing the lo/hi registers, there seems to be a strange rule
 that one should not touch the lo/hi registers in the next 2 cycles or so... not
@@ -471,7 +471,7 @@ without executing the following opcode).<br/>
   break    imm20        generates a breakpoint exception
 ```
 The 20bit immediate doesn't affect the CPU (however, the exception handler may
-interprete it by software; by examing the opcode bits at [epc-4]).<br/>
+interpret it by software; by examining the opcode bits at [epc-4]).<br/>
 
 
 
@@ -560,13 +560,13 @@ one uncached opcode).<br/>
 ```
   org imm        ;self-explaining (but, default=$80010000 for spasm!)
   align imm      ;self-explaining (probably zeropadded?)
-  db n(,n(..)))  ;define 8bit data values(s) or quoted ASCII strings
-  dh n(,n(..)))  ;define 16bit data values(s)
-  dw n(,n(..)))  ;define 32bit data values(s) (not 16bit data!)
-  dcb len,value  ;fill <len> bytes by <value> (different as DCB on ARM CPUs)
+  db n(,n(..)))  ;define 8bit data value(s) or quoted ASCII strings
+  dh n(,n(..)))  ;define 16bit data value(s)
+  dw n(,n(..)))  ;define 32bit data value(s) (not 16bit data!)
+  dcb len,value  ;fill <len> bytes by <value> (different from DCB on ARM CPUs)
   xyz            ;define label "xyz" at current address (without colon)
   xyz equ n      ;assign value n to xyz
-  xyz = n        ;probably same/sililar as "equ"
+  xyz = n        ;probably same/similar as "equ"
   ;xyz           ;comments invoked with semicolon (spasm)
   incbin file.bin       ;import binary file
   include file.asm      ;import asm file
@@ -574,7 +574,7 @@ one uncached opcode).<br/>
   >imm32         ;alias for (i-(i AND 8000h))/10000h,  and/or i/10000h ?
   <imm32         ;alias for (i AND 0FFFFh), used for SW(+/-) and ORI(+)?
   end       ;N/A ;no "end" or ".end" directive needed/used by spasm
-  r1 aka at ;N/A ;some assemblers may (optionally) reject to use r1/at
+  r1 aka at ;N/A ;some assemblers may (optionally) refuse to use r1/at
 ```
 
 #### Syntax for unknown assembler (for pad.s)
@@ -631,7 +631,7 @@ Describes the most recently recognised exception.
   corresponding bit is set in IM. On the PSX only bit 10 is connected, to the
   interrupt controller, see [Interrupt lines](#interrupt-lines).
 - CE: contains the coprocessor number if the exception occurred because of a
-  coprocessor instuction for a coprocessor which wasn't enabled in SR. Other
+  coprocessor instruction for a coprocessor which wasn't enabled in SR. Other
   exceptions overwrite it, too: syscall, address error, overflow, reserved
   instruction and software interrupts leave bits 27-26 of the opcode that has
   caused the exception (not of the branch at EPC, when BD is set). A data bus
@@ -641,7 +641,7 @@ Describes the most recently recognised exception.
   the opcode in the jump's delay slot.
 - BT: when BD is set, BT determines whether the branch is taken. The Target
   Address Register holds the return address.
-- BD: is set when EPC points to the branch instuction instead of the
+- BD: is set when EPC points to the branch instruction instead of the
   instruction in the branch delay slot, where the exception occurred.
 
 ExcCode values:
@@ -705,7 +705,7 @@ Bits marked 0 read back 0 after writing 1. No bit reads back 1 after writing 0.
   raises an interrupt immediately. With the mask bit clear, the CAUSE bit stays
   set and fires once the mask bit (and IEc) is set.
 - Im (bits 10-15): see [Interrupt lines](#interrupt-lines) below.
-- IsC: when isolated, all load and store operations are targetted to the cache
+- IsC: when isolated, all load and store operations are targeted to the cache
   instead of main memory. Which cache is accessed depends on the BCC register
   (FFFE0130h): with TAG+IS1, stores go to i-cache tag memory; with IS1 only,
   stores go to i-cache code words. An isolated load returns the contents of the
@@ -746,25 +746,25 @@ drops IP10 at once, because CAUSE holds no latch for it.<br/>
 ```
   0-31  Return Address from Exception
 ```
-This register points to the address at which an exception occured, unless BD in CAUSE is set, in which case EPC is set to the address of the exception - 4.<br/>
-Interrupts should always return to EPC+0, no matter of the BD flag. That way,
+This register points to the address at which an exception occurred, unless BD in CAUSE is set, in which case EPC is set to the address of the exception - 4.<br/>
+Interrupts should always return to EPC+0, regardless of the BD flag. That way,
 if BD=1, the branch gets executed again, that's required because EPC stores
 only the current program counter, but not additionally the branch destination
 address.<br/>
-Other exceptions may require to handle BD. In simple cases, when BD=0, the
+Other exceptions may require handling BD. In simple cases, when BD=0, the
 exception handler may return to EPC+0 (retry execution of the opcode), or to
 EPC+4 (skip the opcode that caused the exception). Note that jumps to faulty
 memory locations are executed without exception, but will trigger address
 errors and bus errors at the target location, ie. EPC (and BadAddr, in case of
 address errors) point to the faulty address, not to the opcode that has jumped
-to that address).<br/>
+to that address.<br/>
 
 #### Interrupts vs GTE Commands
 If an interrupt occurs "on" a GTE command (cop2cmd), then the GTE command is
-executed, but nethertheless, the return address in EPC points to the GTE
-command. So, if the exeception handler would return to EPC as usually, then the
-GTE command would be executed twice. In best case, this would be a waste of
-clock cycles, in worst case it may lead to faulty result (if the results from
+executed, but nevertheless, the return address in EPC points to the GTE
+command. So, if the exception handler would return to EPC as usual, then the
+GTE command would be executed twice. In the best case, this would be a waste of
+clock cycles, in the worst case it may lead to a faulty result (if the results from
 the 1st execution are re-used as incoming parameters in the 2nd execution). To
 fix the problem, the exception handler must do:<br/>
 ```
@@ -776,7 +776,7 @@ Note: The above exception handling is working only in newer PSX BIOSes, but in
 very old PSX BIOSes, it is only incompletely implemented (see "BIOS Patches"
 chapter for common workarounds; or write your own exception handler without
 using the BIOS).<br/>
-Of course, the above exeption handling won't work in branch delays (where BD
+Of course, the above exception handling won't work in branch delays (where BD
 gets set to indicate that EPC was modified) (best workaround is not to use GTE
 commands in branch delays).<br/>
 Several games are known to rely on this, notably including the Crash Bandicoot trilogy,
@@ -821,7 +821,7 @@ Note: Changing vectors at 800000xxh (kseg0) seems to be automatically reflected
 to the instruction cache without needing to flush cache (at least it worked
 SOMETIMES in my test proggy... but NOT always? ...anyways, it'd be highly
 recommended to flush cache when changing any opcodes), whilst changing mirrors
-at 000000xxh (kuseg) seems to require to flush cache.<br/>
+at 000000xxh (kuseg) seems to require flushing the cache.<br/>
 The PSX uses only the BEV=0 vectors (aside from the reset vector, the PSX BIOS
 ROM doesn't contain any of the BEV=1 vectors).<br/>
 

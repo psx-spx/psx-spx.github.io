@@ -4,7 +4,7 @@ Old 160-pin GPU is used on PU-7 boards and EARLY-PU-8 boards.<br/>
 #### IC203 - Sony CXD8514Q - Old 160pin GPU for use with Dual-ported VRAM
 Unlike the later 208pin GPU's, the old 160pin GPU has less supply pins, and, it
 doesn't have a 24bit RGB output (nor any other video output at all), instead,
-it's used with a RGB D/A converter that reads the video data directly from the
+it's used with an RGB D/A converter that reads the video data directly from the
 Dual-ported VRAM chips (ie. from special RAM chips with two data busses, one
 bus for GPU read/write access, and one for the RGB video output).<br/>
 ```
@@ -79,7 +79,7 @@ the RGB D/A converter (for sequential video output).<br/>
   7-D1      15-D4   23-GND   31-A4    39-/CAS  47-VCC  55-D13   63-/SE
   8-VCC     16-Q5   24-/LWE  32-VCC   40-NC    48-D10  56-Q13   64-SC
 ```
-The 8bit /LWE and /UWE write signals are shortcut with each other and wired to
+The 8bit /LWE and /UWE write signals are shorted with each other and wired to
 the GPU's 16bit /WE write signal.<br/>
 
 #### IC501 24pin "SONY CXA1645M" Analog RGB to Composite (older boards only)
@@ -99,4 +99,4 @@ color clock, which can be derived from three different sources:<br/>
 ```
 for the color clocks from GPU pins, the GPU does try to automatically generate
 PAL or NTSC clock depending on current frame rate, which is resulting in
-"wrong" color clock when chaning between 50Hz/60Hz mode).<br/>
+"wrong" color clock when changing between 50Hz/60Hz modes.<br/>

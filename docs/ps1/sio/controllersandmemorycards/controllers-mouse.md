@@ -90,7 +90,7 @@ Component Side:<br/>
   1x 3pin   "811, T994I"
   2x 3pin   photo transistor (black)  ;\or so, no idea which one is
   2x 2pin   photo diode (transparent) ;/sender and which is sensor
-  1x 2pin   electrolyt capacitor 16V, 10uF
+  1x 2pin   electrolytic capacitor 16V, 10uF
 ```
 Solder/SMD Side:<br/>
 ```
@@ -123,14 +123,14 @@ using the PSX expansion port).<br/>
 #### RS232 Mice
 Below is some info on RS232 serial mice. That info isn't directly PSX related
 as the PSX normally doesn't support those mice.<br/>
-With some efforts, one can upgrade the PSX SIO port to support RS232 voltages,
+With some effort, one can upgrade the PSX SIO port to support RS232 voltages,
 and with such a modded console one could use RS232 mice (in case one wants to
 do that).<br/>
-The nocash PSX bios can map a RS232 mouse to a spare controller slot (thereby
+The nocash PSX bios can map an RS232 mouse to a spare controller slot (thereby
 simulating a Sony mouse), that trick may work with various PSX games.<br/>
 
 #### Standard Serial Mouse
-A serial mouse should be read at 1200 bauds, 7 data bits, no parity, 1 stop bit
+A serial mouse should be read at 1200 baud, 7 data bits, no parity, 1 stop bit
 (7N1) with DTR and RTS on. For best compatibility, the mouse should output 2
 stop bits (so it could be alternately also read as 7N2 or 8N1). When the mouse
 gets moved, or when a button gets pressed/released, the mouse sends 3 or 4
@@ -155,20 +155,20 @@ characters:<br/>
   3-0  Wheel  ???
 ```
 Additionally, the mouse outputs a detection character (when switching RTS (or
-DTR?) off and on:<br/>
+DTR?) off and on):<br/>
 ```
   "M" = Two-Button Mouse (aka "Microsoft" mouse)
   "3" = Three-Button Mouse (aka "Logitech" mouse)
   "Z" = Mouse-Wheel
 ```
-Normally, the detection response consist of a single character (usually "M"),
+Normally, the detection response consists of a single character (usually "M"),
 though some mice have the "M" followed by 11 additional characters of garbage
 or version information (these extra characters have bit6=0, so after detection,
 one should ignore all characters until receiving the first data character with
 bit6=1).<br/>
 
 #### Mouse Systems Serial Mouse (rarely used)
-Accessed at 1200 bauds, just like standard serial mouse, but with 8N1 instead
+Accessed at 1200 baud, just like standard serial mouse, but with 8N1 instead of
 7N1, and with different data bytes.<br/>
 ```
   __First Byte_________________________

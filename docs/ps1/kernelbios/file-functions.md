@@ -17,7 +17,7 @@ The PSX can have a maximum of 16 files open at any time, of which, 2 handles
 are always reserved for std\_io, so only 14 handles are available for actual
 files. Some functions (cd, testdevice, erase, undelete,
 format, firstfile2, rename) are temporarily allocating 1 filehandle
-(rename tries to use 2 filehandles, but, it does accidently use only 1
+(rename tries to use 2 filehandles, but, it does accidentally use only 1
 handle, too). So, for example, erase would fail if more than 13 file
 handles are opened by the game.<br/>
 
@@ -64,7 +64,7 @@ either character FFh, or error.<br/>
 
 #### A(09h) or B(3Bh) - putc(char,fd) - write one byte to file
 `void putc(int c, int fd);`<br/>
-Observe that "fd" is the 2nd paramter (not the 1st paramter as usually).<br/>
+Observe that "fd" is the 2nd parameter (not the 1st parameter as usual).<br/>
 ```
   out:  R2=Number of bytes actually written, -1 if failed
 ```
@@ -76,7 +76,7 @@ Prototype read from the retail BIOS (SCPH-7001 v4.1): one argument, int return.<
 Changes the current directory on the specified device, which should be "cdrom:"
 (memory cards don't support directories). The PSX supports only a current
 directory, but NOT a current device (ie. after cd, the directory name may be
-ommited from filenames, but the device name must be still included in all
+omitted from filenames, but the device name must be still included in all
 filenames).<br/>
 ```
   in:  A0  Pointer to new directory path (eg. "cdrom:\path")
@@ -97,7 +97,7 @@ character cell. Note: The "?" wildcards (but not "\*") can be used also in all
 other file functions; causing the function to use the first matching name (eg.
 erase "????" would erase the first matching file, not all matching files).<br/>
 Start the name with the device you want to address. (ie. pcdrv:) Different
-drives can be accessed as normally by their drive names (a:, c:, huh?) if path
+drives can be accessed as normal by their drive names (a:, c:, huh?). If path
 is omitted after the device, the current directory will be used.<br/>
 A direntry structure looks like this:<br/>
 ```
@@ -110,15 +110,15 @@ A direntry structure looks like this:<br/>
 ```
 BUG: If "?" matches the ending 00h byte of a name, then any further characters
 in the search expression are ignored (eg. "FILE?.DAT" would match to
-"FILE2.DAT", but accidently also to "FILE").<br/>
+"FILE2.DAT", but accidentally also to "FILE").<br/>
 BUG: For CDROM, the BIOS includes some code that is intended to realize disk
 changes during firstfile2/nextfile operations, however, that code is so bugged
 that it does rather ensure that the BIOS does NOT realize new disks being
 inserted during firstfile2/nextfile.<br/>
-BUG: firstfile2/nextfile is internally using a FCB. On the first call to
-firstfile2, the BIOS is searching a free FCB, and does apply that as "search
+BUG: firstfile2/nextfile is internally using an FCB. On the first call to
+firstfile2, the BIOS is searching for a free FCB, and does apply that as "search
 fcb", but it doesn't mark that FCB as allocated, so other file functions may
-accidently use the same FCB. Moreover, the BIOS does memorize that "search
+accidentally use the same FCB. Moreover, the BIOS does memorize that "search
 fcb", and, even when starting a new search via another call to firstfile2, it
 keeps using that FCB for search (without checking if the FCB is still free). A
 possible workaround is not to have any files opened during firstfile2/nextfile
@@ -150,17 +150,17 @@ Returns 1=okay, or 0=failed.<br/>
 #### B(54h) - \_get\_errno()
 `int _get_errno(void);`<br/>
 Prototype read from the retail BIOS (SCPH-7001 v4.1): takes no argument and returns the error word.<br/>
-Indicates the reason of the most recent file function error (open,
+Indicates the reason for the most recent file function error (open,
 lseek, read, write, close, _get_error, ioctl, cd,
 testdevice, erase, undelete, format, rename). Use
-_get_errno() ONLY if an error has occured (the error code isn't reset to zero
+_get_errno() ONLY if an error has occurred (the error code isn't reset to zero
 by functions that are passing okay). firstfile2/nextfile do NOT affect
 _get_errno(). See below list of File Error Numbers for more info.<br/>
 
 #### B(55h) - \_get\_error(fd)
 `int _get_error(/* ? */ int fd);`<br/>
 Prototype read from the retail BIOS (SCPH-7001 v4.1): one argument (passed straight to the handle lookup), int return.<br/>
-Basically same as B(54h), but allowing to specify a file handle for which error
+Basically the same as B(54h), but allowing to specify a file handle for which error
 information is to be received; accordingly it doesn't work for functions that
 do use 'hidden' internal file handles (eg. erase, or unsuccessful
 open). Returns FCB[18h], or FFFFFFFFh if the handle is invalid/unused.<br/>

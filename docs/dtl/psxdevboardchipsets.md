@@ -109,8 +109,8 @@
   ?      -    rear hole for cdrom-cable to Blue 40pin connector?
   J70x  98pin ISA Bus Cart-edge (2x31 basic pins, plus 2x18 extended pins)
 ```
-JP715 must be either connected to an external CDROM drive, or to some of
-"terminator" plug (which shortcuts Pin23 and Pin26 with each other; software
+JP715 must be either connected to an external CDROM drive, or to some sort of
+"terminator" plug (which shorts Pin23 and Pin26 with each other; software
 may hang upon certain I/O operations without that terminator).<br/>
 
 #### Sony DTL-H2500 Dev board (PCI bus)
@@ -394,7 +394,7 @@ External front loading CDROM drive with Eject button. Connects to the blue
 ```
   IC101 100pin SONY CXD2515Q (Signal Processor + Servo Amp)   ;\
   IC102 28pin  BA6297AFP                                      ; on mainboard
-  ICxx  20pin  SONY CXA1571N (RF Amp) (on tiny daughtboard)   ; (HCMK-81X)
+  ICxx  20pin  SONY CXA1571N (RF Amp) (on tiny daughterboard) ; (HCMK-81X)
   CN101 21pin connector to DEX2010.SCH board                  ;
   CN10x 12pin connector to KSS-240A (laser pickup)            ;
   S101   2pin pos0 switch or so?                              ;

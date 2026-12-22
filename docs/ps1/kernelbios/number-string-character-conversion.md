@@ -16,15 +16,15 @@ any other 7bit characters, or garbage for characters 80h..FFh.<br/>
 #### A(26h) - tolower(char)
 `int tolower(int c);`<br/>
 Returns the incoming character, ANDed with FFh, with letters "A..Z" converted
-to uppercase/lowercase format accordingly. Works only for char 00h..7Fh (some
+to uppercase/lowercase format accordingly. Works only for chars 00h..7Fh (some
 characters in range 80h..FFh are left unchanged, others are randomly "adjusted"
 by adding/subtracting 20h, and by sign-expanding the result to 32bits).<br/>
 
 #### A(0Dh) - strtol(src, src\_end, base)
 `long strtol(const char *src, char **src_end, int base);`<br/>
 Converts a string to a number. The function skips any leading "blank"
-characters (that are, 09h..0Dh, and 20h) (ie. TAB, CR, LF, SPC, and some
-others) (some characters in range 80h..FFh are accidently treated as "blank",
+characters (that is, 09h..0Dh, and 20h) (ie. TAB, CR, LF, SPC, and some
+others) (some characters in range 80h..FFh are accidentally treated as "blank",
 too).<br/>
 The incoming base value should be in range 2..11, although the function does
 also accept the buggy values in range of 12..36 (for values other than 2..36 it
@@ -64,7 +64,7 @@ Same as "strtol", except that it doesn't return the string end address in
 allowing to use base2,8,16. CAUTION: For some super bizarre reason, this
 function treats "0" (a leading ZERO digit) as OCTAL prefix (unlike strtol,
 which uses the "o" letter as octal prefix) (the "0x" and "0b" prefixes are
-working as usually).<br/>
+working as usual).<br/>
 
 #### A(12h) - atob(src, num\_dst)
 `char *atob(const char *src, int *num_dst);`<br/>
@@ -76,10 +76,10 @@ Calls "strtol(str,src\_end,10)", and does then exchange the two return values
 #### A(32h) - strtod(src, src\_end) ;USES (ABSENT) COP1 FPU !!!
 `double strtod(const char *src, char **src_end);`<br/>
 These functions are intended to convert strings to floating point numbers,
-however, the functions are accidently compiled for MIPS processors with COP1
+however, the functions are accidentally compiled for MIPS processors with COP1
 floating point unit (which is not installed in the PSX, nor does the BIOS
 support a COP1 software emulation), so calling these functions will produce a
-coprocessor exception, causing the PSX to lockup via A(40h)
+coprocessor exception, causing the PSX to lock up via A(40h)
 SystemErrorUnresolvedException.<br/>
 
 #### Note

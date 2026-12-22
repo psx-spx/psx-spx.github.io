@@ -74,7 +74,7 @@ Resets the IRQ flag in GP1.R.IRQ. The flag can be set via GP0(1Fh).<br/>
 ```
 Turns display on/off. "Note that a turned off screen still gives the flicker of
 NTSC on a PAL screen if NTSC mode is selected."<br/>
-The "Off" settings displays a black picture (and still sends /SYNC signals to
+The "Off" setting displays a black picture (and still sends /SYNC signals to
 the television set). VBlank IRQ0 keeps coming every frame with the display off.<br/>
 
 #### GP1(04h) - DMA Direction / Data Request
@@ -97,7 +97,7 @@ holds 16. Behind a quad's first triangle fewer new words fit, see
 Specifies where the display area is positioned on the screen, and how much data
 gets sent to the screen. The screen sizes of the display area are valid only if
 the horizontal/vertical start/end values are default. By changing these you can
-get bigger/smaller display screens. On most TV's there is some black around the
+get bigger/smaller display screens. On most TVs there is some black around the
 edge, which can be utilised by setting the start of the screen earlier and the
 end later. The size of the pixels is NOT changed with these settings, the GPU
 simply sends more data to the screen. Some monitors/TVs have a smaller display
@@ -106,7 +106,7 @@ capable of about 330 pixels horizontal, and 272 vertical in 320\*240 mode)"<br/>
 
 #### GP1(05h) - Start of Display area (in VRAM)
 ```
-  0-9   X (0-1023)    (halfword address in VRAM)  (relative to begin of VRAM)
+  0-9   X (0-1023)    (halfword address in VRAM)  (relative to beginning of VRAM)
   10-18 Y (0-511)     ;\on v0 GPU, or with GP1(09h).0=0
   19-23 Not used (zero)         ;/
   10-19 Y (0-1023)    ;\on v2 GPU with 2 MB VRAM and GP1(09h).0=1
@@ -168,15 +168,15 @@ the other rows match their width.<br/>
 
 #### GP1(07h) - Vertical Display range (on Screen)
 ```
-  0-9   Y1 (NTSC=88h-(240/2), (PAL=A3h-(288/2))  ;\scanline numbers on screen,
-  10-19 Y2 (NTSC=88h+(240/2), (PAL=A3h+(288/2))  ;/relative to VSYNC
+  0-9   Y1 (NTSC=88h-(240/2), PAL=A3h-(288/2))   ;\scanline numbers on screen,
+  10-19 Y2 (NTSC=88h+(240/2), PAL=A3h+(288/2))   ;/relative to VSYNC
   20-23 Not used (zero)
 ```
 Specifies the vertical range within which the display area is displayed. The
-number of lines is Y2-Y1 (unlike as for the width, there's no rounding applied
+number of lines is Y2-Y1 (unlike for the width, there's no rounding applied
 to the height). If Y2 is past the last scanline of the field (seen with 108h in
-NTSC 480i; the exact limit and PAL are not measured), then the hardware stops to
-generate vblank interrupts (IRQ0).<br/>
+NTSC 480i; the exact limit and PAL are not measured), then the hardware stops
+generating vblank interrupts (IRQ0).<br/>
 VBlank starts when the scan reaches the line Y2 and ends when it reaches Y1; the
 current line is not compared against the range. So a mid-frame GP1(07h) write
 never raises IRQ0 by itself:<br/>
@@ -335,7 +335,7 @@ register like GP1(10h), so that command ignores bits 30-31, but not bit 29
 
 #### Mis-Centered PAL Games (wrong GP1(06h)/GP1(07h) settings)
 NTSC games are typically well centered (using X1=260h, and Y1/Y2=88h+/-N).<br/>
-PAL games should be centered as X1=260h, and Y1/Y2=A3h+/-N) - these values
+PAL games should be centered as X1=260h, and Y1/Y2=A3h+/-N; these values
 would be looking well on a Philips Philetta TV Set, and do also match up with
 other common picture positions (eg. as used by Nintendo's SNES console).<br/>
 However, most PAL games are using completely different "random" centering
@@ -343,7 +343,7 @@ values (maybe caused by different developers trying to match the centering to
 the different TV Sets) (although it looks more as if the PAL developers just
 went amok: Many PAL games are even using different centerings for their Intro,
 Movie, and actual Game sequences).<br/>
-In result, most PAL games are looking like crap when playing them on a real
+As a result, most PAL games are looking like crap when playing them on a real
 PSX. For PSX emulators it may be recommended to ignore the GP1(06h)/GP1(07h)
 centering, and instead, apply auto-centering to PAL games.<br/>
 For PAL game developers, it may be recommended to add a screen centering option

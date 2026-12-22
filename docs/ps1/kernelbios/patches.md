@@ -1,7 +1,7 @@
 #   Patches
 The original PSX Kernel mainly consists of messy and unstable compiler
-generated code, and, to the worst, the &lt;same\> author seems to have
-attempted to use assembler code in some places. In result, most commercial
+generated code, and, to make things worse, the &lt;same\> author seems to have
+attempted to use assembler code in some places. As a result, most commercial
 games are causing a greater mess by inserting patches in the kernel code...<br/>
 Which has been a nasty surprise when making the nocash PSX bios; which
 obviously wasn't compatible with these patches. The only solutions would have
@@ -15,20 +15,20 @@ call. In the nocash PSX bios, these two functions are examining the following
 opcodes, if the opcodes are a known patch, then the BIOS reproduces the desired
 behaviour, and does then continue normal execution after those opcodes. If the
 opcodes are unknown, then the BIOS simply locks up; and shows an error message
-with the address of that opcodes in the TTY window; info about any such unknown
+with the address of those opcodes in the TTY window; info about any such unknown
 opcodes would be welcome!<br/>
 
 #### Compatibility
 If you want to (or need to) use patches, please use byte-identical opcodes as
 commercial games do (as shown below; only the "xxxx" address digits are don't
-care), so the nocash PSX bios (or other homebrewn BIOSes) can detect and
+care), so the nocash PSX bios (or other homebrew BIOSes) can detect and
 reproduce them. Or alternately, don't use the BIOS, and access I/O ports
 directly, which is much better and faster anyways.<br/>
 The listings below are in GNU as syntax, with each opcode word on the left. An
 instruction in a branch delay slot is indented by one extra space.<br/>
 
 #### patch\_missing\_cop0r13\_in\_exception\_handler:
-In newer Kernel version, the exception handler reads cop0r13/cause to $v0,
+In newer Kernel versions, the exception handler reads cop0r13/cause to $v0,
 examines the Excode value in $v0, and if the exception was caused by an
 interrupt, and if the next opcode (at EPC) is a GTE/COP2 command, then it does
 increment EPC by 4. The GTE commands are executed even if an interrupt occurs
@@ -116,7 +116,7 @@ Alternately, a bugged/nonfunctional homebrew variant (used by Hitmen's
 ```
   ;BUG1: 8bit "lbu $a2" should be 32bit "lw $a2"
   ;BUG2: copy_lop should transfer 6 words (not 7 words)
-  ;BUG3: and, asides, the minimum demo works only with PAL BIOS (not NTSC)
+  ;BUG3: and, besides, the minimum demo works only with PAL BIOS (not NTSC)
   0xxxxxxx jal 0xXXXXXXXX                           ;\B(56h) GetC0Table
   00000000  nop                                     ;/(li $t0,0xb0; jr $t0; li $t1,0x56)
   3C04xxxx lui $a0, %hi(ori_data)         ;\ori_data
@@ -148,7 +148,7 @@ Alternately, a bugged/nonfunctional homebrew variant (used by Hitmen's
 
 #### early\_card\_irq\_patch:
 Because of a hardware glitch the card IRQ cannot be acknowledged while the
-external IRQ signal is still LOW, making it neccessary to insert a delay that
+external IRQ signal is still LOW, making it necessary to insert a delay that
 waits until the signal gets HIGH before acknowledging the IRQ.<br/>
 The original BIOS is so inefficient that it takes hundreds of clock cycles
 between the interrupt request and the IRQ acknowledge, so, normally, it doesn't
@@ -221,7 +221,7 @@ Alternately, elo2 uses slightly different code at 8003961Ch:<br/>
            ...                                                     ;00000000  nop
 ```
 Note: The above @@wait\_lop's should be more preferably done with timeouts (else
-they may hang endless if a Sony Mouse is newly connected; the mouse does have
+they may hang endlessly if a Sony Mouse is newly connected; the mouse does have
 /ACK stuck LOW on power-up).<br/>
 
 #### patch\_uninstall\_early\_card\_irq\_handler:
@@ -266,13 +266,13 @@ Alternately, more inefficient, used in Blaster Master-Blasting Again
   1549FFFB bne $t2, $t1, copy_lop                 ;   new_data_end:
   24420004  addiu $v0, $v0, 0x4  ;dst             ;/
 ```
-Note: the above code is same as "patch\_install\_lightgun\_irq\_handler", except
+Note: the above code is the same as "patch\_install\_lightgun\_irq\_handler", except
 that it writes to $v0+70h, instead of $v0+80h.<br/>
 
 #### patch\_card\_specific\_delay:
 Same purpose as the "early\_card\_irq\_patch" (but for the command/status bytes
 rather than for the data bytes). The patch looks buggy since it inserts the
-delay AFTER the acknowledge, but it DOES work (the BIOS accidently acknowledges
+delay AFTER the acknowledge, but it DOES work (the BIOS accidentally acknowledges
 the IRQ twice; and the delay occurs PRIOR to 2nd acknowledge).<br/>
 Used in Metal Gear Solid at 8009AAF0h, and in Legacy of Kain at 801A56D8h, and
 in alone1 at 800AE38Ch:<br/>
@@ -297,7 +297,7 @@ in alone1 at 800AE38Ch:<br/>
   24420004  addiu $v0, $v0, 0x4                                   ; 03E00008 jr $ra  ;above delay is
            ...                                                    ; 00000000  nop ;in UNCACHED RAM
 ```
-Alternately, slightly different code used in elo2 at800396D4h, and in Resident
+Alternately, slightly different code used in elo2 at 800396D4h, and in Resident
 Evil 2 at 800910E4h:<br/>
 ```
   240A00B0 li $t2, 0xb0   ;\                                   ;         swap_begin:
@@ -322,7 +322,7 @@ Evil 2 at 800910E4h:<br/>
 #### patch\_card\_info\_step4:
 The "card\_info" function sends an incomplete read command to the card; in order
 to receive status information. After receiving the last byte, the function does
-accidently send a further byte to the card, so the card responds by another
+accidentally send a further byte to the card, so the card responds with another
 byte (and another IRQ7), which is not processed nor acknowledged by the BIOS.
 This patch kills the opcode that sends the extra byte.<br/>
 Used in alone1 at 800AE214h:<br/>
@@ -341,9 +341,9 @@ Used in alone1 at 800AE214h:<br/>
 
 #### patch\_pad\_error\_handling\_and\_get\_pad\_enable\_functions:
 If a transmission error occurs (or if there's no controller connected), then
-the Pad handler handler does usually issue a strange chip select signal to the
+the Pad handler does usually issue a strange chip select signal to the
 OTHER controller slot, and does then execute the bizarre\_pad\_delay function.
-The patch below overwrites that behaviour by NOPs. Purpose of the original (and
+The patch below overwrites that behaviour with NOPs. Purpose of the original (and
 patched) behaviour is unknown.<br/>
 Used by Perfect Assassin at 800519D4h:<br/>
 ```
@@ -460,7 +460,7 @@ Alternately, more inefficient (with NOPs), used in Lemmings at 80036618h:<br/>
 ```
 
 #### patch\_no\_pad\_card\_auto\_ack:
-This patch suppresses automatic IRQ0 (vblank) acknowleding in the Pad/Card IRQ
+This patch suppresses automatic IRQ0 (vblank) acknowledging in the Pad/Card IRQ
 handler, that, even if auto-ack is enabled. Obviously, one could as well
 disable auto-ack via B(5Bh) ChangeClearPAD(int), so this patch is total
 nonsense. Used in Resident Evil 2 at 800919ACh:<br/>
@@ -540,7 +540,7 @@ Monsters 1&2) at 80089390h (install) and 800893F8h (uninstall):<br/>
   1549FFFB bne $t2, $t1, copy_lop                 ; new_data_end:
   24420004  addiu $v0, $v0, 0x4                   ;/
 ```
-Some lightgun games (eg. Project Horned Owl) do (additionally to above stuff)
+Some lightgun games (eg. Project Horned Owl) do (in addition to the above stuff)
 hook the exception vector at 00000080h, the hook copies the horizontal
 coordinate (timer0) to a variable in RAM, thus getting the timer0 value
 "closest" to the actual IRQ execution. Doing that may eliminate some
@@ -557,7 +557,7 @@ Roll Boss Rush at 80010B68h and 8001B85Ch. Purpose is unknown (maybe to
 override improperly defined .EXE headers).<br/>
 ```
   8C030474 lw $v1, 0x474($zero)               ;\get ptr to A(9Dh) GetConf (done so,
-  00000000 nop                                ;/as there's no "GetA0Table" funtion)
+  00000000 nop                                ;/as there's no "GetA0Table" function)
   94620000 lhu $v0, 0x0($v1)     ;lui msw     ;\
   84630004 lh $v1, 0x4($v1)      ;lw lsw+8    ; extract ptr to "boot_cnf_values"
   00021400 sll $v0, $v0, 0x10    ;msw*10000h  ; (from first 2 opcodes of GetConf)
@@ -565,7 +565,7 @@ override improperly defined .EXE headers).<br/>
   00431021 addu $v0, $v0, $v1    ;lsw         ;/
   AC450000 sw $a1, 0x0($v0)      ;num_TCB     ;\set num_EvCB,num_TCB,stacktop
   AC440004 sw $a0, 0x4($v0)      ;num_EvCB    ; (unlike A(9Ch) SetConf, without
-  03E00008 jr $ra                             ; actually reallocting anything)
+  03E00008 jr $ra                             ; actually reallocating anything)
   AC460008  sw $a2, 0x8($v0)     ;stacktop    ;/
 ```
 
@@ -584,7 +584,7 @@ ACTION REPLAY (at least later versions like 2.81) uses the Pre-Boot handler to
 set a COP0 hardware breakpoint at 80030000h and does then resume normal BIOS
 booting (which will then initialize important things like A0h/B0h/C0h tables,
 and will then break when starting the GUI code at 80030000h).<br/>
-XPLORER searches opcode 24040385h at BFC06000h and up, and does then place a
+XPLORER searches for opcode 24040385h at BFC06000h and up, and does then place a
 COP0 opcode fetch breakpoint at the opcode address+10h (note: this is within a
 branch delay slot, which makes COP0 emulation twice as complicated). XPLORER
 does also require space in unused BIOS RAM addresses (eg. Xplorer v3.20: addr

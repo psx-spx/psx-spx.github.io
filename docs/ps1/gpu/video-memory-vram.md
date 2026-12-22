@@ -11,8 +11,8 @@ The GPU supports 10 resolutions, with 16bit or 24bit per pixel.<br/>
   640x240     300Kbytes  450Kbytes  |  640x480     600Kbytes  900Kbytes
 ```
 Note: In most cases, you'll need TWO framebuffers (one being displayed, and
-used as rendering target) (unless you are able to draw the whole new image
-during vblank, or unless when using single-layer 2D graphics). So, resolutions
+one used as rendering target) (unless you are able to draw the whole new image
+during vblank, or unless using single-layer 2D graphics). So, resolutions
 that occupy more than 512K would exceed the available 1MB VRAM when using 2
 buffers. Also, high resolutions mean higher rendering load, and less texture
 memory.<br/>
@@ -62,7 +62,7 @@ The Texture Pages can be located in the frame buffer on X multiples of 64
 halfwords and Y multiples of 256 lines.<br/>
 
 #### Texture Palettes - CLUT (Color Lookup Table)
-The clut is a the table where the colors are stored for the image data in the
+The clut is the table where the colors are stored for the image data in the
 CLUT modes. The pixels of those images are used as indexes to this table. The
 clut is arranged in the frame buffer as a 256x1 image for the 8bit clut mode,
 and a 16x1 image for the 4bit clut mode.<br/>

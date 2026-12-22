@@ -24,7 +24,7 @@ transferred via DMA0).<br/>
 ```
   31-0  Macroblock Data (or Garbage if there's no data available)
 ```
-The data is always output as a 8x8 pixel bitmap, so, when manually reading from
+The data is always output as an 8x8 pixel bitmap, so, when manually reading from
 this register and using colored 16x16 pixel macroblocks, the data from four 8x8
 blocks must be re-ordered accordingly (usually, the data is received via DMA1,
 which is doing the re-ordering automatically). For monochrome 8x8 macroblocks,
@@ -201,12 +201,12 @@ the quant tables, so they only need uploading once, not after every reset.<br/>
 
 #### MDEC(0) - No function
 This command has no function. Command bits 25-28 are reflected to Status bits
-23-26 as usually. Command bits 0-15 are reflected to Status bits 0-15 (similar
-as the "number of parameter words" for MDEC(1), but without the "minus 1"
+23-26 as usual. Command bits 0-15 are reflected to Status bits 0-15 (similar
+to the "number of parameter words" for MDEC(1), but without the "minus 1"
 effect, and without actually expecting any parameters).<br/>
 
 #### MDEC(4..7) - Invalid
-These commands act identical as MDEC(0).<br/>
+These commands act identically to MDEC(0).<br/>
 
 
 
@@ -408,7 +408,7 @@ This command defines the IDCT scale matrix, which should be usually/always:<br/>
   18F8 B8E3 6A6D 8275 7D8A 9592 471C E707
 ```
 Note that the hardware does actually use only the upper 13bit of those 16bit
-values. The values are choosen like so,<br/>
+values. The values are chosen like so,<br/>
 ```
   +s0  +s0  +s0  +s0  +s0  +s0  +s0  +s0
   +s1  +s3  +s5  +s7  -s7  -s5  -s3  -s1
@@ -438,24 +438,24 @@ format.<br/>
    |     |       |     |       |Y3|Y4|         |     |
    '-----'       '-----'       '-----'         '-----'
 ```
-Native PSX files are usually containing vertically arranged Macroblocks (eg.
+Native PSX files usually contain vertically arranged Macroblocks (eg.
 allowing to send them to the GPU as 16x240 portion) (JPEG-style horizontally
 arranged Macroblocks would require to send the data in 16x16 pixel portions to
 the GPU) (something like 320x16 won't work, since that'd require to wrap from
 the bottom of the first macroblock to the top of the next macroblock).<br/>
 
 #### Monochrome Macroblocks (8x8 pixel) (in 4bpp or 8bpp depth mode)
-Each macroblock consist of only one block: with luminance (grayscale)
+Each macroblock consists of only one block: with luminance (grayscale)
 information (Y), the data comes out as such (it isn't converted to RGB).<br/>
 ```
    .--.         .--.
    |Y |  ---->  |Y |
    '--'         '--'
 ```
-The output is an 8x8 bitmap (not 16x16), so it'd be send to the GPU as 8x8
+The output is an 8x8 bitmap (not 16x16), so it'd be sent to the GPU as 8x8
 pixel rectangle, or multiple blocks at once as 8x240 pixel rectangle. Since the
 data isn't RGB, it should be written to Texture memory (and then it can be
-forwarded to the frame buffer in form of a texture with monochrome 15bit
+forwarded to the frame buffer in the form of a texture with monochrome 15bit
 palette with 32 grayscales). Alternately, one could convert the 8bpp image to
 24bpp by software (this would allow to use 256 grayscales).<br/>
 
@@ -463,18 +463,18 @@ palette with 32 grayscales). Alternately, one could convert the 8bpp image to
 An (uncompressed) block consists of 64 values, representing 8x8 pixels. The
 first (upper-left) value is an absolute value (called "DC" value), the
 remaining 63 values are relative to the DC value (called "AC" values). After
-decompression and zig-zag reordering, the data in unfiltered horizontally and
+decompression and zig-zag reordering, the data is unfiltered horizontally and
 vertically (IDCT conversion, ie. the relative "AC" values are converted to
 absolute "DC" values).<br/>
 
 #### .STR Files
-PSX Video files are usually having file extension .STR (for "Streaming").<br/>
+PSX Video files usually have the file extension .STR (for "Streaming").<br/>
 
 #### MDEC vs JPEG
 The MDEC data format is very similar to the JPEG file format, the main
 difference is that JPEG uses Huffman compressed blocks, whilst MDEC uses
 Run-Length (RL) compressed blocks.<br/>
-The (uncompressed) blocks are same as in JPEGs, using the same zigzag ordering,
+The (uncompressed) blocks are the same as in JPEGs, using the same zigzag ordering,
 AC to DC conversion, and YUV to RGB conversion (ie. the MDEC hardware can be
 also used to decompress JPEGs, when handling the file header and huffman
 decompression by software).<br/>
@@ -508,19 +508,19 @@ Contains the absolute DC value (the upper-left value of the 8x8 block).<br/>
 Example: AC values "000h,000h,123h" would be compressed as "(2 shl 10)+123h".<br/>
 
 #### EOB (End Of Block)
-Indicates the end of a 8x8 pixel block, causing the rest of the block to be
+Indicates the end of an 8x8 pixel block, causing the rest of the block to be
 padded with zero AC values.<br/>
 ```
   15-0  End-code (Fixed, FE00h)
 ```
-EOB isn't required if the block was already fully defined (up to including
+EOB isn't required if the block was already fully defined (up to and including
 blk[63]), however, most games seem to append EOB to all blocks (although it's
 just acting as dummy/padding value in case of fully defined blocks).<br/>
 
 #### Dummy halfwords
 Data is sent in units of words (or, when using DMA, even in units of 32-words),
-which is making it neccessary to send some dummy halfwords (unless the
+which is making it necessary to send some dummy halfwords (unless the
 compressed data size should match up the transfer unit). The value FE00h can be
-used as dummy value: When FE00h appears at the begin of a new block, or after
+used as dummy value: When FE00h appears at the beginning of a new block, or after
 the end of block, then it is simply ignored by the hardware (if it occurs
 elsewhere, then it acts as EOB end code, as described above).<br/>

@@ -1,6 +1,6 @@
 #   SIO Pinouts
 #### Serial Port
-That port exists only on original Playstation (not on the PSone). The shape of
+That port exists only on the original Playstation (not on the PSone). The shape of
 the Serial Port is identical to the 12pin Multiout (audio/video) port, but with
 only 8pins.<br/>
 ```
@@ -20,7 +20,7 @@ communicate with a PC, a mouse, a modem, etc.<br/>
 
 #### PSone Serial Port
 The PSone doesn't have an external serial connector, however, easy to use
-soldering points for serial port signals are found as cluster of 5 soldering
+soldering points for serial port signals are found as a cluster of 5 soldering
 points (below CPU pin52), and a single soldering point (below CPU pin100),
 arranged like so (on PM-41 boards) (might be different on PM-41(2) boards):<br/>
 ```
@@ -31,7 +31,7 @@ arranged like so (on PM-41 boards) (might be different on PM-41(2) boards):<br/>
 The three outputs (RTS,DTR,TXD) are left floating, the RXD input is wired via a
 1K ohm pull-up resistor to 3.5V, the other two inputs (CTS,DSR) are wired via
 1K ohm pull-down resistors to GND.<br/>
-If you want to upgrade the PSone, remove that resistors, and then install the
+If you want to upgrade the PSone, remove those resistors, and then install the
 PSX-style serial circuit (as shown below), or, think of a more simplified
 circuit without (dis-)inverted signals.<br/>
 
@@ -40,7 +40,7 @@ The PSX serial circuit basically consists of a few transistors, diodes, and
 resistors. The relevant part is that most of the signals are inverted -
 compared with RS232 signals, the CPU uses normal high/low levels (of course
 with 0V and 3.5V levels, not -12V and +12V), and the signals at the serial port
-socket are inverted. Ie. if you want to built a RS232 adaptor, you must either
+socket are inverted. Ie. if you want to build an RS232 adaptor, you must either
 externally undo the inversion, or, disconnect the transistors, and wire your
 circuit directly to the CPU signals.<br/>
 ```
@@ -101,7 +101,7 @@ as inverter), 4 or 8 1uF/16V capacitors, 1x 10uF/16V capacitor, 1x 9pin male
 SubD plug.<br/>
 The four inverters are needed only for external adapters (which need to undo
 the transistor inversion on the PSX mainboard) (ie. the inverters are not
-needed when when connecting the circuit directly to the PSX CPU).<br/>
+needed when connecting the circuit directly to the PSX CPU).<br/>
 The second MAX232 chip is needed only if DTR/DSR "not ready" conditions are
 required (for an "always ready" condition: DSUB.4.DTR can be wired to -8.5V,
 which is available at Pin6 of the first MAX232 chip, and PSX.DSR can be wired

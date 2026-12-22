@@ -51,7 +51,7 @@ wires to unlock the CDROM. For more variants, see:<br/>
 ```
 
 #### PSX-XBOO Upload BIOS
-The required BIOS is contained in no$psx (built-in in the no$psx.exe file), the
+The required BIOS is contained in no$psx (built into the no$psx.exe file), the
 Utility menu contains a function for creating a standalone ROM-image (file
 PSX-XBOO.ROM in no$psx folder; which can be then burned to FLASH or EPROM).<br/>
 

@@ -6,7 +6,7 @@ Status, ID1, button states, and any kind of analogue inputs). For more info on
 ID1, Buttons and analogue inputs, see<br/>
 [Controllers and Memory Cards](../sio/controllersandmemorycards/index.md)<br/>
 Note: The BIOS doesn't include any functions for sending custom data to the
-pads (such like for controlling rumble motors).<br/>
+pads (such as for controlling rumble motors).<br/>
 
 #### B(12h) - InitPAD2(buf1, siz1, buf2, siz2)
 `void InitPAD2(void *buf1, size_t siz1, void *buf2, size_t siz2);`<br/>
@@ -26,7 +26,7 @@ Note: InitPAD2 does initially zerofill the buffers, so, until the first IRQ is
 processed, the initial status is 00h=okay, with buttons=0000h (all buttons
 pressed), to fix that situation, change the two status bytes to FFh after
 calling InitPAD2 (or alternately, reject ID1=00h).<br/>
-Once when the PadCardIrq is enqueued via StartPAD2, and while "pad\_enable\_flag"
+Once the PadCardIrq is enqueued via StartPAD2, and while "pad\_enable\_flag"
 is set, the data for (both) Pad1 and Pad2 is read on Vblank interrupts, and
 stored in the buffers, the IRQ handler stores up to 22h bytes in the buffer
 (regardless of the siz1/siz2 values) (eg. a Multitap adaptor uses all 22h
@@ -47,7 +47,7 @@ cards, so it'll "stop" cards, too.<br/>
 This is an extremely bizarre and restrictive function - don't use! The function
 fails unless type is 20000000h or 20000001h (the type value has no other
 function). The function uses "buf1/buf2" addresses that are located somewhere
-"hidden" within the BIOS variables region, the only way to read from that
+"hidden" within the BIOS variables region, the only way to read from those
 internal buffers is to use the ugly "PAD_dr()" function. For
 some strange reason it FFh-fills buf1/buf2, and does then call
 InitPAD2(buf1,22h,buf2,22) (which does immediately 00h-fill the previously
@@ -65,7 +65,7 @@ This is a very ugly function, using the internal "buf1/buf2" values from
 "PAD_init2" and the "button\_dest" value that was passed to that
 function.<br/>
 If "button\_dest" is non-zero, then this function is automatically called by the
-PadCardIrq handler, and stores it's return value at [button\_dest] (where it may
+PadCardIrq handler, and stores its return value at [button\_dest] (where it may
 be read by the main program). If "button\_dest" is zero, then it isn't called
 automatically, and it &lt;can\> be called manually (with return value in R2),
 however, it does additionally write the return value to [button\_dest], ie. to

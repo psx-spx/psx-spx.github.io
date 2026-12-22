@@ -18,12 +18,12 @@ other titles from the Bemani series of rhythm games.
 - [Pinouts](pinouts.md#pinouts)
 - [Credits, sources and links](#credits-sources-and-links)
 
-This document is currently work-in-progress. Here is an incomplete list of
+This document is currently a work-in-progress. Here is an incomplete list of
 things the authors believe need more research:
 
 - The BIOS and games are notoriously picky about ATAPI drives due to Konami's
   libraries not always respecting timings and polling registers in the way
-  suggested by the specifications. Such issues shall be documented more in
+  suggested by the specifications. Such issues shall be documented in more
   detail.
 - The `GE765-PWB(B)A` and `PWB0000073070` I/O boards have been fully and
   partially reverse engineered respectively, but documentation for them is
@@ -105,7 +105,7 @@ things the authors believe need more research:
   addition to the built-in JAMMA connector.
 - **Security cartridge**: optionally installed on the 573's side, contains a
   password protected EEPROM that holds factory pre-programmed data as well as
-  keys generated during game installation, plus in some case a 64-bit serial
+  keys generated during game installation, plus in some cases a 64-bit serial
   number ROM. Security cartridges were bundled with most game discs as a way to
   prevent copying, as the discs themselves had no other protection of any kind.
   The CPU's serial port (SIO1) is also wired to the security cartridge slot.

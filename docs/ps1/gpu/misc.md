@@ -1,7 +1,7 @@
 #   GPU (MISC)
 #### Perspective (in-)correct Rendering
 The PSX doesn't support perspective correct rendering: Assume a polygon to be
-rotated so that it's right half becomes more distant to the camera, and it's
+rotated so that its right half becomes more distant from the camera, and its
 left half becomes closer. Due to the GTE's perspective division, the right half
 should appear smaller than the left half.<br/>
 The GPU supports only linear interpolations for rendering - that is correct
@@ -15,8 +15,8 @@ lines. For color shading the problem is less obvious (since shading is kinda
 blurry anyways).<br/>
 
 #### Perspective correct Rendering
-For perspective correct rendering, the polygon's Z-coordinates would be needed
-to be passed from the GTE to the GPU, and, the GPU would then need to use that
+For perspective correct rendering, the polygon's Z-coordinates would need
+to be passed from the GTE to the GPU, and, the GPU would then need to use those
 Z-coordinates to "undo" the perspective division for each pixel (that'd require
 some additional memory, and especially a powerful division unit, which isn't
 implemented in the hardware).<br/>
@@ -52,7 +52,7 @@ original polygon, before dividing it, and uses the polygon's furthest vertex as
 the Z sort point.<br/>
 
 #### 24bit RGB to 15bit RGB Dithering (enabled in texture page attribute)
-For dithering, VRAM is broken to 4x4 pixel blocks, depending on the location in
+For dithering, VRAM is broken into 4x4 pixel blocks, depending on the location in
 that 4x4 pixel region, the corresponding dither offset is added to the 8bit
 R/G/B values, the result is saturated to +00h..+FFh, and then divided by 8,
 resulting in the final 5bit R/G/B values.<br/>
