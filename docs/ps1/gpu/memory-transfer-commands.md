@@ -62,7 +62,8 @@ command.<br/>
 Transfers data from frame buffer to CPU. The parameters go through GP0 like any
 other command, but the image data comes back on GPUREAD (1F801810h when read),
 not through the GP0 command FIFO. Wait for bit27 of the status register to be
-set before reading the image data. When the number of halfwords is odd,
+set before reading the image data. Read it in 32bit units: an 8bit or 16bit read
+takes a whole word out of the transfer too. When the number of halfwords is odd,
 an extra halfword is added at the end, as packets consist of 32bit words. It
 holds the VRAM pixel that follows the last pixel of the last row, at X+Xsiz
 (wrapping from 1023 to 0) on that row.<br/>

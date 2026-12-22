@@ -60,7 +60,9 @@ the word it last held.<br/>
 It ends a pending CPU-to-VRAM transfer as well, and the next GP0 word is a command
 again. The pixels already sent stay in VRAM: on the v2 GPU, which holds the words
 of an unfinished row, GP1(01h) writes them out, where GP1(00h) discards them (see
-[CPU to VRAM blitting](memory-transfer-commands.md#cpu-to-vram-blitting-command-5-101)).<br/>
+[CPU to VRAM blitting](memory-transfer-commands.md#cpu-to-vram-blitting-command-5-101)).
+Words still in the FIFO are lost. This can hit the last block of a DMA upload that
+has just ended (seen on a v0 GPU), so wait for GPUSTAT.26 before GP1(01h).<br/>
 
 #### GP1(02h) - Acknowledge GPU Interrupt (IRQ1)
 ```
@@ -175,10 +177,13 @@ the other rows match their width.<br/>
 ```
 Specifies the vertical range within which the display area is displayed. The
 number of lines is Y2-Y1. Unlike for the width, there's no rounding applied to
-the height. If Y2 is past the last scanline of the field, then the hardware
-stops generating vblank interrupts (IRQ0). This was seen with 108h in NTSC 480i.
-The exact limit and PAL are not measured. Y1=Y2 gives no vblank interrupts
-either (seen on v2 GPUs).<br/>
+the height. IRQ0 comes for Y2 up to 106h in NTSC and 139h in PAL, the last scanline
+of the frame. With interlace on (GP1(08h).5, seen in 480i) the limit is the last
+scanline of the short frame, 105h in NTSC and 137h in PAL. With a higher Y2 there is
+no vblank interrupt (IRQ0) at all, not even in the long frames. The exception is the
+overrun described in
+[Switching interlace on and off](status-register.md#switching-interlace-on-and-off).
+Y1=Y2 gives no vblank interrupts either (seen on v2 GPUs).<br/>
 VBlank starts when the scan reaches the line Y2 and ends when it reaches Y1; the
 current line is not compared against the range. So a mid-frame GP1(07h) write
 never raises IRQ0 by itself:<br/>
@@ -241,7 +246,8 @@ reads, but NOT for register reads, so do not try to wait for that flag.<br/>
 The query and the GPUREAD read work during an unfinished GP0(A0h) transfer too,
 and do not end it: the GPU still takes the next GP0 words as image data.<br/>
 GP1(50h), GP1(90h) and GP1(D0h) act as GP1(10h) as well, while GP1(30h) does
-nothing (see GP1(40h..FFh)).<br/>
+nothing (see GP1(40h..FFh)). GP1(11h..1Fh) behave exactly like GP1(10h). Only the low
+bits of the index are decoded: 4 bits on v2, 3 bits on v0.<br/>
 ```
   0-23  Register index (via following GP0 read)
 ```
@@ -291,8 +297,10 @@ can reference textures in the second half of VRAM, drawing area / drawing
 offset / display area registers all accept Y values in 0..1023, and the
 Copy / Fill commands address Y across the full bank. The GPU has two
 separate chip select outputs for the first and second half; on a retail
-console only the first output is used, so enabling this feature on a 1 MB
-system will result in textures disappearing if GP0(E1h).bit11 is also set.
+console only the first output is used, so on a 1 MB system with this feature
+enabled, a texture page with GP0(E1h).bit11 set has no memory behind it. Every texel
+then reads as all ones: FFFFh (opaque white) at 15bpp, CLUT entry 255 at 8bpp and
+CLUT entry 15 at 4bpp. If that CLUT entry is 0000h, the texture disappears.
 On a 1 MB v2 console with bit 0 = 1, VRAM transfers to Y=512..1023 are
 dropped and reads from there return FFFFh, while the lower half keeps its
 contents.<br/>
@@ -311,7 +319,7 @@ and v1 seems to use command GP1(20h) instead.<br/>
 ```
 Seems to be used only on v1 arcade/prototype GPUs. Regular v2 GPUs use GP1(09h)
 instead of GP1(20h); on a v2 GPU, GP1(20h) with 501h or 504h has no visible
-effect on VRAM transfer addressing.<br/>
+effect on VRAM transfer addressing, and neither has it on a v0 GPU.<br/>
 
 #### GP1(0Bh) - Unknown/Internal?
 ```

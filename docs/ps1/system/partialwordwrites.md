@@ -26,7 +26,8 @@ register sits on:
   BCR (`0x1F8010A4`), which honors the byte enables; the other
   channels are expected to do the same.
 - **VBUS** (GPU GP0/GP1) is a separate 32-bit bus to the GPU chip.
-  Only `sb +3` was measured there, see below.
+  `sb` and `sh` behave there as on the on-die registers: the GPU gets
+  the shifted source word in full, as one word.
 - **SBUS** (SPU, CD-ROM, BIOS ROM, DEV0, DEV8) is an off-die
   system bus whose data path width is per-device, configured via
   bit 12 of each device's Delay/Size register (see
@@ -135,15 +136,16 @@ take the same shifted bus value, each latching its own 16 bits of it:
 [the SIO page](../sio/serialinterfacessio.md).
 
 These registers ignore the byte enables too (`sb` and `sh`, except
-`sb` only for the CHCR mirror, `I_STAT`, GP0 and GP1):
+`sb` only for the CHCR mirror and `I_STAT`):
 
 - DMA2 MADR and CHCR, including the CHCR mirror at `0x1F8010AC`.
 - DICR. A byte store to any of its lanes rewrites the enable bits 16-23.
 - Timer 2 target and mode.
 - `I_STAT`: `sb +1` acknowledges a pending timer 2 interrupt (bit 6),
   because bits 0-7 of the bus value are 0.
-- GP0 and GP1: `sb +3` with the command byte sends the command with
-  parameter 0.
+- GP0 and GP1: `sb +3` with the command byte, or `sh +2` with the
+  command byte in bits 8-15, sends the command with the low parameter
+  bits at 0.
 - MDEC0, for command words. For example, `sb +3` with `0x40`, or
   `sh +2` with `0x4000`, sends the command `0x40000000`.
 

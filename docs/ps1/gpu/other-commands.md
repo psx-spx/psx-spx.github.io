@@ -25,14 +25,15 @@ commands.<br/>
 The purpose of GP0(00h) is unknown. It is used with parameter = 08A16Ch, or
 rather 08FDBCh. The written value seems to be a bios/ram memory address, anded
 with 00FFFFFFh. Maybe this is a bios bug.<br/>
-GP0(00h) seems to be often inserted between texture page and rectangle commands.
-Maybe it acts as a NOP, which may be required between those commands for timing
-reasons.<br/>
+GP0(00h) is often inserted between texture page and rectangle commands, but it is not
+needed there. A textured rectangle sent right after GP0(E1h) always uses the new
+texture page, on v0 and v2 GPUs, from the CPU and from a DMA list, with the GPU idle
+or busy. The same goes for GP0(E2h) to GP0(E5h) right before a rectangle. Polygons
+and lines were not measured.<br/>
 GP0(00h) with parameter 000000h, FFFFFFh or 08A16Ch changes nothing in GPUSTAT,
 nothing in any of the GP1(10h) internal registers, and nothing in VRAM, on both
 v0 and v2 GPUs. That is the whole of the state the GPU exposes for readback, so
-whatever the command does, it leaves no observable trace. This says nothing
-about the timing question above.<br/>
+whatever the command does, it leaves no observable trace.<br/>
 
 #### GP0(04h..1Eh,E0h,E7h..EFh) - Mirrors of GP0(00h) - NOP (?)
 Like GP0(00h), these commands don't take up space in the FIFO, on v0 and v2

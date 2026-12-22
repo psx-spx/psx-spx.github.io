@@ -23,8 +23,14 @@
 
   dma-to-vram: blksiz=20h and 40h lose halfwords when the transfer starts at
                some points of a scanline, on v0 and v2 alike; 8h, 10h never
-               (v2 gpu works with blksiz=8C0h!)
-  dma-to-vram: MAYBE also needs extra software-handshake to confirm DMA done?
+  dma-to-vram: v2 GPU in Vblank also takes blksiz=8C0h (320x224 in 17-18
+               scanlines), but in 5 of 72 uploads some words (at most 62) were
+               wrong. During display, and on the v0 GPU at any time, most of
+               the data is lost and the GPU waits for the rest
+  dma-to-vram: when the DMA ends, the GPU can still be busy with the last
+               block: wait for GPUSTAT.26 before GP1(01h). Without the
+               wait, v0 lost words in 5 of 800 uploads, v2 in none of 1200.
+               GP0(C0h) right after the DMA needs no wait (v0, v2)
    320*224 pix = 11800h pix = 8C00h words
 ```
 The CXD8538Q (v1) GPU was only ever used in some arcade boards. Among other
@@ -59,8 +65,8 @@ output. It also does not slow down on VRAM copies 17 to 32 pixels wide from
 source X=1. On the v2 GPU these are 3 to 4% slower than from X=0. Other odd X are
 not measured.<br/>
 On the other hand, the v2 GPU's DRAM is faster in some cases, such as
-semi-transparent rectangles. It also seems to be fast enough during Vblank to
-perform DMA's with blksiz\>10h, which exceeds the GPU's FIFO size.<br/>
+semi-transparent rectangles. During Vblank it is also fast enough for DMA blocks far
+larger than the GPU's FIFO, apart from some wrong words in a few uploads.<br/>
 DMA uploads in blocks of 20h or 40h words lose halfwords on both the v0 and the
 v2 GPU when the transfer starts at certain points of a scanline. These are mostly
 within the first 200 or so CPU cycles after the start of a line. On the v2 GPU
@@ -105,11 +111,16 @@ index4 is never set to 000002h.<br/>
   if want_2mb_vram then [1F801814h]=09000001h  ;GP1(09h)
   return 2
 ```
+On a v0 GPU the bit tested at the end, GPUSTAT.12, is the mask check bit of
+GP0(E6h). The routine returns 1 there if GP0(E6h).1 is set, so clear it first. With
+index4 set to 000002h it returns 2 on a v0 GPU.<br/>
 
 #### GP0(02h) FillVram
 The FillVram command normally ignores the lower 4bit of the x-coordinate.
 Software should always set those bits to zero. If the 4bits are all set, then the
-old v0 GPU writes each 2nd pixel to the wrong memory address.
+old v0 GPU writes each 2nd pixel to the wrong memory address: the pixels in even
+columns land 16 pixels too far to the right. The same happens at any X whose lower 4
+bits are all set.
 For example, a 32x4 pixel fill produces the following results for x=0..1Fh:<br/>
 ```
   0h              10h             20h             30h             40h

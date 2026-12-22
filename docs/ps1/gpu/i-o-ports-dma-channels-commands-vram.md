@@ -113,9 +113,10 @@ last word, the same on v0 and v2 GPUs to within ~10 cycles:
 A quad's first triangle starts drawing as soon as its own vertices are in,
 before the rest of the packet arrives. So when the words are written slowly,
 the quad releases bit 28 correspondingly sooner after its last word.<br/>
-Bit 26 is the one that rises when the drawing is finished. Bits 25 and 28 rise
-together here in nearly every case. There is no blip between a quad's two
-halves.<br/>
+Bit 26 is the one that rises when the drawing is finished. With GP1(04h)=2, bits 25
+and 28 rise together here, to within a few cycles. Between a quad's two halves bit
+26 stays 0, and bits 25 and 28 go from 0 to 1 once, without a pulse. If the last
+vertex has not been sent yet, all three stay 0 after the first half is drawn.<br/>
 In linked-list mode the DMA request is only checked between nodes. The words
 of one node are sent back to back: a long node is transferred at once even
 while the GPU is still drawing, and is then corrupted. D2_MADR holds the
@@ -150,10 +151,11 @@ the GP0(E6h), the quad's packet, which keeps its slots during the first
 triangle, and the 11 words that fit behind it. Linking each primitive as its
 own node avoids the problem; packing several primitives into one node does
 not, as soon as the GPU can be busy when the node starts.<br/>
-Not every GP0 command waits in the FIFO. GP0(00h), GP0(04h..1Eh), GP0(E0h),
+Not every GP0 command takes up space in the FIFO. GP0(00h), GP0(04h..1Eh), GP0(E0h),
 GP0(E3h..E5h) and GP0(E7h..EFh) do not take up space in it, even while the GPU
 is busy. GP0(01h), GP0(1Fh), GP0(E1h), GP0(E2h), GP0(E6h) and all drawing and
-transfer commands are queued. GP0(03h) is queued on v2 GPUs only. See
+transfer commands are queued. GP0(03h) is queued on v2 GPUs only. GP0(E3h..E5h) still
+take effect in order with the rectangles queued before them. See
 [Other Commands](other-commands.md).<br/>
 
 #### GPU Command Summary
