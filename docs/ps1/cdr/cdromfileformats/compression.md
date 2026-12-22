@@ -132,7 +132,8 @@ SITEB.BIN), and for Transparency Masks (in LAPKS.BIN).<br/>
 
 #### Serial Experiments Lain (7MB SITEA.BIN on Disc 1, 5MB SITEB.BIN on Disc 2)
 These are huge 5-7 Mbyte files with hundreds of chunks. Each chunk contains one
-compressed TIM.<br/>
+compressed TIM (except, six chunks per file are plain uncompressed TIMs without
+chunk header).<br/>
 ```
  Each chunk is having this format:
   000h 4     Chunk ID "napk"
@@ -140,9 +141,10 @@ compressed TIM.<br/>
   008h ..    LZSS compressed TIM data
   ...  ..    Zeropadding to 800h-byte boundary
 ```
-It is unknown how the game accesses the chunks. There is no chunk size info, so
-finding chunks with ID="napk" would require reading the whole file, or at least
-the first 4 bytes of each 800h-byte sector.<br/>
+There is no chunk size info in the file. The game uses tables in the boot EXE
+(RAM address 8009A460h for SITEA.BIN, 8009BD10h for SITEB.BIN, both EXEs contain
+both tables) with 8 bytes per chunk: 32bit Offset/800h, and 32bit Size in bytes
+(including chunk header).<br/>
 
 #### Serial Experiments Lain (LAPKS.BIN on Disc 1 and 2)
 This is a huge 14Mbyte file with 59 chunks. Each chunk contains one or more 24bpp
@@ -159,9 +161,9 @@ containing non-black pixels.<br/>
   ...  ..    Zeropadding to 800h-byte boundary
  File List entries:
   000h 4     Offset in bytes (zerobased, from begin of File Data area)
-  004h 2     Bitmap Width/2 + some 3bit value in LSBs?
-  006h 2     Bitmap Height
-  00Ch 4     Zero
+  004h 2     Unknown (1Eh..A0h, roughly Bitmap Width/2) (maybe X-origin?)
+  006h 2     Bitmap Height (or sometimes Height+1..12h) (maybe Y-origin?)
+  008h 4     Zero (or 1 in a few entries)
  File Data (bitmaps in .BS v0 format with uncommon headers):
   000h 2     Bitmap Width
   002h 2     Bitmap Height
@@ -175,10 +177,11 @@ containing non-black pixels.<br/>
   ...  ..    Transparency Mask LZSS-compressed data
 ```
 BUG: The chunksize at C3A800h is set to 4C614h but should be 4D164h (the next
-chunk starts at C88000h).<br/>
-It is unknown how the game accesses the chunks. Crawling all chunks would be
-exceptionally slow due to CDROM seek times, and won't work with the wrong
-chunksize mentioned above.<br/>
+chunk starts at C88000h). The extra bytes contain one more image that isn't
+in the File List.<br/>
+The game uses a table in the boot EXE (RAM address 80098D10h) with 8 bytes per
+chunk: 32bit Offset/800h, and 32bit Size in bytes (including chunk header, and
+with correct size for the chunk at C3A800h).<br/>
 
 #### Decompression function
 This LZSS variant is unusually using 8bit len and 8bit disp.<br/>
@@ -266,12 +269,12 @@ check in version=0.<br/>
   000h 4    ID ("Ulz",1Ah) (parts lowercase)
   004h 3    Decompressed Size in bytes
   007h 1    Version (0 or 2)
-  008h 3    Offset to Uncompressed data   <-- reportedly can be 0 in version=0?
+  008h 3    Offset to Uncompressed data
   00Bh 1    Number of Disp bits (DispBits=N, LenBits=16-N) (usually 0Ah..0Dh)
   00Ch 4    Offset to Compressed data
-  010h ..   Compression Flags   (32bit entries)
+  010h ..   Compression Flags   (32bit entries) (plus 00000000h in version=2)
   ...  ..   Uncompressed data   (8bit entries)
-  ...  ..   Zeropadding to 4-byte boundary
+  ...  ..   Padding to 4-byte boundary (zeroes or garbage)
   ...  ..   Compressed data     (16bit entries)
 ```
 Most files use version=2 (eg. US:ACE.BPH\0006h\000Fh contains DOT1 with TIMs).<br/>
@@ -286,13 +289,13 @@ Some files use version=0 (eg. US:ACE.BPH\0048h\\\*\\\* contains TIMs).<br/>
   008h 4    Offset to Uncompressed data
   00Ch 4    Offset to Compressed data
   010h 4    Decompressed Size in bytes
-  014h ..   Compression Flags   (32bit entries)
+  014h ..   Compression Flags   (32bit entries) (plus 00000000h in version=2)
   ...  ..   Uncompressed data   (8bit entries)
-  ...  ..   Zeropadding to 4-byte boundary
+  ...  ..   Padding to 4-byte boundary (zeroes or garbage)
   ...  ..   Compressed data     (16bit entries)
 ```
-Most files use version=2 (eg. EUR: AD\*\TIM\*.FHT\\*)<br/>
-Some files use version=0 (eg. EUR: AD4\TIM0\_0.FHT\0018h, 0019h)<br/>
+Most files use version=2 (eg. EUR: D\*\TIM\*.FHT\\*)<br/>
+Some files use version=0 (eg. EUR: D4\TIM0\_0.FHT\0018h, 0019h)<br/>
 
 #### Ulz/ULZ Decompression Function
 ```
@@ -361,7 +364,7 @@ The archive consists of Chunk(s) in following format:<br/>
 
 #### SLZ/01Z  decompression function:
 ```
-   method=byre[src+3]
+   method=byte[src+3]
    len=word[src+8]
    src=src+10h
    if method=0 then
@@ -438,12 +441,12 @@ unknown why.<br/>
 
 #### PSX Final Fantasy VIII (FF8)
 About the same as FF7, but detection is less reliable because there are no
-filenames or extensions, and the file header is somewhat randomly set to
-[000h]=(Filesize-4)+0..7. It is unknown why. Maybe it's allocating dummy bytes
-to last some compression flags.<br/>
+filenames or extensions, and the filesizes in the Root directory are slightly
+wrong for some files (up to 119h bytes too large, or up to 19h bytes too small).
+The Compressed Size in the file header is correct.<br/>
 ```
-  000h 4   Compressed Size+0..7  ;=(Filesize-4)+0..7
-  004h ..  ALZ1 Compressed data (Filesize-4 bytes)
+  000h 4   Compressed Size (SIZ)  ;=Filesize-4 (or wrong Root filesize-4+/-N)
+  004h SIZ ALZ1 Compressed data
 ```
 ALZ1 is used in four Root files (0001h,0002h,0017h,001Ah), and in many Field
 files, and maybe in further files elsewhere.<br/>
@@ -576,8 +579,8 @@ compressed. Those can be detected by checking if the sum of the PTH filesizes
 exceeds the DAT filesize.<br/>
 
 #### Self-decompressing GUI code in PSX BIOS for SCPH-7000 and up
-The PSX BIOS seems to use the same LZSS format for the self-decompressing GUI
-code (with GUI/decompression starting at 80030000h).<br/>
+The PSX BIOS uses the same LZSS format (and same header) for the
+self-decompressing GUI code (with GUI/decompression starting at 80030000h).<br/>
 
 #### Decompression function
 ```
@@ -597,7 +600,7 @@ code (with GUI/decompression starting at 80030000h).<br/>
      disp=(disp AND dispmask)+1
      for i=1 to len, [dst]=[dst-disp], dst=dst+1, next i
    endif
-   id dst<dst_end then goto @@decompress_lop
+   if dst<dst_end then goto @@decompress_lop
   @@decompress_done:
    ret
 ```
@@ -642,7 +645,7 @@ data starts with 00,FF,FF,00,00,00,80,00,00,01,17,07.<br/>
   ...  ..    Zeropadding to 4-byte boundary (when stored in DOT1 archives)
 ```
 This is used for compressing some files in one DOT1 archive. Most other files in
-Gran Turismo 2 use GZIP compression, with corrupted/zeropadded GZIP
+Gran Turismo 2 use GZIP compression, with zeropadding appended after the GZIP
 footers.<br/>
 
 #### Decompression function
@@ -689,13 +692,13 @@ Apart from that, it mainly uses GZIP compressed files.<br/>
 Used by Rollcage (MagDemo19: ROLLCAGE\SPEED.IMG\\\*)<br/>
 Used by Rollcage Stage II (MagDemo31: ROLLCAGE\SPEED.IDX\\\*)<br/>
 Used by Sydney 2000 (MagDemo37: OLY2000\DEMO.IDX\\\* and OLY2000\GTO\\\*.GTO)<br/>
-Reportedly also Chill (PS1) (\*.GTO)<br/>
-Reportedly also Ducati World: Racing Challenge<br/>
-Reportedly also Martian Gothic: Unification (PS1) (\*.GT20)<br/>
+Used by Chill (\*.GTO)<br/>
+Used by Ducati World: Racing Challenge<br/>
+Used by Martian Gothic: Unification (UNI3.DAT\\*)<br/>
 ```
   000h 4     ID ("GT20"=Compressed) (or reportedly "NOGT"=Uncompressed)
   004h 4     Size of decompressed data in bytes
-  008h 4     Overlap for in-situ decompression (usually 3, or sometimes 7)
+  008h 4     Overlap for in-situ decompression (3 or more, usually 3)
   00Ch 4     Size of Leading Zeropadding in bytes (0..7FFh)
   010h ..    Leading Zeropadding (0..7FFh bytes)
   ...  ..    Compressed Data
@@ -703,6 +706,8 @@ Reportedly also Martian Gothic: Unification (PS1) (\*.GT20)<br/>
 The Leading Zeropadding can be used to arrange the data to end on a sector
 boundary. This is useful when loading the file in units of whole sectors, and
 wanting to load it to the end of the decompression buffer.<br/>
+The Overlap is the exact minimum: The end of the compressed data must be at
+least that many bytes after the end of the decompressed data.<br/>
 ```
  DecompressGT20:
   src=src+word[src+0Ch]+10h      ;skip header and any leading zeropadding
@@ -721,7 +726,7 @@ wanting to load it to the end of the decompression buffer.<br/>
       if len=2
         tmp=byte[src], src=src+1
         if (tmp AND 80h) then disp=disp-2000h       ;disp=(-4000h..-1)
-        len=(len AND 7Fh)+2                         ;len=(2..81h)
+        len=(tmp AND 7Fh)+2                         ;len=(2..81h)
         if len=3 then goto decompression_done
         if len=2 then len=halfword[src], src=src+2  ;len=(0..FFFFh)
     for i=1 to len, [dst]=[dst+disp], dst=dst+1, next i
@@ -862,7 +867,7 @@ decompress\_gundam\_lzs:<br/>
    if dst=dst_end then goto @@decompress_done
    if num_collected=0 then goto @@collect_more
    num_collected=num_collected-1
-   flagbits=flagbits SHR 1
+   collected_bits=collected_bits SHR 1
    if carry=1 then
      [dst]=[src], dst=dst+1, src=src+1
    else
@@ -967,8 +972,9 @@ distinguish between "NUM24+1" and "NUM24+padding".<br/>
     for i=1 to len, [dst]=[src], src=src+1, dst=dst+1
   goto @@decompress_lop
  @@decompress_done:
-  src=(src+3) AND NOT 3
-  if LittleEndian32bit[src]<>crc(base, src-base) then error
+  if Rebel Assault 2 then src=(src+4) AND NOT 3        ;1..4 bytes garbage padding
+  if BallBlazer Champions then src=(src+3) AND NOT 3   ;0..3 bytes garbage padding
+  if LittleEndian32bit[src]<>crc32(base, src-base) then error
   ret
 ```
 Note: Compression is normally used only in Top-level RESOURCE.\* and \*.DAT
@@ -1019,6 +1025,8 @@ Method=0001h (RLE4):<br/>
   for i=1 to len, putpixel(color), next i               ;len=1..10h
   if numpixels<Width*Height*4 then goto @@decompress_lop
 ```
+Many RLE4 files have a bad end: The last code is missing (1..10h pixels), or its
+len is too large (exceeding the bitmap).<br/>
 Method=0002h (RLE8):<br/>
 ```
  @@decompress_lop:
@@ -1028,7 +1036,6 @@ Method=0002h (RLE8):<br/>
     for i=1 to len, putpixel(color1), next i            ;len=2..101h
   else
     putpixel(color1), if numpixels<Width*Height*4 then putpixel(color2)
-  for i=1 to len, putpixel(color)       ;len=1..10h
   if numpixels<Width*Height*4 then goto @@decompress_lop
 ```
 The decompression functions in Ape Escape (MagDemo22: KIDZ\\\*) are found at:<br/>
@@ -1051,7 +1058,7 @@ extension. It is unknown if any other games use that compression.<br/>
 ##   CDROM File Compression RLE\_16
 #### Apocalypse (MagDemo16: APOC\CD.HED\\*.RLE)
 #### Spider-Man (MagDemo31,40: SPIDEY\CD.HED\\*.RLE)
-#### Spider-Man 2 (MagDemo50: HARNESS\CD.HED\\*.RLE)
+#### Spider-Man 2 (MagDemo50: SPIDEY\CD.HED\\*.RLE)
 ```
   000h 8     ID "_RLE_16_"
   008h 4     Decompressed Size (usually 3C008h) (33408h=Apocalypse warning.rle)
@@ -1177,7 +1184,7 @@ nested codes.<br/>
   if num>7Fh then i=i+(num-7Fh), num=0, if i=100h then goto @@dict_done ;
   for j=0 to num                                                        ;
     a=[src], src=src+1                                                  ;
-    if a<>i then b=[src], src=src+1, dict1[i]=a, dict2[i]=a             ;
+    if a<>i then b=[src], src=src+1, dict1[i]=a, dict2[i]=b             ;
     i=i+1                                                               ;
   if i<100h then goto @@dict_lop                                        ;
  @@dict_done:                                                           ;/
@@ -1226,12 +1233,11 @@ Most RNC compressed files come in a standard 12h-byte header:<br/>
   008h 4   Size of Compressed Data (SIZ)                         ;big-endian
   00Ch 2   CRC16 on Uncompressed Data (with initial value 0000h) ;big-endian
   00Eh 2   CRC16 on Compressed Data   (with initial value 0000h) ;big-endian
-  010h 1   Leeway (difference between compressed and uncompressed data in
-                   largest pack chunk, if larger than decompressed data)
+  010h 1   Leeway (overlap for in-situ decompression) (max 2 more than needed)
   011h 1   Number of pack chunks
   012h SIZ Compressed Data
   ... (..) Zeropadding to 800h-byte boundary-4 ;\as so in PSX Heart of Darkness
-  ... (4)  Unknown                             ;/
+  ... (4)  Checksum (all prior 32bit values XORed together) ;/
 ```
 The compressed data consists of interleaved bit- and byte-streams. The first 2
 bits of the bit stream are ignored.<br/>
@@ -1287,8 +1293,8 @@ Dist values:<br/>
 ```
 The purpose of the pack chunks isn't quite clear. It might be related to memory
 restrictions on old CPUs. In PSX Heart of Darkness they are chosen so that the
-decompressed data is max 3000h bytes per chunk. It is unknown if the next chunk
-may copy data from previous chunk.<br/>
+decompressed data is max 3000h bytes per chunk. The chunks are not independent:
+The next chunk can copy data from previous chunks.<br/>
 
 #### Links
 <http://aminet.net/package/util/pack/RNC_ProPack> - official tool &amp; source code<br/>
@@ -1353,7 +1359,7 @@ dictionary).<br/>
   dst_base=dst                    ;memorize start of newly decompressed data
  @@decompress_lop:
   if [src]=00h then                                             ;\
-    esc=[src+1], src=src+1                                      ;
+    esc=[src+1], src=src+2                                      ;
     forward_to_actual_dest(source=dst_base, len=dst-dst_base)   ; escape
     if esc=0 or esc>4 then esc=2 (or warn_invalid_escape_code)  ;
     if esc=1 then goto @@decompress_done                        ;
@@ -1367,7 +1373,7 @@ dictionary).<br/>
     len=[src]/4+([src+2] AND 40h)+4                             ;
     ptr=[src+1]+([src+2] AND 3Fh)*100h                          ; LZ compressed
     if ptr+len>dictsize then error (exceeds allocated dictsize) ;
-    if ([src+2] AND 80h) then ptr=ptr=dict1 else ptr=ptr=dict0  ;
+    if ([src+2] AND 80h) then ptr=ptr+dict1 else ptr=ptr+dict0  ;
     src=src+3                                                   ;
     for i=1 to len, [dst]=[ptr], ptr=ptr+1, dst=dst+1           ;/
   elseif ([src] AND 03h)=2 then                                 ;\
@@ -1581,6 +1587,7 @@ The compression can be used to compress whole files:<br/>
 ```
   PGA Tour 96, 97, 98 (*.* and *.VIV\*) (with method 10FBh)
   Need for Speed 3 Hot Pursuit (*.Q* with method 10FBh, 30FBh, 32FBh)
+  Need for Speed 4 High Stakes (*.Q* with method 30FBh, 32FBh, 46FBh)
 ```
 Or to compress texture bitmaps inside of .PSH file chunks:<br/>
 ```
@@ -1588,8 +1595,8 @@ Or to compress texture bitmaps inside of .PSH file chunks:<br/>
   Sled Storm (MagDemo24: ART3\LOAD*.PSH chunk C0h/C1h with method 10FBh)
   WCW Mayhem (MagDemo28: WCWDEMO\*.BIG\*.PSH with chunk C0h/C1h with 10FBh)
 ```
-The decompressor supports further methods (like 34FBh, 46FBh, 4AFBh), but there
-aren't any files or chunks known to actually use those compression formats.<br/>
+The decompressor supports further methods (like 34FBh, 4AFBh), but there aren't
+any files or chunks known to actually use those compression formats.<br/>
 
 Note: Some compressed files are slightly larger than uncompressed files (eg.
 filesizes for PGA Tour 96, 97, 98 COURSES\\\*\\\*.VIV\\\*.mis are compressed=58h,
@@ -1681,7 +1688,7 @@ refpack\_decompress:<br/>
    while (huffcode shl (10h-huffwidth))<10000h      ;
      num=GetVarLenCode                              ; get num codes per width
      huffwidth=huffwidth+1                          ;
-     numcodes_per_width[width]=num                  ;
+     numcodes_per_width[huffwidth]=num              ;
      totalnumcodes=totalnumcodes+num                ;
      huffcode=(huffcode*2)+num                      ;/
    for i=0 to FFh, data_defined_flags[i]=00h        ;\
@@ -1699,7 +1706,7 @@ refpack\_decompress:<br/>
      for i=1 to numcodes_per_width[width]           ; create huffman tree
        dat=data_values[index], index=index+1        ;
        CreateHuffCode(data_tree,dat,huffcode,width) ;
-       huffcode=huffcode+(1 shl (10h-width)         ;/
+       huffcode=huffcode+(1 shl (10h-width))        ;/
   @@decompress_lop:                                 ;\
    dat=GetHuffCode(data_tree)                       ;
    if dat<>ESC                                      ;
@@ -1846,7 +1853,7 @@ In PSX games, ZLIB is used by:<br/>
 In PSX games, GZIP is used by:<br/>
 ```
   Final Fantasy VII (FF7) (BATTLE\TITLE.BIN)
-  Gran Turismo 2 (MagDemo27: GT2\*) (with corrupted/zeropadded GZIP footers)
+  Gran Turismo 2 (MagDemo27: GT2\*) (with zeropadding after the GZIP footers)
   Mat Hoffman's Pro BMX (old demo) (MagDemo39: BMX\BMXCD.HED\TITLE_H.ZLB)
 ```
 In PSX games, Inflate (with slightly customized block headers) is used by:<br/>
@@ -1948,7 +1955,7 @@ In PSX games, Inflate (with ignored block type, dynamic tree only) is used by:<b
 #### tinf\_build\_bits\_base(bits,base,delta,base\_val)
 ```
  for i=0 to 29
-  bits[i]=min(0,i-delta)/delta
+  bits[i]=max(0,i-delta)/delta
   base[i]=base_val
   base_val=base_val+(1 shl bits[i])
  ret
@@ -1977,7 +1984,7 @@ In PSX games, Inflate (with ignored block type, dynamic tree only) is used by:<b
  for i=0 to hclen-1                      ;read lengths for code length alphabet
   lengths[clcidx[i]]=tinf_read_bits(3)   ;get 3 bits code length (0-7)
  tinf_build_tree(code_tree, lengths, 19) ;build code length tree
- for num=0 to hlit+hdist-1               ;decode code lengths for dynamic trees
+ num=0, while num<hlit+hdist             ;decode code lengths for dynamic trees
   sym = tinf_decode_symbol(code_tree)
   len=1, val=sym                         ;default (for sym=0..15)
   if sym=16 then len=tinf_read_bits(2)+3, val=lengths[num-1] ;3..6 previous
@@ -2061,12 +2068,12 @@ In PSX games, Inflate (with ignored block type, dynamic tree only) is used by:<b
  if (hdr MOD 31)<>0 then ERROR        ;check header checksum (modulo)
  if (hdr AND 20h)>0 then ERROR        ;check there is no preset dictionary
  if (hdr AND 0F00h)<>0800h then ERROR ;check method is deflate
- if (had AND 0F000h)>7000h then ERROR ;check window size is valid
+ if (hdr AND 0F000h)>7000h then ERROR ;check window size is valid
  tinf_uncompress(dst, destLen, src, sourceLen-6)      ;------> inflate
  chk=BigEndian32bit[src], src=src+4                   ;get data checksum
  if src-src_start<>sourceLen then ERROR               ;verify src len
  if dst-dst_start<>destLen then ERROR                 ;verify dst len
- if a32<>tinf_adler32(dst_start,destLen)) then ERROR  ;verify data checksum
+ if chk<>tinf_adler32(dst_start,destLen) then ERROR   ;verify data checksum
  ret
 ```
 
@@ -2074,7 +2081,7 @@ In PSX games, Inflate (with ignored block type, dynamic tree only) is used by:<b
 ```
  s1=1, s2=0
  while (length>0)
-  k=max(length,5552)    ;max length for avoiding 32bit overflow before mod
+  k=min(length,5552)    ;max length for avoiding 32bit overflow before mod
   for i=0 to k-1, s1=s1+[src], s2=s2+s1, src=src+1, next i
   s1=s1 mod 65521, s2=s2 mod 65521, length=length-k
  return (s2*10000h+s1)
@@ -2541,14 +2548,19 @@ The filter parameter field can be 0 or 4 bytes tall:<br/>
  Nonzero offsets are intended for executables with multiple sections and
  cross-section jumps. The offset shall/must match the filter's alignment.
 <B> unfilter_bcj_x86(buf,len,offset):</B>
-  i=0, len=len-4, offset=offset+4
+  i=0, len=len-4, offset=offset+4, h=0     ;h=flags for skipped opcodes
   while i<len
     x=byte[buf+i], i=i+1
-    if (x AND FEh)=E8h                     ;Opcode=E8h or E9h
-      x=LittleEndian32bit[buf+i]
-      if ((x+01000000h) AND FE000000h)=0   ;MSB=00h or FFh
-        LittleEndian32bit[buf+i]=SignExpandLower25bit(x-i-offset)
-      i=i+4
+    if (x AND FEh)<>E8h then h=(h*2) AND 7, continue     ;not E8h or E9h
+    if h=0 then k=0, elseif h=1 then k=1, elseif h=2 then k=2, elseif h=4 then k=3
+    ok = (h=0,1,2,4) and (byte[buf+i+3]=00h or FFh)
+    if k>0 and (byte[buf+i+3-k]=00h or FFh) then ok=0
+    if ok=0 then h=(h*2+1) AND 7, continue
+    x=LittleEndian32bit[buf+i]-i-offset
+    if k>0 then
+      while ((x shr (24-k*8)) AND FFh)=(00h or FFh)
+        x=(x XOR ((1 shl (32-k*8))-1))-i-offset
+    LittleEndian32bit[buf+i]=SignExpandLower25bit(x), i=i+4, h=0
 <B> unfilter_bcj_arm(buf,len,offset):</B>
   i=0, len=len/4, offset=(offset+8)/4
   while i<len
@@ -2680,7 +2692,8 @@ Metadata Block Types:<br/>
   3bit   Number of channels-1 (00h..07h = 1..8 channels)
   5bit   Bits per sample-1    (03h..1Fh = 4..32 bits) (max 24bit implemented)
   36bit  Total number of samples per channel (or 0=Unknown)
-  128bit MD5 on unencoded audio data (...in which format? endian/interleave?)
+  128bit MD5 on unencoded audio data (signed, little-endian, 1-4 whole bytes per
+          sample, channels interleaved)
 ```
 
 #### More info
@@ -3572,10 +3585,13 @@ TAR Chunk format:<br/>
   149h 8   octal  Device major  ;\device number (when Type="4")
   151h 8   octal  Device minor  ;/
   159h 155 ?      Whatever prefix         ;-when ID="ustar",00h,"00" or 6x00h
-  159h 131 ?      Whatever prefix         ;\
-  1DCh 12  octal  File access time        ; when ID="ustar  ",00h
+  159h 131 text   Whatever prefix         ;\when ID="ustar",00h,"00" and
+  1DCh 12  octal  File access time        ; [1FCh]="tar",00h ("star" variant)
   1E8h 12  octal  File status-change time ;/
-  1F4h 12  -      Zeropadding to 200h-byte boundary
+  159h 12  octal  File access time        ;\when ID="ustar  ",00h
+  165h 12  octal  File status-change time ; (times are zerofilled if not used)
+  171h 131 -      Whatever GNU stuff      ;/(zerofilled, except in sparse files)
+  1F4h 12  -      Zeropadding to 200h-byte boundary (or "tar",00h at 1FCh)
   200h ..  -      File data (Filesize bytes)
   ...  ..  -      Zeropadding to 200h-byte boundary
 ```
@@ -3593,7 +3609,7 @@ See also: <https://www.gnu.org/software/tar/manual/html_node/Standard.html>
 #### CPIO Format (1977) (and MAC .PAX files)
 ```
   0000h ..        CPIO Chunk(s) (with actual files)
-  ...   57h       CPIO Chunk    (with filename "TRAILER!!!",00h)
+  ...   ..        CPIO Chunk    (with filename "TRAILER!!!",00h) (26h/57h/7Ch bytes)
   ...   ..        Zeropadding to 200h-byte boundary (not always present)
 ```
 The chunks are simple, but they do exist in five different variants:<br/>
