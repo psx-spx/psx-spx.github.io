@@ -157,15 +157,19 @@ The error is reported late: EPC is the address of the access instruction + 4 in
 uncached code, and + 8 when the code is in the instruction cache (or + 4 with BD
 set, if a branch opcode directly follows the access). When the code
 after the access still has to be loaded into the cache, EPC was anywhere from the
-access itself to 16 bytes after it.<br/>
+access itself to 16 bytes after it. The distance is the same every time and
+depends on the place of the access in its cache line and on branches after it:
+with no branch near, it is 8, 4, 16 and 12 bytes for an access in word 0, 1, 2
+and 3 of the line.<br/>
 If the access is in the delay slot of a taken branch, then BD is not set, and EPC
 is the branch target (uncached code), the target + 4 (code already in the cache),
 or up to 12 bytes after the target (code still being loaded into the cache), so
 the handler cannot find the faulting opcode from EPC.<br/>
 The scratchpad is exactly 1KB: 1F800400h-1F800FFFh bus-errors, and so does
 BF800000h (the scratchpad is not reachable through KSEG1).<br/>
-In the I/O region, these bus-error: 1F801024h, 1F801064h, 1F801200h, 1F801830h
-and 1F801A00h. These do not: 1F801130h (reads 0), and 1F801E80h and 1F801FFCh
+For the gaps in the I/O region that bus-error, see
+[Locked Locations](unpredictablethings.md#locked-locations-in-memory-and-io-area).
+These do not: 1F801130h (reads 0), and 1F801E80h and 1F801FFCh
 (read FFFFFFFFh).<br/>
 The Expansion 1, Expansion 2 and BIOS regions end where the Delay/Size
 registers say: accesses past the configured size bus-error, for example
