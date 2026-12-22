@@ -48,6 +48,8 @@ and as numeric digits). The function returns R2=result, and
 [src\_end]=end\_address (ie. usually the address of the ending 00h byte; or of
 any other unexpected end-byte). If src points to 00000000h, then the function
 returns r2=0, and leaves [src\_end] unchanged.<br/>
+Caution: src\_end must be a valid address. Unlike in the C standard, passing 0
+isn't handled, the end\_address is then written to [00000000h].<br/>
 
 #### A(0Ch) - strtoul(src, src\_end, base)
 `unsigned long strtoul(const char *src, char **src_end, int base);`<br/>

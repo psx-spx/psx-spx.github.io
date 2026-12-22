@@ -9,32 +9,34 @@ the BIOS.<br/>
 #### CDROM Events
 ```
   F0000003h,10h  cdrom DMA finished (all sectors finished)
-  F0000003h,20h  cdrom ?
+  F0000003h,20h  cdrom command completed
   F0000003h,40h  cdrom dead feature (delivered only by unused functions)
   F0000003h,80h  cdrom INT4 (reached end of disk)
   F0000003h,100h         n/a ?  ;undelivered, but not opened, nor delivered
-  F0000003h,200h                ;undelivered, but not opened
-  F0000003h,8000h
+  F0000003h,200h cdrom INT without pending command ;undelivered, but not opened
+  F0000003h,8000h cdrom error (INT5)
 ```
 
 #### Memory Card - Higher Level File/Device Events
 ```
   0000000xh,4     card file handle (x=fd) done okay
   F4000001h,4     card done okay (len=0)
-  F4000001h,100h  card err busy  ;A(A9h)
-  F4000001h,2000h card err eject ;A(AAh) or unformatted (bad "MC" id)
+  F4000001h,100h  card err timeout (no card) ;A(A9h)
+  F4000001h,2000h card err changed ;A(AAh) or unformatted (bad "MC" id)
   F4000001h,8000h card err write ;A(A8h) or A(AEh) or general error
 ```
 
 #### Memory Card - Lower Level Hardware I/O Events
 ```
   F0000011h,4      finished okay
-  F0000011h,100h   err busy
-  F0000011h,200h     n/a ?
-  F0000011h,2000h  err
-  F0000011h,8000h  err
-  F0000011h,8001h  err (this one is NOT undelivered!)
+  F0000011h,100h   err timeout (no card)
+  F0000011h,200h     n/a (undelivered, but never delivered)
+  F0000011h,2000h  err card was changed
+  F0000011h,8000h  err general, or write error (when using _card_info)
+  F0000011h,8001h  err previous write failed (this one is NOT undelivered!)
 ```
+While card handling is enabled (StartCARD2), the BIOS undelivers these events on
+each Vblank, so they must be tested within the same frame.<br/>
 
 #### Timer/Vblank Events
 ```

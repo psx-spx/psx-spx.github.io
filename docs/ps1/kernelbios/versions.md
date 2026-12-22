@@ -27,6 +27,9 @@ data.<br/>
 The "CEX-3000 KT-3" version is already almost the same as "CEX-3000/1001/1002".
 Aside from version/date, the only differences are at offset BFC00014h..1Fh, and
 BFC003E0h (both related to Port 1F801060h).<br/>
+The BIOS of the Japanese SCPH-5500 (v3.0) has the 1995 kernel, but its boot code
+has code instead of NOPs at BFC00024h..BFC00047h: a short delay loop, and a store
+of zero to 00086A24h.<br/>
 
 #### Bootmenu/Intro Versions
 This portion was updated more often. It's customized for PAL/NTSC displays,
