@@ -32,7 +32,8 @@ brackets where one exists.<br/>
   43h  EnterConfigMode    Enter Configuration Mode (or stay in normal mode)
 ```
 Transfer length in Normal Mode is 5 bytes (Digital mode), or 9 bytes (Analog
-mode), or up to 21 bytes (Dualshock2).<br/>
+mode), or up to 21 bytes (Dualshock2). In Digital mode, it increases to 7 or 9
+bytes when Command 4Dh maps a motor to the 6th..9th command byte.<br/>
 
 #### Configuration Mode
 ```
@@ -93,15 +94,20 @@ always "F3h 5Ah" (instead of the normal analog/digital ID bytes).<br/>
 ```
   xx=00h Stay in Normal mode
   xx=01h Enter Configuration mode
+  xx=02h..FFh Same as 00h (tested with 02h and FFh, on SCPH-110 and Dualshock2)
 ```
 Controllers without config mode don't enter it (eg. the SCPH-1180 stops
 acknowledging after the ID byte), which is how software tells them apart from
 extended protocol controllers.<br/>
 Caution: In addition to activating configuration commands, entering config mode
-also activates a Watchdog Timer. It resets the controller if there's been no
-communication for about 1 second or so. The watchdog timer remains active even
-when returning to normal mode via Exit Config command. The reset disables and
-locks rumble motors, and switches the controller to Digital Mode (with LED=off,
+also activates a Watchdog Timer. It resets the controller if its port hasn't been
+selected for a while: about 3 seconds on a SCPH-110, and about 2.5 seconds on a
+Dualshock2 (one pad of each tested, SCPH-1200 not tested). Selecting the port is
+enough, even without sending a byte, or when accessing the memory card on the same
+port. Accesses to the other port don't count. The watchdog timer remains active
+even when returning to normal mode via Exit Config command. The reset leaves config
+mode, disables and locks the rumble motors (they are unmapped, Command 4Dh returns
+FFh bytes), and switches the controller to Digital Mode (with LED=off,
 and analog inputs disabled). To prevent this, be sure to keep issuing joypad
 reads even when not needing user input (eg. while loading data from
 CDROM).<br/>
@@ -130,6 +136,7 @@ button data. It can be used to return to normal mode.<br/>
 ```
   xx=00h Enter Normal mode (Exit Configuration mode)
   xx=01h Stay in Configuration mode
+  xx=02h..FFh Same as 01h (tested with 02h and FFh, on SCPH-110 and Dualshock2)
 ```
 Back in normal mode, the rumble motors (if they were enabled) can be controlled
 with normal command 42h.<br/>
@@ -144,7 +151,7 @@ analog pads that table is {Digital, Analog}, so:<br/>
 ```
   When Mode=00h      --> Digital mode, with LED=Off
   When Mode=01h      --> Analog mode, with LED=On/red
-  When Mode=02h..FFh --> Ignored (and, in case of dualshock2: set Err=FFh)
+  When Mode=02h..FFh --> Ignored (and set Err=FFh, see below)
 ```
 The Lock byte can be:<br/>
 ```
@@ -152,11 +159,14 @@ The Lock byte can be:<br/>
   When Lock=03h      --> Lock (stay in current mode, ignore Analog button)
   When Lock=04h..FFh --> Acts same as (Lock AND 03h)
 ```
-The Err byte is usually 00h. The exception is Dualshock2, which sets Err=FFh
-upon Mode=02h..FFh. Older PSX/PSone controllers don't do that.<br/>
-libpad's PadSetMainMode(port, offs, lock) sends this command with offs and
-lock as given, followed by Command 4Dh re-sending the previously set actuator
-alignment.<br/>
+The Err byte is usually 00h, and FFh upon Mode=02h..FFh (on SCPH-110 and
+Dualshock2). Older PSX controllers (SCPH-1200) reportedly don't set Err (not
+tested).<br/>
+Command 44h also resets the actuator map to six FFh bytes, even if Mode is
+unchanged or invalid (on SCPH-110 and Dualshock2). So Command 4Dh must be sent
+after it. libpad's PadSetMainMode(port, offs, lock) does that: it sends this
+command with offs and lock as given, followed by Command 4Dh re-sending the
+previously set actuator alignment.<br/>
 
 #### Config Mode - Command 45h - QueryModel
 ```

@@ -65,8 +65,10 @@ In practice, one would usually send either one of these command/values:<br/>
   Send  01h 4Dh 00h FFh FFh FFh FFh FFh FFh    ;disable motor control
 ```
 Alternately, one could swap the motors by swapping values in aa/bb. Or one
-could map the motors anywhere to cc/dd/ee/ff. This will increase the command
-length in digital mode, hence changing digital mode ID from 41h to 42h or 43h.
+could map the motors anywhere to cc/dd/ee/ff. This increases the command
+length in digital mode, hence changing digital mode ID from 41h to 42h (cc/dd) or
+43h (ee/ff). The extra reply bytes are 00h (tested with motor values 00h only). In
+analog mode, length and ID don't change (tested on SCPH-110 and Dualshock2).
 Or, one could map further rumble motors or other outputs to the six bytes, if
 any such controller existed.<br/>
 In the initial state, aa..ff are all FFh, and the controller then uses the old
