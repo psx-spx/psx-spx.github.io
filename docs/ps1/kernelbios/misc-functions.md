@@ -81,6 +81,25 @@ qsort), which is allowing to skip some elements, and to jump back and forth in
 the array, until it has found the desired element (or the location where it'd
 be, if it'd be in the array). Both functions return the address of the element
 (or 0 if it wasn't found).<br/>
+The callback parameters are callback(key,element) for lsearch, but
+callback(element,key) for bsearch.<br/>
+BUG: bsearch finds only some of the elements, and may also compare (and return)
+the nonexistent element [nel] after the end of the array (tested with
+nel=0..9):<br/>
+```
+  nel   elements that can be found (assuming that all are different)
+  0     none (but 0, which is after the end of the array)
+  1     0 (and 1)
+  2     0 (and 2)
+  3     0,2 (and 3)
+  4     0,3 (and 4)
+  5     0,3 (and 5)
+  6     0,4 (and 6)
+  7     0,4,6 (and 7)
+  8     0,5,7 (and 8)
+  9     0,5,8 (and 9)
+```
+For all other elements, it returns 0. Do not use it.<br/>
 
 #### C(19h) - \_ioabort(txt1,txt2)
 `void _ioabort(const char *txt1, const char *txt2);`<br/>
