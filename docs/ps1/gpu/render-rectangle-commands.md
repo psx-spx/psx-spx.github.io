@@ -50,6 +50,9 @@ rendering the rectangle pixels.<br/>
 Optionally, X/Y-Flip bits can be set in TPage.Bit12/13, these bits cause the
 texture coordinates to be decremented (instead of incremented). The X/Y-Flip
 bits do affect only Rectangles (not Polygons, nor VRAM Transfers).<br/>
+With X-Flip, the first pixel uses texture coordinate U OR 1, so an even U starts
+one texel further to the right than without X-Flip. With Y-Flip, the first row uses V,
+regardless of whether V is even or odd.<br/>
 Caution: X/Y-Flip is a v2 GPU feature, and is absent on the v0 GPU used by
 early consoles such as the SCPH-1000.<br/>
 

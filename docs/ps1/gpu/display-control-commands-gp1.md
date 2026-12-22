@@ -47,7 +47,9 @@ selects a DMA direction again.<br/>
 ```
   0-23  Not used (zero)
 ```
-Resets the command buffer and CLUT cache.<br/>
+Resets the command buffer. It flushes neither the texture cache nor the CLUT
+cache, use [GP0(01h)](i-o-ports-dma-channels-commands-vram.md#clear-cache) for
+that.<br/>
 This also drops a command still waiting for its parameters, and the DMA request
 comes back at once, so a DMA2 transfer that is still enabled carries on, its
 next words taken as new commands. A linked list stopped inside a command
@@ -219,7 +221,10 @@ causes ugly flickering, so a non-interlaced low resolution image typically has
 better quality than a high resolution interlaced image, a pretty bad example
 is the intro screens shown by the BIOS). The Display Area Color Depth bit does
 NOT affect GP0 draw commands, which always draw in 15 bit. However, the
-Vertical Interlace flag DOES affect GP0 draw commands.<br/>
+Vertical Interlace flag DOES affect GP0 draw commands in 480-line mode, see
+[Draw to display enable](misc.md#draw-to-display-enable).<br/>
+The dot clock is the video clock divided by 10, 8, 5 or 4 for bits 0-1 = 0, 1, 2
+or 3. With bit 6 set, it is the video clock divided by 7, whatever bits 0-1 are.<br/>
 Bit 7 is referred to as "reverse" by older versions of Sony's GPU library and is
 only supported on v1 arcade/prototype GPUs; the only game currently known to use
 it is Crypt Killer (Konami GQ). On a v2 GPU setting this bit seems to do
