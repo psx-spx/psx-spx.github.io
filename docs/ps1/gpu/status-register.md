@@ -72,19 +72,19 @@ Neither change is tied to the vblank. Bit 31 goes to 1 on scanline Y1, the top
 of the display area, and back to 0 at the vblank. Bit 13 changes on the last
 scanline of each frame, the one before scanline 0: it falls at the end of the
 long frame and rises at the end of the short one. Moving Y2 moves bit 13's
-change relative to the vblank (1 and 2 lines after it with Y2=104h, 21 and 22
-with Y2=F0h, in NTSC), and moving Y1 moves bit 31's (39 lines after the vblank
-with Y1=20h). A Y2 past the last scanline of the field (108h in NTSC) gives no
-vblank IRQ at all.<br/>
+change relative to the vblank: in NTSC it comes 1 and 2 lines after the vblank
+with Y2=104h, 21 and 22 with Y2=F0h. Moving Y1 moves bit 31's change: with
+Y1=20h it comes 39 lines after the vblank. A Y2 past the last scanline of the
+field (108h in NTSC) gives no vblank IRQ at all.<br/>
 So on a v2 GPU bit 13 tells the fields apart all the way through the vblank.
-On a v0 GPU bit 13 never sets in this mode, which leaves bit 31, which behaves
+On a v0 GPU bit 13 never sets in this mode, which leaves bit 31. Bit 31 behaves
 the same on both and, with an even Y, only reads 1 during the displayed lines
 of the long field.
 The timeline is the same at 256, 320 and 640 pixels wide and does not depend on
 GP0(E1h).10 or on the display being enabled. PAL was measured at 256 pixels
 wide only. The 368 and 512 pixel widths are not covered here.<br/>
-With GP0(E1h).10=0, the rows of the parity bit 31 indicates (odd rows while it
-reads 1, even rows while it reads 0) are the ones the GPU does not draw; see
+With GP0(E1h).10=0, the GPU does not draw the rows of the parity bit 31
+indicates: odd rows while it reads 1, even rows while it reads 0. See
 [Draw to display enable](misc.md#draw-to-display-enable).<br/>
 
 #### Switching interlace on and off
@@ -93,27 +93,28 @@ frame is the 263-line (313 in PAL) one. Its extra line is at the bottom, after
 its vblank, so the long vblank-to-vblank field in the table above holds the
 display of a short frame: with an even Y, bit 31 reads 1 during a short frame's
 display and 0 during a long frame's.<br/>
-The GPU keeps a field flag while interlace is off: the type of the frame
-interlace was last turned off in, or long after GP1(00h). On a v2 GPU bit 13
-shows it (1=long); on v0 it exists but is not visible. When GP1(08h) turns
-interlace on (240p to 480i), the frame the write falls in becomes the held type,
-whatever line the write lands on and however many 240p frames came in between,
-and the frames alternate from there. The write frame does not toggle the flag
-first: after a held long frame, that frame keeps bit 31 at 0 and the first
-display with bit 31 at 1 is in the next frame. The exception is a write near the
-end of the frame, in the windows below.<br/>
+The GPU keeps a field flag while interlace is off. The flag is the type of the
+frame in which interlace was last turned off. After GP1(00h) it is "long". On a
+v2 GPU bit 13 shows it (1=long). On v0 it exists but is not visible.<br/>
+When GP1(08h) turns interlace on (240p to 480i), the frame the write falls in
+becomes the held type, and the frames alternate from there. It does not matter
+which line the write lands on or how many 240p frames came in between. The write
+frame does not toggle the flag first: after a held long frame, that frame keeps
+bit 31 at 0 and the first display with bit 31 at 1 is in the next frame. The
+exception is a write near the end of the frame, in the windows below.<br/>
 After interlace is turned off (480i to 240p), every frame is 263 lines (314 in
 PAL) from the frame in progress on, and bit 31 toggles per scanline from the
-write on. The held flag is the type of the frame interlace was turned off in,
-except from a point inside scanline 311 (261 in NTSC), where the next frame's
-type has already been chosen and is held instead. That point is the same line
-for both types: the last line of a short frame, in the first half of it, and
-the line before the last of a long one. Bit 13 keeps the held value in 240p, so it
-reads 0 or 1 depending on where interlace was turned off; in 480i it changes on
-each frame's last line (see above), which for a long frame is one line after the
-point that chooses the next frame. GP1(00h) sets the flag itself to long, not
-only bit 13: bit 13 reads 1 after it, and the next switch to 480i starts with a
-long frame on v0 as well.<br/>
+write on. The held flag is the type of the frame interlace was turned off in.
+The exception starts at a point inside scanline 311 (261 in NTSC): from there on
+the next frame's type has already been chosen and is held instead. That point is
+on the same line for both types. In a short frame it is in the first half of the
+last line. In a long frame that line is the one before the last.<br/>
+Bit 13 keeps the held value in 240p, so it reads 0 or 1 depending on where
+interlace was turned off. In 480i it changes on each frame's last line (see
+above), which for a long frame is one line after the point that chooses the next
+frame. GP1(00h) sets the flag itself to long, not only bit 13: bit 13 reads 1
+after it, and the next switch to 480i starts with a long frame on v0 as
+well.<br/>
 With GP1(08h).5 set but the vertical resolution bit (GP1(08h).2) clear, the
 fields keep alternating in length and bit 13 keeps changing per field, but bit
 31 toggles per scanline as in 240p.<br/>
@@ -131,10 +132,10 @@ given here to about half a line:
   long,  NTSC        middle of scanline 261      start of scanline 262
 ```
 (\*) Late in scanline 261 when NTSC mode runs from a PAL video clock.<br/>
-For example, in PAL, interlace turned off at scanline 309 and back on at 312
-makes the next vblank IRQ come 1008 lines after the first write, which is
-(1024-309)+293 with Y2=125h (293), and bit 31 rises 754 lines after it, which is
-scanline 39 (Y1) after a wrap at 1024.<br/>
+For example, in PAL, interlace is turned off at scanline 309 and back on at 312.
+The next vblank IRQ then comes 1008 lines after the first write, which is
+(1024-309)+293 with Y2=125h (293). Bit 31 rises 754 lines after the first write,
+which is scanline 39 (Y1) after a wrap at 1024.<br/>
 Bit 31 behaves the same on v0 and v2 in all of these cases, display on and off.
 Measured in NTSC on a SCPH-1000 (v0), a SCPH-1001 and a SCPH-5501 (v2), PAL on a
 SCPH-1000, a SCPH-5501 and a SCPH-7001; the Y1/Y2 variations on a SCPH-5501, a
@@ -157,29 +158,29 @@ cycles at most), a quad once its first triangle is drawn, and a poly-line when
 its last segment starts; see the table in
 [GP0 write FIFO](i-o-ports-dma-channels-commands-vram.md#gp0-write-fifo). A
 poly-line holds it at 0 through its whole stream, under every GP1(04h) setting.
-The bit is used as DMA request in DMA Mode 2, accordingly, the DMA hangs if a
+The bit is used as DMA request in DMA Mode 2. Accordingly, the DMA hangs if a
 block or linked-list node ends between a polygon or line command word and its
 last parameter.<br/>
-RFFL (bit 27): Gets set after sending GP0(C0h) and its parameters, and stays set until
-all data words are received; used as DMA request in DMA Mode 3. While it is set
-the GPU runs no GP0 command: words written meanwhile wait in the FIFO and run
-once the last GPUREAD word has been read. During that time bit 26 reads 0 and
-bit 28 reads 1 only while nothing is queued. Bit 25 follows bit 28 with
-GP1(04h)=2; with GP1(04h)=1 it still means fewer than 9 words counted, and falls one word
-earlier than behind a drawing command (at the 9th or 10th word written), so a
-DMA2 transfer in that mode keeps sending words during the read. GP1(01h) clears
-bit 27 and ends the transfer.<br/>
-IDLE (bit 26): Gets set when the GPU wants to receive a command. If the bit is cleared,
-then the GPU wants to either receive additional parameters/data or it is busy with command
-execution (and doesn't want to receive anything). Note that this bit can NOT be used
-to determine when the GPU is finished drawing a DMA chain of primitives, as it will briefly
-go high after processing each primitive.<br/>
+RFFL (bit 27): Gets set after sending GP0(C0h) and its parameters, and stays set
+until all data words are received. It is used as DMA request in DMA Mode 3.
+While it is set the GPU runs no GP0 command: words written meanwhile wait in the
+FIFO and run once the last GPUREAD word has been read. During that time bit 26
+reads 0 and bit 28 reads 1 only while nothing is queued. Bit 25 follows bit 28
+with GP1(04h)=2. With GP1(04h)=1 it still means fewer than 9 words counted, and
+falls one word earlier than behind a drawing command (at the 9th or 10th word
+written). So a DMA2 transfer in that mode keeps sending words during the read.
+GP1(01h) clears bit 27 and ends the transfer.<br/>
+IDLE (bit 26): Gets set when the GPU wants to receive a command. If the bit is
+cleared, then the GPU either wants to receive additional parameters/data, or it
+is busy with command execution and doesn't want to receive anything. This bit
+can NOT be used to determine when the GPU is finished drawing a DMA chain of
+primitives, as it will briefly go high after processing each primitive.<br/>
 A GP0(A0h) transfer still waiting for image data keeps bit 26 at 0 while bit 28
 reads 1, under every GP1(04h) setting, and bit 25 reads 1 with GP1(04h)=1 or 2.
 So bit 28 does not mean that an upload is finished. DMA2 in that state keeps
 sending words, and the GPU takes them as image data. This holds however long the
 GPU waits, for a transfer one word short of a valid size as for a huge one.<br/>
-Bit25: This is the DMA Request bit, however, the bit is also useful for non-DMA
-transfers, especially in the FIFO State mode. With GP1(04h)=2 it rises together
-with bit 28 after a command in nearly every case; once, after a flat triangle,
-bit 28 read 1 at once and bit 25 only ~200 cycles later (?).<br/>
+Bit25: This is the DMA Request bit. It is also useful for non-DMA transfers,
+especially in the FIFO State mode. With GP1(04h)=2 it rises together with bit 28
+after a command in nearly every case. Once, after a flat triangle, bit 28 read 1
+at once and bit 25 only ~200 cycles later. That observation is uncertain.<br/>
