@@ -420,7 +420,7 @@ An MDS file consists of the following parts:<br/>
 #### Session-Blocks (18h bytes)
 ```
   00h 4   Session Start Sector (starting at FFFFFF6Ah=-150 in first session)
-  04h 4   Session End Sector     (XXX plus 150 ?)
+  04h 4   Session End Sector     (=Lead-out LBA, ie. last sector plus 1)
   08h 2   Session number (starting at 1) (non-BCD)
   0Ah 1   Number of Data Blocks with any Point value (Total Data Blocks)
   0Bh 1   Number of Data Blocks with Point>=A0h      (Special Lead-In info)
@@ -447,6 +447,7 @@ TOC info for Track 1 and up.<br/>
 For Point\>=A0h, below 44h bytes at [0Ch..4Fh] are zero-filled<br/>
 ```
   0Ch 4   Offset to Index-block for this track    (from begin of .MDS file)
+          (for DVD: Number of sectors, there is no Index-block)
   10h 2   Sector size (800h..930h) (or 860h..990h if with subchannels)
   12h 1   Unknown (02h) (maybe number of indices?)
   13h 11h Zero
@@ -459,19 +460,22 @@ For Point\>=A0h, below 44h bytes at [0Ch..4Fh] are zero-filled<br/>
 Trackmode:<br/>
 ```
   (upper 4bit seem to be meaningless?)
+  (sizes below are examples, use the Sector size entry; eg. AAh was also
+  seen with 930h, and A9h with 990h)
   00h=None (used for entries with Point=A0h..FF)
   A9h=AUDIO       ;sector size = 2352    930h  ;bytes 000h..92Fh
   AAh=MODE1       ;sector size = 2048    800h  ;bytes 010h..80Fh
   ABh=MODE2       ;sector size = 2336    920h  ;bytes 010h..92Fh
   ACh=MODE2_FORM1 ;sector size = 2048    800h  ;bytes 018h..817h (incomplete!)
-  ADh=MODE2_FORM2 ;sector size = 2324+0? 914h  ;bytes 018h..91Bh (incomplete!)
+  ADh=MODE2_FORM2 ;sector size = 2324+0? 914h  ;bytes 018h..92Bh (incomplete!) (calculated)
   ADh=MODE2_FORM2 ;sector size = 2324+4? 918h  ;bytes ??..?? (contains what?)
   ECh=MODE2       ;sector size = 2448    990h  ;(930h+60h) (with subchannels)
 ```
 
 #### Index Blocks (usually 8 bytes per track)
 ```
-  00h 4  Number of sectors with Index 0 (usually 96h or zero)
+  00h 4  Number of sectors with Index 0 (usually 96h or zero) (seen in one
+         image: these sectors are missing in .MDF file, see Track start offset)
   04h 4  Number of sectors with Index 1 (usually size of main-track area)
 ```
 Index blocks are usually/always 8 bytes in size (two indices per track, even
@@ -520,7 +524,9 @@ Nero is probably the most bloated and most popular CD recording software. The
 first part of the file contains the disk image, starting at sector 00:00:00,
 with 800h..930h bytes per sector. Additional chunk-based information is
 appended at the end of the file, usually consisting of only four chunks:
-CUES,DAOI,END!,NERO (in that order).<br/>
+CUES,DAOI,END!,NERO (in that order). Newer files usually have
+CUEX,DAOX,SINF,MTYP,END!,NER5. One multi-session image was seen: it has one
+CUEX,DAOX pair per session, followed by one SINF per session.<br/>
 
 #### Chunk Entrypoint (in last 8/12 bytes of file)
 ```
@@ -578,12 +584,12 @@ below repeated for each track,<br/>
         7=Audio/930h ;full sector (plain audio data)
       Mode values from wikipedia:
         00h for data                                     Mode1/800h
-        02h
+        02h for Mode 2 Form 1 data                       Mode2/800h (one image seen)
         03h for Mode 2 Form 1 data   eh? FORM1???        Mode2/920h
-        05h for raw data                                 Mode1?/930h
+        05h for raw data                                 Mode1/930h (one image seen)
         06h for raw Mode 2/form 1 data                   Mode2/930h
         07h for audio                                    Audio/930h
-        0Fh for raw data with sub-channel                Mode1?/930h+WHAT?
+        0Fh for raw data with sub-channel                Mode1/930h+60h (one image seen)
         10h for audio with sub-channel                   Audio/930h+WHAT?
         11h for raw Mode 2/form 1 data with sub-channel  Mode2/WHAT?+WHAT?
        Note: Some newer files do actually use different sector sizes for each
@@ -632,7 +638,7 @@ below repeated for each track,<br/>
   1   Zero (00h)
 ```
 
-#### Session Info (begin of a session) (contained only in multi-session images)
+#### Session Info (one per session, also in newer single-session images)
 ```
   4   Chunk ID "SINF"
   4   Chunk size (bytes)
@@ -653,7 +659,7 @@ below repeated for each fragment,<br/>
 ```
   4   Chunk ID "MTYP"
   4   Chunk size (bytes)
-  4   Unknown? (00000001h for CDROM) (maybe other value for DVD)
+  4   Media Type (00000001h for CDROM) (0000001Ch in one DVD-size image)
 ```
 
 #### Optional Filenames (names where the image was generated from?)
@@ -676,7 +682,9 @@ chunk names) (as indicated by the "/" slashes).<br/>
 CAUTION: All 16bit/32bit/64bit values are in big endian byte-order.<br/>
 
 #### Missing
-Unknown if newer NRG versions do also support subchannel data.<br/>
+Subchannel data is supported in newer NRG versions (see Mode 0Fh..11h). In
+one image with Mode 0Fh it is stored as 60h bytes interleaved P-W after each
+sector (10h and 11h are probably the same).<br/>
 
 
 
@@ -815,7 +823,8 @@ Below is repeated LEN times (with LEN being the Length value plus 1):<br/>
   Type 0: load 1 byte, save 1 byte
   Type 1: load 803h bytes [0Ch..0Eh,10h..80Fh], save 930h bytes [0..92Fh]
   Type 2: load 804h bytes [14h..817h], save 920h bytes [10h..92Fh]
-  Type 3: load 918h bytes [14h..91Bh], save 920h bytes [10h..92Fh]
+  Type 3: load 918h bytes [14h..92Bh], save 920h bytes [10h..92Fh]
+          (Type 3 range is calculated from the 918h size, not checked on a file)
 ```
 Type 1-3 are reconstructing the missing bytes before saving. Type 2-3 are
 saving only 920h bytes. If the original image contained full 930h byte sectors,
@@ -970,35 +979,39 @@ isn't very good to compress audio sectors that way.<br/>
   000018h 4    Offset of the file PIC1.PNG  (3D8h) or PICT1.PNG
   00001Ch 4    Offset of the file SND0.AT3  (3D8h)
   000020h 4    Offset of the file DATA.PSP  (3D8h)
-  000024h 4    Offset of the file DATA.PSAR (10000h)
+  000024h 4    Offset of the file DATA.PSAR (10000h) (or 20000h and up, if so,
+               all addresses from 010000h and up must be adjusted accordingly)
   000028h ..   PARAM.SFO file (zerofilled in homebrew PBP)
   0003D8h ..   PNG files etc  (zerofilled in homebrew PBP)
   010000h 0Ch  ID "PSISOIMG0000"
-  01000Ch 4    PBP Size-10000h              (144740h)
-  010010h 4    PBP Size-6420h (???)         (14E320h)
+  01000Ch 4    End of Sectors-10000h (offset to STARTDAT, if any) (144740h)
+  010010h 4    PBP Size-6420h (???)         (14E320h) (or zero)
   010014h ..   Zerofilled
   010400h 0Bh  Game ID ("_SCUS_94476" for Hot Shots Golf 2)
   01040Bh ..   Zerofilled
-  010800h A00h TOC List    (0Ah-byte per entry) (unused entries are zerofilled)
+  010800h A00h TOC List    (0Ah-byte per entry) (unused entries are zerofilled,
+               or contain garbage; use Point=A1h for number of tracks)
   011200h 20h  Zerofilled
-  011220h 4    PBP Size-D2CFh (???)         (147471h)
+  011220h 4    Usually [01000Ch]+2D31h      (147471h)
   011224h 4    Zero
   011228h 4    Unknown     (7FFh)
-  01122Ch 11h  Game Name   ("Hot Shots Golf",C2h,AEh,"2")
-  01123Dh ..   Zerofilled
+  01122Ch 80h  Game Name   ("Hot Shots Golf",C2h,AEh,"2") (terminated by 00h)
+  0112ACh 4    Unknown     (usually 3)
+  0112B0h ..   Zerofilled
   014000h ..   Sector List (20h-byte per entry) (unused entries are zerofilled)
   ...     ..   Zerofilled
   110000h ..   Deflated sectors (9300h bytes after decompression)
   15467Dh B8h  One extra compression block that is NOT in Sector List ???
-  154735h 0Bh  Weird padding with ASCII "00000000000"
+  154735h 0Bh  Padding to 10h-byte boundary with ASCII "00000000000"
+  154740h ..   STARTDAT (if any)
   154740h -    End of file
  TOC List (Subchannel Q with ADR=1 during Lead-In):
   000h 1   ADR/Control (eg. 41h=Data Track)
   001h 1   Track       (always 00h=Lead-in for all TOC List entries)
-  002h 1   Point       (A0h, A1h, A2h, or Track 01h and up)      (BCD?)
-  003h 3   Dummy MSF   (usually 00:00:00 or weirdly 00:02:01)    (BCD?)
+  002h 1   Point       (A0h, A1h, A2h, or Track 01h and up)      (BCD)
+  003h 3   Usually Index 0 MSF (00:00:00 for A0h..A2h, 00:02:01 for Track 1) (BCD)
   006h 1   Reserved    (00h)
-  007h 3   Actual MSF  (or TOC info for Point=A0h,A1h)           (BCD?)
+  007h 3   Index 1 MSF (or TOC info for Point=A0h,A1h, Lead-out for A2h) (BCD)
  Example TOC (DBALL.PBP):
   41 00 A0 00 00 00 00 01 20 00   ;First Track (1) and Type (20h=CDROM-XA)
   41 00 A1 00 00 00 00 01 00 00   ;Last Track Number (1)
@@ -1021,7 +1034,7 @@ isn't very good to compress audio sectors that way.<br/>
   (remaining entries are zerofilled)
  Sector List:
   000h 4   Offset-110000h to Sector(N*10h)
-  004h 2   Compressed size of Sector(N*10h+(0..0Fh))   ;9300h=uncompressed?
+  004h 2   Compressed size of Sector(N*10h+(0..0Fh))   ;9300h=uncompressed
   006h 2   Zero (but, reportedly "usually 1... and 0 for the last entry")
   008h 10h Zero (but, reportedly "first 10h bytes of SHA1 sum of 10h sectors")
   018h 8   Zero (padding)
@@ -1034,9 +1047,38 @@ Audio Compression format is unknown:<br/>
 ```
   ?
 ```
-Multi-disc format is unknown:<br/>
+Multi-disc files made by homebrew tools have this in DATA.PSAR (offsets are
+relative to DATA.PSAR) (all checked files are probably made by the same tool,
+retail files may differ):<br/>
 ```
-  ?
+  0000h 10h  ID "PSTITLEIMG000000"
+  0010h 4    Offset to STARTDAT
+  0014h 14h  Unknown (constant)
+  0028h ..   Zerofilled
+  0200h 5*4  Offsets to PSISOIMG0000 for Disc 1..5 (Disc 1=8000h) (0=None)
+  0214h 30h  Unknown (constant)
+  0244h ..   Zerofilled
+  0264h 0Bh  Game ID ("_SLUS_NNNNN", usually of Disc 1)
+  026Fh ..   Zerofilled
+  0284h 4    Same as [0010h]+2D31h
+  0288h 4    Zero
+  028Ch 80h  Unknown (constant)
+  030Ch 80h  Game Name (terminated by 00h)
+  038Ch 4    Unknown (7)
+  0390h ..   Zerofilled
+  8000h ..   PSISOIMG0000 for Disc 1, and so on
+```
+Each PSISOIMG0000 is same as 010000h and up in single-disc files, except that
+[00Ch] is usually 100000h+NumberOfBlocks*9300h, and [1220h] is zero.<br/>
+STARTDAT (after the last sector, relative to its start):<br/>
+```
+  000h 8    ID "STARTDAT"
+  008h 8    Unknown (1,1)
+  010h 4    Header size (50h)
+  014h 4    Size of PNG file
+  018h 38h  Zerofilled
+  050h ..   PNG file
+  ...  ..   Data starting with 00h,"PGD" (probably encrypted)
 ```
 Retail files have "PGD" encryption:<br/>
 ```
@@ -1110,7 +1152,8 @@ V3/V4 are inventing new "metadata" for info about harddisks or cdroms.<br/>
   038h 4    Number of bytes per hunk (512k maximum) (990h*8) (4C80h)
   03Ch 4    Number of bytes per sector              (990h)   (30h+60h)
   040h 14h  SHA1 on raw data
-  054h 14h  SHA1 on raw+meta
+  054h 14h  SHA1 on raw+meta (SHA1 on raw SHA1, followed by Chunk ID plus SHA1 on
+              Chunk Data for each metadata chunk, sorted by ID and SHA1)
   068h 14h  SHA1 on raw+meta of parent (0=No parent)
   ...  ..   Metadata Chunk(s)
   ...  ..   Padding to BytesPerHunk-boundary    ;\when uncompressed
@@ -1160,7 +1203,7 @@ TYPE,PGTYPE,SUBTYPE,PGSUB are followed by text strings (eg. TYPE:MODE2\_RAW).<br
   TRACK:#         CDROM current track number (1..99)
   TYPE:string     CDROM sector type/size
   SUBTYPE:string  CDROM subchannel info (usually "NONE")
-  FRAMES:#        CDROM number of sectors per track (with/without pregap?)
+  FRAMES:#        CDROM number of sectors per track (with pregap if PGTYPE:V..)
   PAD:#           Sega GDROM only: whatever pad value?
   PREGAP:#        CDROM ... maybe number of pregap sectors? (can be HUGE !!??)
   PGTYPE:string   CDROM ... whatever type?                  (usually "MODE1"??)
@@ -1174,10 +1217,10 @@ TYPE,PGTYPE,SUBTYPE,PGSUB are followed by text strings (eg. TYPE:MODE2\_RAW).<br
   SAMPLERATE:#    AV Samplerate (maybe audio samplerate, maybe in Hertz?)
  For SUBTYPE and PGSUB:
   "RW"      60h-byte interleaved   ;normal "cooked" 96 bytes per sector
-  "RW_RAW"  60h-byte uninterleaved ;raw uninterleaved 96 bytes per sector
+  "RW_RAW"  60h-byte interleaved   ;raw 96 bytes per sector (as Alcohol .MDF)
   "NONE"    0-byte                 ;no subcode data stored (default)
-  (unknown how RAW and RW_RAW differ, one format does probably store 8 bits
-  for 8 subchannels per byte... but unknown which format is doing so?)
+  (unknown how RW and RW_RAW differ, RW_RAW does store 8 bits for 8
+  subchannels per byte)
  For TYPE and PGTYPE (and CHCD numeric type 0..7):
   "MODE1/2048" or "MODE1"                   CHCD=0  800h-byte ;\Data Mode1
   "MODE1/2352" or "MODE1_RAW"               CHCD=1  930h-byte ;/
@@ -1196,7 +1239,11 @@ Older CHDMAN versions (eg. v0.146) did use nonsense "PGTYPE:MODE1" for all
 tracks, including audio tracks. Later versions (eg. v0.246) did fix that issue.
 Those newer files include a "V" prefix to indicate that the entry contains
 "valid" info (eg. "PGTYPE:VAUDIO"). Track 1 is an exception: It keeps using
-"PGTYPE:MODE1" without "V", and it's "MODE1" even on MODE2 discs.<br/>
+"PGTYPE:MODE1" without "V", and it's "MODE1" even on MODE2 discs. Further
+tracks with PREGAP:0 do the same. With "V", the pregap sectors are stored in the
+compressed data, and are included in FRAMES. A nonzero PREGAP without "V" was
+seen in one file made from a .CUE with PREGAP line, there the pregap sectors
+aren't stored, and aren't included in FRAMES.<br/>
 
 ##### CHCD Metadata (94Ch bytes, plus 10h-byte metadata header)
 ```
@@ -1229,7 +1276,7 @@ Unknown if offset is in upper or lower 44bit.<br/>
   000h 8    Offset to compressed data  (64bit big-endian)
   008h 4    CRC32 on uncompressed data (32bit big-endian)
   00Ch 3    Size of compressed data    (24bit mixed-endian: Mid, Low, High)
-  00Fh 1    Flags, indicating compression info (=whut? maybe below V34 stuff?)
+  00Fh 1    Flags (Bit0-3=Entry type, Bit4=No CRC, see below)
 ```
 V34\_MAP\_ENTRY\_FLAG\_TYPE\_MASK = 0x0f;     // what type of hunk<br/>
 V34\_MAP\_ENTRY\_FLAG\_NO\_CRC    = 0x10;     // no CRC is present (which CRC?)<br/>
@@ -1267,7 +1314,7 @@ FLAC" might mean "always FLAC" for cdroms, and "not used" elsewhere.<br/>
  exactly as shown below when computing the CRC16 on decompressed map entries):
   000h 1    Compression type (0..3=Codec0..3, 4=Uncompressed, 5=Self, 6=Parent)
   001h 3    Compressed length (24bit big-endian)
-  004h 6    Offset to compressed data (48bit big-endian)
+  004h 6    Offset to compressed data (48bit big-endian) (Self: Hunk number)
   00Ah 2    CRC16 on decompressed data (big-endian)
  V5 compression codecs:
   0,0,0,0 = CHD_CODEC_NONE        ;-unused (when using less than 4 codecs)
@@ -1382,7 +1429,7 @@ file header (per whole file).<br/>
   000h ..   Huffman-compressed data (small tree, large tree, plus data)
 ```
 
-##### Compression V5 "cdzl" (CDROM Deflate+Delate)
+##### Compression V5 "cdzl" (CDROM Deflate+Deflate)
 ```
   000h ..   ECC Flags, (SectorsPerHunk+7)/8 bytes ;little-endian, bit0=1st flag
   ...  2/3  Size of compressed Data part (SIZ)    ;big-endian, 16bit or 24bit
@@ -1524,7 +1571,7 @@ This is using some custom CHD-specific Huffman compression.<br/>
   if i<18h then goto @@small_tree_lop                                ;
  @@small_tree_done:                                                  ;
   nonlzh_explode_tree(codetree,codesizes,18h)                        ;/
-  data=00h                                                           ;\
+  data=00h, i=00h                  ;(i=00h is assumed, not tested)   ;\
  @@large_tree_lop:                                                   ;
   val=GetHuffCode(codetree)-1               ;using small tree codes  ; large
   if val>=00h then                                                   ; tree
@@ -1532,7 +1579,7 @@ This is using some custom CHD-specific Huffman compression.<br/>
   else                                                               ;
     len=GetBits(3)+2                                                 ;
     if len=7+2 then len=GetBits(8)+7+2                               ;
-    for n=1 to len, codesizes[i]=datal, i=i+1                        ;
+    for n=1 to len, codesizes[i]=data, i=i+1                         ;
   if i<100h then goto @@large_tree_lop                               ;
   nonlzh_explode_tree(codetree,codesizes,100h)                       ;/
   for n=1 to decompressed_size                                       ;\data
@@ -1555,6 +1602,7 @@ inserting dummy/padding sectors between tracks.<br/>
 That is, the critical parts are:<br/>
 ```
   Index0/pregap:  Metadata PREGAP:sectors isn't stored in compressed data
+                  (unless PGTYPE has "V" prefix, then it is stored)
   Track padding:  Metadata FRAMES:sectors is rounded up to N*4 sectors
   Hunk padding:   The last hunk is additionally rounded up to hunksize
 ```
@@ -1686,20 +1734,28 @@ However, the MDS+MDF format is completely different than the MDX format:<br/>
   010h 2    Unknown (02h,01h) (maybe version or so)
   012h 1Ah  Copyright string (A9h," 2000-2015 Disc Soft Ltd.")
   02Ch 4    Unknown (FFFFFFFFh)
-  030h 4    Offset to Unknown Footer (322040h) (N*800h+40h)
-  034h 4    Unknown (0)
-  038h 4    Unknown (B0h)
-  03Ch 4    Unknown (0)
-  040h N*800h  Sector Data
+  030h 4    Offset to Unknown Footer (322040h) (N*800h+40h) (or N*930h+40h in
+               one uncompressed file)
+  034h 4    Unknown (0) (maybe upper 32bit of above)
+  038h 4    Size of 1st part of Footer (B0h, C0h, or A00h) (2nd part is 1C0h)
+  03Ch 4    Unknown (0) (maybe upper 32bit of above)
+  040h ..   Sector Data (N*800h or N*930h bytes, or compressed)
   322040h 270h Unknown (Advertising IDs? CRCs? Encrypted CUE sheet? Garbage?)
 ```
+Compressed files contain raw Deflate blocks (8000h bytes each after
+decompression), followed by a ZLIB compressed table with 16bit little-endian
+compressed sizes for each block, followed by the footer. Size 0000h means that
+the block is stored uncompressed (8000h bytes). If bit15 is set (usually 8000h,
+rarely eg. 806Ch or 8088h) then nothing is stored for that block (contents
+unknown, maybe a fill value). The last block can be shorter.<br/>
 
 
 #### .CU2/.BIN
 Custom format used by PSIO (an SD-card based CDROM-drive emulator connected to
 PSX expansion port). The .CU2 file is somewhat intended to be smaller and
 easier to parse than normal .CUE files. The drawback is that it's somewhat
-non-standard, and doesn't support INDEX and ADSR information. A sample .CU2
+non-standard, and doesn't support INDEX and ADSR information (except that some
+files have "pregapNN MM:SS:FF" lines before the trackNN lines). A sample .CU2
 file looks as so:<br/>
 ```
   ntracks 3
@@ -1716,7 +1772,8 @@ using "popcorn666" instead of "size" or "track02" should also work. The first
 track should be marked "data1", but PSIO ignores that string, too. It always
 treats track 1 as data, and track 2-99 as audio, thus not supporting PSX games
 with multiple data tracks.<br/>
-The "trk end" value should be equal to the "size" value plus 4 seconds. The
+The "trk end" value should be equal to the "size" value plus 4 seconds (or plus
+2 seconds in some files). The
 purpose is unknown, PSIO does just ignore the "trk end" value.<br/>
 CU2 creation seems to require CDROM images in "CUE/BIN redump.org format", with
 separate BIN files for each track. The CUE is then converted to a CU3 file,
@@ -1767,5 +1824,6 @@ Unknown if ADR/Control is really meant to be &lt;after\> MM:SS:FF on
 Last+Lead-Out.<br/>
 Unknown if this format does have a file extension (if yes: which?).<br/>
 Unknown if subchannel data is meant to be interleaved or not.<br/>
-The format supports only around max 62 tracks (in case each track is 4 bytes).<br/>
+The format supports only around max 62 tracks (in case each track is 8 bytes, or
+more than 99 tracks in case each track is 4 bytes as shown above).<br/>
 There is no support for "special" features like multi-sessions, cd-text.<br/>
