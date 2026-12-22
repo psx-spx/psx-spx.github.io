@@ -19,9 +19,10 @@
 Non-sony cards additionally send eight 5Ch bytes after the end flag.<br/>
 When sending an invalid sector number, original Sony memory cards respond with
 FFFFh as Confirmed Address (and do then abort the transfer without sending any
-data, checksum, or end flag), third-party memory cards typically respond with
+data, checksum, or end flag), some third-party memory cards respond with
 the sector number ANDed with 3FFh (and transfer the data for that adjusted
-sector number).<br/>
+sector number), others also refuse it (the BIOS card functions report an
+error).<br/>
 
 #### Writing Data to Memory Card
 ```

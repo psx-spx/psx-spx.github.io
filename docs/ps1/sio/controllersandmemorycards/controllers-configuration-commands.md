@@ -61,9 +61,11 @@ Transfer length in Config Mode is always 9 bytes.<br/>
   Reply HiZ id  5Ah buttons ( analog-inputs ) (dualshock2 buttons...)
 ```
 The normal read command, see Standard Controller chapter for details on buttons
-and analog inputs. The xx/yy bytes have effect only if rumble is unlocked; use
-Command 43h to enter config mode, and Command 4Dh to map the actuators to these
-bytes. With the usual mapping, xx/yy are assigned like so:<br/>
+and analog inputs. Use Command 43h to enter config mode, and Command 4Dh to map
+the actuators to the xx/yy bytes; without that, only the old method with one motor
+works, see
+[Vibration/Rumble Control](controllers-vibration-rumble-control.md#vibrationrumble-control).
+With the usual mapping, xx/yy are assigned like so:<br/>
 ```
   yy.bit0-7 ---> Left/Large Motor M1 (analog slow/fast) (00h=stop, FFh=fastest)
   xx.bit0   ---> Right/small Motor M2 (digital on/off)  (0=off, 1=on)

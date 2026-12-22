@@ -34,12 +34,12 @@ an /ACK, or if there's no peripheral connected at all).<br/>
   Actually, DSR means "more-data-request",
   accordingly, it does NOT get triggered after receiving the LAST byte.
 ```
-I\_STAT.7 is edge triggered (that means it can be acknowledge before or after
-acknowledging SIO0\_STAT.9). However, SIO0\_STAT.9 is NOT edge triggered (that
+I\_STAT.7 is edge triggered (that means it can be acknowledged while
+SIO0\_STAT.9 is still set). However, SIO0\_STAT.9 is NOT edge triggered (that
 means it CANNOT be acknowledged while the external /IRQ input is still low; ie.
 one must first wait until SIO0\_STAT.7=0, and then set SIO0\_CTRL.4=1) (this is
-apparently a hardware glitch; note: the LOW duration is circa 100 clock
-cycles).<br/>
+apparently a hardware glitch; note: the LOW duration is circa 46 to 155 clock
+cycles, depending on the device).<br/>
 
 #### /IRQ10 (/IRQ) Controller - Lightpen Interrupt
 Pin 8 on Controller Port. Routed directly to the Interrupt Controller (at
@@ -68,7 +68,8 @@ Controllers are accessed via InitPAD2 and StartPAD2,<br/>
 [Joypad Functions](../../kernelbios/joypad-functions.md#joypad-functions)<br/>
 Memory cards can be accessed by the filesystem (with device names "bu00:"
 (slot1) and "bu10:" (slot2) or so). Before using those device names, call
-InitCARD2, StartCARD2, and \_bu\_init, in that order,<br/>
+InitCARD2, StartCARD2, and \_bu\_init, in that order (formatting, opening,
+reading and writing files also work without \_bu\_init),<br/>
 [Memory Card Functions](../../kernelbios/memory-card-functions.md#memory-card-functions)<br/>
 
 #### Synchronous I/O

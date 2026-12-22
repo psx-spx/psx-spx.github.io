@@ -14,8 +14,8 @@ information into a header at the beginning of the file.<br/>
 don't stick any header on the data at all, so you can just read it in and treat
 it like a raw memory card.<br/>
 
-All of these headers contain a signature at the top of the file. The three most
-common formats and their signatures are:<br/>
+All of these headers contain a signature at the top of the file. Two common
+formats and their signatures are:<br/>
 
 ```
      Connectix Virtual Game Station format (.MEM): "VgsM", 64 bytes
