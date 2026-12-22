@@ -132,18 +132,18 @@ Specifies the horizontal range within which the display area is displayed. For
 resolutions other than 320 pixels it may be necessary to fine adjust the value
 to obtain an exact match (eg. X2=X1+pixels\*cycles\_per\_pix).<br/>
 The number of displayed pixels per line is "(((X2-X1)/cycles\_per\_pix)+2) AND
-NOT 3" (ie. the hardware is rounding the width up/down to a multiple of 4
-pixels), with the division rounded up: at 7 clocks per pixel, X2-X1=2555 shows
-364 pixels and 2556 shows 368 (one SCPH-1001; the rounding of the division is not
-measured at other clocks per pixel).<br/>
+NOT 3", ie. the hardware rounds the width up/down to a multiple of 4 pixels.
+The division is rounded up: at 7 clocks per pixel, X2-X1=2555 shows 364 pixels
+and 2556 shows 368. This was seen on one SCPH-1001. The rounding of the division
+is not measured at other clocks per pixel.<br/>
 Most games are using a width equal to the horizontal resolution (ie. 256, 320,
 368, 512, 640 pixels). A few games are using slightly smaller widths (probably
 due to programming bugs). Pandemonium 2 is using a bigger "overscan" width
 (ensuring an intact picture without borders even on mis-calibrated TV sets).<br/>
-The 260h value is the first visible pixel on normal TV Sets, this value is used
-by MOST NTSC games, and SOME PAL games according to nocash (see below notes on
-Mis-Centered PAL games); the table below, also from official games, has other
-values.<br/>
+The 260h value is the first visible pixel on normal TV Sets. This value is used
+by most NTSC games, and some PAL games according to nocash. See the notes on
+Mis-Centered PAL games below. The table below, also from official games, has
+other values.<br/>
 Video clock unit used depends on console region, regardless of NTSC/PAL video
 mode set by GP1(08h).3; see section on [nominal video clocks](timings.md#nominal-video-clock)
 for values.<br/>
@@ -174,11 +174,11 @@ the other rows match their width.<br/>
   20-23 Not used (zero)
 ```
 Specifies the vertical range within which the display area is displayed. The
-number of lines is Y2-Y1 (unlike for the width, there's no rounding applied
-to the height). If Y2 is past the last scanline of the field (seen with 108h in
-NTSC 480i; the exact limit and PAL are not measured), then the hardware stops
-generating vblank interrupts (IRQ0). Y1=Y2 gives no vblank interrupts either (seen on
-v2 GPUs).<br/>
+number of lines is Y2-Y1. Unlike for the width, there's no rounding applied to
+the height. If Y2 is past the last scanline of the field, then the hardware
+stops generating vblank interrupts (IRQ0). This was seen with 108h in NTSC 480i.
+The exact limit and PAL are not measured. Y1=Y2 gives no vblank interrupts
+either (seen on v2 GPUs).<br/>
 VBlank starts when the scan reaches the line Y2 and ends when it reaches Y1; the
 current line is not compared against the range. So a mid-frame GP1(07h) write
 never raises IRQ0 by itself:<br/>
@@ -196,9 +196,9 @@ never raises IRQ0 by itself:<br/>
 does this) gives no extra IRQ0. Measured in NTSC and PAL with the display off,
 5 reps per case, identical on a SCPH-1000 (v0 GPU), a DTL-H2700, and SCPH-5501,
 SCPH-7001 and SCPH-9002 (v2 GPU); the SCPH-1001 matched in NTSC.<br/>
-The 88h/A3h values are the middle-scanlines on normal TV Sets, these values are
-used by MOST NTSC games, and SOME PAL games (see below notes on Mis-Centered
-PAL games).<br/>
+The 88h/A3h values are the middle-scanlines on normal TV Sets. These values are
+used by most NTSC games, and some PAL games. See the notes on Mis-Centered PAL
+games below.<br/>
 The 240/288 values are for fullscreen pictures. Many NTSC games display 240
 lines, but on most analog television sets, only 224 lines are visible (8 lines
 of overscan on top and 8 lines of overscan on bottom). Many PAL games display
@@ -218,10 +218,10 @@ those particular cases.<br/>
   7    REV?  Flip screen horizontally    (0=Off, 1=On, v1 only)       ;GP1.R.14
   8-23       Not used (zero)
 ```
-Note: Interlace must be enabled to see all lines in 480-lines mode (interlace
+Note: Interlace must be enabled to see all lines in 480-lines mode. Interlace
 causes ugly flickering, so a non-interlaced low resolution image typically has
-better quality than a high resolution interlaced image, a pretty bad example
-is the intro screens shown by the BIOS). The Display Area Color Depth bit does
+better quality than a high resolution interlaced image. The intro screens shown
+by the BIOS are a pretty bad example. The Display Area Color Depth bit does
 NOT affect GP0 draw commands, which always draw in 15 bit. However, the
 Vertical Interlace flag DOES affect GP0 draw commands in 480-line mode, see
 [Draw to display enable](misc.md#draw-to-display-enable).<br/>
@@ -235,10 +235,9 @@ output instead (possibly on a different sub-revision of the v2 GPU).<br/>
 
 #### GP1(10h) - Read GPU internal register
 #### GP1(11h..1Fh) - Mirrors of GP1(10h), Read GPU internal register
-After sending the command, the result can be read (immediately) from GP0
-register (there's no NOP or other delay required) (namely GP1.R.RFFL is used
-only for VRAM reads, but NOT for register reads, so do not try to wait for that
-flag).<br/>
+After sending the command, the result can be read immediately from the GP0
+register. No NOP or other delay is required. GP1.R.RFFL is used only for VRAM
+reads, but NOT for register reads, so do not try to wait for that flag.<br/>
 The query and the GPUREAD read work during an unfinished GP0(A0h) transfer too,
 and do not end it: the GPU still takes the next GP0 words as image data.<br/>
 GP1(50h), GP1(90h) and GP1(D0h) act as GP1(10h) as well, while GP1(30h) does
@@ -275,8 +274,8 @@ On v2 GPUs, the following indices are supported (v1 may differ, see
   09h-0Fh = Returns Nothing (old value in GP0.read remains unchanged)
   10h-FFFFFFh = Mirrors of 00h..0Fh
 ```
-The selected data is latched in GP0, the same/latched value can be read multiple
-times, but, the latch isn't automatically updated when changing GP0 registers.<br/>
+The selected data is latched in GP0. The latched value can be read multiple
+times, but the latch isn't automatically updated when changing GP0 registers.<br/>
 
 #### GP1(09h) - Set VRAM size (v2)
 ```
@@ -322,8 +321,8 @@ effect on VRAM transfer addressing.<br/>
 The register doesn't seem to be used by any games.<br/>
 
 #### GP1(0Ah,0Ch..0Fh,21h..3Fh) - N/A
-Not used? GP1(0Ah), GP1(0Ch), GP1(0Fh), GP1(21h) and GP1(3Fh) with parameter 0
-change nothing in GPUSTAT, GP0.read or the GP0(E2h..E5h) state.<br/>
+Possibly not used. GP1(0Ah), GP1(0Ch), GP1(0Fh), GP1(21h) and GP1(3Fh) with
+parameter 0 change nothing in GPUSTAT, GP0.read or the GP0(E2h..E5h) state.<br/>
 
 #### GP1(40h..FFh) - N/A
 These are not mirrors of GP1(00h..3Fh): bits 30-31 of the command are decoded.
@@ -337,17 +336,18 @@ register like GP1(10h), so that command ignores bits 30-31, but not bit 29
 
 #### Mis-Centered PAL Games (wrong GP1(06h)/GP1(07h) settings)
 NTSC games are typically well centered (using X1=260h, and Y1/Y2=88h+/-N).<br/>
-PAL games should be centered as X1=260h, and Y1/Y2=A3h+/-N; these values
-would be looking well on a Philips Philetta TV Set, and do also match up with
-other common picture positions (eg. as used by Nintendo's SNES console).<br/>
-However, most PAL games are using completely different "random" centering
-values (maybe caused by different developers trying to match the centering to
-the different TV Sets) (although it looks more as if the PAL developers just
-went amok: Many PAL games are even using different centerings for their Intro,
-Movie, and actual Game sequences).<br/>
-As a result, most PAL games are looking like crap when playing them on a real
-PSX. For PSX emulators it may be recommended to ignore the GP1(06h)/GP1(07h)
-centering, and instead, apply auto-centering to PAL games.<br/>
+PAL games should be centered as X1=260h, and Y1/Y2=A3h+/-N. These values would
+look good on a Philips Philetta TV Set, and also match up with other common
+picture positions (eg. as used by Nintendo's SNES console).<br/>
+However, most PAL games use completely different "random" centering values.
+Maybe this is caused by different developers trying to match the centering to
+the different TV Sets. It looks more as if the PAL developers followed no
+system, though: many PAL games even use different centerings for their Intro,
+Movie, and actual Game sequences.<br/>
+As a result, most PAL games look bad when playing them on a real PSX. For PSX
+emulators it may be recommended to ignore the GP1(06h)/GP1(07h) centering, and
+instead apply auto-centering to PAL games.<br/>
 For PAL game developers, it may be recommended to add a screen centering option
-(as found in Tomb Raider 3, for example). Unknown if this is really required...
-or if X1=260h, and Y1/Y2=A3h+/-N would work fine on most or all PAL TV Sets?<br/>
+(as found in Tomb Raider 3, for example). It is unknown if this is really
+required, or if X1=260h, and Y1/Y2=A3h+/-N would work fine on most or all PAL TV
+Sets.<br/>

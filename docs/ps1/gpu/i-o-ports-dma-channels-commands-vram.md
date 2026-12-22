@@ -14,8 +14,8 @@ Software must check GPUSTAT (or use DMA) before writing.<br/>
 See [GP0 write FIFO](#gp0-write-fifo) below for the flags that report it.<br/>
 Optionally, Port 1F801810h (Read/Write) can be also accessed via DMA2.<br/>
 The communication between the CPU and the GPU is a 32-bit data-only bus called
-the VBUS. Aside from address line 2 being connected, in order to make the difference
-between port 0 and 1, there are no other address lines between the two chips.<br/>
+the VBUS. Address line 2 is connected, to tell port 0 and port 1 apart. There are
+no other address lines between the two chips.<br/>
 Thus the GPU can be seen as a blackbox that executes 32-bit commands.<br/>
 
 #### GPU Timers / Synchronization
@@ -39,14 +39,14 @@ Words written to GP0, by the CPU or by DMA2, wait in the FIFO until the GPU
 takes them. Which GPUSTAT bit reports its state depends on the DMA Direction
 set with GP1(04h).<br/>
 With GP1(04h)=1, bit 25 reads 0 once 9 words are counted in the FIFO behind a
-busy GPU (the 10th or 11th word written, as the GPU has already taken one or
-two), before the 16 words are used up, and goes back to 1 as the GPU takes
-words. The count is 5 bits wide: bit 25 reads 1 again at the 33rd word written
-and falls once 9 more are counted. GP0(00h) words never clear it. Waiting for
-bit 25 before each write is enough to stream any amount of data. That includes a poly-line much longer than the FIFO: the GPU consumes it
-one segment at a time, and a 60-vertex poly-line written this way draws
-completely. Without the wait the CPU is not slowed down, and words are lost as
-described above.<br/>
+busy GPU. That is the 10th or 11th word written, as the GPU has already taken one
+or two. It comes before the 16 words are used up. Bit 25 goes back to 1 as the
+GPU takes words. The count is 5 bits wide: bit 25 reads 1 again at the 33rd word
+written and falls once 9 more are counted. GP0(00h) words never clear it.
+Waiting for bit 25 before each write is enough to stream any amount of data. That
+includes a poly-line much longer than the FIFO: the GPU consumes it one segment
+at a time, and a 60-vertex poly-line written this way draws completely. Without
+the wait the CPU is not slowed down, and words are lost as described above.<br/>
 The 9 words hold behind a drawing triangle, rectangle, fill or copy, and
 during a quad's second triangle. During a quad's first triangle the quad's own
 packet keeps its FIFO slots, so fewer words fit behind it:
@@ -122,15 +122,16 @@ while the GPU is still drawing, and is then corrupted. D2_MADR holds the
 address of the next node to fetch. The DMA reads the next node header when the
 GPU is not holding the request (above) and at most one word is queued in the
 FIFO. So behind a drawing command it neither waits for an empty FIFO nor
-streams until the FIFO is full: behind a drawing triangle a chain of 1-word nodes gets two nodes in (a 1-word
-node is always followed at once by the next one), a chain of 2-, 4- or 8-word
-nodes, triangles or rectangles gets one, and a GP0(E1h) node plus a 3-word
-sprite node go in as a pair. Then the list waits until the GPU takes those
-words, which is after the command is drawn. Header-only nodes (empty OT
-entries) add no words, so with the FIFO empty a chain of them is walked to the
-end within a few hundred cycles. During a quad's first triangle nothing is
-fetched, not even empty headers. The DMA acts up to ~200 cycles after GPUSTAT
-reports the request.<br/>
+streams until the FIFO is full. Behind a drawing triangle, a chain of 1-word
+nodes gets two nodes in: a 1-word node is always followed at once by the next
+one. Also behind a drawing triangle, a chain of 2-, 4- or 8-word nodes, triangles
+or rectangles gets one node in, and a GP0(E1h) node plus a 3-word sprite node go
+in as a pair. Then the list waits
+until the GPU takes those words, which is after the command is drawn.<br/>
+Header-only nodes (empty OT entries) add no words, so with the FIFO empty a chain
+of them is walked to the end within a few hundred cycles. During a quad's first
+triangle nothing is fetched, not even empty headers. The DMA acts up to ~200
+cycles after GPUSTAT reports the request.<br/>
 With a node made of
 GP0(E6h), a 256x200 semi-transparent quad (GP0(2Ah)), GP0(68h) dots and
 GP0(E6h):
@@ -156,11 +157,10 @@ transfer commands are queued. GP0(03h) is queued on v2 GPUs only. See
 [Other Commands](other-commands.md).<br/>
 
 #### GPU Command Summary
-While it is probably more simple for the MIPS software to see GPU commands
-as a collection of bytes, the GPU will only see 32-bit words being sent to it.
-Therefore, while the Sony libraries will fill up structures to send to the GPU
-using byte-level granularity, it is much more simple to see these as bitmasks
-from the GPU's point of view.<br/>
+It is probably simpler for the MIPS software to see GPU commands as a collection
+of bytes, but the GPU only sees 32-bit words being sent to it. The Sony
+libraries fill up structures to send to the GPU using byte-level granularity.
+From the GPU's point of view, it is much simpler to see these as bitmasks.<br/>
 So when processing commands on GP0, the GPU will first inspect the top 3 bits
 of the 32-bit command being sent. Depending on the value of these 3 bits,
 further decoding of the other bits can be done.<br/>
@@ -189,21 +189,20 @@ the initial command) as further 32bit values to GP0. The execution of the comman
 starts when all parameters have been received (or, in case of Polygon/Line
 commands, when the first 3/2 vertices have been received).
 
-The astute reader will realize that there are shared bits between primitives, such
-as the gouraud shading flag.
+Some bits are shared between primitives, such as the gouraud shading flag.
 
-Unlike all the others, the environment commands are more clear to be seen as a single
-8-bit command, therefore the rest of the document will refer to them by their
-full 8-bit value.
+Unlike all the others, the environment commands are easier to see as a single
+8-bit command. The rest of the document therefore refers to them by their full
+8-bit value.
 
 #### Clear Cache
 ```
   1st  Command           (01000000h)
 ```
 The GPU has a small texture cache, in order to reduce VRAM access. This command
-flushes it, when mutating the VRAM, similar to how the CPU i-cache must be
-flushed after writing new code and before executing it. It does also flush the
-CLUT cache.<br/>
+flushes it, for use when changing the VRAM. This is similar to how the CPU
+i-cache must be flushed after writing new code and before executing it. The
+command also flushes the CLUT cache.<br/>
 The need for it depends on how the VRAM was changed:<br/>
 ```
   Texture changed by GP0(A0h) or GP0(80h) transfer   flushed automatically
@@ -214,8 +213,8 @@ The texture cache is flushed by any GP0(A0h), GP0(80h) or GP0(C0h) transfer,
 even if it is for a different part of VRAM. The CLUT cache isn't flushed by
 any of them, so changing a palette in place needs GP0(01h), unless something using
 a different CLUT is drawn in between.<br/>
-Note that it is possible to abuse the texture cache by changing pixels in VRAM that
-the GPU loaded in its cache, therefore creating weird drawing effects, but this is
+Note that it is possible to abuse the texture cache by changing pixels in VRAM
+that the GPU loaded in its cache. This creates unusual drawing effects, but it is
 only seen in some demos, and never in actual games.<br/>
 
 #### Quick Rectangle Fill
@@ -226,18 +225,18 @@ only seen in some demos, and never in actual games.<br/>
 ```
 Fills the area in the frame buffer with the value in RGB. Horizontally the
 filling is done in 16-pixel (32-byte) units (see below masking/rounding).<br/>
-The "Color" parameter is a 24bit RGB value, however, the actual fill data is
-16bit: The hardware linearly converts the 24bit RGB value to 15bit RGB by
-dropping the lower 3 bits of each color value and additionally sets the mask bit
-(bit15) to 0.<br/>
+The "Color" parameter is a 24bit RGB value, but the actual fill data is 16bit.
+The hardware linearly converts the 24bit RGB value to 15bit RGB by dropping the
+lower 3 bits of each color value. It additionally sets the mask bit (bit15) to
+0.<br/>
 Rectangle filling is not affected by the GP0(E6h) mask setting, acting as if
 GP0(E6h).0 and GP0(E6h).1 are both zero.<br/>
 This command is typically used to do a quick clear, as it'll be faster to run
 than an equivalent Render Rectangle command.<br/>
 
 #### VRAM Overview / VRAM Addressing
-VRAM can be 1 MB or 2 MB (not mapped to the CPU bus) (it can be read/written
-only via I/O or DMA). The memory is used for:<br/>
+VRAM can be 1 MB or 2 MB. It is not mapped to the CPU bus, and can be
+read/written only via I/O or DMA. The memory is used for:<br/>
 ```
   Framebuffer(s)      ;Usually 2 buffers (Drawing Area, and Display Area)
   Texture Page(s)     ;Required when using Textures
@@ -250,7 +249,6 @@ accessed via coordinates, ranging from (0,0)=Upper-Left to (N,1023)=Lower-Right.
   Unit  = 4bit  8bit  16bit  24bit   Halfwords   | Unit   = Lines
   Width = 4096  2048  1024   682.66  1024        | Height = 512/1024
 ```
-The horizontal coordinates are addressing memory in
-4bit/8bit/16bit/24bit/halfword units (depending on what data formats you are
-using) (or a mixup thereof, eg. a halfword-base address, plus a 4bit texture
-coordinate).<br/>
+The horizontal coordinates address memory in 4bit/8bit/16bit/24bit/halfword
+units, depending on what data formats you are using. The units can also be mixed,
+eg. a halfword-base address, plus a 4bit texture coordinate.<br/>

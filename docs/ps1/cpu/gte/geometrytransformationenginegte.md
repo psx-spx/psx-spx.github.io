@@ -13,8 +13,8 @@
 
 ##   GTE Overview
 #### GTE Operation
-The GTE doesn't have any memory or I/O ports mapped to the CPU memory bus,
-instead, it's solely accessed via coprocessor opcodes:<br/>
+The GTE doesn't have any memory or I/O ports mapped to the CPU memory bus. It's
+solely accessed via coprocessor opcodes:<br/>
 ```
   mtc0 rt,$12              ;-enable/disable COP2 (GTE) via COP0 status register
   mtc2 rt,rd / ctc2 rt,rd  ;\write parameters to GTE data/control registers
@@ -37,11 +37,10 @@ from the instruction cache), and the old value otherwise.<br/>
 A GTE command reads its input registers one after another while it runs, so
 how many instructions it needs after a write depends on the command and on
 the register: 2, 1 or none. Every input not listed below sees a write placed
-directly before the command. Measured with cached NOPs (uncached ones count
-for more), on six consoles and at every position in the cache line; a few
-registers get by with one instruction less at some positions, and DPCT
-needs the extra instruction on RGB0 on most consoles and on RGB1 on an
-SCPH-9002:
+directly before the command. This was measured with cached NOPs, on six consoles
+and at every position in the cache line. Uncached NOPs count for more. A few
+registers get by with one instruction less at some positions. DPCT needs the
+extra instruction on RGB0 on most consoles, and on RGB1 on an SCPH-9002:
 ```
   Command                2 instructions           1 instruction
   RTPS                   R31R32,TRZ               -
@@ -107,10 +106,10 @@ between the command and the read come off it one for one.<br/>
 ```
 The MVMVA bits are used only by the MVMVA opcode (the bits are zero for all
 other opcodes).<br/>
-The "sf" and "lm" bits are usually fixed (either set, or cleared, depending on
-the command) (for MVMVA, the bits are variable) (also, "sf" can be changed for
-some commands like SQR) (although they are usually fixed for most other
-opcodes, changing them might have some effect on some/all opcodes)?<br/>
+The "sf" and "lm" bits are usually fixed: either set or cleared, depending on
+the command. For MVMVA, the bits are variable. "sf" can also be changed for some
+commands like SQR. For most other opcodes the bits are usually fixed, but
+changing them might have some effect on some/all opcodes (unsure).<br/>
 
 #### GTE Data Register Summary (cop2r0-31)
 ```
@@ -207,13 +206,14 @@ Each element is 32bit (1bit sign, 27bit integer, 4bit fraction).<br/>
   cop2r60 (cnt28) - DQB - Depth cueing parameter B.(offset.)
 ```
 The X and Y values are each 32bit (1bit sign, 15bit integer, 16bit fraction).<br/>
-The H value is 16bit unsigned (0bit sign, 16bit integer, 0bit fraction). BUG:
-When reading the H register, the hardware does accidentally &lt;sign-expand\>
-the &lt;unsigned\> 16bit value (ie. values +8000h..+FFFFh are returned as
-FFFF8000h..FFFFFFFFh) (this bug applies only to "mov rd,cop2r58" opcodes; the
-actual calculations via RTPS/RTPT opcodes are working okay).<br/>
+The H value is 16bit unsigned (0bit sign, 16bit integer, 0bit fraction).<br/>
+BUG: When reading the H register, the hardware accidentally sign-expands the
+unsigned 16bit value: values +8000h..+FFFFh are returned as
+FFFF8000h..FFFFFFFFh. This bug applies only to "mov rd,cop2r58" opcodes. The
+actual calculations via RTPS/RTPT opcodes are working okay.<br/>
 The DQA value is only 16bit (1bit sign, 7bit integer, 8bit fraction).<br/>
-The DQB value is 32bit (1bit sign, 7bit integer, 24bit? fraction).<br/>
+The DQB value is 32bit (1bit sign, 7bit integer, 24bit fraction). The 24bit
+figure is unsure.<br/>
 Used only for RTPS/RTPT commands.<br/>
 
 #### Average Z Registers (ZSF3/ZSF4=Input, R/W) (OTZ=Result, R)
@@ -237,11 +237,11 @@ Used only for AVSZ3/AVSZ4 commands.<br/>
 ```
 SX,SY,SZ are used as Output for RTPS/RTPT. Additionally, SX,SY are used as
 Input for NCLIP, and SZ is used as Input for AVSZ3/AVSZ4.<br/>
-The SZn Fifo has 4 stages (required for AVSZ4 command), the SXYn Fifo has only
-3 stages, and a special mirrored register: SXYP is a mirror of SXY2, the
-difference is that writing to SXYP moves SXY2/SXY1 to SXY1/SXY0, whilst writing
-to SXY2 (or any other SXYn or SZn registers) changes only the written register,
-but doesn't move any other Fifo entries.<br/>
+The SZn Fifo has 4 stages (required for AVSZ4 command). The SXYn Fifo has only 3
+stages, and a special mirrored register: SXYP is a mirror of SXY2. The
+difference is that writing to SXYP moves SXY2/SXY1 to SXY1/SXY0. Writing to SXY2
+(or any other SXYn or SZn registers) changes only the written register, and
+doesn't move any other Fifo entries.<br/>
 
 #### 16bit Vectors (R/W)
 ```
@@ -262,9 +262,9 @@ register, reading these registers returns the 16bit value sign-expanded to
   cop2r22 - RGB2  rw|CD2  |B2   |G2   |R2   |
   cop2r23 - (RES1)  |                       | Prohibited
 ```
-RES1 seems to be unused... looks like an unused Fifo stage... RES1 is
-read/write-able... unlike SXYP (for SXYn Fifo) it does not mirror to RGB2, nor
-does it have a move-on-write function...<br/>
+RES1 seems to be unused. It looks like an unused Fifo stage. RES1 is
+read/write-able. Unlike SXYP (for SXYn Fifo), it does not mirror to RGB2, nor
+does it have a move-on-write function.<br/>
 
 #### Interpolation Factor
 ```
@@ -292,24 +292,24 @@ Expands 5:5:5 bit RGB (range 0..1Fh) to 16:16:16 bit RGB (range 0000h..0F80h).<b
   10-14  Blue  (0..1Fh) (R/W)  ;multiplied by 80h, and written to IR3
   15-31  Not used (always zero) (Read only)
 ```
-After writing to IRGB, the result can be read from IR3 after TWO nop's, and
-from IR1,IR2 after THREE nop's (for uncached code, ONE nop would work). When
-using IR1,IR2,IR3 as parameters for GTE commands, similar timing restrictions
-might apply... depending on when the specific commands use the parameters?<br/>
+After writing to IRGB, the result can be read from IR3 after two NOPs, and from
+IR1,IR2 after three NOPs. For uncached code, one NOP would work. When using
+IR1,IR2,IR3 as parameters for GTE commands, similar timing restrictions might
+apply, depending on when the specific commands use the parameters (unsure).<br/>
 
 #### cop2r29 - ORGB - Color conversion Output (R)
-Collapses 16:16:16 bit RGB (range 0000h..0F80h) to 5:5:5 bit RGB (range
-0..1Fh). Negative values (8000h..FFFFh/80h) are saturated to 00h, large
-positive values (1000h..7FFFh/80h) are saturated to 1Fh, there are no overflow
-or saturation flags set in cop2r63 though.<br/>
+Collapses 16:16:16 bit RGB (range 0000h..0F80h) to 5:5:5 bit RGB (range 0..1Fh).
+Negative values (8000h..FFFFh/80h) are saturated to 00h. Large positive values
+(1000h..7FFFh/80h) are saturated to 1Fh. No overflow or saturation flags are set
+in cop2r63, though.<br/>
 ```
   0-4    Red   (0..1Fh) (R)  ;IR1 divided by 80h, saturated to +00h..+1Fh
   5-9    Green (0..1Fh) (R)  ;IR2 divided by 80h, saturated to +00h..+1Fh
   10-14  Blue  (0..1Fh) (R)  ;IR3 divided by 80h, saturated to +00h..+1Fh
   15-31  Not used (always zero) (Read only)
 ```
-Any changes to IR1,IR2,IR3 are reflected to this register (and, actually also
-to IRGB) (ie. ORGB is simply a read-only mirror of IRGB).<br/>
+Any changes to IR1,IR2,IR3 are reflected to this register, and actually also to
+IRGB. ORGB is simply a read-only mirror of IRGB.<br/>
 
 #### cop2r30 - LZCS - Count Leading Bits Source data (R/W)
 #### cop2r31 - LZCR - Count Leading Bits Result (R)
@@ -323,11 +323,10 @@ See GTE Saturation chapter.<br/>
 
 ##   GTE Saturation
 Maths overflows are indicated in FLAG register. In most cases, the result is
-saturated to MIN/MAX values (except MAC0,MAC1,MAC2,MAC3 which aren't
-saturated). For IR1,IR2,IR3 many commands allow to select the MIN value via
-"lm" bit of the GTE opcode (though for RTPS/RTPT, only the IR3 saturation flag
-(FLAG.22) always acts as if lm=0; the stored values of IR1, IR2, and IR3 all
-respect the lm bit).<br/>
+saturated to MIN/MAX values. MAC0,MAC1,MAC2,MAC3 aren't saturated. For
+IR1,IR2,IR3 many commands allow to select the MIN value via "lm" bit of the GTE
+opcode. For RTPS/RTPT, only the IR3 saturation flag (FLAG.22) always acts as if
+lm=0. The stored values of IR1, IR2, and IR3 all respect the lm bit.<br/>
 
 #### cop2r63 (cnt31) - FLAG - Returns any calculation errors.
 ```
@@ -353,16 +352,16 @@ respect the lm bit).<br/>
   12   IR0 saturated to +0000h..+1000h
   0-11 Not used (always zero) (Read only)
 ```
-Bit30-12 are read/write-able, ie. they can be set/reset by software, however,
-that's normally not required - all bits are automatically reset at the beginning of
-a new GTE command.<br/>
+Bit30-12 are read/write-able, ie. they can be set/reset by software. That's
+normally not required: all bits are automatically reset at the beginning of a
+new GTE command.<br/>
 Bit31 is apparently intended for RTPS/RTPT commands, since it triggers only on
-flags that are affected by these two commands, but even for those commands it's
-totally useless since one could as well check if FLAG is nonzero.<br/>
+flags that are affected by these two commands. Even for those commands it's of
+no use, since one could as well check if FLAG is nonzero.<br/>
 Note: Writing 32bit values to 16bit GTE registers by software does not trigger
-any overflow/saturation flags (and does not do any saturation), eg. writing
-12008900h (positive 32bit) to a signed 16bit register sets that register to
-FFFF8900h (negative 16bit).<br/>
+any overflow/saturation flags, and does not do any saturation. For example,
+writing 12008900h (positive 32bit) to a signed 16bit register sets that register
+to FFFF8900h (negative 16bit).<br/>
 
 
 
@@ -405,7 +404,7 @@ FFFF8900h (negative 16bit).<br/>
   3Eh  GPL(sf)5   General purpose interpolation with base
   3Fh  NCCT   39  Normal Color Color triple vector
 ```
-Unknown if/what happens when using the "N/A" opcodes?<br/>
+It is unknown what happens, if anything, when using the "N/A" opcodes.<br/>
 
 #### GTE Command Summary (sorted by Fake Opcode bits) (bit20-24)
 The fake opcode number in bit20-24 has absolutely no effect on the hardware, it
@@ -454,14 +453,14 @@ distorted bit18) instead of 1400006h (fake=14h) for NCLIP.<br/>
 #### Additional Functions
 The LZCS/LZCR registers offer a Count-Leading-Zeroes/Leading-Ones function.<br/>
 The IRGB/ORGB registers allow to convert between 48bit and 15bit RGB colors.<br/>
-These registers work without needing to send any COP2 commands. However, unlike
-for commands (which do automatically halt the CPU when needed), one must insert
-dummy opcodes between writing and reading the registers. This is the general cop2
+These registers work without needing to send any COP2 commands. Commands
+automatically halt the CPU when needed, but these registers don't: one must
+insert dummy opcodes between writing and reading them. This is the general cop2
 register store delay, see "Caution - Store Delay" in the CPU chapter.<br/>
-For LZCS/LZCR the required gap was measured on hardware as 2 cached opcodes (or 1
-uncached opcode) between the MTC2 and the MFC2. With fewer, the MFC2 returns the
-result of the PREVIOUS LZCS write, and does so silently - the stale value is always
-a well-formed count in range 1..32, never a partial result.<br/>
+For LZCS/LZCR the required gap was measured on hardware as 2 cached opcodes (or
+1 uncached opcode) between the MTC2 and the MFC2. With fewer, the MFC2 returns
+the result of the previous LZCS write, and does so silently: the stale value is
+always a well-formed count in range 1..32, never a partial result.<br/>
 The gap is two clock cycles, however they are spent: a single LW from an I/O
 port (eg. I_STAT) between the MTC2 and the MFC2 is enough on its own, and so is
 an MFLO that has to wait for a pending MULT or DIV. A lone MULT issues in one
@@ -490,31 +489,31 @@ set.<br/>
   MAC0=(((H*20000h/SZ3)+1)/2)*DQA+DQB, IR0=MAC0/1000h  ;Depth cueing 0..+1000h
 ```
 If the result of the "(((H\*20000h/SZ3)+1)/2)" division is greater than 1FFFFh,
-then the division result is saturated to +1FFFFh, and the divide overflow bit
-in the FLAG register gets set; that happens if the vertex is exceeding the
-"near clip plane", ie. if it is very close to the camera (SZ3&lt;=H/2), exactly
-at the camera position (SZ3=0), or behind the camera (negative Z coordinates
-are saturated to SZ3=0). For details on the division, see:<br/>
+then the division result is saturated to +1FFFFh, and the divide overflow bit in
+the FLAG register gets set. That happens if the vertex is exceeding the "near
+clip plane", ie. if it is very close to the camera (SZ3&lt;=H/2), exactly at the
+camera position (SZ3=0), or behind the camera. Negative Z coordinates are
+saturated to SZ3=0. For details on the division, see:<br/>
 [GTE Division Inaccuracy](#gte-division-inaccuracy)<br/>
 [GTE Pipeline Timings](gtepipelinetimings.md)<br/>
 For "far plane clipping", one can use the SZ3 saturation flag (MaxZ=FFFFh), or
-the IR3 saturation flag (MaxZ=7FFFh) (eg. used by Wipeout 2097), or one can
-compare the SZ3 value with any desired MaxZ value by software.<br/>
+the IR3 saturation flag (MaxZ=7FFFh). The IR3 flag is eg. used by Wipeout 2097.
+One can also compare the SZ3 value with any desired MaxZ value by software.<br/>
 Note: IR1 and IR2 are saturated per the lm bit as normal. The IR3 saturation
 flag (FLAG.22) is always checked as if lm=0, while the stored IR3 is clamped
-from MAC3 per the actual lm bit. When using RTPS/RTPT with sf=0, FLAG.22 gets set
-&lt;only\> if "MAC3 SAR 12" exceeds -8000h..+7FFFh (although IR3 is set from
-MAC3 using the lm-dependent range).<br/>
+from MAC3 per the actual lm bit. When using RTPS/RTPT with sf=0, FLAG.22 gets
+set only if "MAC3 SAR 12" exceeds -8000h..+7FFFh, although IR3 is set from MAC3
+using the lm-dependent range.<br/>
 
 #### COP2 1400006h - 8 Cycles - NCLIP - Normal clipping
 ```
   MAC0 =   SX0*SY1 + SX1*SY2 + SX2*SY0 - SX0*SY2 - SX1*SY0 - SX2*SY1
 ```
 The sign of the result indicates whether the polygon coordinates are arranged
-clockwise or anticlockwise (ie. whether the front side or backside is visible).
-If the result is zero, then it's neither one (ie. the vertices are all arranged
-in a straight line). Note: The GPU probably renders straight lines as invisible
-0 pixel width lines?<br/>
+clockwise or anticlockwise, ie. whether the front side or backside is visible.
+If the result is zero, then it's neither one: the vertices are all arranged in a
+straight line. Note: The GPU probably renders straight lines as invisible 0
+pixel width lines (unsure).<br/>
 
 #### COP2 158002Dh - 5 Cycles - AVSZ3 - Average of three Z values (for Triangles)
 #### COP2 168002Eh - 6 Cycles - AVSZ4 - Average of four Z values (for Quads)
@@ -528,8 +527,8 @@ The result can be used as index in the GPU's Ordering Table (OT).<br/>
 [Depth Ordering](../../gpu/depth-ordering.md#depth-ordering)<br/>
 The scaling factors would be usually ZSF3=N/30h and ZSF4=N/40h, where "N" is
 the number of entries in the OT (max 10000h). SZn and OTZ are unsigned 16bit
-values, for whatever reason ZSFn registers are signed 16bit values (negative
-values would allow a negative result in MAC0, but would saturate OTZ to zero).<br/>
+values, but the ZSFn registers are signed 16bit values. Negative values would
+allow a negative result in MAC0, but would saturate OTZ to zero.<br/>
 
 
 
@@ -552,12 +551,12 @@ Multiplies a vector with either the rotation matrix, the light matrix or the
 color matrix and then adds the translation vector or background color vector.<br/>
 The GTE also allows selection of the far color vector (FC), but this vector is
 not added correctly by the hardware: The return values are reduced to the last
-two portions of the formula, ie. MAC1=(Mx12\*Vx2+Mx13\*Vx3) SAR (sf\*12), and similar for MAC2
-and MAC3, nevertheless, some bits in the FLAG register seem to be adjusted as
-if the full operation had been executed. Setting Mx=3 selects a garbage
-matrix (with elements `-R*10h, +R*10h, IR0, RT13, RT13, RT13, RT22, RT22, RT22`),
-where R is the red component of RGBC (ie. RGBC[0] multiplied by 10h, negated for
-the first element).<br/>
+two portions of the formula, ie. MAC1=(Mx12\*Vx2+Mx13\*Vx3) SAR (sf\*12), and
+similar for MAC2 and MAC3. Nevertheless, some bits in the FLAG register seem to
+be adjusted as if the full operation had been executed.<br/>
+Setting Mx=3 selects a garbage matrix with elements `-R*10h, +R*10h, IR0, RT13,
+RT13, RT13, RT22, RT22, RT22`. R is the red component of RGBC: RGBC[0] is
+multiplied by 10h, and negated for the first element.<br/>
 
 #### COP2 0A00428h+sf\*80000h - 5 Cycles - SQR(sf) - Square vector
 ```
@@ -635,10 +634,10 @@ RGBC, and, for DCPL, R,G,B=LSBs of RGBC.<br/>
   [MAC1,MAC2,MAC3] = [MAC1,MAC2,MAC3] SAR (sf*12)
   Color FIFO = [MAC1/16,MAC2/16,MAC3/16,CODE], [IR1,IR2,IR3] = [MAC1,MAC2,MAC3]
 ```
-DPCT executes thrice, and reads the R,G,B values from RGB0 (ie. reads from the
-Bottom of the Color FIFO, instead of from the RGBC register) (the CODE value is
-kept read from RGBC as usual), so, after DPCT execution, the RGB0,RGB1,RGB2
-Fifo entries are modified.<br/>
+DPCT executes thrice, and reads the R,G,B values from RGB0, ie. from the bottom
+of the Color FIFO, instead of from the RGBC register. The CODE value is still
+read from RGBC as usual. So, after DPCT execution, the RGB0,RGB1,RGB2 Fifo
+entries are modified.<br/>
 
 #### COP2 190003Dh - 5 Cycles - GPF(sf,lm) - General purpose Interpolation
 #### COP2 1A0003Eh - 5 Cycles - GPL(sf,lm) - General Interpolation with base
@@ -657,21 +656,21 @@ overflows can occur internally when sf=1.<br/>
   [MAC1,MAC2,MAC3] = (([IR1,IR2,IR3] * IR0) + [MAC1,MAC2,MAC3])
 ```
 Note: Above "[IR1,IR2,IR3]=(FC-MAC)" is saturated to -8000h..+7FFFh (ie. as if
-lm=0), anyways, further writes to [IR1,IR2,IR3] (within the same command) are
-saturated as usual (ie. depending on lm setting).<br/>
+lm=0). Further writes to [IR1,IR2,IR3] within the same command are saturated as
+usual, ie. depending on lm setting.<br/>
 
 #### Details on "(LLM\*V0) SAR (sf\*12)" and "(BK\*1000h + LCM\*IR) SAR (sf\*12)"
-Works like MVMVA command (see there), but with fixed Tx/Vx/Mx parameters, the
-sf/lm bits can be changed and do affect the results (although normally both
-bits should be set for use with color matrices).<br/>
+Works like MVMVA command (see there), but with fixed Tx/Vx/Mx parameters. The
+sf/lm bits can be changed and do affect the results, although normally both bits
+should be set for use with color matrices.<br/>
 
 #### Notes
 The 8bit RGB values written to the top of Color Fifo are the 32bit MACn values
-divided by 16, and saturated to +00h..+FFh, and of course, the older Fifo
-entries are moved downwards. Note that, at the GPU side, the meaning of the RGB
-values depends on whether or not texture blending is used (for untextured
-polygons FFh is max brightness) (for texture blending FFh is double brightness
-and 80h is normal brightness).<br/>
+divided by 16, and saturated to +00h..+FFh. The older Fifo entries are moved
+downwards. Note that, at the GPU side, the meaning of the RGB values depends on
+whether or not texture blending is used. For untextured polygons, FFh is max
+brightness. For texture blending, FFh is double brightness and 80h is normal
+brightness.<br/>
 The 8bit CODE value is intended to contain a GP0(20h..7Fh) Rendering command,
 allowing to automatically merge the 8bit command number, with the 24bit color
 value.<br/>
@@ -684,20 +683,21 @@ scale or scale/translate single vertices).<br/>
 
 ##   GTE Division Inaccuracy
 #### GTE Division Inaccuracy (for RTPS/RTPT commands)
-Basically, the GTE division does (attempt to) work as so (using 33bit maths):<br/>
+Basically, the GTE division attempts to work like this (using 33bit maths):<br/>
 ```
   n = (((H*20000h/SZ3)+1)/2)
 ```
-alternatively, below would give (almost) the same result (using 32bit maths):<br/>
+Alternatively, the following would give almost the same result (using 32bit
+maths):<br/>
 ```
   n = ((H*10000h+SZ3/2)/SZ3)
 ```
-in both cases, the result is saturated about as so:<br/>
+In both cases, the result is saturated about like this:<br/>
 ```
   if n>1FFFFh or division_by_zero then n=1FFFFh, FLAG.Bit17=1, FLAG.Bit31=1
 ```
 However, the real GTE hardware is using a fast, but less accurate division
-mechanism (based on Unsigned Newton-Raphson (UNR) algorithm):<br/>
+mechanism, based on the Unsigned Newton-Raphson (UNR) algorithm:<br/>
 ```
   if (H < SZ3*2) then                            ;check if overflow
     z = count_leading_zeroes(SZ3)                ;z=0..0Fh (for 16bit SZ3)
@@ -730,9 +730,9 @@ the GTE's unr\_table[000h..100h] consists of the following values:<br/>
   00h    ;<-- one extra table entry (for "(d-7FC0h)/80h"=100h)    ;-100h
 ```
 Above can be generated as "unr\_table[i]=max(0,(40000h/(i+100h)+1)/2-101h)".<br/>
-Some special cases: NNNNh/0001h uses a big multiplier (d=20000h), in practice,
+Some special cases: NNNNh/0001h uses a big multiplier (d=20000h). In practice,
 this can occur only for 0000h/0001h and 0001h/0001h (due to the H&lt;SZ3\*2
 overflow check).<br/>
 The min(1FFFFh) limit is needed for cases like FE3Fh/7F20h, F015h/780Bh, etc.
-(these do produce UNR result 20000h, and are saturated to 1FFFFh, but without
-setting overflow FLAG bits).<br/>
+These do produce UNR result 20000h, and are saturated to 1FFFFh, but without
+setting overflow FLAG bits.<br/>

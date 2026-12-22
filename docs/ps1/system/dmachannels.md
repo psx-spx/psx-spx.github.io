@@ -20,13 +20,13 @@ at the remote-side (eg. at the GPU-side for DMA2).<br/>
   0-23  Memory Address where the DMA will start reading from/writing to
   24-31 Not used (always zero)
 ```
-In SyncMode=0, the hardware doesn't update the MADR registers (it will contain
-the start address even during and after the transfer) (unless Chopping is
-enabled, in that case it does update MADR, same does probably also happen when
-getting interrupted by a higher priority DMA channel).<br/>
-In SyncMode=1 and SyncMode=2, the hardware does update MADR (it will contain
-the start address of the next block or list node to transfer; at transfer end, it'll
-hold the end-address in SyncMode=1, or the end marker in SyncMode=2)<br/>
+In SyncMode=0, the hardware doesn't update the MADR registers: they contain the
+start address even during and after the transfer. If Chopping is enabled, it
+does update MADR. The same does probably also happen when getting interrupted by
+a higher priority DMA channel.<br/>
+In SyncMode=1 and SyncMode=2, the hardware does update MADR. It will contain the
+start address of the next block or list node to transfer. At transfer end, it'll
+hold the end-address in SyncMode=1, or the end marker in SyncMode=2.<br/>
 In SyncMode=1, D#\_MADR and D#\_BCR written while the channel waits for DREQ
 between blocks (bit 24 still set) are used from the next block on: it is read
 from the written address, and the written BA is the number of blocks still to
@@ -36,9 +36,9 @@ Notes: Address bits 0-1 are writeable, but the hardware ignores them when issuin
 memory fetch commands. They read back as written until the hardware updates the
 register: after a SyncMode=1 block they are 0 (seen on DMA2), and in SyncMode=2
 they are those of the next-node pointer.<br/>
-The address counter wraps around when counting down from 000000h to FFFFFCh,
-leading to words after wraparound not being written to RAM (as FFFFFCh is past
-the default 8 MB main RAM region). This also sets the bus error flag in DICR.<br/>
+The address counter wraps around when counting down from 000000h to FFFFFCh.
+Words after the wraparound are not written to RAM (as FFFFFCh is past the
+default 8 MB main RAM region). This also sets the bus error flag in DICR.<br/>
 
 #### 1F801084h+N\*10h - D#\_BCR - DMA Block Control (Channel 0..6) (R/W)
 For SyncMode=0 (ie. for OTC and CDROM):<br/>
@@ -56,12 +56,12 @@ For SyncMode=2 (ie. for GPU-command-lists):<br/>
   0-31  0     Not used (should be zero) (transfer ends at END-CODE in list)
 ```
 BC/BS/BA can be in range 0001h..FFFFh (or 0=10000h). For BS, take care not to
-set the blocksize larger than the buffer of the corresponding unit can hold.
-(GPU and SPU both have a 16-word buffer). A larger blocksize means faster
+set the blocksize larger than the buffer of the corresponding unit can hold. GPU
+and SPU both have a 16-word buffer. A larger blocksize means faster
 transfer.<br/>
-SyncMode=1 decrements BA to zero, SyncMode=0 with chopping enabled decrements
-BC to zero (aside from those two cases, D#\_BCR isn't changed during/after
-transfer).<br/>
+SyncMode=1 decrements BA to zero. SyncMode=0 with chopping enabled decrements BC
+to zero. Aside from those two cases, D#\_BCR isn't changed during/after
+transfer.<br/>
 
 #### 1F801088h+N\*10h - D#\_CHCR - DMA Channel Control (Channel 0..6) (R/W)
 ```
@@ -93,20 +93,22 @@ transfer).<br/>
   30    Perform bus snooping (allows DMA to read from -nonexistent- cache?)
   31    Unused
 ```
-Bit 28 is automatically cleared upon the BEGINNING of the transfer, this bit needs to be
-set only in SyncMode=0 (setting it in other SyncModes would force the first
-block to be transferred instantly without DREQ, which isn't desired).<br/>
+Bit 28 is automatically cleared upon the beginning of the transfer. This bit
+needs to be set only in SyncMode=0. Setting it in other SyncModes would force
+the first block to be transferred instantly without DREQ, which isn't
+desired.<br/>
 If bits 28 and 29 are both set when starting a SyncMode=0 transfer, then nothing
 is transferred and bit 28 stays set, until bit 29 is cleared. Setting bit 29 when
 the transfer has already begun does not pause it (seen on DMA2).<br/>
 Bit 28 forces one unit through without DREQ: the whole transfer in SyncMode=0,
-one block in SyncMode=1, one list node in SyncMode=2 (RAM to device, seen on DMA4;
-on DMA3 and DMA5 bit 28 clears but D#\_MADR stays at the list start; not measured
-on DMA2). After
-that, the channel waits for DREQ as usual. The CDROM does not assert DREQ on
-DMA3, whatever BFRD says, so CDROM transfers need bit 28 set, and normally use
-SyncMode=0: in SyncMode=1 with bit 29 clear, only one block is forced and the
-channel then waits for a DREQ that never comes.<br/>
+one block in SyncMode=1, one list node in SyncMode=2 (RAM to device). The
+SyncMode=2 case was seen on DMA4. On DMA3 and DMA5 in SyncMode=2, bit 28 clears
+but D#\_MADR stays at the list start. SyncMode=2 was not measured on DMA2. After
+the forced unit, the channel waits for DREQ as usual.<br/>
+The CDROM does not assert DREQ on DMA3, whatever BFRD says, so CDROM transfers
+need bit 28 set, and normally use SyncMode=0: in SyncMode=1 with bit 29 clear,
+only one block is forced and the channel then waits for a DREQ that never
+comes.<br/>
 A block forced into the GPU (DMA2) while GP1(04h)=0 still crosses the bus in
 full, one word per cycle, same as a DREQ-paced block, but the GPU keeps only the
 even-numbered words: words 0, 2, 4... of the block reach VRAM, packed, for every
@@ -114,7 +116,7 @@ block size from 1 to 16 words, and MADR still advances by the whole block. With
 GP1(04h)=2 and DREQ-paced blocks, every word is written.<br/>
 In SyncMode=2 with device to RAM direction, the channel follows the headers in
 RAM until the end marker and finishes, but moves no data either way.<br/>
-Bit 24 is automatically cleared upon COMPLETION of the transfer, this bit must
+Bit 24 is automatically cleared upon completion of the transfer. This bit must
 be always set for all SyncModes when starting a transfer.<br/>
 In SyncMode=1, bits 0 and 1 written while the channel waits between blocks
 (with bit 24 kept set) apply from the next block on: setting bit 1 makes the
@@ -191,11 +193,11 @@ which DMA2 resumes.<br/>
   24-30 Channel 0-6 interrupt flags. (R, write 1 to reset)
   31    Master interrupt flag (R)
 ```
-IRQ flags in bit (24+n) are set upon DMAn completion - but caution - they are
-set ONLY if bit (16+n) is enabled at that moment (unlike interrupt flags in
-I_STAT, which are always set regardless of whether the respective IRQ is masked).
-Bit 23 is not needed for the flag, it only affects bit 31. Enabling bit (16+n)
-after completion does not set the flag.<br/>
+IRQ flags in bit (24+n) are set upon DMAn completion, but only if bit (16+n) is
+enabled at that moment. This is unlike the interrupt flags in I_STAT, which are
+always set regardless of whether the respective IRQ is masked. Bit 23 is not
+needed for the flag, it only affects bit 31. Enabling bit (16+n) after
+completion does not set the flag.<br/>
 Bit 31 is a simple readonly flag that is recalculated on every write to DICR:<br/>
 ```
   IF b15=1 OR (b23=1 AND b(24-30)>0) THEN b31=1 ELSE b31=0
@@ -261,8 +263,8 @@ them. The 00FFFFF7h listed here before has not been seen.<br/>
   DMA5 PIO      11150100h (System 573 ATAPI read), ? (System 573 ATAPI write)
   DMA6 OTC      11000002h (always)
 ```
-XXX: DMA2 values 01000201h (VramWrite), 01000401h (List) aren't 100% confirmed
-to be used by ALL existing games. All other values are always used as listed
+The DMA2 values 01000201h (VramWrite) and 01000401h (List) aren't 100% confirmed
+to be used by all existing games. All other values are always used as listed
 above.<br/>
 
 #### Linked List DMA
@@ -358,22 +360,22 @@ The BIOS writes the values of the last line when it reads sectors, see
 [COM\_DELAY](memorycontrol.md).<br/>
 SPU DMA bus time depends on the [DMA timing override](memorycontrol.md) in
 DEV4's Delay/Size register. With the BIOS value 200931E1h a 16-word block holds
-/CS for 67 clks writing to the SPU and 64 reading from it (4 clks/word); with
-override value N (bits 24-27) it is 2*(N+2) clks/word; with bit 29 cleared
+/CS for 67 clks writing to the SPU and 64 reading from it (4 clks/word). With
+override value N (bits 24-27) it is 2*(N+2) clks/word. With bit 29 cleared
 (000931E1h) the normal write and read delays apply: 227 clks per 16 words
-writing, 639 reading. That is the bus side only: after a
-16-word block the SPU raises its DMA request again only 940 to 1165 clks
-later, in both directions and whatever the bus timing.<br/>
+writing, 639 reading. That is the bus side only: after a 16-word block the SPU
+raises its DMA request again only 940 to 1165 clks later, in both directions and
+whatever the bus timing.<br/>
 PIO is only used on some arcade systems (and configured with different timings).<br/>
 OTC is just writing to RAM without extra overhead.<br/>
 CDROM/SPU/PIO timings can be configured via Memory Control registers.<br/>
 
 #### DRAM Hyper Page mode
 DMA is using DRAM Hyper Page mode, allowing it to access DRAM rows at 1 clock
-cycle per word (effectively around 17 clks per 16 words, due to required row
-address loading, probably plus some further minimal overhead due to refresh
-cycles). This is making DMA much faster than CPU memory accesses (CPU DRAM
-access takes 1 opcode cycle plus 6 waitstates, ie. 7 cycles in total)<br/>
+cycle per word. Effectively, that is around 17 clks per 16 words, due to
+required row address loading, probably plus some further minimal overhead due to
+refresh cycles. This makes DMA much faster than CPU memory accesses: CPU DRAM
+access takes 1 opcode cycle plus 6 waitstates, ie. 7 cycles in total.<br/>
 
 #### CPU Operation during DMA
 CPU is running during DMA within very strict rules. It can be kept running when
@@ -388,9 +390,9 @@ used does not stall the opcodes after it.<br/>
 A DMA6 transfer takes a few cycles to start after the CHCR write that starts
 it: an I/O read issued within 3 cycles of that write still goes through first,
 and the next RAM read waits for the whole transfer.<br/>
-Additionally, the CPU operation resumes during periods when DMA gets interrupted
-(ie. after SyncMode 1 blocks, after SyncMode 2 list entries) (or in SyncMode 0
-with Chopping enabled).<br/>
+Additionally, the CPU operation resumes during periods when DMA gets
+interrupted, ie. after SyncMode 1 blocks, after SyncMode 2 list entries, or in
+SyncMode 0 with Chopping enabled.<br/>
 With Chopping, the channel alternates between moving 1 << N words (CHCR bits
 16-18), at one cycle per word, and leaving the bus to the CPU for 1 << N cycles
 (bits 20-22), plus an overhead of about 6 to 7 cycles per chunk, for 4-word and
