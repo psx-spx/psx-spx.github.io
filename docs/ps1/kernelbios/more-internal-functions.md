@@ -23,7 +23,7 @@ Below are mainly internally used device related subfunctions.<br/>
   A(6Ch) dev_card_undelete(fcb,"path\name")
   A(6Dh) dev_card_format(fcb)
   A(6Eh) dev_card_rename(fcb1,"path\name1",fcb2,"path\name2")
-  A(6Fh) ?   ;card ;[r4+18h]=00000000h  ;card_clear_error(fcb) or so
+  A(6Fh) ?   ;card ;[r4+18h]=00000000h, returns 0  ;card_clear_error(fcb) or so
   A(96h) AddCDROMDevice()
   A(97h) AddMemCardDevice()
   A(98h) AddDuartTtyDevice()   ;PS2: SystemError
@@ -77,7 +77,9 @@ Device Names are case-sensitive (usually lowercase, eg. "bu" for memory cards).
 In filenames, the device name may be followed by a hexadecimal 32bit
 non-case-sensitive port number (eg. "bu00:" for selecting the first memory card
 slot). Accordingly, the device name should not end with a hexdigit (eg. "usb:"
-would be treated as device "us" with port number 0Bh).<br/>
+would be treated as device "us" with port number 0Bh). Without number, the port
+number is 0. Spaces before the device name are ignored (taken from the BIOS code,
+not tested).<br/>
 Standard device names are "cdrom:", "bu00:", "bu10:", "tty00:". Other,
 nonstandard devices are:<br/>
 ```

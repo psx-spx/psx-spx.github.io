@@ -131,11 +131,14 @@ usual "MOV R9,06h / CALL 0C0h" method, which would destroy main program's R9
 register.<br/>
 Also, reading C(06h) may be useful for patching the exception handler. The
 handler contains a bunch of NOP opcodes, which seem to be intended to insert
-additional opcodes, such as debugger exception handling. Note: Some of those
-NOPs are reserved for Memory Card IRQ handling.<br/>
-BUG: Early BIOS versions tried to examine a copy of cop0r13 in r2 register, but
-forgot to copy cop0r13 to r2, so they examined garbage. This was fixed in newer
-BIOS versions. Additionally, most commercial games still include patches
+additional opcodes, such as debugger exception handling. Note: InitCARD2 replaces
+the first three of those NOPs (at 00000CF0h, or 00000CC0h in BIOS v1.0 to v2.0) by
+a call to the Memory Card IRQ handling.<br/>
+BUG: BIOS versions 1.0 to 2.0 tried to examine a copy of cop0r13 in r2 register,
+but forgot to copy cop0r13 to r2, so they examined garbage (the r2 value of the
+main program). The check is needed for IRQs that occur on a GTE command: the
+handler must skip that opcode, because the GTE has already executed it. This was
+fixed in BIOS v2.1. Additionally, most commercial games still include patches
 for compatibility with the old BIOS.<br/>
 
 #### B(17h) - ReturnFromException()
@@ -161,5 +164,7 @@ current TCB, and uses an exception stack with fixed start address for internal
 push/pop during exception handling. So, nesting would overwrite these values.
 Do not enable IRQs, and don't trap other exceptions (like break or syscall
 opcodes, or memory or overflow errors) during exception handling.<br/>
-Note: The exception stack has a fixed size of 1000h bytes (and is located
-somewhere in the first 64Kbytes of memory).<br/>
+Note: The exception stack has a fixed size of 1000h bytes. It is at
+000075D8h..000085D7h (BIOS v2.1 and up), or 000075C8h..000085C7h (v1.0 to v2.0).
+If it overflows, it overwrites other kernel variables, first the pointer that was
+set by HookEntryInt (taken from the BIOS code, not tested).<br/>

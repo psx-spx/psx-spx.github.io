@@ -60,7 +60,7 @@ allows patching entries in those lists. However, the BIOS often jumps directly t
 the function addresses, rather than indirectly via the list, so patching may
 have little effect in such cases.<br/>
 There's no function to retrieve the address of the A(NNh) jump list. However,
-that list is usually, or always, at 00000200h.<br/>
+that list is at 00000200h in all retail BIOS versions from v1.0 to v4.5.<br/>
 
 #### A(31h) - qsort(base, nel, width, callback)
 `void qsort(void *base, size_t nel, size_t width, int (*callback)(const void *, const void *));`<br/>
@@ -189,11 +189,14 @@ These functions jump to address 00000000h. That address usually contains a copy
 of the exception handler (ie. same as at address 80000080h). However, since
 there's no return address stored in the EPC register, the functions will likely
 crash when returning from the exception handler.<br/>
+BIOS v1.0 to v2.0 also have nothing at A(AFh..B4h), so these jump to 00000000h,
+too.<br/>
 
 #### A(57h..5Ah,73h..77h,79h..7Bh,7Dh,7Fh..80h,82h..8Fh,B0h..B1h,B3h), and
 #### C(0Eh..11h,14h) - N/A - Returns 0
 No function. Simply returns with r2=00000000h.<br/>
-Reportedly, A(85h) is CdStop. That seems to be wrong, but it is not certain.<br/>
+Reportedly, A(85h) is CdStop. That is wrong for all retail BIOS versions from v1.0
+to v4.5: there it is one of these empty functions.<br/>
 
 #### SYS(00h) - NoFunction()
 No function. Simply returns without changing any registers or memory locations,

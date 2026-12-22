@@ -13,16 +13,16 @@ for an unknown reason.<br/>
 #### C(08h) - SysInitMemory(addr,size)
 `void SysInitMemory(void *addr, size_t size);`<br/>
 Initializes the address (A000E000h) and size (2000h) of the allocate-able Kernel
-Memory region. It also seems to deallocate any memory handles which may have
-been allocated via B(00h).<br/>
+Memory region. Like InitHeap, it also forgets all memory blocks which have been
+allocated via B(00h).<br/>
 
 #### C(09h) - SysInitKernelVariables()
 `void SysInitKernelVariables(void);`<br/>
-Zerofills all Kernel variables, which are usually at
-[00007460h..0000891Fh].<br/>
-Note: During the boot process, the BIOS accidentally overwrites the first opcode
-of this function (by the last word of the A0h table). Thereafter, this function
-won't work anymore, nor would it be of any use.<br/>
+Zerofills the Kernel variables at [00007460h..0000891Fh], or at
+[00007450h..0000893Fh] in BIOS v1.0 to v2.0.<br/>
+Note: During the boot process, BIOS v2.1 and up accidentally overwrite the first
+opcode of this function (by the last word of the A0h table). Thereafter, this
+function won't work anymore, nor would it be of any use.<br/>
 
 #### C(12h) - InstallDevices(ttyflag)
 `void InstallDevices(int ttyflag);`<br/>

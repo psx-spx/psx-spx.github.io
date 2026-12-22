@@ -42,7 +42,8 @@ may be better to create your own waitloop that checks TestEvent, and to call
 ChangeTh when the event is busy.<br/>
 BUG: The return value is unstable. It is sometimes accidentally 0=disabled if
 the event status changes from not-ready to ready shortly after the function
-call.<br/>
+call. The event stays ready in that case, so calling WaitEvent or TestEvent again
+returns 1 (taken from the BIOS code, not tested).<br/>
 
 #### B(0Bh) - TestEvent(event)
 `int TestEvent(uint32_t event);`<br/>

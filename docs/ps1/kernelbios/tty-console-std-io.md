@@ -101,9 +101,10 @@ mount the real DUART-TTY device (r4=1), or a Dummy-TTY device (r4=0). The latter
 one sends any std\_out to nowhere. Values other than r4=0 or r4=1 remove the
 device, but do not re-mount it (which might result in problems).<br/>
 Caution: Trying to use r4=1 on a PSX that does not have the DUART hardware
-installed causes the BIOS to hang (or almost so: the BIOS code waits with a
-timeout for each output character, which is up to several million opcodes, and
-input waits forever). So one should first detect the DUART
+installed makes the BIOS almost hang: KernelRedirect(1) takes about 4 to 6
+seconds, and then each output character takes another 4 to 10 seconds, until a
+timeout expires. Input waits forever (the latter is taken from the BIOS code, not
+tested). So one should first detect the DUART
 hardware, eg. by writing two different bytes to Port 1F802020h.1st/2nd access,
 and then read and verify those two bytes.<br/>
 

@@ -28,6 +28,8 @@ applies the reload value by [1F801108h+t\*16]=reload, computes the new mode:<br/
 ```
 and applies it by setting [1F801104h+t\*16]=mode, and returns 1. Does nothing
 and returns zero for t\>2.<br/>
+In B(02h) to B(06h), only the lower 16bit of t are used. So the event class values
+F2000000h..F2000003h can be used as t, too.<br/>
 
 #### B(03h) - get\_timer(t)
 `int get_timer(uint32_t t);`<br/>

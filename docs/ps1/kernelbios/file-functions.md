@@ -57,15 +57,17 @@ asynchronous mode, the return value is 0 (or -1 if the request was
 rejected).<br/>
 BUG: The memory card functions check only the start position against the
 filesize. If read or write crosses the end of the file, then no error is
-returned. In synchronous mode, the first sector after the end is sector 24h (the
-first unused entry of the broken sector replacement area), and the next ones are
-sector 0,1,2,etc. So writing more than 80h bytes past the end of the file
-overwrites the card ID and the directory. In asynchronous mode, all sectors after
-the end are accessed at sector 24h (taken from the BIOS code, not tested).<br/>
+returned, and the return value of synchronous transfers is the full length. In
+synchronous mode, the first
+sector after the end is sector 24h (the first unused entry of the broken sector
+replacement area). According to the BIOS code (not tested), the next ones are
+sector 0,1,2,etc., so writing more than 80h bytes past the end of the file
+overwrites the card ID and the directory, and in asynchronous mode, all sectors
+after the end are accessed at sector 24h.<br/>
 BUG: After reading N sectors from memory card in asynchronous mode, the file
-position is increased by only N-1 sectors. So use lseek before the next
-asynchronous read. Asynchronous writes aren't affected (taken from the BIOS code,
-not tested).<br/>
+position is increased by only N-1 sectors, so the next read returns the last
+sector again. Use lseek before the next read. Asynchronous writes aren't
+affected.<br/>
 
 #### A(03h) or B(35h) - write(fd, src, length) - Write data to an open file
 `int write(int fd, const void *src, int length);`<br/>
@@ -110,9 +112,11 @@ filenames.<br/>
   in:  A0  Pointer to new directory path (eg. "cdrom:\path")
 ```
 BUG: For cdrom, the return value is accidentally reversed: 0=okay, or 1=failed
-to load the path table. For memory cards and unknown devices, it is 0 (taken from
-the BIOS code, tested on a console only for unknown devices).<br/>
-The function doesn't verify if the directory exists.<br/>
+to load the path table (the latter is taken from the BIOS code, not tested). For
+unknown devices, it is 0, too (with error code 13h in \_get\_errno), and so it is
+for memory cards (taken from the BIOS code, not tested).<br/>
+The function doesn't verify if the directory exists. It returns 0 for missing
+directories.<br/>
 Caution: For cdrom, the function always loads the path table from the disk, even
 if it was already stored in RAM. So cd causes useless slow read/seek
 delays.<br/>
@@ -183,8 +187,7 @@ Returns 1=okay, or 0=failed.<br/>
 Erases all files on the device (ie. for formatting memory cards).<br/>
 Returns 1=okay, or 0=failed.<br/>
 BUG: The function doesn't check if writing to the memory card has worked. It
-returns 1 even if there is no card inserted (taken from the BIOS code, not
-tested).<br/>
+returns 1 even if there is no card inserted.<br/>
 Note: For cdrom, the functions rename, erase, undelete, and format do nothing,
 and return 1.<br/>
 
