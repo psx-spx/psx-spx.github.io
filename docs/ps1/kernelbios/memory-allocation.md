@@ -42,7 +42,8 @@ the 4 bytes of its header, so the kernel then looks for the next header at the
 wrong place, and the heap is broken. That happens even if there is not enough room
 and the block is moved after all.<br/>
 BUG: The last block of the heap can also grow into memory that was never allocated
-(only if about four times the added size is left there), but malloc is not told
+(only if about four times the added size is left there, or if 2 words or less are
+left: then it grows by any size, past the end of the heap), but malloc is not told
 about it: the next malloc that needs more of the heap writes into the grown
 block, and may run off the end of the heap and crash.<br/>
 BUG: malloc may return FFFFFFFFh when it fails (see there), and realloc takes that
@@ -81,6 +82,9 @@ up in the first word behind the heap. From then on, a malloc that needs more roo
 it behind the heap: as much as the whole heap size, or the requested size if that is
 bigger. It then overwrites whatever is there.<br/>
 BUG: If the first malloc after InitHeap fails, then the heap gets 4 bytes smaller.<br/>
+BUG: If the heap has only 0 to 7 bytes, then malloc returns memory behind the heap,
+each time it is called. With 4 to 7 bytes, the first call fails. All that applies only
+if malloc(0) is not used.<br/>
 
 #### B(00h) - alloc\_kernel\_memory(size)
 `void *alloc_kernel_memory(unsigned size);`<br/>
