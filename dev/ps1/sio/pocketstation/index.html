@@ -8147,7 +8147,7 @@ The GBA uses an ARM7TDMI CPU, too.<br/></p>
   0600030Ah F_UNUSED2     Extra FLASH Unused halfword    (nocash: FFFFh)
   0600030Ch F_?           Extra FLASH Unknown ?          (nocash: 0010h)
   0600030Eh F_UNUSED3     Extra FLASH Unused halfword    (nocash: FFFFh)
-  06000310h F_UNUSED4     Extra FLASH Unused (310..3FFh) (nocash: FFFFh-filled)
+  06000310h F_UNUSED4     Extra FLASH (310..3FFh) (FFFFh-filled or mostly zero)
   08000000h FLASH2        Flash ROM (128KB) (physical addresses in this region)
   08002A54h F_KEY1        Flash Unlock Address 1 (W)
   080055AAh F_KEY2        Flash Unlock Address 2 (W)
@@ -8189,7 +8189,7 @@ The GBA uses an ARM7TDMI CPU, too.<br/></p>
   0D000004h LCD_CAL       Video Calibration (?)
   0D000100h LCD_VRAM      Video RAM (80h bytes; 32x32bit) (R/W)
   0D800000h IOP_CTRL      IOP control
-  0D800004h IOP_STAT      Seems to be always zero (R)
+  0D800004h IOP_STAT      Reads as zero (R)
   0D800004h IOP_STOP      Set IOP_DATA bits (W)
   0D800008h IOP_START     Clear IOP_DATA bits (W)
   0D80000Ch IOP_DATA      Read IOP bits (R) (not used by bios)
@@ -8232,20 +8232,20 @@ F_WAIT1.<br/></p>
   07000000h-07FFFFFFh  Invalid (read causes data abort) (unused 16MB area)
   08020000h-08FFFFFFh  Mirrors of 08000000h-0801FFFFh (128K Physical FLASH)
   09000000h-09FFFFFFh  Invalid (read causes data abort) (unused 16MB area)
-  0A000014h-0A7FFFFFh  Mirrors of 0A000008h-0A00000Bh (INT_MASK_READ) (I_xxx)
+  0A00000Ch-0A7FFFFFh  Mirrors of 0A000008h-0A00000Bh (INT_MASK_READ) (I_xxx)
   0A80000Ch            Mirror of 0A800000h-0A800003h (T0_RELOAD) (T0_xxx)
   0A80001Ch            Mirror of 0A800000h-0A800003h (T0_RELOAD) (T1_xxx)
   0A80002Ch            Mirror of 0A800000h-0A800003h (T0_RELOAD) (T2_xxx)
   0A800030h-0AFFFFFFh  Mirrors of 0A800000h-0A800003h (T0_RELOAD) (T_xxx)
-  0B000008h-0B7FFFFFh  Mirrors of .... ? (CLK_xxx)
+  0B000004h-0B7FFFFFh  Mirrors of 0B000000h-0B000003h (CLK_MODE) (CLK_xxx)
   0B800010h-0BFFFFFFh  Mirrors of 0B800008h-0B80000Bh (RTC_TIME)
   0C00000Ch-0C00000Fh  Reads 00000002h during a card transfer (COM_xxx)
   0C00001Ch-0C7FFFFFh  Reads 00000002h during a card transfer, as 0C00000Ch (COM_xxx)
-  0C800008h-0CFFFFFFh   ? (IRDA_xxx)
-  0D000008h-0D0000FFh  No register (reads zero, keeps no written value) (LCD_xxx)
-  0D000180h-0D7FFFFFh  No register (reads zero, keeps no written value) (LCD_xxx)
-  0D800018h             ? (DAC_xxx)
-  0D80001Ch             ? (DAC_xxx)
+  0C800008h-0CFFFFFFh  Mirrors of 0C800000h-0C800007h (IRDA_MODE, IRDA_DATA)
+  0D000008h-0D0000FFh  No register (reads last word read from LCD_VRAM) (LCD_xxx)
+  0D000180h-0D7FFFFFh  No register (reads last word read from LCD_VRAM) (LCD_xxx)
+  0D800018h            Reads zero, at least while DAC_CTRL is zero (DAC_xxx)
+  0D80001Ch            Reads zero, at least while DAC_CTRL is zero (DAC_xxx)
   0D800024h-0DFFFFFFh  No register (reads zero, keeps no written value) (BATT_xxx)
   0E000000h-FFFFFFFFh  Invalid (read causes data abort) (unused 3872MB area)
 </code></pre></div>
@@ -8258,8 +8258,11 @@ F_WAIT1.<br/></p>
   0B800001h-0BFFFFFFh RTC area, odd addresses (with A0=1) mirror to ...?
 </code></pre></div>
 <h4 id="unsupported-16bit-reads">Unsupported 16bit Reads</h4>
-<div class="highlight"><pre><span></span><code>  0B800002h-0BFFFFFEh RTC area, odd addresses (with A1=1) mirror to 0B80000Ah
+<p><div class="highlight"><pre><span></span><code>  0B800002h-0BFFFFFEh RTC area, odd addresses (with A1=1) mirror to 0B80000Ah
 </code></pre></div>
+For example, BU Command 5Bh with FUNC 01h sends memory by 16bit reads. So for
+RTC_DATE, it returns the upper halfword of RTC_TIME in bit16-31. Use FUNC 00h to
+get the date.<br/></p>
 <h4 id="garbage_byte-for-unsupported-8bit-reads">garbage_byte (for unsupported 8bit reads)</h4>
 <p>The "garbage_byte" depends on the LSBs of the read address, prefetched opcodes,
 and recent data fetches:<br/>
@@ -8865,8 +8868,11 @@ The separate scanlines consist of 32bit each,<br/>
 The upper-left pixel is [D000100h].Bit0 if the Rotate bit in LCD_MODE.7 is set
 up in the conventional way. If it is set the opposite way, then the upper-left
 pixel is [D00017Ch].Bit31.<br/>
-The LCD_VRAM area isn't mirrored within 0D000180h..0D7FFFFFh (that region reads
-as zero).<br/></p>
+The LCD_VRAM area isn't mirrored within 0D000180h..0D7FFFFFh. Reading that
+region, or 0D000008h..0D0000FFh, returns the last word that was read from
+LCD_VRAM. Bit16-31 of LCD_MODE and LCD_CAL do also return bit16-31 of that word,
+so software should ignore them (seen with 16bit reads, not tested with 32bit
+reads).<br/></p>
 <h4 id="0d800010h-dac_ctrl-audio-control-rw">0D800010h - DAC_CTRL - Audio Control (R/W)</h4>
 <p><div class="highlight"><pre><span></span><code>  0     Audio Enable    (0=Off, 1=On)
   1-31  Unknown, usually zero
@@ -8995,7 +9001,7 @@ The button bits are not latched: They are set in INT_LATCH only while the button
 is held down and its interrupt is enabled. Releasing the button, or disabling the
 interrupt, clears the bit without acknowledge. Acknowledging doesn't clear it
 while the button is held down.<br/></p>
-<p>Reading at 0A000014h and up mirrors to 0A000008h.<br/>
+<p>Reading at 0A00000Ch and up mirrors to 0A000008h.<br/>
 When enabling IRQs for the buttons, the IRQ handler gets executed again and again
 for as long as the button is held down (the main program is stuck during that
 time). To avoid that, games do disable the interrupt of the pressed button in the
@@ -9013,9 +9019,9 @@ still used for polling the buttons.<br/></p>
 <h4 id="0a800020h-t2_reload-timer-2-reload-value">0A800020h - T2_RELOAD - Timer 2 Reload Value</h4>
 <p><div class="highlight"><pre><span></span><code>  0-15  Reload Value (when timer becomes less than zero)
 </code></pre></div>
-Writes to this register are ignored if the timer isn't stopped (according to the
-official Sony hardware specification). Games do stop the timer, set the reload
-value, and then restart the timer.<br/></p>
+Writes to this register are ignored if the timer isn't stopped. If it is stopped,
+then the write does also set the current value (Tx_COUNT). Games do stop the
+timer, set the reload value, and then restart the timer.<br/></p>
 <h4 id="0a800004h-t0_count-timer-0-current-value">0A800004h - T0_COUNT - Timer 0 Current value</h4>
 <h4 id="0a800014h-t1_count-timer-1-current-value">0A800014h - T1_COUNT - Timer 1 Current value</h4>
 <h4 id="0a800024h-t2_count-timer-2-current-value">0A800024h - T2_COUNT - Timer 2 Current value</h4>
@@ -9154,7 +9160,9 @@ the active-low sense: writing 0 enables the generator/filter.<br/></p>
 Bits are usually encoded as long or short ON pulses, separated by short OFF
 pulses. A long pulse is usually twice as long as a short one.<br/></p>
 <h4 id="0c80000ch-irda_misc">0C80000Ch - IRDA_MISC</h4>
-<p>Unknown? Reportedly reserved.<br/></p>
+<p>Reportedly reserved. Reading 0C800008h and up returns the values of IRDA_MODE and
+IRDA_DATA, repeated every 8 bytes, so this address probably mirrors
+IRDA_DATA.<br/></p>
 <h4 id="int_input12-irq-infrared-rx-interrupt">INT_INPUT.12 - IRQ - Infrared RX Interrupt</h4>
 <p>Triggered on both rising and falling edges of incoming data. The interrupt
 handler usually reads the current counter value from one of the timers (Timer 0,
@@ -9358,9 +9366,10 @@ to the 128K of data).<br/></p>
 <li>The F_CAL register contains a 6bit calibration value for LCD_CAL. It is
   uncertain if that is the contrast.</li>
 </ul>
-<p>The BIOS uses only the above 3 halfwords. However, the "header" is unlikely to be
-only 6 bytes in size. Probably there are more "header" locations at 06000300h and
-up, but their number is uncertain.<br/>
+<p>The BIOS uses only the above 3 halfwords. The whole region is 100h bytes in size
+(06000300h..060003FFh). Aside from the serial number and F_CAL, one unit has a few
+more nonzero halfwords: 0611h at 304h, 0010h at 30Ch, 5400h at 37Eh, 0052h at
+380h, 0007h at 388h, and 5500h at 3FEh. Their meaning is unknown.<br/>
 Note: Metal Gear Solid Integral uses F_SN as some kind of copy protection. The
 game refuses to run and displays "No copy" if F_SN is different from when the
 pocketstation file was initially created.<br/></p>
@@ -9533,27 +9542,27 @@ handler via SWI 17h, before trying to change [04h]. SWI 05h may reset FUNC3,
 causing the problem to reappear.<br/>
 It would be much more stable to write TTY characters to an unused I/O port, eg.
 06000014h..060000FFh or 0D000008h..0D0000FFh (these addresses do neither trap
-data aborts, nor mirror to existing ports).<br/></p>
+data aborts, nor do writes reach existing ports).<br/></p>
 <h2 id="pocketstation-io-power-control">Pocketstation IO Power Control</h2>
 <h4 id="0b000000h-clk_mode-clock-control-cpu-and-timer-speed-rw">0B000000h - CLK_MODE - Clock control (CPU and Timer Speed) (R/W)</h4>
 <!-- psx-figure --><div class="psx-figure">
-<svg xmlns="http://www.w3.org/2000/svg" width="769" height="160" viewBox="0 0 769 160" role="img" aria-label="register bit layout">
-<rect x="581" y="15" width="187" height="144" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="674.5" y="87" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,674.5,87)" class="pf-fill-fg">Clock Ratio</text>
-<text x="581" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">3</text>
-<text x="768" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="end" class="pf-fill-fg">0</text>
-<rect x="533" y="15" width="43" height="144" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="554.5" y="87" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,554.5,87)" class="pf-fill-fg">Clock Change State</text>
-<text x="533" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">4</text>
-<rect x="5" y="15" width="523" height="144" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="266.5" y="87" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,266.5,87)" class="pf-fill-fg">?</text>
-<text x="5" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">15</text>
-<text x="528" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="end" class="pf-fill-fg">5</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="193" height="160" viewBox="0 0 193 160" role="img" aria-label="register bit layout">
+<rect x="101" y="15" width="91" height="144" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="146.5" y="87" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,146.5,87)" class="pf-fill-fg">Clock Ratio</text>
+<text x="101" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">3</text>
+<text x="192" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="end" class="pf-fill-fg">0</text>
+<rect x="77" y="15" width="19" height="144" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="86.5" y="87" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,86.5,87)" class="pf-fill-fg">Clock Change State</text>
+<text x="77" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">4</text>
+<rect x="5" y="15" width="67" height="144" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="38.5" y="87" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,38.5,87)" class="pf-fill-fg">Not used</text>
+<text x="5" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">31</text>
+<text x="72" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="end" class="pf-fill-fg">5</text>
 </svg>
 </div>
 <p><div class="highlight"><pre><span></span><code>  0-3  Clock Ratio (01h..08h, see below) (usually 7 = 3.99MHz)    (R/W)
   4    Clock Change State (0=Busy, 1=Ready)                       (Read-only)
-  5-15 ?
+  5-31 Not used (zero when reading)
 </code></pre></div>
 Changes the CPU clock and the Timer clock. The Timer clock is usually one half of
 the CPU clock, or less, depending on the Timer Divider. Possible values are:<br/>
@@ -9662,8 +9671,8 @@ IOP_STOP=IOP_STAT OR 00000020h. That is probably nonsense. It was probably
 intended to keep bits stopped if they are already stopped, which would happen
 anyway.<br/>
 That code reads as if 0D800004h returned the current status of the register.
-However, the official Sony hardware specification lists 0D800004h
-(PIOSetOutputData) as write-only, which fits reads returning zero.<br/></p>
+However, 0D800004h and 0D800008h both read as zero, also while the LED bit is
+set. The official Sony hardware specification lists them as write-only.<br/></p>
 <h4 id="0d80000ch-iop_data-r">0D80000Ch - IOP_DATA (R)</h4>
 <!-- psx-figure --><div class="psx-figure">
 <svg xmlns="http://www.w3.org/2000/svg" width="193" height="127" viewBox="0 0 193 127" role="img" aria-label="register bit layout">

@@ -4700,8 +4700,11 @@ Returns the first sector number used by the file, or -1 in case of error.<br/>
 BUG: The function accidentally returns -1 for the first file in the directory.
 That isn't much of a problem, since the first file should be a dummy entry for
 the current or parent directory or so.<br/>
-BUG: If the file is not found, then the function accidentally returns garbage
-(rather than -1).<br/></p>
+BUG: If the file is not found, then the function accidentally returns the word
+at [A00091DCh] (rather than -1). The BIOS clears that word on boot and does not
+use it, so the return value is usually 0.<br/>
+The filename must be given without device name, in uppercase, and with version
+suffix (eg. "\PATH\FILE.EXT;1").<br/></p>
 <h4 id="aa5h-cdreadsectorcountsectorbuffer">A(A5h) - CdReadSector(count,sector,buffer)</h4>
 <p><code>int CdReadSector(int count, int sector, void *buffer);</code><br/>
 Reads &lt;count&gt; sectors, starting at &lt;sector&gt;, and writes data to
@@ -4740,8 +4743,10 @@ value: 918h-bytes (bit4=1, bit5=X), 924h-bytes (bit4=0, bit5=1), or 800h-bytes
 (bit4,5=0).<br/>
 Before CdAsyncReadSector, the sector number should be set via
 CdAsyncSeekL(src).<br/>
-The function returns 0=failed, or 1=okay. Completion is indicated by events
-(class=F0000003h, and spec=20h, 80h, or 8000h).<br/></p>
+The function returns 0=failed, or 1=okay. It fails if count is zero or negative,
+or if another command is still in progress. Completion is indicated by events
+(class=F0000003h, and spec=20h=completed, 80h=reached data end, or
+8000h=error).<br/></p>
 <h4 id="a81h-cdasyncsetmodemode">A(81h) - CdAsyncSetMode(mode)</h4>
 <p><code>int CdAsyncSetMode(uint32_t mode);</code><br/>
 Similar to CdAsyncReadSector (see there for details), but issues only the
@@ -4757,7 +4762,9 @@ successful completion, so the values are quite useless.<br/></p>
 <h4 id="a56h-or-a72h-_96_remove">A(56h) or A(72h) - _96_remove()</h4>
 <p><code>void _96_remove(void);</code><br/>
 Closes the five CDROM events that _96_init has opened, and removes the CDROM IRQ
-handlers with DequeueCdIntr (taken from the BIOS code, not tested).<br/></p>
+handlers with DequeueCdIntr (taken from the BIOS code, not tested). The function
+calls EnterCriticalSection, but not ExitCriticalSection, so it returns with
+interrupts disabled.<br/></p>
 <h4 id="a90h-cdromioirqfunc1">A(90h) - CdromIoIrqFunc1()</h4>
 <p><code>int CdromIoIrqFunc1(void);</code><br/></p>
 <h4 id="a91h-cdromdmairqfunc1">A(91h) - CdromDmaIrqFunc1()</h4>
@@ -4765,11 +4772,16 @@ handlers with DequeueCdIntr (taken from the BIOS code, not tested).<br/></p>
 <h4 id="a92h-cdromioirqfunc2">A(92h) - CdromIoIrqFunc2()</h4>
 <p><code>void CdromIoIrqFunc2(int v);</code><br/></p>
 <h4 id="a93h-cdromdmairqfunc2">A(93h) - CdromDmaIrqFunc2()</h4>
-<p><code>int CdromDmaIrqFunc2(void);</code><br/></p>
+<p><code>void CdromDmaIrqFunc2(int v);</code><br/></p>
 <h4 id="a95h-cdinitsubfunc-subfunction-for-_96_init">A(95h) - CdInitSubFunc()  ;subfunction for _96_init()</h4>
-<p><code>int CdInitSubFunc(void);</code><br/></p>
+<p><code>int CdInitSubFunc(void);</code><br/>
+Returns 1=okay, or 0=failed.<br/></p>
 <h4 id="a9eh-setcdromirqautoaborttypeflag">A(9Eh) - SetCdromIrqAutoAbort(type,flag)</h4>
-<p><code>int SetCdromIrqAutoAbort(int type, int flag);</code><br/></p>
+<p><code>int SetCdromIrqAutoAbort(int type, int flag);</code><br/>
+Selects what the BIOS does after processing a CDROM IRQ (type=0) or CDROM DMA
+IRQ (type=1). With flag=1 (default) it acknowledges the IRQ in I_STAT and calls
+ReturnFromException. With flag=0 it does neither, so the other handlers in the
+priority chains see the IRQ, too. Returns the old flag.<br/></p>
 <h4 id="aa2h-enqueuecdintr-with-prio0-fixed">A(A2h) - EnqueueCdIntr()  ;with prio=0 (fixed)</h4>
 <p><code>void EnqueueCdIntr(void);</code><br/>
 <a id="aa3h-dequeuecdintr-does-not-work-due-to-sysdeqintrp-bug"></a></p>

@@ -4574,7 +4574,9 @@ The function accepts both uppercase and lowercase characters (both as prefixes,
 and as numeric digits). The function returns R2=result, and
 [src_end]=end_address (ie. usually the address of the ending 00h byte; or of
 any other unexpected end-byte). If src points to 00000000h, then the function
-returns r2=0, and leaves [src_end] unchanged.<br/></p>
+returns r2=0, and leaves [src_end] unchanged.<br/>
+Caution: src_end must be a valid address. Unlike in the C standard, passing 0
+isn't handled, the end_address is then written to [00000000h].<br/></p>
 <h4 id="a0ch-strtoulsrc-src_end-base">A(0Ch) - strtoul(src, src_end, base)</h4>
 <p><code>unsigned long strtoul(const char *src, char **src_end, int base);</code><br/>
 Same as "strtol" except that it doesn't recognize the "-" sign prefix (ie.

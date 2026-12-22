@@ -8918,8 +8918,10 @@ Reading this register returns A0h (on PSX/PSone with 52pin chips).<br/></p>
   7    TI2F  Timer Input 2 Interrupt Flag (EVI) (0=No, 1=Yes) (R)
 </code></pre></div>
 <h4 id="hc05-port-1eh-oc2-timer-2-output-compare-register-rw">HC05 Port 1Eh - OC2 - Timer 2 Output Compare Register (R/W)</h4>
-<div class="highlight"><pre><span></span><code>  0-7  Compare Value (&quot;Transferred to buffer on certain events?&quot;)
+<p><div class="highlight"><pre><span></span><code>  0-7  Compare Value
 </code></pre></div>
+Writes don't take effect at once. The value is transferred to the internal
+compare buffer on writes to TCNT2, on compare matches, and on reset.<br/></p>
 <h4 id="hc05-port-1fh-tcnt2-timer-2-counter-register-r-wset-counter-to-01h">HC05 Port 1Fh - TCNT2 - Timer 2 Counter Register (R) (W=Set Counter to 01h)</h4>
 <div class="highlight"><pre><span></span><code>  0-7  Counter Value, incremented at T2R (set to 01h on Compare Matches)
 </code></pre></div>

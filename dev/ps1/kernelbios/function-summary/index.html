@@ -4724,7 +4724,7 @@ Below functions B(4Ah..5Dh) are not supported on pre-retail DTL-H2000 devboard:<
   C(11h) return 0               ;DTL-H2000: dev_sio_ioctl
   C(12h) InstallDevices(ttyflag)
   C(13h) FlushStdInOutPut()
-  C(14h) return 0               ;DTL-H2000: SystemError
+  C(14h) return 0               ;DTL-H2000: endless loop (jumps to C(14h))
   C(15h) _cdevinput(circ,char)
   C(16h) _cdevscan()
   C(17h) _circgetc(circ)    ;uses r5 as garbage txt for _ioabort

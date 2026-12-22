@@ -4495,12 +4495,17 @@ is very slow.<br/>
 Caution: If "Xsiz*Ysiz" is odd, then the last halfword is NOT transferred, so
 the GPU stays waiting for the last data value.<br/>
 Returns [SP+04h]=Ydst, [SP+08h]=Xsiz, [SP+0Ch]=Ysiz, [SP+10h]=src+N*4, and
-R2=src=N*4.<br/></p>
+R2=src+N*4 (or R2=0 when N=0).<br/>
+If the GPU doesn't become idle, then the function displays a timeout message,
+calls gpu_abort_dma(), and does then wait again (without giving up).<br/></p>
 <h4 id="a47h-gpu_send_dmaxdstydstxsizysizsrc">A(47h) - gpu_send_dma(Xdst,Ydst,Xsiz,Ysiz,src)</h4>
 <p><code>void gpu_send_dma(unsigned Xdst, unsigned Ydst, unsigned Xsiz, unsigned Ysiz, const void *src);</code><br/>
-Calls gpu_sync(), writes [1F801810h]=A0000000h, [1F801814h]=4000002h,
+Calls gpu_sync(), writes [1F801810h]=A0000000h, [1F801810h]=YdstXdst,
+[1F801810h]=YsizXsiz, [1F801814h]=4000002h,
 [1F8010F0h]=[1F8010F0h] OR 800h, [1F8010A0h]=src, [1F8010A4h]=N*10000h+10h
 (where N="Xsiz*Ysiz/32"), [1F8010A8h]=1000201h.<br/>
+Caution: "Xsiz*Ysiz" must be at least 32. Smaller sizes result in N=0, which
+starts a DMA with 10000h blocks.<br/>
 Caution: If "Xsiz*Ysiz" is not a multiple of 32, then the last halfword(s) are
 NOT transferred, so the GPU stays waiting for those values.<br/>
 Returns R2=1F801810h, and [SP+04h]=Ydst, [SP+08h]=Xsiz, [SP+0Ch]=Ysiz.<br/></p>

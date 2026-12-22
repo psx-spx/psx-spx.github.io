@@ -4471,8 +4471,10 @@ The return value itself is useless: The lower 16bit contain the pad1 buttons,
 the upper 16bit the pad2 buttons. Both values have reversed byte-order (ie. the
 first button byte in upper 8bit).<br/>
 The function works only with controller IDs 41h (digital joypad) and 23h
-(nonstandard device). For ID=23h, the halfword is ORed with 07C7h, and bit6,7
-are then cleared if the analogue inputs are greater than 10h. For ID=41h the
+(neGcon). For ID=23h, the halfword is ORed with 07C7h, and is then combined with
+the 2nd and 3rd of the four analogue inputs: bit6 is cleared if the 2nd one
+(button I) is greater than 10h, and bit7 is cleared if the 3rd one (button II) is
+greater than 10h. For ID=41h the
 data is left intact. Any other ID values, or disconnected joypads, cause the
 halfword to be set to FFFFh (same as when no buttons are pressed). That includes
 newer analogue pads, unless they are switched to "digital" mode.<br/></p>
