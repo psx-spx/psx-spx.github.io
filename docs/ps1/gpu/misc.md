@@ -4,33 +4,32 @@ The PSX doesn't support perspective correct rendering: Assume a polygon to be
 rotated so that its right half becomes more distant from the camera, and its
 left half becomes closer. Due to the GTE's perspective division, the right half
 should appear smaller than the left half.<br/>
-The GPU supports only linear interpolations for rendering - that is correct
-concerning the X and Y screen coordinates (which are still linear to each
-other, even after perspective division, since both are divided by the same
-value).<br/>
+The GPU supports only linear interpolations for rendering. That is correct for
+the X and Y screen coordinates. They are still linear to each other, even after
+perspective division, since both are divided by the same value.<br/>
 However, texture coordinates (and Gouraud shaded colors) are NOT linear to the
-screen coordinates, and so, the linear interpolated PSX graphics are often
-looking rather distorted, that especially for textures that contain straight
-lines. For color shading the problem is less obvious (since shading is kinda
-blurry anyways).<br/>
+screen coordinates. So the linear interpolated PSX graphics often look rather
+distorted, especially for textures that contain straight lines. For color
+shading the problem is less obvious, since shading is somewhat blurry
+anyway.<br/>
 
 #### Perspective correct Rendering
-For perspective correct rendering, the polygon's Z-coordinates would need
-to be passed from the GTE to the GPU, and, the GPU would then need to use those
-Z-coordinates to "undo" the perspective division for each pixel (that'd require
-some additional memory, and especially a powerful division unit, which isn't
-implemented in the hardware).<br/>
-As a workaround, you can try to reduce the size of your polygons (the
-interpolation errors increase in the center region of larger polygons).
-Reducing the size would be only required for polygons that occupy a larger
-screen region (which may vary depending on the distance to the camera).<br/>
-Ie. you may check the size AFTER perspective division, if it's too large, then
-break it into smaller parts (using the original coordinates, NOT the screen
-coordinates), and then pass the fragments to the GTE another time.<br/>
-Again, perspective correction would be relevant only for certain textures (not
-for randomly dithered textures like sand, water, fire, grass, and not for
-untextured polygons, and of course not for 2D graphics, so you may exclude
-those from size reduction).<br/>
+For perspective correct rendering, the polygon's Z-coordinates would need to be
+passed from the GTE to the GPU. The GPU would then need to use those
+Z-coordinates to "undo" the perspective division for each pixel. That would
+require some additional memory, and especially a powerful division unit, which
+isn't implemented in the hardware.<br/>
+As a workaround, you can try to reduce the size of your polygons. The
+interpolation errors increase in the center region of larger polygons. Reducing
+the size would be only required for polygons that occupy a larger screen region
+(which may vary depending on the distance to the camera).<br/>
+Ie. you may check the size AFTER perspective division. If it's too large, then
+break the polygon into smaller parts, using the original coordinates, NOT the
+screen coordinates. Then pass the fragments to the GTE another time.<br/>
+Again, perspective correction would be relevant only for certain textures. It is
+not relevant for randomly dithered textures like sand, water, fire, grass, nor
+for untextured polygons, nor for 2D graphics. You may exclude those from size
+reduction.<br/>
 
 #### Gaps between subdivided Polygons
 Subdividing a polygon leaves gaps (cracks), up to one pixel wide, along the
@@ -52,9 +51,9 @@ original polygon, before dividing it, and uses the polygon's furthest vertex as
 the Z sort point.<br/>
 
 #### 24bit RGB to 15bit RGB Dithering (enabled in texture page attribute)
-For dithering, VRAM is broken into 4x4 pixel blocks, depending on the location in
+For dithering, VRAM is broken into 4x4 pixel blocks. Depending on the location in
 that 4x4 pixel region, the corresponding dither offset is added to the 8bit
-R/G/B values, the result is saturated to +00h..+FFh, and then divided by 8,
+R/G/B values. The result is saturated to +00h..+FFh, and then divided by 8,
 resulting in the final 5bit R/G/B values.<br/>
 ```
   -4  +0  -3  +1   ;\dither offsets for first two scanlines
@@ -123,22 +122,22 @@ using semi-transparency.<br/>
 
 #### Draw to display enable
 In 480-line interlaced mode, GP0(E1h).10=0 stops the GPU from drawing the lines
-of the field that is currently being displayed: a row whose Y parity equals
-GPUSTAT.31 at the moment it is drawn is skipped, so while GPUSTAT.31=1 only even
-rows are written and while it is 0 only odd rows are. This applies to polygons,
-lines and rectangles as well as to GP0(02h) fills; a fill takes about half as long
-with the rows skipped. With GP0(E1h).10=1 every row is drawn. See the
+of the field that is currently being displayed. A row whose Y parity equals
+GPUSTAT.31 at the moment it is drawn is skipped. So while GPUSTAT.31=1 only even
+rows are written, and while it is 0 only odd rows are. This applies to polygons,
+lines and rectangles as well as to GP0(02h) fills. A fill takes about half as
+long with the rows skipped. With GP0(E1h).10=1 every row is drawn. See the
 [status register](status-register.md#bits-13-and-31-in-480-line-interlaced-mode)
 for when GPUSTAT.31 changes.<br/>
 A consequence is that a frame drawn in less than one field with the bit cleared
-comes out with half of its lines missing; drawing to the display area in 480i
+comes out with half of its lines missing. Drawing to the display area in 480i
 either needs the bit set, or the frame redrawn on every field.<br/>
-The v0 GPU (SCPH-1000) gets the first row of a GP0(02h) fill wrong: when that
-row has the skipped parity it is drawn anyway and the row after it is skipped
-instead, so a fill starting at y=0 with parity 0 skipped writes rows 0, 3, 5 and
+The v0 GPU (SCPH-1000) gets the first row of a GP0(02h) fill wrong. When that
+row has the skipped parity, it is drawn anyway and the row after it is skipped
+instead. So a fill starting at y=0 with parity 0 skipped writes rows 0, 3, 5 and
 so on. From the third row on the skipping is normal, and a fill whose first row
 has the kept parity is unaffected. This was seen on an SCPH-1000 at widths 16 and
-640, starting at lines 0 and 40, in either field; the v2 GPU (SCPH-1001) does not
+640, starting at lines 0 and 40, in either field. The v2 GPU (SCPH-1001) does not
 do it. Rectangles, polygons and lines skip the first row normally on the
 SCPH-1000 too.<br/>
 Which rows are skipped depends only on the VRAM Y coordinate and GPUSTAT.31, not on
