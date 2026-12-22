@@ -1,0 +1,16 @@
+{
+  "ignore": [
+    "**/third_party/**",
+    "**/vendor/**",
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/build/**",
+    "**/*.json",
+    "**/*.md",
+    "**/*.yml",
+    "**/*.yaml",
+    "**/*.txt",
+    "**/*.svg",
+    "**/*.log"
+  ]
+}
