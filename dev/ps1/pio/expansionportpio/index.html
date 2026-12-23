@@ -6183,7 +6183,8 @@ Additionally, the OP0 and OP1 outputs are controlled via MR2A.5 and MR2B.5.<br/>
 <p><div class="highlight"><pre><span></span><code>  7-0  Not used (just issue a dummy-read to toggle the test mode on/off)
 </code></pre></div>
 BRG Test switches between Baud Rate Set1/Set2 and Set3/Set4.<br/>
-It is unknown what the 1X/16X Test switches between.<br/></p>
+1X/16X Test switches all transmitters and receivers to 1x clock mode, and
+connects the output ports to some internal nodes.<br/></p>
 <h4 id="1f80202ehread-ct_start-duart-start-counter-command-readstrobe">1F80202Eh/Read - CT_START - DUART Start Counter Command (Read=Strobe)</h4>
 <h4 id="1f80202fhread-ct_stop-duart-stop-counter-command-readstrobe">1F80202Fh/Read - CT_STOP - DUART Stop Counter Command (Read=Strobe)</h4>
 <p><div class="highlight"><pre><span></span><code>  7-0  Not used (just issue a dummy-read to strobe start/stop command)
@@ -6208,7 +6209,9 @@ the timer underflows.<br/></p>
   44pin same as 40pin with four NC pins ;full version (SMD)
 </code></pre></div>
 The DEBUG BOX2 board uses the 40pin version (SCN2681AC1N40).<br/>
-Note: The Motorola 68681 should be the same as the Philips/Signetics 2681.<br/></p>
+Note: The Motorola MC2681 should be the same as the Philips/Signetics 2681. The
+MC68681 is mostly the same, but has a 68000 bus interface, an interrupt vector
+register at address Ch (reserved on the 2681), and no IP6 input.<br/></p>
 <h4 id="notes">Notes</h4>
 <p>It is unknown if the Interrupt signal is connected to the PSX. There seems to be
 no spare IRQ for it, though it might share an IRQ with some other

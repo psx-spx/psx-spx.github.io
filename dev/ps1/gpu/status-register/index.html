@@ -4601,8 +4601,9 @@ given here to about half a line:
 (*) Late in scanline 261 when NTSC mode runs from a PAL video clock.<br/>
 For example, in PAL, interlace is turned off at scanline 309 and back on at 312.
 The next vblank IRQ then comes 1008 lines after the first write, which is
-(1024-309)+293 with Y2=125h (293). Bit 31 rises 754 lines after the first write,
-which is scanline 39 (Y1) after a wrap at 1024.<br/>
+(1024-309)+293 with Y2=125h (293). If the held type is short (bit 13 reads 0), then
+bit 31 rises 754 lines after the first write, which is scanline 39 (Y1) after a wrap
+at 1024. If it is long, then bit 31 stays 0 for all 1008 lines.<br/>
 Bit 31 behaves the same on v0 and v2 in all of these cases, display on and off.
 Measured in NTSC on a SCPH-1000 (v0), a SCPH-1001 and a SCPH-5501 (v2), PAL on a
 SCPH-1000, a SCPH-5501 and a SCPH-7001; the Y1/Y2 variations on a SCPH-5501, a

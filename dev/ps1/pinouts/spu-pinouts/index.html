@@ -4536,11 +4536,11 @@ Pin 91..99 = Digital serial audio in/out (A=CDROM, B=EXP, O=OUT).<br/></p>
   22-VCTL  44-FE    66-ATSK  88-SQCK  110-D0    132-HD10  154-HA2   176-MTS0
 </code></pre></div>
 <h4 id="ic732-sony-cxd2938q-spucdrom-on-newer-boards-pm-41-boards">IC732 - SONY CXD2938Q (SPU+CDROM) (on newer boards) (PM-41 boards)</h4>
-<p><div class="highlight"><pre><span></span><code>  1-SCLK    27-RFAC  53-TrckR 79-/XINT 105-A0    131-3.5V   157-(tst) 183-A8
-  2-GNDed   28-GNDed 54-TrckF 80-SQCK  106-3.5V  132-D9     158-(tst) 184-A7
-  3-GNDed   29-CLTV  55-FocuR 81-SQSO  107-A1    133-D8     159-GND   185-A6
+<p><div class="highlight"><pre><span></span><code>  1-SCLK    27-RFAC  53-FocuR 79-/XINT 105-A0    131-3.5V   157-BCKO  183-A8
+  2-GNDed   28-GNDed 54-FocuF 80-SQCK  106-3.5V  132-D9     158-DTIB  184-A7
+  3-GNDed   29-CLTV  55-TrckR 81-SQSO  107-A1    133-D8     159-GND   185-A6
   4-SBSO    30-PCO   56-3.5V  82-SENSE 108-A2    134-D7     160-D15   186-A5
-  5-WFCK    31-FILI  57-FocuF 83-GND   109-A3    135-D6     161-D0    187-GND
+  5-WFCK    31-FILI  57-TrckF 83-GND   109-A3    135-D6     161-D0    187-GND
   6-GNDed   32-FILO  58-SledR 84-GND   110-A4    136-D5     162-D14   188-A4
   7-C16M    33-VCTL  59-SledF 85-CD.D7 111-A5    137-3.5V   163-D1    189-A3
   8-3.5V    34-VPC02 60-NC    86-CD.D6 112-3.5V  138-D4     164-D13   190-A2
@@ -4550,7 +4550,7 @@ Pin 91..99 = Digital serial audio in/out (A=CDROM, B=EXP, O=OUT).<br/></p>
   12-12MHz  38-SE    64-(tst) 90-CD.D2 116-A9    142-D0     168-D3    194-NC
   13-V16M   39-TE    65-(tst) 91-CD.D1 117-/IRQ2 143-GND    169-D11   195-(tst)
   14-DOUT   40-CE    66-note  92-CD.D0 118-/IRQ9 144-33MHzS 170-D10   196-GND
-  15-LACK   41-CEO   67-note  93-3.5V  119-/RD   145-       171-D4    197-(tst)
+  15-LRCK   41-CEO   67-note  93-3.5V  119-/RD   145-XCK    171-D4    197-(tst)
   16-WDCK   42-CEI   68-(tst) 94-CD/CS 120-/WR   146-3.48V  172-D9    198-NC
   17-3.5Ved 43-RFDC  69-3.5V  95-CD/WR 121-DMA4  147-ZZ11   173-GND   199-NC
   18-LOCK   44-ADIO  70-(tst) 96-CD/RD 122-GND   148-GND    174-D5    200-NC
@@ -4560,8 +4560,8 @@ Pin 91..99 = Digital serial audio in/out (A=CDROM, B=EXP, O=OUT).<br/></p>
   22-3.5Ved 48-GNDed 74-DATA  100-GND  126-D14   152-/RES   178-/CAS  204-NC
   23-AVDO   49-GNDed 75-XLAT  101-CDA3 127-D13   153-3.5V   179-/WE   205-GND
   24-ASYO   50-GND   76-CLOK  102-CDA4 128-D12   154-ZZ5    180-3.5V  206-(tst)
-  25-ASYI   51-GNDed 77-SCOR  103-/CD  129-D11   155-(tst)  181-/OE   207-(tst)
-  26-BIAS   52-GNDed 78-GND   104-/SPU 130-D10   156-(tst)  182-/RAS  208-GND
+  25-ASYI   51-GNDed 77-SCOR  103-/CD  129-D11   155-DATO   181-/OE   207-(tst)
+  26-BIAS   52-GNDed 78-GND   104-/SPU 130-D10   156-LRCO   182-/RAS  208-GND
 </code></pre></div>
 Pin 74..102 = SubCPU. Pin 103..142 = MainCPU. Pin 160..192 = Sound RAM Bus.<br/>
 Pin 21 and 53..59 = Drive Motor Control (IC722).<br/>
@@ -4579,10 +4579,10 @@ Pin 178 used for both /CASL and /CASH (which are shorted with each other).<br/>
 Pin 146 and 151 are 3.48V (another supply, not 3.5V).<br/>
 Pin 147 and 150 are connected via capacitors.<br/>
 Pin 195 and 197 testpoints are found below the pin 206/207 testpoints.<br/>
-<div class="highlight"><pre><span></span><code> SPU155 (tst) always low         ;=maybe external audio (serial) this?
- SPU156 (tst) 45kHz  (22us)      ;=probably 44.1kHz (ext audio sample-rate)
- SPU157 (tst) 2777kHz  (0.36us)  ;=probably 64*44.1kHz (ext audio bit-rate)
- SPU158 (tst) always high        ;=maybe external audio (serial) or this?
+<div class="highlight"><pre><span></span><code> SPU155 DATO (tst) always low         ;=maybe serial audio data out
+ SPU156 LRCO (tst) 45kHz  (22us)      ;=probably 44.1kHz (audio sample-rate)
+ SPU157 BCKO (tst) 2777kHz  (0.36us)  ;=probably 64*44.1kHz (audio bit-rate)
+ SPU158 DTIB (tst) always high        ;=maybe serial audio data in
 </code></pre></div>
 SPU.Pin5 connects to MANY modchips<br/>
 SPU.Pin42 connects to ALL modchips<br/>

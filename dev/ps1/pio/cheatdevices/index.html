@@ -6374,7 +6374,7 @@ somewhat intended for use by the X-Assist.<br/></p>
   18 IO   (EEPROM2./CE.pin22) (for 2nd EEPROM chip, if any)
   19 IO   (EEPROM1./CE.pin22) (for 1st EEPROM chip)
   20 IO   (NC)                       (reportedly has wire?)
-  21 IO   (EEPROM.pin30.A17)         (reportedly A14 ?)
+  21 IO   (EEPROM.pin30.A17)
   22 IO   (74245.pin19./E)
   23 IN13 (PSX.pin64./WR) (SRAM.29, EEPROM.31)
   24 VCC
@@ -6584,7 +6584,9 @@ unencrypted):<br/>
 </code></pre></div>
 <h2 id="cheat-devices-flasheeproms">Cheat Devices - FLASH/EEPROMs</h2>
 <h4 id="flasheeprom-commands">FLASH/EEPROM Commands</h4>
-<p>Below commands should work on all chips. For write, the page size may vary, eg.
+<p>Below commands should work on all chips, except the SST28SF040 and CAT28F010,
+which use other commands without the 5555h/2AAAh unlock writes (eg. 90h alone
+for get id). For write, the page size may vary, eg.
 1 byte, 128 bytes, or 256 bytes. Some chips do have some extra commands, eg. an
 alternate older get id command, or sector erase commands, or config commands.
 Those extras aren't needed for basic erase/write operations.<br/>
@@ -6666,8 +6668,8 @@ open bus garbage instead of valid ID values.<br/></p>
   BFh,23h 128K  128  SST SST29xE010A    ;-
   BFh,10h 256K  128  SST SST29EE020     ;xplorer, datel
   BFh,12h 256K  128  SST SST29xE020     ;xplorer
-  BFh,24h 256K  128  SST SST29EE020A    ;-
-  BFh,25h 256K  128  SST SST2xEE020A    ;-
+  BFh,24h 256K  128? SST SST29SF020     ;- or SST29EE020A?
+  BFh,25h 256K  128? SST SST29VF020     ;- or SST2xEE020A?
   BFh,04h 512K  256  SST SST28SF040     ;said to be used in &quot;AR/GS Pro&quot;
   DAh,C1h 128K  128  WINBOND W29EE01x   ;-
   DAh,45h 256K  128  WINBOND W29C020    ;-

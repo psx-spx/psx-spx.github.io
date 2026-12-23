@@ -12049,12 +12049,12 @@ TAR Chunk format:<br/>
   094h 8   octal  Header Checksum (sum of byte[0..1F3h], with [94h..9Bh]=20h)
   09Ch 1   text   Type (00h or &quot;0&quot; for normal files)
   09Dh 100 text   Whatever link name
-  101h 8   text   Tar ID (6x00h or &quot;ustar&quot;,00h,&quot;00&quot; or &quot;ustar  &quot;,00h)
+  101h 8   text   Tar ID (8x00h or &quot;ustar&quot;,00h,&quot;00&quot; or &quot;ustar  &quot;,00h)
   109h 32  text   User Name (owner)
   129h 32  text   Group Name
-  149h 8   octal  Device major  ;\device number (when Type=&quot;4&quot;)
+  149h 8   octal  Device major  ;\device number (when Type=&quot;3&quot; or &quot;4&quot;)
   151h 8   octal  Device minor  ;/
-  159h 155 ?      Whatever prefix         ;-when ID=&quot;ustar&quot;,00h,&quot;00&quot; or 6x00h
+  159h 155 ?      Whatever prefix         ;-when ID=&quot;ustar&quot;,00h,&quot;00&quot; or 8x00h
   159h 131 text   Whatever prefix         ;\when ID=&quot;ustar&quot;,00h,&quot;00&quot; and
   1DCh 12  octal  File access time        ; [1FCh]=&quot;tar&quot;,00h (&quot;star&quot; variant)
   1E8h 12  octal  File status-change time ;/
