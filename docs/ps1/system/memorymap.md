@@ -90,7 +90,8 @@ line leaves the words before it invalid, and a later jump back to them misses
 again.<br/>
 Code in the BIOS ROM is cached as well when it runs through KSEG0. Tested with one
 routine, a jump at word 0: only the jump and its delay slot were filled (valid
-= 03h), where the same code in RAM fills all four words.<br/>
+= 03h), where the same code in RAM fills all four words. One routine in the ROM of
+an expansion port cartridge, run through 9F000150h, gave the same result.<br/>
 
 ##### Isolation and self-modifying code
 Store instructions (SW etc.) to RAM addresses do **not** affect the i-cache.
@@ -99,7 +100,10 @@ to a cached address (via either KSEG0 or KSEG1) leaves the i-cache contents
 unchanged. The CPU will continue to execute the stale cached instructions until
 the cache is explicitly flushed. This behavior is relied upon by some games
 (e.g. Formula One 2001) that load new code over themselves and expect the cache to
-serve old instructions until an explicit FlushCache syscall.<br/>
+serve old instructions until an explicit FlushCache syscall. The loader of Formula
+One 2001 copies four opcodes to 80027F00h or slightly above and calls them once. It
+then unpacks the game over them and calls the same address again, without a cache
+flush. The old opcodes run from the cache and jump to the entrypoint of the game.<br/>
 
 #### Scratchpad
 MIPS CPUs usually have a d-Cache. In the PSX, Sony has assigned it as what's

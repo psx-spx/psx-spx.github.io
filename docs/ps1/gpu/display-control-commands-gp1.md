@@ -146,7 +146,8 @@ and 2556 shows 368. This was seen on one SCPH-1001. The rounding of the division
 is not measured at other clocks per pixel.<br/>
 Most games are using a width equal to the horizontal resolution (ie. 256, 320,
 368, 512, 640 pixels). A few games are using slightly smaller widths (probably
-due to programming bugs). Pandemonium 2 is using a bigger "overscan" width
+due to programming bugs). The PAL version of Pandemonium 2 is using a bigger
+"overscan" width of 348 pixels, with X1=1F4h and X2=CDAh
 (ensuring an intact picture without borders even on mis-calibrated TV sets).<br/>
 The 260h value is the first visible pixel on normal TV Sets. This value is used
 by most NTSC games, and some PAL games according to nocash. See the notes on
@@ -222,10 +223,11 @@ games below.<br/>
 The 240/288 values are for fullscreen pictures. Many NTSC games display 240
 lines, but on most analog television sets, only 224 lines are visible (8 lines
 of overscan on top and 8 lines of overscan on bottom). Many PAL games display
-only 256 lines (underscan with black borders).<br/>
+only 240 or 256 lines (underscan with black borders).<br/>
 Some games such as Chrono Cross will occasionally adjust these values to create
 a screen shake effect, so proper emulation of this command is necessary for
-those particular cases.<br/>
+those particular cases. Chrono Cross can also shift the GP1(06h) range in the same
+effect. It uses a separate random offset for each direction.<br/>
 
 #### GP1(08h) - Display mode
 ```
