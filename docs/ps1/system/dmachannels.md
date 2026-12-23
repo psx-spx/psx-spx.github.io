@@ -276,10 +276,11 @@ One sequence, the same on every console tried:
 ```
 A second transfer on the same channel right after the first leaves the value as
 it is.<br/>
-While idle, bits 24-31 read 0Bh with the usual DPCR value of 07654321h, and 7Fh when
-all channels have the same priority. During a transfer, they show the channel that
-has the bus: 23h for DMA2, 0Ah for DMA6, 09h for DMA4, and 03h for DMA0. In the gaps
-of a chopped DMA2 transfer, some reads give 0Bh, and they return to 0Bh one read
+While idle, bits 24-31 read 0Bh with the usual DPCR value of 07654321h. With the
+same priority for all channels they depend on the ranks (7Fh after a reset). During
+a transfer, they show the channel that has the bus: 23h for DMA2, 0Ah for DMA6, 09h
+for DMA4, and 03h for DMA0. In the gaps of a chopped DMA2 transfer, some reads give
+0Bh, and they return to 0Bh one read
 after D2\_CHCR bit 24 clears. A DMA6 transfer or an
 unchopped DMA2 SyncMode 0 transfer cannot be sampled mid-way, because the CPU
 waits on its bus read until the transfer is done.<br/>
@@ -300,9 +301,9 @@ them. The 00FFFFF7h listed here before has not been seen.<br/>
   DMA5 PIO      11150100h (System 573 ATAPI read), ? (System 573 ATAPI write)
   DMA6 OTC      11000002h (always)
 ```
-The DMA2 values 01000201h (VramWrite) and 01000401h (List) aren't 100% confirmed
-to be used by all existing games. All other values are always used as listed
-above.<br/>
+Sony's library uses the values listed for DMA0-4 and DMA6. No other start values
+have been found in retail games for these channels, but not all games have been
+checked.<br/>
 
 #### Linked List DMA
 GPU commands are usually sent from RAM to GP0 using DMA2 in linked list mode. In

@@ -99,7 +99,10 @@ to a cached address (via either KSEG0 or KSEG1) leaves the i-cache contents
 unchanged. The CPU will continue to execute the stale cached instructions until
 the cache is explicitly flushed. This behavior is relied upon by some games
 (e.g. Formula One 2001) that load new code over themselves and expect the cache to
-serve old instructions until an explicit FlushCache syscall.<br/>
+serve old instructions until an explicit FlushCache syscall. The loader of Formula
+One 2001 copies four opcodes to 80027F00h or slightly above and calls them once. It
+then unpacks the game over them and calls the same address again, without a cache
+flush. The old opcodes run from the cache and jump to the entrypoint of the game.<br/>
 
 #### Scratchpad
 MIPS CPUs usually have a d-Cache. In the PSX, Sony has assigned it as what's
