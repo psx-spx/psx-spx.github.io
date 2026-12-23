@@ -94,7 +94,8 @@ transfer.<br/>
   31    Unused
 ```
 Bit 28 is automatically cleared upon the beginning of the transfer. This bit
-needs to be set only in SyncMode=0. Setting it in other SyncModes would force
+needs to be set only in SyncMode=0 (and not for DMA4, where the SPU requests that
+transfer too). Setting it in other SyncModes would force
 the first block to be transferred instantly without DREQ, which isn't
 desired.<br/>
 If bits 28 and 29 are both set when starting a SyncMode=0 transfer, then nothing
@@ -135,7 +136,14 @@ With bit 28 alone nothing happens and bit 28 stays set. On completion bits 24
 and 28 clear, while D6\_MADR and D6\_BCR keep the values written before the
 transfer.<br/>
 If bits 24 and 28 are written while DMA6 is disabled in DPCR, the transfer
-starts as soon as DPCR enables the channel.<br/>
+starts as soon as DPCR enables the channel. The same goes for DMA4, in SyncMode=0
+and, without bit 28, in SyncMode=1.<br/>
+A DMA4 transfer started without bit 28 while the SPU does not request it waits, in
+SyncMode=0 as well, and starts by itself once ATTR selects the transfer mode.
+Bit 28 forces a block through even then, also when D4\_CHCR is written again for a
+waiting transfer: a block written to the SPU like this is lost, and one read from it
+is all FFFFh
+(SCPH-1001, SCPH-5501, SCPH-7001).<br/>
 
 #### 1F8010F0h - DPCR - DMA Control Register (R/W)
 ```
