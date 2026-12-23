@@ -911,8 +911,8 @@ the volume matrix (`ATV0`..`ATV3`, see [CDROM Drive](cdromdrive.md)) are applied
     while phase<7
       l=Filter1(ringL,phase), r=Filter1(ringR,phase)
       if emphasis then l=EmphasisL(l), r=EmphasisR(r)
-      stepL[q AND 3Fh]=MinMax(Wrap22(l*ATV0 SAR 2 + r*ATV3 SAR 2) SAR 5,-8000h,+7FFFh)
-      stepR[q AND 3Fh]=MinMax(Wrap22(r*ATV2 SAR 2 + l*ATV1 SAR 2) SAR 5,-8000h,+7FFFh)
+      stepL[q AND 3Fh]=MinMax(Wrap22(((l*ATV0) SAR 2) + ((r*ATV3) SAR 2)) SAR 5,-8000h,+7FFFh)
+      stepR[q AND 3Fh]=MinMax(Wrap22(((r*ATV2) SAR 2) + ((l*ATV1) SAR 2)) SAR 5,-8000h,+7FFFh)
       q=q+1, phase=phase+(2 for 37800Hz, 1 for 18900Hz)
       if (q MOD 3)=0 then Output44100Hz(Filter2(stepL),Filter2(stepR))
     endwhile
@@ -941,7 +941,7 @@ the volume matrix (`ATV0`..`ATV3`, see [CDROM Drive](cdromdrive.md)) are applied
 ```
 The ATV values are the four volume registers (80h=100%). All "SAR" shifts round
 towards minus infinity, and each product is shifted before it is added. The ring
-sizes above are arbitrary, only the last 14 samples and the last 47 steps matter.<br/>
+sizes above are arbitrary, only the last 14 samples (16 for CD-DA, see below) and the last 47 steps matter.<br/>
 The coefficients of both filters are 1/256 units, and add up to less than 100h, so the
 combined gain is about 0.906: with these formulas, a signal held at +7FFFh comes out as
 29670..29729 at 37800Hz and 100% volume. From volume 8Ah up it stays at 31870, because the
@@ -962,8 +962,8 @@ of its own, then the volume matrix and Filter2 as above.<br/>
     ringL[p AND 0Fh]=left, ringR[p AND 0Fh]=right, p=p+1
     for phase=0 to 2
       l=FilterCDDA(ringL,phase), r=FilterCDDA(ringR,phase)
-      stepL[q AND 3Fh]=MinMax(Wrap22(l*ATV0 SAR 2 + r*ATV3 SAR 2) SAR 5,-8000h,+7FFFh)
-      stepR[q AND 3Fh]=MinMax(Wrap22(r*ATV2 SAR 2 + l*ATV1 SAR 2) SAR 5,-8000h,+7FFFh)
+      stepL[q AND 3Fh]=MinMax(Wrap22(((l*ATV0) SAR 2) + ((r*ATV3) SAR 2)) SAR 5,-8000h,+7FFFh)
+      stepR[q AND 3Fh]=MinMax(Wrap22(((r*ATV2) SAR 2) + ((l*ATV1) SAR 2)) SAR 5,-8000h,+7FFFh)
       q=q+1
     next phase
     Output44100Hz(Filter2(stepL),Filter2(stepR))
@@ -978,8 +978,8 @@ of its own, then the volume matrix and Filter2 as above.<br/>
 ```
 The output is 15 samples behind the input. At 100% volume,
 a signal held at +7FFFh comes out as 30292, and from volume 88h up as 31870.<br/>
-This matches the samples from the CD audio capture buffers bit by bit, on a SCPH-9002 at eight
-different volume settings.<br/>
+This matches the samples from the CD audio capture buffers bit by bit, on a SCPH-9002 at seven
+different volume settings (left output only).<br/>
 
 #### XA-ADPCM Emphasis
 With XA-Emphasis enabled in Sub-header, output will appear as so:<br/>
