@@ -341,10 +341,11 @@ The pitch counter is adjusted at 44100Hz rate as follows:<br/>
 ```
 Counter.Bit12 and up indicates the current sample (within an ADPCM block).<br/>
 Counter.Bit4..11 are used as 8bit interpolation index.<br/>
-VxPitch is read once per sample, when the SPU gets to that voice. Voice 1 is handled right
-as SPUSTAT changes, and the others after it, 24 clock cycles apart. So, when writing the pitch of
-voice 1 and voice 15 about 170 clock cycles after SPUSTAT has changed, voice 15 uses its new pitch
-one sample earlier than voice 1. Measured with voices 1, 3 and 15 on SCPH-1001, SCPH-5501 and SCPH-7001.<br/>
+VxPitch is read once per sample, when the SPU gets to that voice. Voice 1 comes first, just when
+SPUSTAT changes. So, when the pitch of voice 1 and voice 15 is written about 170 clock
+cycles after SPUSTAT has changed, voice 15 uses its new pitch one sample earlier than voice 1. Seen with
+voices 1, 3 and 15 on SCPH-1001, SCPH-5501 and SCPH-7001. The 24 clock cycles per voice of the
+interrupts and of the envelope fit, but were not measured for the pitch.<br/>
 
 #### Maximum Sound Frequency
 The Mixer and DAC support a 44.1kHz output rate, which allows tones of max
