@@ -260,7 +260,7 @@ Armored Core Master of Arena
 Assault Rigs
 Ayrton Senna Kart Duel
 Blast Radius
-Bogey Dead 6
+Bogey Dead 6 (Raging Skies in PAL)
 Burning Road
 Bushido Blade
 Bushido Blade 2
@@ -299,7 +299,6 @@ Real Robots Final Attack
 Red Asphalt (Rock & Roll Racing 2 Red Asphalt in PAL)
 Ridge Racer Revolution
 R4 Ridge Racer Type 4
-Robo Pit
 Rogue Trip Vacation 2012
 San Francisco Rush Extreme Racing (reportedly PAL version only)
 Shutokou Battle R
@@ -318,6 +317,20 @@ Wipeout 3 Special Edition
 Wipeout XL (Wipeout 2097 in PAL)
 Zero Pilot Ginyoku no Senshi
 ```
+A search of about 9600 discs for code that uses the serial port found it on every
+game above. These games have it as well, together with messages about a link, but
+whether their link mode can be reached is unknown:
+```
+Formula 1 97 (Autorennen Spezial '98)
+Gekitotsu! Yonku Battle 4WD
+International Moto X
+V-Rally (all versions)
+WarCraft II The Dark Saga
+```
+Others contain Sony's link cable library or a driver of their own and no such
+message, which can be a leftover: Descent II, MechWarrior 2, Robo Pit 2, Test
+Drive Off-Road 2, Test Drive 4x4, Newman Haas Racing. Robo Pit has neither.
+
 The serial port is used (for 2-player link) by Wipeout 2097. That game
 accidentally assumes BAUDs based on 64\*1024\*1025 Hz rather than on
 600h\*44100 Hz.
