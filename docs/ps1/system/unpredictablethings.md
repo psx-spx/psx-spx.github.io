@@ -107,8 +107,9 @@ the cache through the other, old code included. The mirrors of the 2MB RAM withi
 the first 8MB do not share it. They use the same cache line with another tag, so
 running code through a mirror fetches it from RAM again and replaces the line
 (tested with the mirror at +2MB).
-Code in the BIOS ROM is cached too when it runs through 9FCxxxxxh; whether
-Expansion regions are cached is not tested.<br/>
+Code in the BIOS ROM is cached too when it runs through 9FCxxxxxh, and so is code
+in the ROM of an expansion port cartridge when it runs through 9F0xxxxxh (tested
+with one routine).<br/>
 
 #### Writebuffer Problems
 The write buffer is also used for the I/O area at 1F801000h: a load through KUSEG
@@ -118,9 +119,9 @@ or KSEG0 can be performed before an earlier store to an I/O register in another
 Stores to the Expansion I/O region at 1F802000h are queued in the same way, in every
 segment (measured with halfword stores to 1F802050h, an unused address). After writing to
 1F802041h, the BIOS issues 4 dummy writes to RAM, apparently in order to flush the
-write buffer (unsure). The Expansion Memory region at 1F000000h might be
-write-buffered as well. Usually that region would contain ROM though, so it
-wouldn't matter.<br/>
+write buffer (unsure). Stores to the Expansion Memory region at 1F000000h are
+queued as well, in every segment (measured with halfword stores to 1F030000h on an
+SCPH-9002, with nothing connected there).<br/>
 
 #### CPU Load/Store Problems
 See [Load Delay](../cpu/cpuspecifications.md#caution-load-delay).<br/>

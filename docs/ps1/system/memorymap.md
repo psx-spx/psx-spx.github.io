@@ -90,7 +90,8 @@ line leaves the words before it invalid, and a later jump back to them misses
 again.<br/>
 Code in the BIOS ROM is cached as well when it runs through KSEG0. Tested with one
 routine, a jump at word 0: only the jump and its delay slot were filled (valid
-= 03h), where the same code in RAM fills all four words.<br/>
+= 03h), where the same code in RAM fills all four words. One routine in the ROM of
+an expansion port cartridge, run through 9F000150h, gave the same result.<br/>
 
 ##### Isolation and self-modifying code
 Store instructions (SW etc.) to RAM addresses do **not** affect the i-cache.
