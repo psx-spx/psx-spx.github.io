@@ -25,10 +25,15 @@ replacing masked off bits with the LSBs of the incoming address value from the
 CPU, thus only requiring a few multiplexers instead of a full adder.<br/>
 
 #### 1F801004h - DEV8 Base Address (usually 1F802000h)
-Same as 1F801000h. However, trying to use any other value than 1F802000h seems
-to disable the DEV8 region, rather than mapping it to the specified address (ie.
-Port 1F801004h doesn't seem to work).<br/>
-For DEV1, the address seems to be fixed (1FA00000h).<br/>
+Same as 1F801000h. Writing another value moves the DEV8 region: the new address
+can be accessed without a bus error, and the old one can't. It can be moved out
+of the I/O area, too (measured on consoles with nothing connected to DEV8, so the
+signals on the expansion port were not seen).<br/>
+DEV1 has no base address register, it is always at 1FA00000h. Its size field in
+1F80100Ch works, up to 2MB.<br/>
+Do not move DEV0 or DEV8 so that the region overlaps 1F801000h-1F801FFFh: an
+SCPH-5501 hung in a test that changed the base of DEV0, probably at base 1F800000h
+with a size of 512K.<br/>
 
 #### 1F801008h - DEV0 Delay/Size (usually 0013243Fh) (512Kbytes, 8bit bus) (573: 24173F47h)
 #### 1F80100Ch - DEV1 Delay/Size (usually 00003022h) (1 byte)
@@ -36,8 +41,9 @@ For DEV1, the address seems to be fixed (1FA00000h).<br/>
 #### 1F801014h - DEV4 (SPU) Delay/Size (200931E1h) (use 220931E1h for SPU-RAM reads)
 #### 1F801018h - DEV5 (CD-ROM) Delay/Size (00020843h or 00020943h)
 #### 1F80101Ch - DEV8 Delay/Size (usually 00070777h) (128 bytes, 8bit bus)
-The register reads back what is written to it (tested with size fields 0, 1, 7
-and 8), except bit 30, which always reads back as zero.
+The registers read back what is written to them, except for the bits that always
+read as zero: bits 21-23, 30, and in all registers but 1F801008h (DEV0) also bit
+31. Bit 28 is a flag, writing 1 does not set it.
 ```
   0-3   Write Delay        (00h..0Fh=01h..10h Cycles)
   4-7   Read Delay         (00h..0Fh=01h..10h Cycles)
@@ -49,12 +55,13 @@ and 8), except bit 30, which always reads back as zero.
   13    Auto Increment     (0=No, 1=Yes)
   14-15 Unknown (R/W)
   16-20 Number of address bits (memory window size = 1 << N bytes)
-  21-23 Unknown (always zero)
+  21-23 Not used (always zero)
   24-27 DMA timing override
   28    Address error flag. Write 1 to it to clear it.
   29    DMA timing select  (0=use normal timings, 1=use bits 24-27)
   30    Unused on the PS1 (writes ignored; the PS2 IOP uses it for 32-bit SBUS)
   31    Wait               (1=wait on external device before being ready)
+                           (DEV0 only, always zero in the other registers)
 ```
 An access wider than the Data Bus-width is a single bus transaction: /CS is
 asserted once, /RD or /WR is pulsed once per 8bit or 16bit unit, and /CS is
@@ -199,8 +206,8 @@ Maximum size would be DEV0 = 17h (8MB), DEV2 = 16h (4MB), DEV8 = 0Dh (8KB),
 DEV1 = 15h (2MB). Trying to select larger sizes would overlap the internal I/O
 ports, and crash the PSX. The Size bits are ignored for SPU and CDROM: all
 registers stay accessible with any size. The
-SPU timings seem to be applied to both the 200h-byte SPU region at 1F801C00h
-and to the 200h-byte unknown region at 1F801E00h.<br/>
+SPU timings are applied to the whole region at 1F801C00h-1F801FFFh, including the
+unused addresses at 1F801E80h and up.<br/>
 
 #### 1F801020h - COM\_DELAY / COMMON\_DELAY (00031125h or 0000132Ch or 00001325h)
 ```
@@ -208,7 +215,8 @@ and to the 200h-byte unknown region at 1F801E00h.<br/>
   4-7   COM1 - Hold period cycles
   8-11  COM2 - Floating release cycles
   12-15 COM3 - Strobe active-going edge delay
-  16-31 Unknown/unused (read: always 0000h)
+  16-17 Unknown (R/W) (usually 3 after boot, 0 after CD-ROM access)
+  18-31 Not used (always zero)
 ```
 The BIOS uses 00031125h and 0000132Ch. Sony's CDROM library uses 00001325h, and
 00001323h while CdGetSector transfers data.<br/>

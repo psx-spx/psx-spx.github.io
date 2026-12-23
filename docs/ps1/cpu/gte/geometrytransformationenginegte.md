@@ -406,7 +406,32 @@ to FFFF8900h (negative 16bit).<br/>
   3Eh  GPL(sf)5   General purpose interpolation with base
   3Fh  NCCT   39  Normal Color Color triple vector
 ```
-It is unknown what happens, if anything, when using the "N/A" opcodes.<br/>
+The "N/A" numbers do not cause exceptions, and none of them is a no-op. Going by
+their times and results, most of them run the last part of the command that comes
+before them in the list. In place of the skipped calculations they use what
+earlier GTE commands have left inside the GTE, so the results depend on those
+commands, too. The sf and lm bits change the results of most of them.<br/>
+```
+  Opc      Clk                             Runs
+  00h      16                              all of RTPS, with the same result
+  02h-04h  13,12,5                         last part of RTPS
+  07h-09h  7,6,5                           last part of NCLIP
+  0Dh      5                               last part of OP
+  15h      8                               last part of CDP
+  17h-1Ah  31,17,13,8                      last part of NCDT
+  1Dh      5                               last part of CC
+  1Fh      8                               last part of NCS
+  21h-27h  17,15,14,12,8,6,5               last part of NCT
+  2Bh-2Ch  13,8                            last part of DPCT
+  31h-3Bh  22,20,19,17,16,14,13,11,7,6,5   last part of RTPT
+  0Ah,0Eh  19                              like RTPS, but always with sf=0, lm=0
+  05h,0Bh,0Fh,2Fh,3Ch  18                  same
+```
+0Eh can set FLAG.22 where RTPS does not, and 2Fh writes OTZ, too. Both depend on
+earlier commands. The times are up to the end of a GTE register read that follows.
+The numbers in the last line take only 5 clks each when the same one is repeated.
+The results were the same on SCPH-1000, SCPH-1001, SCPH-5501 and SCPH-7001 after
+the same previous commands.<br/>
 
 #### GTE Command Summary (sorted by Fake Opcode bits) (bit20-24)
 The fake opcode number in bit20-24 has absolutely no effect on the hardware, it

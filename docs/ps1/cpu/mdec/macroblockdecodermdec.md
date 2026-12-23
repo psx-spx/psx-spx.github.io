@@ -24,6 +24,9 @@ transferred via DMA0.<br/>
 ```
   31-0  Macroblock Data (or Garbage if there's no data available)
 ```
+Reading while the output FIFO is empty does not wait. It returns whatever was on
+the internal data bus last (eg. the word from the previous load, or an opcode),
+and does not disturb the data that comes later.<br/>
 The data is always output as an 8x8 pixel bitmap. So, when manually reading from
 this register and using colored 16x16 pixel macroblocks, the data from four 8x8
 blocks must be re-ordered accordingly. Usually, the data is received via DMA1,
@@ -64,7 +67,7 @@ mode.<br/>
   31    Reset MDEC (0=No change, 1=Abort any command, and set status=80040000h)
   30    Enable Data-In Request  (0=Disable, 1=Enable DMA0 and Status.bit28)
   29    Enable Data-Out Request (0=Disable, 1=Enable DMA1 and Status.bit27)
-  28-0  Unknown/Not used - usually zero
+  28-0  Not used (no effect)
 ```
 The data requests are required to be enabled for using DMA (and for reading the
 request status flags by software).<br/>
@@ -151,7 +154,10 @@ takes them in bursts of up to 20h words. A DMA0 blocksize of 1 word costs about
 FE00h padding costs about 4.7 clks per halfword, before or after the
 macroblocks. Padding after the last macroblock is read only once that block has
 been decoded. The output is not delayed, the busy bit stays set until all the
-padding has been read, and a following command starts only then.<br/>
+padding has been read. A command written after the last parameter, but before the
+busy bit is clear, is lost, so
+wait for Status.bit29=0 before sending the next one. The parameters sent behind a
+lost command can then be taken as commands.<br/>
 When DMA1 transfers are spaced out, the decoder keeps running ahead until a
 pause of about 1500 clks per macroblock at 15bpp, 1250 at 24bpp, 750 per 20h
 words at 8bpp and 1750 per 20h words at 4bpp; longer pauses add to the total
@@ -194,8 +200,9 @@ values are normally the standard ones listed under set\_scale\_table (based on
 the standard JPEG constants). Other values work too: the IDCT is a plain matrix
 multiply by whatever table was uploaded, so a modified or even non-orthogonal
 matrix changes the output accordingly.<br/>
-Always send MDEC(3) before decoding. Without it, the output was flat mid-grey in
-some runs and not in others; what the matrix holds at power-up is not known. On
+Always send MDEC(3) before decoding. The matrix has no fixed contents at power-up:
+without it, the first decode after switching the console on was flat mid-grey in
+some runs, and partly or completely garbage in others. On
 the other hand, the Reset bit does not clear the scale matrix nor the quant
 tables, so they only need uploading once, not after every reset.<br/>
 

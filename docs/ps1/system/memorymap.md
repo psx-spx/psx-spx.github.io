@@ -110,10 +110,11 @@ FFFE0130h: with bit 3 (RAM) cleared and bit 7 (DS) set, the scratchpad becomes
 a tag-less write-on-load buffer where every cached load spills its result into
 scratchpad at slot `(load_addr >> 2) AND 0FFh`. See the
 [BIU/Cache Configuration Register](memorycontrol.md#fffe0130h-bcc-biucache-configuration-register-rw)
-section for the full hardware-verified behavior. This mode is incompatible
-with normal kernel operation - the BIOS accesses I/O ports through KUSEG
-(cached) addresses, and activating the d-cache kernel-wide would attempt to
-cache I/O port reads.<br/>
+section for the full hardware-verified behavior. That includes loads from the
+BIOS ROM, the expansion regions and I/O ports, when they go through KUSEG or
+KSEG0. The load always reads the device, so I/O ports return their current value,
+but it overwrites a scratchpad word. Since the BIOS accesses I/O ports through
+KUSEG, the scratchpad can't hold data while the kernel runs in this mode.<br/>
 The purpose of the scratchpad is to have a more flexible cache system available
 to the programmer. Neither the kernel nor the Sony libraries use it unless asked
 to, so the programmer is free to use it. Some libgs functions take a work area
@@ -171,7 +172,7 @@ The scratchpad is exactly 1KB: 1F800400h-1F800FFFh bus-errors, and so does
 BF800000h (the scratchpad is not reachable through KSEG1).<br/>
 For the gaps in the I/O region that bus-error, see
 [Locked Locations](unpredictablethings.md#locked-locations-in-memory-and-io-area).
-These do not: 1F801130h (reads 0), and 1F801E80h and 1F801FFCh
+These do not: 1F801130h (reads leftover bus data), and 1F801E80h and 1F801FFCh
 (read FFFFFFFFh).<br/>
 The Expansion 1, Expansion 2 and BIOS regions end where the Delay/Size
 registers say: accesses past the configured size bus-error, for example

@@ -149,6 +149,19 @@ These registers ignore the byte enables too (`sb` and `sh`, except
   bits at 0.
 - MDEC0, for command words. For example, `sb +3` with `0x40`, or
   `sh +2` with `0x4000`, sends the command `0x40000000`.
+- MDEC1: `sb +3` with `0x80` resets the MDEC, `sb +0` with `0x80` does
+  nothing.
+- The memory control registers at `0x1F801000-23h`.
+- `RAM_SIZE` (`0x1F801060`). A store to `+1`, `+2` or `+3` clears bits 0-7
+  this way. See [Memory Control](memorycontrol.md) for bit 3, without which the
+  RAM can't be read on later consoles.
+
+The other halfword registers of the two serial ports, `SIO_MODE` and `SIO_CTRL`
+(`0x1F801048/4Ah` and `0x1F801058/5Ah`), and SIO0's baud rate at `0x1F80104E`,
+work like the two SIO1 registers above.
+
+The cache control register at `0xFFFE0130` takes the full source word from `sb`,
+`sh` and `sw` at `+0`, and ignores `sb` and `sh` at the other offsets.
 
 DMA2 BCR is different: it changes only the addressed bytes, and keeps the
 others. With `0x11223344` in it, `sb +1` of `0xAABBCCDD` gives
@@ -351,7 +364,8 @@ rule above.
   per-strobe SPU latch behavior may differ on SPU revisions
   shipped in other consoles.
 - Of the on-die registers, only the ones named above were tested; `swl`
-  and `swr` only on IMASK and DPCR. Not tested: CHCR `sb +3` (start
+  and `swr` only on IMASK, DPCR, the memory control registers, MDEC1 and the
+  serial port registers. Not tested: CHCR `sb +3` (start
   and trigger bits), DICR `sh +2`, timer 2 target `sb +3`, timer 2 mode
   `sb +2`/`+3`. DICR was compared in bits 16-23 only. The other DMA
   channels and timers are expected to behave like DMA2 and timer 2. On

@@ -141,7 +141,7 @@ where the allocated 20h bytes have the following purpose:<br/>
   000001 | rs   | 10001| <--immediate16bit--> | bgezal
   00001x | <---------immediate26bit---------> | j/jal
   00010x | rs   | rt   | <--immediate16bit--> | beq/bne
-  00011x | rs   | N/A  | <--immediate16bit--> | blez/bgtz
+  00011x | rs   | 00000| <--immediate16bit--> | blez/bgtz
   001xxx | rs   | rt   | <--immediate16bit--> | alu-imm
   001111 | N/A  | rt   | <--immediate16bit--> | lui-imm
   100xxx | rs   | rt   | <--immediate16bit--> | load rt,[rs+imm]
@@ -172,9 +172,19 @@ where the allocated 20h bytes have the following purpose:<br/>
 
 #### Illegal Opcodes
 All opcodes that are marked as "N/A" in the Primary and Secondary opcode tables
-are causing a Reserved Instruction Exception (excode=0Ah).<br/>
-The unused operand bits (eg. Bit21-25 for LUI opcode) should be usually zero,
-but do not necessarily trigger exceptions if set to nonzero values.<br/>
+are causing a Reserved Instruction Exception (excode=0Ah), whatever the other
+bits are.<br/>
+The unused operand bits (eg. Bit21-25 for LUI opcode) should be usually zero.
+Nonzero values are ignored and do not cause exceptions, with one exception:
+blez and bgtz do use the rt field (Bit16-20), see
+[jumps and branches](#jumps-and-branches).<br/>
+Bcondz (primary opcode 01h) accepts all values in Bit16-20: Bit16 selects
+bltz (0) or bgez (1), and only the values 10h and 11h write to ra.<br/>
+For coprocessor opcodes with Bit25=0 (and the coprocessor enabled), the values
+0Ch in Bit21-25 is the same as 08h (BCnF/BCnT), and 1, 3, 5, 7, 9..0Bh and
+0Dh..0Fh do nothing. For COP0 opcodes with Bit25=1, only Bit0-4 are decoded:
+01h, 02h, 06h, 08h cause a Reserved Instruction Exception, 10h is RFE, and all
+others do nothing.<br/>
 
 
 
@@ -444,9 +454,14 @@ errors return the following values:<br/>
 For divu, the result is more or less correct: it is as close to infinite as
 possible. For div, the results are wrong, about as far away from the desired
 result as possible.<br/>
-Note: After accessing the lo/hi registers, there seems to be a rule that one
-should not touch the lo/hi registers in the next 2 cycles or so. It is not yet
-understood if, when and how that rule applies.<br/>
+Note: MIPS documents ask for two opcodes between mfhi/mflo and a following
+mult/multu/div/divu/mthi/mtlo, and compilers insert them. The reason given is
+that an interrupt on the mfhi/mflo makes it run again, after the write has
+already begun. That did not happen on SCPH-1000, SCPH-1001, SCPH-5501 and
+SCPH-7001: mfhi/mflo always returned the old value, with the write 1 to 3 opcodes
+behind it, in cached and uncached code, with no interrupt, and with an interrupt
+(EPC) on the mfhi/mflo or on the write. The same goes for a mfhi/mflo that is
+waiting for an earlier mult or div (tested on SCPH-5501 only).<br/>
 
 
 
@@ -470,6 +485,7 @@ Note that the instruction following the branch will always be executed.<br/>
 
 jr/jalr can be used to jump to an unaligned address, in which case an address error (AdEL) exception will be raised on the next instruction fetch.<br/>
 bltzal/bgezal will always place the return address in $ra, whether or not the branch is taken. If `rs` is $ra, then the value used for the comparison is $ra's value before linking.<br/>
+blez/bgtz compare rs with the register in the rt field, which must be 0 (r0) for the opcode to work as described. With another register there, blez jumps if rs\<0 or rs=rt, and bgtz jumps if neither is true.<br/>
 
 #### JALR cautions
 Caution: The JALR source code syntax varies. IDT79R3041 specs say "jalr rs,rd",
@@ -625,7 +641,7 @@ Psy-Q assembler.<br/>
 | cop0r13     | CAUSE    | Cause of the last exception | R |
 | cop0r14     | EPC      | Exception Program Counter | R |
 | cop0r15     | PRID     | Processor Revision Identifier | R |
-| cop0r16-r31 |          | Garbage | |
+| cop0r16-r31 | N/A      | | |
 | cop0r32-r63 | N/A      | Control regs | |
 
 ##   COP0 - Exception Handling
@@ -907,14 +923,11 @@ see [Coprocessor Branches](#coprocessor-branches).<br/>
 Not supported by the CPU. Trying to execute these opcodes causes a Coprocessor
 Unusable Exception (excode=0Bh, ie. unlike above, not 0Ah).<br/>
 
-#### cop0r16-r31 - Garbage
-Trying to read these registers returns garbage (but does not trigger an
-exception). When reading one of the garbage registers shortly after reading a
-valid cop0 register, the garbage value is usually the same as that of the valid
-register. When doing the read later on, the return value is usually 00000020h,
-or when reading much later it returns 00000040h, or even 00000100h. The cause of
-that effect is unknown.<br/>
-Note: The garbage registers can be accessed without causing an exception even in
+#### cop0r16-r31 - N/A
+These registers do not exist. Trying to read them does not trigger an exception,
+and does not change the destination register: mfc0 leaves the old value in it,
+which can look like a garbage value from cop0. Writes are ignored.<br/>
+Note: These registers can be accessed without causing an exception even in
 "User mode with cop0 disabled" (SR.Bit1=1 and SR.Bit28=0). Accessing any other
 existing cop0 register in that state, or executing the rfe opcode, causes a
 Coprocessor Unusable Exception (excode=0Bh).<br/>
@@ -936,7 +949,7 @@ and in their LR33300/LR33310 datasheet, chapter 4.
 | 4     | W   | Write Reference | Automatically set upon BDA Data Write break | R/W
 | 5     | T   | Trace | Automatically set upon Trace break | R/W
 | 6-11  |     | Not used | Always zero | R
-| 12-13 |     | Jump Redirection | 0=Disable, 1..3=Enable (see note) | R/W
+| 12-13 |     | Discard Stores | 0=Normal, 1..3=CPU stores have no effect (see note) | R/W
 | 14-15 |     | Unknown? | | R/W
 | 16-22 |     | Not used | Always zero | R
 | 23    | DE  | Debug Enable | 0=Disabled, 1=Enable bits 24-31 | R/W
@@ -972,21 +985,17 @@ One of the first things to be done in the exception handler is to
 disable breakpoints (e.g. if "trace" break is enabled, then it must be
 disabled BEFORE jumping from 80000040h to the actual exception handler).
 
-#### cop0r7.bit12-13 - Jump Redirection Note
-If one or both of these bits are nonzero, then the PSX seems to check for the
-following opcode sequence,<br/>
-```
-  lw   rx,imm(rs) ;load rx from memory
-  ...              ;one or more opcodes that do not change rx
-  jr/jalr rx       ;jump or call to rx
-```
-If it does sense that sequence, then it sets PC=[00000000h], but does not store
-any useful information in any cop0 registers. Namely, it does not store the
-return address in EPC, so it's impossible to determine which opcode has caused
-the exception. The jump target address can be in any of 31 registers, so one
-could only guess which of them contains it. For "POP PC" code it would usually be
-R31, but for "JMP [vector]" code it may be any register. So far the feature seems
-to be more or less unusable, but that is not certain.<br/>
+#### cop0r7.bit12-13 - Discard Stores Note
+If one or both of these bits are nonzero, then the CPU stores (sb, sh, sw, swl,
+swr) have no effect, on RAM (KUSEG, KSEG0 and KSEG1), scratchpad and I/O ports
+(tested with DPCR and I\_MASK). There is no exception. swc2 still stores, and
+loads and jumps work as usual. The stores do not invalidate the i-cache either.
+Bits 14-15 do not have this effect. This is the same on SCPH-1000, SCPH-1001,
+SCPH-5501 and SCPH-7001.<br/>
+With these bits set, code that uses the stack goes wrong: a function that pushes
+ra gets an old value back when it returns. That is probably what older versions
+of this document described as a "jump redirection" on jr/jalr. No sequence of a
+load and a jump was redirected in the tests.<br/>
 
 #### cop0r5 - BDA - Breakpoint Data Address (R/W)
 #### cop0r9 - BDAM - Breakpoint Data Address Mask (R/W)
