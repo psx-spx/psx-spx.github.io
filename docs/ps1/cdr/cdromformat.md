@@ -965,8 +965,8 @@ of its own, then the volume matrix and Filter2 as above.<br/>
       stepL[q AND 3Fh]=MinMax(Wrap22(((l*ATV0) SAR 2) + ((r*ATV3) SAR 2)) SAR 5,-8000h,+7FFFh)
       stepR[q AND 3Fh]=MinMax(Wrap22(((r*ATV2) SAR 2) + ((l*ATV1) SAR 2)) SAR 5,-8000h,+7FFFh)
       q=q+1
+      if (q MOD 3)=0 then Output44100Hz(Filter2(stepL),Filter2(stepR))
     next phase
-    Output44100Hz(Filter2(stepL),Filter2(stepR))
 <B>  FilterCDDA(ring,phase):</B>
     sum=0
     for i=0 to 15, sum=sum+((ring[(p-16+i) AND 0Fh]*Table3[phase][i]) SAR 3), next i
@@ -976,10 +976,11 @@ of its own, then the volume matrix and Filter2 as above.<br/>
          0,    3,   -4,    8,  -12,   22,  -44,  194,  101,  -40,   24,  -15,   10,   -6,    5,   -4  ;phase 1/3
         -4,    5,   -6,   10,  -15,   24,  -40,  101,  194,  -44,   22,  -12,    8,   -4,    3,    0  ;phase 2/3
 ```
-The output is 15 samples behind the input. At 100% volume,
+The output is about 15 samples behind the input. "q MOD 3" does not start from 0 with each track: on one day
+all outputs came with phase 2, on another with phase 1. At 100% volume,
 a signal held at +7FFFh comes out as 30292, and from volume 88h up as 31870.<br/>
-This matches the samples from the CD audio capture buffers bit by bit, on a SCPH-9002 at seven
-different volume settings (left output only).<br/>
+This matches the samples from the CD audio capture buffers bit by bit, on a SCPH-9002 at fifteen
+different volume settings.<br/>
 
 #### XA-ADPCM Emphasis
 With XA-Emphasis enabled in Sub-header, output will appear as so:<br/>
