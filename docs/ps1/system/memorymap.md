@@ -19,7 +19,7 @@ Additionally, there are a number of memory mirrors.<br/>
   512K    Sound RAM (Capture Buffers, ADPCM Data, Reverb Workspace)
   0.5K    CDROM controller RAM (see CDROM Test commands)
   16.5K   CDROM controller ROM (Firmware and Bootstrap for MC68HC05 cpu)
-  32K     CDROM Buffer (IC303) (32Kx8) (BUG: only two sectors accessible?)
+  32K     CDROM Buffer (IC303) (32Kx8) (8 sectors, BUG: only two are accessible)
   128K    External Memory Card(s)
 ```
 

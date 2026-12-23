@@ -210,6 +210,8 @@ and to the 200h-byte unknown region at 1F801E00h.<br/>
   12-15 COM3 - Strobe active-going edge delay
   16-31 Unknown/unused (read: always 0000h)
 ```
+The BIOS uses 00031125h and 0000132Ch. Sony's CDROM library uses 00001325h, and
+00001323h while CdGetSector transfers data.<br/>
 This register contains clock cycle offsets that can be added to the Access Time
 values in Port 1F801008h..1Ch. It works roughly like this:<br/>
 ```
@@ -228,9 +230,13 @@ cycles more with COM0=0Ch. Each further unit of a wide access changes by as
 much as COM0 does, as the SEQ term says.<br/>
 The total access time is the sum of First Access, plus any Sequential
 Access(es), eg. for a 32bit access with 8bit bus: Total=1ST+SEQ+SEQ+SEQ.<br/>
-If the access is done from code in (uncached) RAM, then 0..4 cycles are added to
-the Total value. The exact number seems to vary depending on the used COMx
-values or so.<br/>
+If a load is done from code in uncached RAM, then it can take some cycles longer than
+back-to-back loads from code in the instruction cache, the opcode fetch included. With
+COM\_DELAY at 00031125h, a single load between NOPs takes about 3.4 cycles longer for
+main RAM, 0.5 to 2 for the CDROM and the BIOS ROM, 1.2 for Timer 2, and less than 1 for
+a halfword from the SPU. A word from the SPU takes about 1 cycle less. Back-to-back
+loads from main RAM take about 5 cycles longer. This was measured on SCPH-1000,
+SCPH-1001 and SCPH-7001. Other COM\_DELAY values were not compared.<br/>
 
 #### 1F801060h - DRAM\_CTRL? (R/W) (usually 00000B88h) (or 00000888h)
 ```

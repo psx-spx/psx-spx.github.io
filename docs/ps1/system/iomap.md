@@ -134,7 +134,7 @@ names are suffixed with a question mark.
   1F801D9Ah  2  EON1       Voice 16..23 Channel Reverb mode (R/W)
   1F801D9Ch  2  ENDX0      Voice 0..15  Loop end reached (status) (R)
   1F801D9Eh  2  ENDX1      Voice 16..23 Loop end reached (status) (R)
-  1F801DA0h  2             Unused? (R) or (W)
+  1F801DA0h  2             Unused? (R/W, but reads 0 after a while)
   1F801DA2h  2  ESA        Sound RAM Reverb Work Area Start Address
   1F801DA4h  2  IRQA       Sound RAM IRQ Address
   1F801DA6h  2  TSA        Sound RAM Transfer Start Address

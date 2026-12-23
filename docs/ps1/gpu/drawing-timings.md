@@ -180,7 +180,8 @@ where rows and pixels are the rows and pixels actually drawn.<br/>
   semi-transparent). On the v2 GPU an enlarged semi-transparent quad pays more
   per miss, about 12.6 to 14 cycles.
 - A quad is drawn as two triangles, so its per-row cost is about twice a
-  triangle's and, unless it is flat and untextured, its setup is higher.
+  triangle's on the v0 GPU, and 1.4 to 2.5 times on the v2 GPU. Unless it is flat and
+  untextured, its setup is higher, too.
 - The setup of untextured and cached primitives is the same on both GPUs. Setup
   figures are accurate to about 30 cycles. Per-row and per-pixel figures come
   from the same primitive drawn in eight shapes from 240x16 to 16x240, at two
@@ -257,7 +258,7 @@ where rows and pixels are the rows and pixels actually drawn.<br/>
   even width below it, at even and odd X alike.
 - On the v2 GPU, rectangles narrower than 8 pixels cost more per row: about 4.5
   cycles per row in total at widths 1 to 3 and 5 at widths 4 and 5. A
-  semi-transparent rectangle, untextured or with cached texels, costs 5 to 8
+  semi-transparent rectangle, untextured or with cached texels, costs 5 to 6
   more cycles per row at widths 16 and 32 than at 15 and 31.
 - Line pixels are the pixels drawn along the line (its length along the major
   axis). Gouraud shading adds about 40 to 90 cycles of setup to a

@@ -23,7 +23,7 @@ solely accessed via coprocessor opcodes:<br/>
   mfc2 rt,rd / cfc2 rt,rd  ;\read results from GTE data/control registers
   swc2 rt,imm(rs)          ;/(data registers only)
   bc2t dest                ;-jump never  ;\implemented (no exception), but,
-  bc2f dest                ;-jump always ;/flag seems to be always "false"
+  bc2f dest                ;-jump always ;/flag is always "false"
 ```
 
 #### GTE Load Delay Slots
@@ -108,8 +108,10 @@ The MVMVA bits are used only by the MVMVA opcode (the bits are zero for all
 other opcodes).<br/>
 The "sf" and "lm" bits are usually fixed: either set or cleared, depending on
 the command. For MVMVA, the bits are variable. "sf" can also be changed for some
-commands like SQR. For most other opcodes the bits are usually fixed, but
-changing them might have some effect on some/all opcodes (unsure).<br/>
+commands like SQR. For most other opcodes the bits are usually fixed, but they
+can be changed, too. "sf" was tested with RTPS, SQR, OP, GPF, DPCS, DPCT and INTPL,
+and "lm" with NCDS, NCDT, CDP, DCPL, DPCS, DPCT and INTPL: they work there as shown in
+the formulas below. NCLIP and AVSZ3 ignore both bits.<br/>
 
 #### GTE Data Register Summary (cop2r0-31)
 ```
@@ -212,8 +214,8 @@ unsigned 16bit value: values +8000h..+FFFFh are returned as
 FFFF8000h..FFFFFFFFh. This bug applies only to "mov rd,cop2r58" opcodes. The
 actual calculations via RTPS/RTPT opcodes are working okay.<br/>
 The DQA value is only 16bit (1bit sign, 7bit integer, 8bit fraction).<br/>
-The DQB value is 32bit (1bit sign, 7bit integer, 24bit fraction). The 24bit
-figure is uncertain.<br/>
+The DQB value is 32bit (1bit sign, 7bit integer, 24bit fraction). It is added to
+MAC0, and IR0 (12bit fraction) is MAC0/1000h.<br/>
 Used only for RTPS/RTPT commands.<br/>
 
 #### Average Z Registers (ZSF3/ZSF4=Input, R/W) (OTZ=Result, R)
@@ -512,8 +514,8 @@ using the lm-dependent range.<br/>
 The sign of the result indicates whether the polygon coordinates are arranged
 clockwise or anticlockwise, ie. whether the front side or backside is visible.
 If the result is zero, then it's neither one: the vertices are all arranged in a
-straight line. Note: The GPU probably renders straight lines as invisible 0
-pixel width lines (unsure).<br/>
+straight line. Note: The GPU draws no pixels for such a triangle (tested with flat
+diagonal, horizontal and vertical ones).<br/>
 
 #### COP2 158002Dh - 5 Cycles - AVSZ3 - Average of three Z values (for Triangles)
 #### COP2 168002Eh - 6 Cycles - AVSZ4 - Average of four Z values (for Quads)

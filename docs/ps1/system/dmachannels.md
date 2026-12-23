@@ -259,7 +259,7 @@ them. The 00FFFFF7h listed here before has not been seen.<br/>
   DMA0 MDEC.IN  01000201h (always)
   DMA1 MDEC.OUT 01000200h (always)
   DMA2 GPU      01000200h (VramRead), 01000201h (VramWrite), 01000401h (List)
-  DMA3 CDROM    11000000h (normal), 11400100h (chopped, rarely used)
+  DMA3 CDROM    11000000h (normal), 11400100h (chopped, used by CdGetSector2)
   DMA4 SPU      01000201h (write), 01000200h (read, rarely used)
   DMA5 PIO      11150100h (System 573 ATAPI read), ? (System 573 ATAPI write)
   DMA6 OTC      11000002h (always)
@@ -358,8 +358,11 @@ clks per colour macroblock; see [MDEC timing](../cpu/mdec/macroblockdecodermdec.
 For the time the GPU takes to draw primitives and to move data to and from VRAM,
 see [Drawing Timings](../gpu/drawing-timings.md) (VRAM read/write time may vary with
 horizontal screen resolution).<br/>
-For the CDROM, the values that the BIOS sets at boot give 24 clks; reportedly, most
-games change it to 40 clks. The rate depends on DEV5 and COM\_DELAY:<br/>
+For the CDROM, the values that the BIOS sets at boot give 24 clks. Most games use
+Sony's CDROM library, which changes them: CdGetSector sets DEV5=00020943h and
+COM\_DELAY=00001323h, and CdGetSector2 sets DEV5=21020843h and COM\_DELAY=00001325h. The
+rates of these two pairs were not measured. The rate depends on DEV5 and
+COM\_DELAY:<br/>
 ```
   DEV5=00020843h, COM_DELAY=00031125h, 00001325h or 0000132Ch   24 clks/word
   DEV5=00020943h, COM_DELAY=00031125h or 00001325h              40 clks/word

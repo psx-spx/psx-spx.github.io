@@ -529,8 +529,8 @@ When reading from a coprocessor register, the next opcode cannot use the
 destination register as operand. This is much the same as the
 [Load Delay](#caution-load-delay) that occurs when reading from memory.<br/>
 Reportedly, the Load Delay applies for the next TWO opcodes after coprocessor
-reads. That seems to be wrong: the PSX does finish both COP0 and COP2 reads after
-ONE opcode.<br/>
+reads. That is wrong for COP2: MFC2 and CFC2 are finished after ONE opcode. COP0
+reads seem to be the same.<br/>
 
 #### Caution - Store Delay
 In some cases, a similar delay occurs when writing to a coprocessor register.
@@ -840,11 +840,10 @@ and 05h), all other exceptions (including bus errors) leave BadVaddr unchanged.<
   COP0 Break    80000040h     BFC00140h   (Debug Break)
   General       80000080h     BFC00180h   (General Interrupts & Exceptions)
 ```
-Note: Changing vectors at 800000xxh (kseg0) seems to be automatically reflected
-to the instruction cache without needing to flush the cache. In a test program
-this worked at least sometimes, but possibly not always. It is highly recommended
-to flush the cache when changing any opcodes. Changing mirrors at 000000xxh
-(kuseg) seems to require flushing the cache.<br/>
+Note: Changing vectors at 800000xxh (kseg0) or 000000xxh (kuseg) does not update
+the instruction cache, as stores to RAM never change it. The new opcodes run at
+once only if the old ones happen not to be in the cache. So always flush the cache
+after changing any opcodes.<br/>
 The PSX uses only the BEV=0 vectors (aside from the reset vector, the PSX BIOS
 ROM doesn't contain any of the BEV=1 vectors).<br/>
 
@@ -878,8 +877,8 @@ ROM doesn't contain any of the BEV=1 vectors).<br/>
   16-31 Not used
 ```
 For a Playstation with CXD8606CQ CPU, the PRID value is 00000002h.<br/>
-It is unknown if other Playstation CPU versions have other values, and which
-ones do.<br/>
+It is also 00000002h on SCPH-5501 (CXD8606Q), SCPH-7001 (CXD8606BQ) and SCPH-9002,
+and 00000001h on SCPH-1000 and SCPH-1001.<br/>
 
 #### cop0r6 - TAR - Target Address (R)
 ```

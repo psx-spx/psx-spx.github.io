@@ -40,7 +40,7 @@ re-ordering is needed. That works with DMA1 too.<br/>
   26-25 ?      Data Output Depth  (0=4bit, 1=8bit, 2=24bit, 3=15bit)      ;CMD.28-27
   24    ?      Data Output Signed (0=Unsigned, 1=Signed)                  ;CMD.26
   23    STP    Data Output Bit15  (0=Clear, 1=Set) (for 15bit depth only) ;CMD.25
-  22-19        Not used (seems to be always zero)
+  22-19        Not used (always zero)
   18-16 ?      Current Block (0..3=Y1..Y4, 4=Cr, 5=Cb) (or for mono: always 4=Y)
   15-0  ?      Number of Parameter Words remaining minus 1  (FFFFh=None)  ;CMD.Bit0-15
 ```

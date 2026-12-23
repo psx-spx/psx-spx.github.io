@@ -154,8 +154,15 @@ Video clock unit used depends on console region, regardless of NTSC/PAL video
 mode set by GP1(08h).3; see section on [nominal video clocks](timings.md#nominal-video-clock)
 for values.<br/>
 
-For official games, X1 and X2 seem to vary based on resolution.<br/>
-The following values are used for the fullscreen range:
+For official games, X1 and X2 depend on the version of Sony's graphics library.
+PutDispEnv takes x and w from the screen field of its DISPENV structure. The versions
+of 1996/12 and 1997/09 (sys.c 1.129 and 1.135) set X1=260h+x\*10 at every resolution,
+and X2=X1+w\*10 (or X2=X1+A00h if w=0).<br/>
+The version of 1998/01 (sys.c 1.140) picks X1 and X2 from the table below, by the video
+mode and the width of the disp field. It then moves both by x pixels, and multiplies
+the range by w/256 (unless w=0). X1 is limited to 1F4h..CB2h in NTSC and 21Ch..C94h in
+PAL (1F4h..CDAh in both older versions).<br/>
+The table has the values for the fullscreen range:
 
 | Width    | X1  | X2   | Range |
 | -------: | :-- | :--- | :---- |

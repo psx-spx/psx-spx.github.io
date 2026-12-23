@@ -83,7 +83,8 @@ The X/Y-flipping feature may be used by arcade games, provided that the arcade
 board is fitted with v2 GPUs. The flipping feature does also work on retail
 consoles with v2 GPUs, but PSX games should never use that feature, to maintain
 compatibility with older PSX consoles.<br/>
-Some PSone consoles seem to be fitted with 2 MB VRAM chips, maybe because
+Some PSone consoles are fitted with a 2 MB VRAM chip (K4G163222A, on the -41 and
+-51 versions of the PM-41 board, per Sony's service manual), maybe because
 smaller chips had not been in production anymore. Only the first 1 MB region is
 accessible. However, as all PSone models use a v2 GPU which supports 2 MB VRAM,
 it should be possible to rewire the chip selects to make the upper half

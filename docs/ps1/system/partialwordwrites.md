@@ -155,7 +155,8 @@ others. With `0x11223344` in it, `sb +1` of `0xAABBCCDD` gives
 `0x1122DD44`, and `sh +2` gives `0xCCDD3344`.
 
 Misaligned `sh` (`+1` and `+3`) traps with `cause=0x10000014`
-(ExcCode 5, AdES). The exception fires before the bus
+(ExcCode 5, AdES), or `0x10000414` when an interrupt is pending,
+too. The exception fires before the bus
 transaction; the register is unchanged.
 
 
