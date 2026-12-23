@@ -64,9 +64,9 @@ uses a normal DRAM chip (with a single 32bit databus).<br/>
 Measured drawing and transfer times for both are in
 [Drawing Timings](drawing-timings.md).<br/>
 The v0 GPU does not slow down on memory accesses performed simultaneously with DAC
-output. It also does not slow down on VRAM copies 17 to 32 pixels wide from
-source X=1. On the v2 GPU these are 3 to 4% slower than from X=0. Other odd X are
-not measured.<br/>
+output. It also does not slow down on VRAM copies and uploads with an odd X. On the v2
+GPU an odd X makes copies of 16 to 32 pixels width up to 8% slower and uploads 1 to 2%.
+Wider ones are at most 1% slower, except for 64 pixels wide copies on a SCPH-9002 (4%).<br/>
 On the other hand, the v2 GPU's DRAM is faster in some cases, such as
 semi-transparent rectangles. During Vblank it is also fast enough for DMA blocks far
 larger than the GPU's FIFO, apart from some wrong words in a few uploads.<br/>

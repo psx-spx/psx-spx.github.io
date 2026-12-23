@@ -13,6 +13,15 @@ the command words is not included. A primitive costs:<br/>
   time = setup + rows * per_row + pixels * per_pixel
 ```
 where rows and pixels are the rows and pixels actually drawn.<br/>
+The figures were fitted on primitives of about 4000 to 15000 pixels. Squares of 1x1
+to 240x240 pixels were then compared with them. At 64x64 everything is within 12%, and
+from 96x96 on within 7%, mostly within 1% on the v0 GPU and 3% on the v2 GPU. Smaller
+triangles, rectangles and flat quads are within about 90 cycles, except that uncached
+ones of 32x32 are up to 7% faster on the v2 GPU. Untextured and cached ones take at
+least 85 to 90 cycles. Gouraud and textured quads take less than the formula gives: up
+to a third less at 4x4 to 16x16, and up to 20% less at 32x32. For example, a 16x16 gouraud
+quad with an uncached 4bpp texture takes 840 cycles on the v0 GPU and 750 on the v2
+GPU, not 1150 and 1050. Both GPUs.<br/>
 
 #### v0 GPU (SCPH-1000)
 ```
@@ -146,8 +155,13 @@ where rows and pixels are the rows and pixels actually drawn.<br/>
 - Semi is semi-transparency. All four blend modes of GP0(E1h) cost the same.
 - Dithering does not change any of the figures.
 - Cached means the texels are already in the [texture cache](texture-caching.md),
-  for example a primitive smaller than the cache block or a small texture window.
-  The texture depth does not matter then. Uncached means the cache (and CLUT
+  for example a primitive smaller than the cache block or a texture window that fits
+  in one: up to 64x64 texels at 4bpp, 64x32 at 8bpp and 32x32 at 15bpp. All windows
+  up to that size cost the same from the second draw on (128x128 pixel rectangles and
+  quads, 8x8 to 256x256 windows, both GPUs). With a larger window texels are loaded
+  again in each draw. The rectangle with a 128 texels wide window costs the uncached
+  figure.
+  The texture depth does not matter for cached texels. Uncached means the cache (and CLUT
   cache) was invalidated with GP0(01h) before the draw and the texture is mapped
   1:1, so no texel is fetched twice. Most textured primitives fall in between.
 - The setup of 4bpp and 8bpp uncached primitives includes loading the CLUT.
@@ -214,7 +228,19 @@ where rows and pixels are the rows and pixels actually drawn.<br/>
   cut to one line (GP1(07h) Y2=Y1+1) a large flat quad draws about 5% faster,
   and the v2 figures here include that cost. Disabling the display with GP1(03h)
   does not remove it. A 640x480i 24bpp display costs another 5 to 10%. The v0
-  GPU draws, fills and copies at the same speed in every display mode.
+  GPU draws, fills and copies at the same speed in every display mode. Its uploads and
+  downloads take the same time at every horizontal resolution (240-line mode).
+- How much slower the v2 GPU is while lines are being displayed depends on the
+  horizontal resolution. In vblank the resolution makes no difference. For a 240x96
+  area in 240-line mode, compared with vblank:
+```
+                                   256 pixels  320 pixels  640 pixels  640, 24bpp
+  Rectangle, flat                     +4%         +5%         +7%        +10%
+  GP0(80h) VRAM to VRAM               +4%       +5 to 7%    +7 to 8%      +9%
+  GP0(02h) fill                     +3 to 6%    +5 to 8%   +11 to 13%  +19 to 22%
+  GP0(A0h) by DMA, 16-word blocks   +1 to 2%    +1 to 2%      +2%         +2%
+  GP0(C0h) by DMA, 16-word blocks   below 1% at every resolution
+```
 - A GP0(80h) copy opens one VRAM page for every 128 pixels of width in each row it
   writes (seen on the v0 GPU's VRAM bus). The per-row figure above is the cost of
   one such page open: rows in the formula are the rows times the number of
@@ -228,9 +254,12 @@ where rows and pixels are the rows and pixels actually drawn.<br/>
   up at widths 129, 257 and 385: by about 16 cycles per row on the v0 GPU and
   25 to 37 on the v2 GPU. The 128 pixels are
   counted from the copy's own left edge: source and destination X (0, 1, 32, 64,
-  96, 127 or 128) do not change the cost at widths of 64 and more. At widths 16 to
-  32, source X=1 costs the same as 0 on the v0 GPU; on the v2 GPU it makes a 17x240
-  copy about 4% and a 32x128 copy about 3% slower. On the v0 GPU a 256x16 copy and a
+  96, 127 or 128) change the cost by less than 1% at widths of 64 and more, except that an
+  odd X made a 64x128 copy 4% slower on a SCPH-9002. At widths 16 to 32, an odd X costs
+  the same as an even one on the v0 GPU. On the v2 GPU an odd source X makes the copy up
+  to 4% slower. An odd destination X makes it 4 to 6% slower at widths 16 and 32, but not
+  at 17. Both together cost up to 8%. All odd X tried (1, 3, 7, 15 and 31) are alike, and
+  the even ones (2 and 16) are like 0. On the v0 GPU a 256x16 copy and a
   128x32 one take the same time and a 16x256 copy of the same 4096 pixels is
   about 37% slower. On the v2 GPU 256x16 and 128x32 also match, and 16x256 is
   about 95% slower.
@@ -243,6 +272,9 @@ where rows and pixels are the rows and pixels actually drawn.<br/>
   semi-transparent, for example 1.53 (v0) and 0.78 (v2) cycles per pixel for a
   flat rectangle and 4.84 and 3.49 for an uncached 15bpp one. A flat rectangle
   costs the same when every pixel under it is masked and nothing is drawn.
+  Lines behave in the same way: bit 0 costs nothing, and with bit 1 set an opaque line
+  (flat horizontal, vertical, 2:1 and 1:2, and gouraud horizontal) takes as long as a
+  semi-transparent one, also when all its pixels are masked. Both GPUs.
 - With GP0(E6h) bit 1 set (draw only to unmasked pixels), a GP0(80h) copy costs
   extra: exactly 1 cycle per pixel on the v0 GPU, and on the v2 GPU about 0.25
   cycles per pixel for rows of 64 pixels or more (5 to 7 cycles for a row of 8
@@ -297,7 +329,9 @@ where rows and pixels are the rows and pixels actually drawn.<br/>
   that GPU's 16-pixel chunks.
 - GP0(A0h) uploads by DMA in 16-word blocks take about the same time on both GPUs;
   GP0(C0h) downloads of 32x32 and more take 27 to 34% less time on the v2 GPU. Larger
-  blocks are faster, so the block size sets the rate.
+  blocks are faster, so the block size sets the rate. On the v2 GPU an upload to an odd
+  X takes 1 to 2% longer at widths of 16 and 32 pixels, and less than 1% at 64 and more.
+  An odd X makes no difference to downloads, nor to anything on the v0 GPU.
 - The 4bpp uncached quad and rectangle rows fit their eight shapes only to within
   about 600 cycles: they cost more at 120x128 and less at 240x64 than rows and
   pixels predict.
@@ -308,8 +342,10 @@ where rows and pixels are the rows and pixels actually drawn.<br/>
   and uncached textured rectangles take half their bit-10-set time plus 0 to 1.7
   cycles per skipped line, in either field. The drawn lines cost as usual. Both
   GPUs.
-- Not measured: PAL consoles, texture windows other than 16x16, and
-  lines with GP0(E6h) bits set.
+- In PAL mode everything takes as long as in NTSC mode, and a PAL console (SCPH-9002) is
+  as fast as an NTSC one. A PAL frame is about 20% longer, so there is that much more
+  time to draw. Compared were 16 kinds of primitives and transfers at 240x64 and
+  64x240 pixels, on both GPUs.
 
 The figures are produced by the gpu-timing test in
 [pcsx-redux/nugget](https://github.com/pcsx-redux/nugget/tree/main/tests/gpu/timing).<br/>

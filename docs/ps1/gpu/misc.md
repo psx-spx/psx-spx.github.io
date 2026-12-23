@@ -32,20 +32,31 @@ for untextured polygons, nor for 2D graphics. You may exclude those from size
 reduction.<br/>
 
 #### Gaps between subdivided Polygons
-Subdividing a polygon leaves gaps (cracks), up to one pixel wide, along the
-edges it shares with its neighbours. The new vertex in the middle of a divided
-edge is projected and rounded to integer screen coordinates on its own, so it
-does not land exactly on the straight edge the neighbour draws. This happens
-even when both polygons are divided the same number of times, and it is worst
-where a divided polygon meets an undivided one (a vertex in the middle of the
-neighbour's edge). Aligning the geometry to a coarse grid reportedly does not
-avoid it.<br/>
+Subdividing a polygon leaves gaps (cracks) along the edges it shares with its
+neighbours. The new vertex in the middle of a divided edge is projected and rounded to
+integer screen coordinates on its own, so it does not land exactly on the straight edge
+the neighbour draws. The crack appears where a divided polygon meets an undivided one (a
+vertex in the middle of the neighbour's edge), or one whose vertex there has other
+coordinates.<br/>
+If both polygons use the same screen coordinates for the new vertex, there is no crack.
+There is none either if the vertex lies exactly on the edge, for example halfway along
+an edge whose width and height are both even. Aligning the 3D geometry to a coarse grid
+reportedly does not help, as the projected vertices are still rounded.<br/>
+It depends on which way the rounding moves the new vertex. If it ends up on the side of
+the undivided polygon, the two overlap and there is no crack. If it ends up on the side
+of the divided one, there is a crack in most cases (44 to 100% of the edges up to 20
+pixels long, depending on the slope and the rounding). With X and Y at most half a pixel
+off, cracks are one pixel thick. With up to three quarters of a pixel they are up to two
+pixels thick. Edges of up to about 220 pixels had cracks of up to 120 pixels. The same on
+v0 and v2 GPUs.<br/>
 The fix given in Sony's developer seminar material ("Speeding up Polygon
 Division", Summer 1997) is to draw a "fill"
 triangle for every outer edge that was divided: for an edge from vertex A to
-vertex B with new midpoint M, draw the triangle A,M,B. Draw it whether or not
-the neighbour was divided; the same material notes that back face culling is
-needed for these.<br/>
+vertex B with new midpoint M, draw the triangle A,M,B. This closes the cracks: none was
+left at any slope tried. It also does no harm to the coverage if the neighbour was divided
+at the same M, but the triangle then covers a thin line of pixels of one of the two
+polygons, so it needs matching colors. The same material notes that back face culling
+is needed for these triangles.<br/>
 It also lists back face culling, lighting and Z sorting as steps done once per
 original polygon, before dividing it, and uses the polygon's furthest vertex as
 the Z sort point.<br/>

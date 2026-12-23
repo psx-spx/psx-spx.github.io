@@ -383,8 +383,9 @@ instructions.<br/>
 MDEC decompression takes 512 clks per 8x8 block at every output depth, so 3072
 clks per colour macroblock; see [MDEC timing](../cpu/mdec/macroblockdecodermdec.md#timing).<br/>
 For the time the GPU takes to draw primitives and to move data to and from VRAM,
-see [Drawing Timings](../gpu/drawing-timings.md) (VRAM read/write time may vary with
-horizontal screen resolution).<br/>
+see [Drawing Timings](../gpu/drawing-timings.md). On v2 GPUs VRAM reads and writes by DMA
+take up to about 2% longer while lines are displayed, depending on the horizontal screen
+resolution. On the v0 GPU they do not.<br/>
 For the CDROM, the values that the BIOS sets at boot give 24 clks. Most games use
 Sony's CDROM library, which changes them: CdGetSector sets DEV5=00020943h and
 COM\_DELAY=00001323h, and CdGetSector2 sets DEV5=21020843h and COM\_DELAY=00001325h.
