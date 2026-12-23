@@ -42,7 +42,7 @@
   J804   10pin solder pads... (11pins, with only 10 contacts?)
   -      48pin solder pads (12x4pin config jumpers or so)
   U26    20pin SN74ALSxxx logic?
-  U71    24pin Sony CXA1xxxx?  ;RGB?
+  U71    24pin Sony CXA1645M (Analog RGB to Composite)
   JPxx    9pin PAL/NTSC Jumpers (three 3pin jumpers)
   J801   24pin solder pads...
   J803    9pin rear connector: Serial Port (3.3V) (aka "J308") (DB9) (5+4pin)
@@ -54,8 +54,8 @@
 ```
   JP72x 68pin Black connector (maybe equivalent to 68pin PSX expansion port?)
   SWI    5pin solder pads...
-  U371  40pin HN27C4000G-12 (512Kx8 / 256Kx16 EPROM) (sticker: "94/7/27")
-  U370  84pin Altera EPM7160ELC84-12 (sticker: "U730, cntl 1")
+  U731  40pin HN27C4000G-12 (512Kx8 / 256Kx16 EPROM) (sticker: "94/7/27")
+  U730  84pin Altera EPM7160ELC84-12 (sticker: "U730, cntl 1")
   U3    14pin SN74ALS1004N (hex inverters)
   U43   44pin Altera EPM7032LC44-10 (sticker: "U43, add 1")
   U716  28pin Sharp LH5498D-35 (FIFO 2Kx9)
@@ -100,7 +100,7 @@
   U729?  5pin voltage stuff?
   U40    8pin Dallas DS1302S (real time clock)
   X4     2pin small crystal (32.768kHz for DS1302S)
-  JP702 34pin Black connector (maybe for internal CDROM Emulator ISA cart?)
+  JP702 34pin Black connector (to DTL-S2020 CD-ROM Emulator ISA cart)
   U736  28pin Sony CXK58257ASP-70L (SRAM 32Kx8)         ;CDROM Sector Buffer?
   U735 100pin Sony CXD1199BQ    ;CDROM Decoder/FIFO
   JP715 40pin Blue connector... to external DTL-H2010 CDROM drive?
@@ -111,7 +111,8 @@
 ```
 JP715 must be connected either to an external CDROM drive, or to some sort of
 "terminator" plug, which shorts Pin23 and Pin26 with each other. Without that
-terminator, software may hang upon certain I/O operations.<br/>
+terminator, software may hang upon certain I/O operations. Sony's manual calls
+the plug "SPU attachment" ("blue dongle").<br/>
 
 #### Sony DTL-H2500 Dev board (PCI bus)
 Newer revision of the DTL-H2000 board. Consists of a single PCI card (plus tiny
@@ -122,8 +123,8 @@ daughterboard with Controller ports).<br/>
   CJ1      9pin rear connector: DB9
   CJ2?    15pin rear connector: AV Multi-out   (5+5+5pin)
   CJ3     10pin gray connector (to controller daughterboard with two DB9's)
-  CJ4     34pin black connector (maybe for internal CDROM Emulator ISA cart?)
-  CJ5     50pin black connector (to DTL-H2510, Gray Internal CDROM Drive?)
+  CJ4     34pin black connector (to DTL-S2020 CD-ROM Emulator ISA cart)
+  CJ5     50pin black connector (to DTL-H2510, Gray Internal CDROM Drive)
   CJ6     68pin black connector (maybe equivalent to 68pin PSX expansion port?)
   -      124pin PCI bus cart edge connector
   CJ1'     9pin rear connector: DB9 (CTR1, joypad 1)     ;\
@@ -253,10 +254,10 @@ For the DECI protocol, PCDRV, and Performance Analyzer interface details, see
   DMA   12pin Jumpers (select DMA7/6/5)
   IRQ   12pin Jumpers (select IRQ15/12/11/10/7/5)
   IO    16pin Jumpers (select IO Addr 300/308/310/318/380/388/390/398)
-  SCSI   6pin Jumpers (select SCSI ID 4/2/1) (aka 3bit 0..7 ?)
-  PL3   34pin Connector to DTL-H2000 ?
-  PL1   50pin Connector to INTERNAL SCSI hardware ?
-  PL2  50pin? Connector to EXTERNAL SCSI hardware ? (25pin plug/50pin cable?)
+  SCSI   6pin Jumpers (select SCSI ID 4/2/1, ie. 3bit 0..7, default 7)
+  PL3   34pin Connector to DTL-H2000 or DTL-H2500 (CD command channel)
+  PL1   50pin Connector to INTERNAL SCSI hardware
+  PL2  50pin? Connector to EXTERNAL SCSI hardware (25pin plug/50pin cable?)
   Jx    98pin ISA Bus Cart-edge (2x31 basic pins, plus 2x18 extended pins)
 ```
 Note: There's also a similar ISA cart (DTL-S510B) with fewer chips and fewer
@@ -385,7 +386,9 @@ Note: There's also a similar board (DTL-H700) for MAC/NuBus instead of PCI bus.<
 ```
 Sony's PSXCONS tool lists the COH-2000K as a third target card next to the
 DTL-H2000 and DTL-H2700, so it is probably a host interface card for a PSX-type
-board. One theory was that it's related to PSX-based arcade cabinets. The 68pin connector might be also related to the
+board. A "COH-2000 Arcade Target Box" (a ZN-1 arcade development set) has
+been found, so the card probably connects a PC to Sony's PSX-based arcade
+boards. The 68pin connector might be also related to the
 68pin PSX "Parallel I/O" expansion port.<br/>
 
 #### Sony DTL-H2010 (Black External CDROM Drive for DTL-H2000, CD-R compatible)

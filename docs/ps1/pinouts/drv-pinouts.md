@@ -94,17 +94,17 @@ Drive Motor related.<br/>
   1 to pin24,27
   2 SPINDLE            - via 15K to SPU21
   3 SW (ON/OFF)        - IC304.27
-  4 TRACKING FORWARD
-  5 TRACKING REVERSE
-  6 FOCUS FORWARD
-  7 FOCUS REVERSE
+  4 FOCUS FORWARD
+  5 FOCUS REVERSE
+  6 TRACKING FORWARD
+  7 TRACKING REVERSE
   8 GND                - CN702 pin 11
   9 NC (INTERNAL)      - via C731 (10uF) to GND
   10 +7.5V (Pow VCC ch1,2)
-  11 FOCUS COIL (1)    - CN702 pin 15
-  12 FOCUS COIL (2)    - CN702 pin 14
-  13 TRACKING COIL (1) - CN702 pin 16
-  14 TRACKING COIL (2) - CN702 pin 13
+  11 TRACKING COIL (1) - CN702 pin 15
+  12 TRACKING COIL (2) - CN702 pin 14
+  13 FOCUS COIL (1)    - CN702 pin 16
+  14 FOCUS COIL (2)    - CN702 pin 13
   15 SPINDLE MOTOR (1) - CN701 pin 4
   16 SPINDLE MOTOR (2) - CN701 pin 3
   17 SLED MOTOR (1)    - CN701 pin 1
@@ -162,7 +162,7 @@ chips and/or transistors) instead of 20pin RF amplifiers.<br/>
   8-PD      to CN702 pin 9
   9-LD
   10-VC     CL710, and CN702.Pin3, and via resistor?/diode? to SPU42
-  11-LD_ON    IC304.Pin49 "LDON"  ..... XXX or is that Pin 20 "LD_ON" ?
+  11-LD_ON    IC304.Pin49 "LDON"
   12-G_CONT                                                        ;or AL/TE?
   13-RF0    CL704, and...
   14-RFM
@@ -193,10 +193,10 @@ CXA2570N/CXA2571N/CXA1791N datasheets.<br/>
   10-VR    via 91 ohm to GND
   11-GND   GND
   12-LS    /POS0 (switch, GNDed when head is at inner-most position)
-  13-FCS+  TRACKING COIL (2)   ;\
-  14-TRK+  FOCUS COIL (2)      ; or swapped?
-  15-TRK   FOCUS COIL (1)      ;
-  16-FCS   TRACKING COIL (1)   ;/
+  13-FCS+  FOCUS COIL (2)      ;to IC722 pin 14
+  14-TRK+  TRACKING COIL (2)   ;to IC722 pin 12
+  15-TRK-  TRACKING COIL (1)   ;to IC722 pin 11
+  16-FCS-  FOCUS COIL (1)      ;to IC722 pin 13
 ```
 PU-23 and PM-41 boards seem to be using exactly the same Drive, the only
 difference is the length (and folding) of the attached cable.<br/>
