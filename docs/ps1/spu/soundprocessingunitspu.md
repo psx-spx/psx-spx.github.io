@@ -242,8 +242,10 @@ these reads:<br/>
   7th halfword (+0Eh)  Loop End: ENDX is set, and with Code 1 ENVX goes to 0
   next block           After a Loop End, its address is taken from LSAX
 ```
-LSAX and ENVX change on the cycle of the read. The ENDX bit and the IRQ9 flag
-follow one cycle later.<br/>
+LSAX and ENVX change on the cycle of the read. The ENDX bit and the IRQ9 flag in
+STATX follow within one cycle. The 24 ENVX registers change one after the other,
+voice 0 first and 24 CPU clock cycles apart, while all ENDX bits change at once.
+Voices keyed on together still play the same samples at the same time.<br/>
 At a constant PITCH, halfword G of a note (counting from 0, 7 per block, G=2 and
 up) is read when (j+1)\*PITCH/1000h reaches 4\*G-8, where j is the number of
 cycles since the first step of the Attack phase. At PITCH=0100h, block 1 (G=7) is
@@ -912,7 +914,7 @@ that is running. Transfer Modes 2 and 3 discard the contents of the Fifo, and
 ignore writes to it.<br/>
 Bit14=0 silences the voices after their envelope, and takes full effect within
 one sample, as does setting it again. The voices keep playing, and the capture
-buffer of voice 1 still receives it (voice 3 was not tested). Muted voices do
+buffers of voices 1 and 3 still receive them. Muted voices do
 not feed the reverb either, but the reverb output itself is not muted, and
 neither is CD Audio.<br/>
 Bit15=0 ends the voices (tested on voice 1): the envelope is 0 from the next
@@ -928,7 +930,8 @@ selected), and STATX.Bit7 stays 0. A DMA write already running stops. Manual
 writes through the Fifo work. The voices keep reading ADPCM blocks at their
 current pitch. These also continue while Bit15=0:<br/>
 
-- the capture buffers (voice 1 receives zeros; voice 3 and CD were not tested)
+- the capture buffers (voices 1 and 3 receive zeros, CD Audio is captured as
+  before)
 - the noise generator
 - volume sweeps
 - if Bit7=1, the reverb writes to its work area
@@ -1006,7 +1009,8 @@ Measured on SCPH-1001, SCPH-5501, SCPH-7001.<br/>
 
 #### Transfer Speed
 In each 44.1kHz cycle (300h clock cycles), the SPU handles the 24 voices one after
-another, 24 clock cycles each, and then spends 192 clock cycles on other things.
+another, 24 clock cycles each, and spends 192 clock cycles on other things after
+voice 0.
 Along with each voice it can transfer one halfword to or from SPU RAM. That's up
 to 24 halfwords per 44.1kHz cycle, for manual writes and for DMA.<br/>
 A DMA block of 10h words fills the whole Fifo. The SPU requests the next block
@@ -1189,12 +1193,17 @@ few samples before the data is heard (see When a voice reads its data). A voice
 stopped by VxPitch=0000h keeps matching the start of the block it has stopped
 reading in, so the IRQ address must not be there.
 Measured on SCPH-1000, SCPH-1001, SCPH-5501 and SCPH-7001.<br/>
-The IRQ9 flag goes up one 44.1kHz cycle after the read. The Enable bit counts at
-the read, so setting it later than that misses this one. To see the IRQ again for
+The interrupt occurs when the address is read. Within each 44.1kHz cycle the SPU
+reads for voice 0 first, for voice 1 216 CPU clock cycles later, and for each
+next voice 24 cycles after the one before. STATX shows the IRQ9 flag when it is
+refreshed, once per 44.1kHz cycle, right before voice 1 reads. That is almost one
+cycle after the interrupt for voice 1, and about 1/4 for voices 0 and 23, so an
+interrupt handler that reads STATX early on may still see the flag at 0. The Enable bit counts at the
+read, so setting it later than that misses this one. To see the IRQ again for
 the same halfword, it must be enabled at least 2 cycles before the voice goes on
 to the next halfword (+8) or block (+0).<br/>
 After Key On, the voice reads the header of the first block before the note
-starts: with the IRQ address there, the IRQ comes 3 cycles before the first step
+starts: with the IRQ address there, STATX shows the IRQ 3 cycles before the first step
 of the Attack phase, at any PITCH, including 0. Both measured on SCPH-1001,
 SCPH-5501 and SCPH-7001.<br/>
 
@@ -1240,7 +1249,7 @@ all the time, even when nothing is being transferred:<br/>
   acknowledge. Set TSA to another address to stop that.
 
 The transfer address must be exactly the IRQ address, not only in the same 8 bytes.
-STATX shows the IRQ9 flag at the end of the 44.1kHz cycle. Measured on SCPH-1001,
+STATX shows the IRQ9 flag when it is refreshed, as with voices. Measured on SCPH-1001,
 SCPH-5501 and SCPH-7001.<br/>
 
 #### Note
@@ -1502,9 +1511,10 @@ so:<br/>
   dLDIFF dRDIFF mLAPF1 mRAPF1 mLAPF2  mRAPF2  vLIN    vRIN    ;1F801DF0h..FEh
 ```
 Also initialize Port 1F801D84h, 1F801D86h, 1F801D98h, and ATTR, and zerofill the
-Reverb Buffer, so that no garbage values are output when activating reverb. For
-an unknown reason, Port 1F801DACh must be initialized too, otherwise reverb
-stays off.<br/>
+Reverb Buffer, so that no garbage values are output when activating reverb. Port
+1F801DACh must be initialized to 0004h, too: with 0000h, 0002h, 000Ch or 000Eh the
+address that reverb writes to doesn't move (SCPH-1001, SCPH-5501 and
+SCPH-7001).<br/>
 
 The sizes below are the amount of memory the official library allocates for
 each preset. The reverb unit itself needs only the largest address register
@@ -1673,7 +1683,7 @@ As written earlier, each Voice is 3x RAM access (one unrelated), reverb is 14x R
 
 
 ### What we can guess from those information.
-- If system wants to keep reverb done in the end, and write in sync against Voice 1 and 3, then the loop would most likely start at Voice 2.
+- If system wants to keep reverb done in the end, and write in sync against Voice 1 and 3, then the loop would most likely start at Voice 2. STATX and ENDX are refreshed right before Voice 2 as well.
 - The ADPCM decoder has to keep internal state about the samples. As the algorithm depends on the previous value inside a block, it can't directly access a given sample in the block.
 - We also understand why reverb uses 22 Khz: there is not enough bandwidth to do everything in 768 cycles at 44.1 Khz.
 - Even when voices are not active, they always read something. Our guess is that the sample is simply ignored at some point in the data path (volume set to zero internally or mux not selecting the value).
@@ -1710,6 +1720,7 @@ Read [UNRELATED ADR ? Not related to current block...]
 - Remaining cycles.
     - With 24x24 + 4x8 + 14x8 = 720 cycles out of 768 cycles.
     - That would mean 6 READ/WRITE should still be possible.
+    - They are all between Voice 1 and Voice 2: the SPU interrupts of these two come 216 cycles apart, where 1x Voice, 4x WRITE and Reverb make 168. All other voices follow each other after 24 cycles.
 - UNRELATED READ in voices : probably used for transfer from [CPU->SPU RAM] or [SPU RAM->CPU]
     - That would equate to a transfer performance of 24 x 2 byte x 44100 Hz = 2,116,800 bytes/sec
 - The fixed READ timing would also explain why the CPU can't directly read SPU RAM, as the SPU needs to be the master to push the data.
