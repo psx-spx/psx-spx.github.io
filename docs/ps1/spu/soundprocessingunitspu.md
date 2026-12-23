@@ -307,7 +307,7 @@ frequency is shared for all voices, and is defined in the ATTR register.<br/>
 
 #### `0x1f801d90`: `PMON0` (voice 1..15 pitch modulation enable)
 ```
-  0     Unused
+  0     Unused                 (no effect, voice 0 can't be modulated)
   1-15  Flags for Voice 1..15  (0=Normal, 1=Modulate by Voice 0..14)
 ```
 
@@ -817,18 +817,18 @@ Release starts on the same 2-sample grid. A Key Off that comes before the Attack
 phase has started leaves the voice silent.<br/>
 Measured on SCPH-1000, SCPH-5501 and SCPH-7001 with Voice 1, 2, 16 and 17.<br/>
 
-#### `0x1f801d9c`: `ENDX0` (voice 0..15 end reached, read-only)
+#### `0x1f801d9c`: `ENDX0` (voice 0..15 end reached)
 ```
   0-15  Voice 0..15 Status (0=Newly Keyed On, 1=Reached LOOP-END)
 ```
 
-#### `0x1f801d9e`: `ENDX1` (voice 16..23 end reached, read-only)
+#### `0x1f801d9e`: `ENDX1` (voice 16..23 end reached)
 ```
   0-7   Voice 16..23 Status (0=Newly Keyed On, 1=Reached LOOP-END)
   8-15  Not used
 ```
 The bits get CLEARED when the voice is keyed on, on the first sample after Key
-On is serviced (see Key On latency).<br/>
+On is serviced (see Key On latency), and by writes to the register (see R/W below).<br/>
 The bits get SET when the voice has read the last halfword of a block with the
 LOOP-END flag in ADPCM header.bit0. The end of the block is still to be played
 then (see When a voice reads its data).<br/>
@@ -838,9 +838,8 @@ Some emulators do not implement this register.<br/>
 Key On and Key Off should be treated as write-only. Reading returns the most
 recently written 32bit value, which doesn't provide any status information about
 whether sound is on or off.<br/>
-The on/off status register (ENDX) should be treated as read-only. Writing is
-possible in so far as the written value can be read back for a short moment, but
-thereafter the hardware overwrites that value.<br/>
+Writing any value to ENDX0 or ENDX1 clears that register. For a moment, less than one
+44.1kHz cycle, the written value can still be read back.<br/>
 
 
 
