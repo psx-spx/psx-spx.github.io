@@ -1021,6 +1021,16 @@ reads.<br/>
 The Fifo has no room for blocks of more than 10h words. When writing, only the
 first 10h words of each block arrive in SPU RAM. When reading, the last halfword
 from the Fifo is repeated.<br/>
+Smaller blocks arrive completely, and are not much slower: 80h words take 7900 to
+9000 clock cycles to write with blocks of 1, 2, 4, 8 or 10h words. Reads take about
+8300 with blocks of 10h words, and 12200 with 1 word.<br/>
+SyncMode=0 works as well, with or without Bit28 of D4\_CHCR: BC words are moved as
+one block, with the same limit of 10h words. That takes about 4.1 clock cycles per
+word for writes (DEV4=200931E1h) and 8.25 for reads (DEV4=220931E1h), plus about 45.
+As with other blocks, the last halfwords of a write are still in the Fifo then.
+D4\_MADR and D4\_BCR stay unchanged, except with Chopping.<br/>
+Don't use Chopping in SyncMode=1: a write with D4\_CHCR=01000301h locks up SCPH-1001
+and SCPH-5501. On SCPH-7001 the CPU goes on, but the transfer never starts.<br/>
 Measured on SCPH-1001, SCPH-5501, SCPH-7001.<br/>
 
 #### `0x1f801dac`: `RAM_CTRL?` (SPU RAM size control)
