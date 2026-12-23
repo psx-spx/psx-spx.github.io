@@ -48,6 +48,15 @@ row is always right. For example, a 15bpp rectangle starting at U=9 shows
 texels in the texture cache. An odd width is harmless: from an even start U, widths
 of 1 to 33 pixels gave no wrong pixel at any color depth.<br/>
 
+The reason is that the GPU draws these rectangles in pairs of pixels, counted from
+the rectangle's own first column, including columns that the drawing area cuts off.
+The first pixel of a pair is the texel at U, taken through the texture window. The
+second is the texel to the right of that one, or the same texel again if the next
+one is in another cache line. It does not go through the texture window. So with a
+window of 8 texels, a 4bpp rectangle starting at U=1 shows 1,2,3,4,5,6,7,8 where the
+last one should be texel 0: texel 8 is outside of the window. With X-Flip on a
+v2 GPU none of this happens, at any start U.<br/>
+
 #### Texture Origin and X/Y-Flip
 Vertex & Texcoord specify the upper-left edge of the rectangle. Normally, screen
 coords and texture coords are both incremented while rendering the rectangle
