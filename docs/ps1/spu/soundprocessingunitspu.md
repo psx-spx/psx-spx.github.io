@@ -838,8 +838,8 @@ Some emulators do not implement this register.<br/>
 Key On and Key Off should be treated as write-only. Reading returns the most
 recently written 32bit value, which doesn't provide any status information about
 whether sound is on or off.<br/>
-Writing any value to ENDX0 or ENDX1 clears all 16 bits of that register. The written
-value can be read back until the end of the 44.1kHz cycle.<br/>
+Writing any value to ENDX0 or ENDX1 clears that register. For a moment, less than one
+44.1kHz cycle, the written value can still be read back.<br/>
 
 
 
