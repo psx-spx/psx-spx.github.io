@@ -24,7 +24,7 @@ SPU's asymmetric `/WR0` vs `/WR1` strobe behavior.<br/>
   1F8010x4h-1F8010x7h   DMAx.LEN        OK      OK      OK
   1F8010x8h-1F8010xFh   DMAx.CTRL/MIRR  (w32)   (w32)   OK
   1F8010F0h-1F8010F7h   DMA.DPCR/DICR   (w32)   (w32)   OK
-  1F8010F8h-1F8010FFh   DMA.unknown     IGNORE  IGNORE  IGNORE
+  1F8010F8h-1F8010FFh   DMA.state       IGNORE  IGNORE  IGNORE
   1F801100h-1F80110Bh   Timer 0         (w32)   (w32)   OK
   1F801110h-1F80111Bh   Timer 1         (w32)   (w32)   OK
   1F801120h-1F80112Bh   Timer 2         (w32)   (w32)   OK
@@ -95,8 +95,9 @@ controller addresses.
 
 #### Cache Problems
 For the size, tags and refills of the i-Cache, see
-[i-Cache](memorymap.md#i-cache). On an SCPH-7001, DMA2 and DMA6 transfers into RAM
-neither update nor invalidate it; the other channels are not tested.<br/>
+[i-Cache](memorymap.md#i-cache). DMA transfers into RAM neither update nor invalidate
+it (tested with DMA1, DMA2, DMA3, DMA4 and DMA6), so old code can still run after a
+DMA until the cache is flushed.<br/>
 KUSEG and KSEG0 share the cache: code cached through one address also runs from
 the cache through the other, old code included. The mirrors of the 2MB RAM within
 the first 8MB do not share it. They use the same cache line with another tag, so
