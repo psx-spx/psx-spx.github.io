@@ -18,7 +18,11 @@ reply protocol.<br/>
 ```
 Allows changing twelve values (with Idx=00h..0Bh, and Val=00h..03h), one
 for each of the twelve analog buttons. When Idx>0Bh, both Val and the last
-reply byte are FFh. Default is Val=02h. The PS2 IOP controller driver (padman)
+reply byte are FFh. Default is Val=02h.<br/>
+On the one controller tested, Val=FFh returns the current value without changing
+it. Val=04h..FEh is refused there: the reply has the current value, the last
+reply byte is FFh, and nothing is changed.<br/>
+The PS2 IOP controller driver (padman)
 sends this command for all twelve indices whenever it enables the analog
 buttons, with values set by the game (padSetVrefParam). The name suggests a
 reference level for each pressure sensor, but there is no noticeable difference
@@ -68,9 +72,11 @@ enable/disable Reply bytes in the controller read command (Command 42h).<br/>
   15     Button R1               (0=No, 1=Yes) button 09h  19th byte
   16     Button L2               (0=No, 1=Yes) button 0Ah  20th byte
   17     Button R2               (0=No, 1=Yes) button 0Bh  21st byte
-  18-39  Must be 0 (otherwise command is ignored)
-  40-47  Unknown (no effect?)
+  18-31  Must be 0 (otherwise command is ignored)
+  32-47  Unknown (no effect on the one controller tested)
 ```
+On that controller, a command that is ignored keeps the old setting, and its last
+reply byte is FFh instead of 5Ah. The same happens when bit0-17 are all 0.<br/>
 Usually, one would use one of the following commands/values:<br/>
 ```
   Send  01h 4Fh 00h 03h 00h 00h 00h 00h 00h  Digital buttons
@@ -89,7 +95,8 @@ DigitalMode=000003h or AnalogMode=00003Fh. The same happens when toggling mode
 via Analog button.<br/>
 
 Note: In analog mode, the last (9th) reply byte of Commands 40h, 41h and 4Fh is 5Ah (or FFh
-for Command 40h with Idx>0Bh). The other Config Mode commands return 00h there.<br/>
+for Command 40h with Idx>0Bh, and for a refused Command 40h or 4Fh). The other Config
+Mode commands return 00h there.<br/>
 
 #### Analog Button Sensitivity
 The pressure sensors are rather imprecise and results may vary depending on various
