@@ -135,7 +135,13 @@ With bit 28 alone nothing happens and bit 28 stays set. On completion bits 24
 and 28 clear, while D6\_MADR and D6\_BCR keep the values written before the
 transfer.<br/>
 If bits 24 and 28 are written while DMA6 is disabled in DPCR, the transfer
-starts as soon as DPCR enables the channel.<br/>
+starts as soon as DPCR enables the channel. The same goes for DMA4, in SyncMode=0
+and 1, with or without bit 28.<br/>
+A DMA4 transfer started without bit 28 while the SPU does not request it waits, in
+SyncMode=0 as well, and starts by itself once ATTR selects the transfer mode.
+Writing D4\_CHCR again with bit 28 set forces the waiting block through: a block
+written to the SPU like this is lost, and a block read from it is all FFFFh
+(SCPH-1001, SCPH-5501, SCPH-7001).<br/>
 
 #### 1F8010F0h - DPCR - DMA Control Register (R/W)
 ```
