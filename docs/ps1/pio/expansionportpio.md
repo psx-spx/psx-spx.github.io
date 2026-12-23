@@ -307,7 +307,8 @@ Additionally, the OP0 and OP1 outputs are controlled via MR2A.5 and MR2B.5.<br/>
   7-0  Not used (just issue a dummy-read to toggle the test mode on/off)
 ```
 BRG Test switches between Baud Rate Set1/Set2 and Set3/Set4.<br/>
-It is unknown what the 1X/16X Test switches between.<br/>
+1X/16X Test switches all transmitters and receivers to 1x clock mode, and
+connects the output ports to some internal nodes.<br/>
 
 #### 1F80202Eh/Read - CT\_START - DUART Start Counter Command (Read=Strobe)
 #### 1F80202Fh/Read - CT\_STOP - DUART Stop Counter Command (Read=Strobe)
@@ -338,7 +339,9 @@ The SCN2681 is manufactured with 24..44 pins, the differences are:<br/>
   44pin same as 40pin with four NC pins ;full version (SMD)
 ```
 The DEBUG BOX2 board uses the 40pin version (SCN2681AC1N40).<br/>
-Note: The Motorola 68681 should be the same as the Philips/Signetics 2681.<br/>
+Note: The Motorola MC2681 should be the same as the Philips/Signetics 2681. The
+MC68681 is mostly the same, but has a 68000 bus interface, an interrupt vector
+register at address Ch (reserved on the 2681), and no IP6 input.<br/>
 
 #### Notes
 It is unknown if the Interrupt signal is connected to the PSX. There seems to be
