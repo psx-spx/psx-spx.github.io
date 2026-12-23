@@ -7762,10 +7762,15 @@ patching the executable code. The BREAK opcode uses the same Excode value (09h)
 in CAUSE register. However, the BREAK opcode jumps to the normal exception
 handler at 80000080h (not 80000040h).</p>
 <h4 id="note-libcrypt">Note (LibCrypt)</h4>
-<p>The debug registers are mis-used by "Legacy of Kain: Soul Reaver", and maybe also
-by other games, for storing libcrypt copy-protection related values. They serve
-just as a "hidden" location for storing data, not for actual debugging
-purposes.<br/>
+<p>The debug registers are mis-used by the PAL versions of "Legacy of Kain: Soul
+Reaver", "CTR: Crash Team Racing", "Dino Crisis" and "Eagle One: Harrier Attack",
+by "Gekido" (PAL and US), and maybe also by other games, for storing libcrypt
+copy-protection related values. They serve as a "hidden" location for storing data:
+BPC bits 0-15 hold the key, BDA counts its bits, and BDAM holds a pointer. DCIC bit
+25 is zero, so BDA and BDAM cause no break.<br/>
+The program counter break is enabled, with BPC=1F000000h, BPCM=1FFC0000h and
+DCIC=E1800000h. It hits when code runs in the first 256 Kbytes of the expansion
+ROM region. BPCM leaves out the key bits.<br/>
 <a href="../../cdr/cdromformat/#cdrom-protection-libcrypt">CDROM Protection - LibCrypt</a></p>
 <h4 id="note-cheat-devicesexpansion-roms">Note (Cheat Devices/Expansion ROMs)</h4>
 <p>The Expansion ROM header supports only Pre-Boot and Post-Boot vectors, but no
