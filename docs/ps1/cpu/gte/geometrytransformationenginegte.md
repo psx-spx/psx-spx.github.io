@@ -39,19 +39,21 @@ how many instructions it needs after a write depends on the command and on
 the register: 2, 1 or none. Every input not listed below sees a write placed
 directly before the command. This was measured with cached NOPs, on six consoles
 and at every position in the cache line. Uncached NOPs count for more. A few
-registers get by with one instruction less at some positions. DPCT needs the
-extra instruction on RGB0 on most consoles, and on RGB1 on an SCPH-9002:
+registers get by with one instruction less at some positions. In DPCT, only one
+of RGB0, RGB1 and RGB2 needs the 2 instructions, and the other two need none. In
+NCLIP, one of SXY0, SXY1 and SXY2 needs 1 instruction, and the other two need 2.
+Which one it is depends on how many values were stored in the FIFO before:
 ```
   Command                2 instructions           1 instruction
-  RTPS                   R31R32,TRZ               -
-  RTPT                   R31R32,TRZ               VXY0,R11R12,TRX
-  NCLIP                  SXY0,SXY2                SXY1
+  RTPS                   VXY0,R31R32,TRZ          -
+  RTPT                   VXY0,R31R32,TRZ          R11R12,TRX
+  NCLIP                  SXY0,SXY1,SXY2           -
   AVSZ3                  SZ1,ZSF3                 SZ2
   AVSZ4                  SZ1,ZSF4                 SZ2
   MVMVA(RT,V0,TR)        VXY0,R11R12,TRX          R13R21,TRY
   MVMVA(RT,V0,NONE)      VXY0,R11R12              R13R21
   MVMVA(LL,V0,BK)        VXY0,L11L12,RBK          L13L21,GBK
-  MVMVA(LC,IR,BK)        IR1,LR1LR2,RBK           LR3LG1,GBK
+  MVMVA(LC,IR,BK)        IR1,LR1LR2,RBK           IR2,LR3LG1,GBK
   SQR                    IR1                      IR2
   OP                     IR3,R22R23               IR2,R11R12,R33
   GPF                    IR0,IR1                  IR2
@@ -59,15 +61,16 @@ extra instruction on RGB0 on most consoles, and on RGB1 on an SCPH-9002:
   NCS                    VXY0,L11L12              L13L21
   NCCS                   VXY0,L11L12              L13L21
   NCDS                   VXY0,L11L12              L13L21
-  NCT, NCCT, NCDT        VXY0                     -
-  CC, CDP                IR1,LR1LR2,RBK           LR3LG1,GBK
+  NCT, NCCT, NCDT        VXY0,L11L12              L13L21
+  CC, CDP                IR1,LR1LR2,RBK           IR2,LR3LG1,GBK
   DPCS                   RGBC,RFC                 GFC
-  DPCT                   RGB0,RGB1,RFC            GFC
+  DPCT                   RGB0,RGB1,RGB2,RFC       GFC
   DCPL                   RGBC,IR1,RFC             IR2,GFC
   INTPL                  IR1,RFC                  IR2,GFC
 ```
-So `mtc2 VXY0; mtc2 VZ0; nop; MVMVA` is exactly enough, and a write to VZ0
-directly before RTPS or MVMVA is fine. With fewer instructions than listed,
+So `mtc2 VXY0; mtc2 VZ0; nop; MVMVA` is exactly enough, and so is the same
+sequence with RTPS. A write to VZ0 directly before RTPS or MVMVA is fine. With
+fewer instructions than listed,
 some commands mix old and new values in one result (MVMVA with VXY0 written
 one instruction before it, for example). With no instruction in between, a command that
 writes the same register can also end up with the written value in it
@@ -87,7 +90,9 @@ has finished. The number of cycles each GTE instruction takes is shown in the
 command list.<br/>
 The instructions that hold are MFC2 and CFC2 (on any register, including ones the
 running command doesn't use), SWC2, and the next GTE command. MTC2, CTC2 and LWC2
-don't wait, and write into the register file while the command runs. The hold
+don't wait, and write into the register file while the command runs. A write that
+comes too early changes the result of the running command, see
+[GTE Pipeline Timings](gtepipelinetimings.md). The hold
 covers only what is left of the command: cycles spent on other instructions
 between the command and the read come off it one for one.<br/>
 
@@ -675,7 +680,13 @@ entries are modified.<br/>
   Color FIFO = [MAC1/16,MAC2/16,MAC3/16,CODE], [IR1,IR2,IR3] = [MAC1,MAC2,MAC3]
 ```
 Note: Although the SHL in GPL is theoretically undone by the SAR, 44bit
-overflows can occur internally when sf=1.<br/>
+overflows can occur internally when sf=1. FLAG.30-28 get set if
+"MACn SHL 12 + IRn\*IR0" is larger than 7FFFFFFFFFFh, and FLAG.27-25 if it is
+smaller than -80000000000h. This needs an old MACn value within 40000h of
++7FFFFFFFh or -80000000h. With sf=0, these flags are never set, even if the
+result doesn't fit into 32bit. MACn always gets the lower 32bit of the result,
+and IRn and the color are saturated from that MACn value. After an overflow its
+sign is wrong, so a result that is too large gives the smallest IRn.<br/>
 
 #### Details on "MAC+(FC-MAC)\*IR0"
 ```
