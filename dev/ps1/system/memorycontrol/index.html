@@ -4564,18 +4564,24 @@ Note: presumably the masking lets the bus interface compute addresses quickly by
 replacing masked off bits with the LSBs of the incoming address value from the
 CPU, thus only requiring a few multiplexers instead of a full adder.<br/></p>
 <h4 id="1f801004h-dev8-base-address-usually-1f802000h">1F801004h - DEV8 Base Address (usually 1F802000h)</h4>
-<p>Same as 1F801000h. However, trying to use any other value than 1F802000h seems
-to disable the DEV8 region, rather than mapping it to the specified address (ie.
-Port 1F801004h doesn't seem to work).<br/>
-For DEV1, the address seems to be fixed (1FA00000h).<br/></p>
+<p>Same as 1F801000h. Writing another value moves the DEV8 region: the new address
+can be accessed without a bus error, and the old one can't. It can be moved out
+of the I/O area, too (measured on consoles with nothing connected to DEV8, so the
+signals on the expansion port were not seen).<br/>
+DEV1 has no base address register, it is always at 1FA00000h. Its size field in
+1F80100Ch works, up to 2MB.<br/>
+Do not move DEV0 or DEV8 so that the region overlaps 1F801000h-1F801FFFh: an
+SCPH-5501 hung in a test that changed the base of DEV0, probably at base 1F800000h
+with a size of 512K.<br/></p>
 <h4 id="1f801008h-dev0-delaysize-usually-0013243fh-512kbytes-8bit-bus-573-24173f47h">1F801008h - DEV0 Delay/Size (usually 0013243Fh) (512Kbytes, 8bit bus) (573: 24173F47h)</h4>
 <h4 id="1f80100ch-dev1-delaysize-usually-00003022h-1-byte">1F80100Ch - DEV1 Delay/Size (usually 00003022h) (1 byte)</h4>
 <h4 id="1f801010h-dev2-bios-rom-delaysize-usually-0013243fh-512kbytes-8bit-bus">1F801010h - DEV2 (BIOS ROM) Delay/Size (usually 0013243Fh) (512Kbytes, 8bit bus)</h4>
 <h4 id="1f801014h-dev4-spu-delaysize-200931e1h-use-220931e1h-for-spu-ram-reads">1F801014h - DEV4 (SPU) Delay/Size (200931E1h) (use 220931E1h for SPU-RAM reads)</h4>
 <h4 id="1f801018h-dev5-cd-rom-delaysize-00020843h-or-00020943h">1F801018h - DEV5 (CD-ROM) Delay/Size (00020843h or 00020943h)</h4>
 <h4 id="1f80101ch-dev8-delaysize-usually-00070777h-128-bytes-8bit-bus">1F80101Ch - DEV8 Delay/Size (usually 00070777h) (128 bytes, 8bit bus)</h4>
-<p>The register reads back what is written to it (tested with size fields 0, 1, 7
-and 8), except bit 30, which always reads back as zero.</p>
+<p>The registers read back what is written to them, except for the bits that always
+read as zero: bits 21-23, 30, and in all registers but 1F801008h (DEV0) also bit
+31. Bit 28 is a flag, writing 1 does not set it.</p>
 <div class="psx-figure">
 <svg xmlns="http://www.w3.org/2000/svg" width="769" height="299" viewBox="0 0 769 299" role="img" aria-label="register bit layout">
 <rect x="677" y="15" width="91" height="283" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
@@ -4613,7 +4619,7 @@ and 8), except bit 30, which always reads back as zero.</p>
 <text x="269" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">20</text>
 <text x="384" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="end" class="pf-fill-fg">16</text>
 <rect x="197" y="15" width="67" height="283" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="230.5" y="156.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,230.5,156.5)" class="pf-fill-fg">Unknown</text>
+<text x="230.5" y="156.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,230.5,156.5)" class="pf-fill-fg">Not used</text>
 <text x="197" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">23</text>
 <text x="264" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="end" class="pf-fill-fg">21</text>
 <rect x="101" y="15" width="91" height="283" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
@@ -4644,12 +4650,13 @@ and 8), except bit 30, which always reads back as zero.</p>
   13    Auto Increment     (0=No, 1=Yes)
   14-15 Unknown (R/W)
   16-20 Number of address bits (memory window size = 1 &lt;&lt; N bytes)
-  21-23 Unknown (always zero)
+  21-23 Not used (always zero)
   24-27 DMA timing override
   28    Address error flag. Write 1 to it to clear it.
   29    DMA timing select  (0=use normal timings, 1=use bits 24-27)
   30    Unused on the PS1 (writes ignored; the PS2 IOP uses it for 32-bit SBUS)
   31    Wait               (1=wait on external device before being ready)
+                           (DEV0 only, always zero in the other registers)
 </code></pre></div>
 An access wider than the Data Bus-width is a single bus transaction: /CS is
 asserted once, /RD or /WR is pulsed once per 8bit or 16bit unit, and /CS is
@@ -5192,15 +5199,18 @@ Maximum size would be DEV0 = 17h (8MB), DEV2 = 16h (4MB), DEV8 = 0Dh (8KB),
 DEV1 = 15h (2MB). Trying to select larger sizes would overlap the internal I/O
 ports, and crash the PSX. The Size bits are ignored for SPU and CDROM: all
 registers stay accessible with any size. The
-SPU timings seem to be applied to both the 200h-byte SPU region at 1F801C00h
-and to the 200h-byte unknown region at 1F801E00h.<br/></p>
+SPU timings are applied to the whole region at 1F801C00h-1F801FFFh, including the
+unused addresses at 1F801E80h and up.<br/></p>
 <h4 id="1f801020h-com_delay-common_delay-00031125h-or-0000132ch-or-00001325h">1F801020h - COM_DELAY / COMMON_DELAY (00031125h or 0000132Ch or 00001325h)</h4>
 <p><div class="highlight"><pre><span></span><code>  0-3   COM0 - Recovery period cycles
   4-7   COM1 - Hold period cycles
   8-11  COM2 - Floating release cycles
   12-15 COM3 - Strobe active-going edge delay
-  16-31 Unknown/unused (read: always 0000h)
+  16-17 Unknown (R/W) (usually 3 after boot, 0 after CD-ROM access)
+  18-31 Not used (always zero)
 </code></pre></div>
+The BIOS uses 00031125h and 0000132Ch. Sony's CDROM library uses 00001325h, and
+00001323h while CdGetSector transfers data.<br/>
 This register contains clock cycle offsets that can be added to the Access Time
 values in Port 1F801008h..1Ch. It works roughly like this:<br/>
 <div class="highlight"><pre><span></span><code>  1ST=0, SEQ=0, MIN=0
@@ -5218,9 +5228,13 @@ cycles more with COM0=0Ch. Each further unit of a wide access changes by as
 much as COM0 does, as the SEQ term says.<br/>
 The total access time is the sum of First Access, plus any Sequential
 Access(es), eg. for a 32bit access with 8bit bus: Total=1ST+SEQ+SEQ+SEQ.<br/>
-If the access is done from code in (uncached) RAM, then 0..4 cycles are added to
-the Total value. The exact number seems to vary depending on the used COMx
-values or so.<br/></p>
+If a load is done from code in uncached RAM, then it can take some cycles longer than
+back-to-back loads from code in the instruction cache, the opcode fetch included. With
+COM_DELAY at 00031125h, a single load between NOPs takes about 3.4 cycles longer for
+main RAM, 0.5 to 2 for the CDROM and the BIOS ROM, 1.2 for Timer 2, and less than 1 for
+a halfword from the SPU. A word from the SPU takes about 1 cycle less. Back-to-back
+loads from main RAM take about 5 cycles longer. This was measured on SCPH-1000,
+SCPH-1001 and SCPH-7001. Other COM_DELAY values were not compared.<br/></p>
 <h4 id="1f801060h-dram_ctrl-rw-usually-00000b88h-or-00000888h">1F801060h - DRAM_CTRL? (R/W) (usually 00000B88h) (or 00000888h)</h4>
 <!-- psx-figure --><div class="psx-figure">
 <svg xmlns="http://www.w3.org/2000/svg" width="433" height="292" viewBox="0 0 433 292" role="img" aria-label="register bit layout">

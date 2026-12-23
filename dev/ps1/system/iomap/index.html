@@ -4797,7 +4797,7 @@ names are suffixed with a question mark.</p>
   1F8010Exh  12  D6_*          Channel 6 (OTC)     ...
   1F8010F0h   4  DPCR / D_PCR  DMA Priority Control Register
   1F8010F4h   4  DICR / D_ICR  DMA Interrupt Control Register
-  1F8010F8h   4  unknown, updated when a transfer ends (R)
+  1F8010F8h   4  DMA arbitration state (R)
   1F8010FCh   4  unknown, fixed per console (R)
 </code></pre></div>
 <h4 id="timers-aka-root-counters">Timers (aka Root counters)</h4>
@@ -4866,7 +4866,7 @@ names are suffixed with a question mark.</p>
   1F801D9Ah  2  EON1       Voice 16..23 Channel Reverb mode (R/W)
   1F801D9Ch  2  ENDX0      Voice 0..15  Loop end reached (status) (R)
   1F801D9Eh  2  ENDX1      Voice 16..23 Loop end reached (status) (R)
-  1F801DA0h  2             Unused? (R) or (W)
+  1F801DA0h  2             Unused? (R/W, but reads 0 after a while)
   1F801DA2h  2  ESA        Sound RAM Reverb Work Area Start Address
   1F801DA4h  2  IRQA       Sound RAM IRQ Address
   1F801DA6h  2  TSA        Sound RAM Transfer Start Address

@@ -5064,6 +5064,9 @@ transferred via DMA0.<br/></p>
 <h4 id="1f801820hread-mdec-dataresponse-register-r">1F801820h.Read - MDEC Data/Response Register (R)</h4>
 <p><div class="highlight"><pre><span></span><code>  31-0  Macroblock Data (or Garbage if there&#39;s no data available)
 </code></pre></div>
+Reading while the output FIFO is empty does not wait. It returns whatever was on
+the internal data bus last (eg. the word from the previous load, or an opcode),
+and does not disturb the data that comes later.<br/>
 The data is always output as an 8x8 pixel bitmap. So, when manually reading from
 this register and using colored 16x16 pixel macroblocks, the data from four 8x8
 blocks must be re-ordered accordingly. Usually, the data is received via DMA1,
@@ -5119,7 +5122,7 @@ re-ordering is needed. That works with DMA1 too.<br/></p>
   26-25 ?      Data Output Depth  (0=4bit, 1=8bit, 2=24bit, 3=15bit)      ;CMD.28-27
   24    ?      Data Output Signed (0=Unsigned, 1=Signed)                  ;CMD.26
   23    STP    Data Output Bit15  (0=Clear, 1=Set) (for 15bit depth only) ;CMD.25
-  22-19        Not used (seems to be always zero)
+  22-19        Not used (always zero)
   18-16 ?      Current Block (0..3=Y1..Y4, 4=Cr, 5=Cb) (or for mono: always 4=Y)
   15-0  ?      Number of Parameter Words remaining minus 1  (FFFFh=None)  ;CMD.Bit0-15
 </code></pre></div>
@@ -5139,26 +5142,26 @@ does not support grayscale mode. Even then, the bit is <em>cleared</em> in 24bpp
 mode.<br/></p>
 <h4 id="1f801824h-mdec1-mdec-controlreset-register-w">1F801824h - MDEC1 - MDEC Control/Reset Register (W)</h4>
 <!-- psx-figure --><div class="psx-figure">
-<svg xmlns="http://www.w3.org/2000/svg" width="145" height="246" viewBox="0 0 145 246" role="img" aria-label="register bit layout">
-<rect x="77" y="15" width="67" height="230" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="110.5" y="130" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,110.5,130)" class="pf-fill-fg">Unknown/Not used - usually zero</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="145" height="193" viewBox="0 0 145 193" role="img" aria-label="register bit layout">
+<rect x="77" y="15" width="67" height="177" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="110.5" y="103.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,110.5,103.5)" class="pf-fill-fg">Not used</text>
 <text x="77" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">28</text>
 <text x="144" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="end" class="pf-fill-fg">0</text>
-<rect x="53" y="15" width="19" height="230" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="62.5" y="130" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,62.5,130)" class="pf-fill-fg">Enable Data-Out Request</text>
+<rect x="53" y="15" width="19" height="177" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="62.5" y="103.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,62.5,103.5)" class="pf-fill-fg">Enable Data-Out Request</text>
 <text x="53" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">29</text>
-<rect x="29" y="15" width="19" height="230" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="38.5" y="130" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,38.5,130)" class="pf-fill-fg">Enable Data-In Request</text>
+<rect x="29" y="15" width="19" height="177" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="38.5" y="103.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,38.5,103.5)" class="pf-fill-fg">Enable Data-In Request</text>
 <text x="29" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">30</text>
-<rect x="5" y="15" width="19" height="230" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="14.5" y="130" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,14.5,130)" class="pf-fill-fg">Reset MDEC</text>
+<rect x="5" y="15" width="19" height="177" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="14.5" y="103.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,14.5,103.5)" class="pf-fill-fg">Reset MDEC</text>
 <text x="5" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">31</text>
 </svg>
 </div>
 <p><div class="highlight"><pre><span></span><code>  31    Reset MDEC (0=No change, 1=Abort any command, and set status=80040000h)
   30    Enable Data-In Request  (0=Disable, 1=Enable DMA0 and Status.bit28)
   29    Enable Data-Out Request (0=Disable, 1=Enable DMA1 and Status.bit27)
-  28-0  Unknown/Not used - usually zero
+  28-0  Not used (no effect)
 </code></pre></div>
 The data requests are required to be enabled for using DMA (and for reading the
 request status flags by software).<br/>
@@ -5242,7 +5245,10 @@ takes them in bursts of up to 20h words. A DMA0 blocksize of 1 word costs about
 FE00h padding costs about 4.7 clks per halfword, before or after the
 macroblocks. Padding after the last macroblock is read only once that block has
 been decoded. The output is not delayed, the busy bit stays set until all the
-padding has been read, and a following command starts only then.<br/>
+padding has been read. A command written after the last parameter, but before the
+busy bit is clear, is lost, so
+wait for Status.bit29=0 before sending the next one. The parameters sent behind a
+lost command can then be taken as commands.<br/>
 When DMA1 transfers are spaced out, the decoder keeps running ahead until a
 pause of about 1500 clks per macroblock at 15bpp, 1250 at 24bpp, 750 per 20h
 words at 8bpp and 1750 per 20h words at 4bpp; longer pauses add to the total
@@ -5318,8 +5324,9 @@ values are normally the standard ones listed under set_scale_table (based on
 the standard JPEG constants). Other values work too: the IDCT is a plain matrix
 multiply by whatever table was uploaded, so a modified or even non-orthogonal
 matrix changes the output accordingly.<br/>
-Always send MDEC(3) before decoding. Without it, the output was flat mid-grey in
-some runs and not in others; what the matrix holds at power-up is not known. On
+Always send MDEC(3) before decoding. The matrix has no fixed contents at power-up:
+without it, the first decode after switching the console on was flat mid-grey in
+some runs, and partly or completely garbage in others. On
 the other hand, the Reset bit does not clear the scale matrix nor the quant
 tables, so they only need uploading once, not after every reset.<br/></p>
 <h4 id="mdec0-no-function">MDEC(0) - No function</h4>

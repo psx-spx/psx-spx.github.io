@@ -1888,9 +1888,9 @@ For the human-written reference, see the <a href="/">stable version</a>.
 </li>
         
           <li class="md-nav__item">
-  <a href="#spu-ram-dma-read-stable-reading-with-dev4_ctrlbit24-27-nonzero" class="md-nav__link">
+  <a href="#spu-ram-dma-read-stable-reading-with-dev4_ctrlbit24-27-2-or-more" class="md-nav__link">
     <span class="md-ellipsis">
-      SPU RAM DMA-Read (stable reading, with DEV4_CTRL.bit24-27 = nonzero)
+      SPU RAM DMA-Read (stable reading, with DEV4_CTRL.bit24-27 = 2 or more)
     </span>
   </a>
   
@@ -6085,9 +6085,9 @@ For the human-written reference, see the <a href="/">stable version</a>.
 </li>
         
           <li class="md-nav__item">
-  <a href="#spu-ram-dma-read-stable-reading-with-dev4_ctrlbit24-27-nonzero" class="md-nav__link">
+  <a href="#spu-ram-dma-read-stable-reading-with-dev4_ctrlbit24-27-2-or-more" class="md-nav__link">
     <span class="md-ellipsis">
-      SPU RAM DMA-Read (stable reading, with DEV4_CTRL.bit24-27 = nonzero)
+      SPU RAM DMA-Read (stable reading, with DEV4_CTRL.bit24-27 = 2 or more)
     </span>
   </a>
   
@@ -7622,7 +7622,7 @@ Measured on SCPH-1001, SCPH-5501, SCPH-7001.<br/></p>
 </div>
 <p><div class="highlight"><pre><span></span><code>  0     Unknown
   1     Enable bank on /OE1 and /WE1 (0=disable, 1=enable)
-  2-3   RAM chip size                (0=invalid?, 1=512KB, 2=2MB, 3=invalid?)
+  2-3   RAM chip size                (0=invalid, 1=512KB, 2=2MB, 3=invalid)
   4-15  Unknown
 </code></pre></div>
 Possible values for bits 1-3 are:<br/>
@@ -7677,9 +7677,9 @@ block is short. One must instead use a hardcoded delay. 900h cycles are enough f
 </ul>
 <h4 id="spu-ram-manual-read">SPU RAM Manual-Read</h4>
 <p>SPU RAM can only be read by DMA. Reading DATA doesn't work, see there.<br/></p>
-<h4 id="spu-ram-dma-read-stable-reading-with-dev4_ctrlbit24-27-nonzero">SPU RAM DMA-Read (stable reading, with DEV4_CTRL.bit24-27 = nonzero)</h4>
+<h4 id="spu-ram-dma-read-stable-reading-with-dev4_ctrlbit24-27-2-or-more">SPU RAM DMA-Read (stable reading, with DEV4_CTRL.bit24-27 = 2 or more)</h4>
 <ul>
-<li>Be sure that DEV4_CTRL is set to 220931E1h (bit24-27 MUST be nonzero)<br/></li>
+<li>Be sure that DEV4_CTRL is set to 220931E1h (bit24-27 MUST be 2 or more)<br/></li>
 <li>Be sure that SPU.RAM_CTRL is set to 0004h<br/></li>
 <li>Set ATTR to "Stop" (and wait until it is applied in STATX)<br/></li>
 <li>Set the transfer address<br/></li>
@@ -7687,10 +7687,19 @@ block is short. One must instead use a hardcoded delay. 900h cycles are enough f
 <li>Start DMA4 at CPU Side (blocksize=10h, control=01000200h)<br/></li>
 <li>Wait until DMA4 finishes (at CPU side)<br/></li>
 </ul>
+<p>With bit 29 of DEV4_CTRL set, /RD is active for (bits 24-27)+1 cycles per halfword.
+Three cycles work on every console tested. With two (bits 24-27 = 1), SCPH-5501
+still reads correct data, SCPH-1001 and SCPH-7001 don't. The BIOS value 200931E1h
+gives one, which is enough for writes only.<br/>
+With bit 29 cleared, the length is Read Delay (bits 4-7) plus 1, and three cycles
+are needed there too. With 000931E1h that works, but a block of 10h words takes
+about 680 clock cycles, against 177 with 220931E1h.<br/>
+Measured on SCPH-1001, SCPH-5501, SCPH-7001.<br/></p>
 <h4 id="spu-ram-dma-read-unstable-reading-with-dev4_ctrlbit24-27-zero">SPU RAM DMA-Read (unstable reading, with DEV4_CTRL.bit24-27 = zero)</h4>
 <p>This section describes some read errors that occur with this setting, and some
 ways to work around them.<br/>
-<div class="highlight"><pre><span></span><code>  Below problems (and workarounds) apply ONLY if DEV4_CTRL.bit24-27 = zero.
+<div class="highlight"><pre><span></span><code>  Below problems (and workarounds) are those of DEV4_CTRL.bit24-27 = zero, with
+  bit29 set.
   Ie. below info describes what happens when DEV4_CTRL is mis-initialized.
   Normally one should set DEV4_CTRL=220931E1h (and can ignore below info).
 </code></pre></div>
@@ -7916,8 +7925,8 @@ back unchanged after the sample ends (ENDX set, ENVX 0) and after key-off, and
 the next key-on feeds the reverb again without rewriting them. The reverb input
 is the voice output, so it goes silent when the voice does (measured on
 SCPH-1001 and SCPH-9002).<br/>
-In Reverb mode, the voice seems to be output both normally (immediately) and via
-Reverb (delayed).<br/></p>
+In Reverb mode, the voice is output both normally (immediately) and via Reverb
+(delayed).<br/></p>
 <h4 id="reverb-bits-in-attr-register-rw">Reverb Bits in ATTR Register (R/W)</h4>
 <p>The ATTR register contains a Reverb Master Enable flag, and Reverb Enable flags
 for External Audio input and CD Audio input.<br/>
@@ -8156,10 +8165,14 @@ reverb bits should be set to zero.<br/></p>
 <h4 id="0x1f801da0-unused"><code>0x1f801da0</code> - unused?</h4>
 <h4 id="0x1f801dbc-4-bytes-unused"><code>0x1f801dbc</code> - 4 bytes - unused?</h4>
 <h4 id="0x1f801e60-32-bytes-unused"><code>0x1f801e60</code> - 32 bytes - unused?</h4>
-<p>The registers are read/write-able. Writing any values to them doesn't seem to
+<p>1F801E60h..1F801E7Fh keep what is written to them, and hold random values after
+power-on. 1F801DA0h returns the written value only at first, and sometimes a changed
+one. Some time later, at most about 3000 scanlines, it reads 0. This was measured on
+SCPH-1000, SCPH-1001, SCPH-5501 and SCPH-7001.<br/>
+The registers are read/write-able. Writing any values to them doesn't seem to
 have any effect on sound output, with one exception. On some consoles any write
 to 1F801DBCh, including of the value read from it, can stop the capture buffer
-of voice 1 from being written. Also, the SPU doesn't seem to modify the
+of voice 1 from being written. Apart from 1F801DA0h, the SPU doesn't seem to modify the
 registers at any time during sound output, reverb calculations, or activated
 external audio input. The registers seem to be just some kind of general-purpose
 RAM.<br/></p>
@@ -8248,7 +8261,7 @@ Read [UNRELATED ADR ? Not related to current block...]
 <li>They are all between Voice 1 and Voice 2: the SPU interrupts of these two come 216 cycles apart, where 1x Voice, 4x WRITE and Reverb make 168. All other voices follow each other after 24 cycles.</li>
 </ul>
 </li>
-<li>UNRELATED READ in voices : probably used for transfer from [CPU-&gt;SPU RAM] or [SPU RAM-&gt;CPU]<ul>
+<li>UNRELATED READ in voices : this fits the transfers from [CPU-&gt;SPU RAM] or [SPU RAM-&gt;CPU], which move one halfword along with each voice (measured, see Transfer Speed)<ul>
 <li>That would equate to a transfer performance of 24 x 2 byte x 44100 Hz = 2,116,800 bytes/sec</li>
 </ul>
 </li>

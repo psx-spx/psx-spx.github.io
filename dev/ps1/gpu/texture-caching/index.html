@@ -1142,6 +1142,15 @@ For the human-written reference, see the <a href="/">stable version</a>.
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#clut-cache" class="md-nav__link">
+    <span class="md-ellipsis">
+      CLUT cache
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -4312,6 +4321,15 @@ For the human-written reference, see the <a href="/">stable version</a>.
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#clut-cache" class="md-nav__link">
+    <span class="md-ellipsis">
+      CLUT cache
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -4332,9 +4350,7 @@ For the human-written reference, see the <a href="/">stable version</a>.
 
 <h1 id="texture-caching">Texture Caching</h1>
 <p>The GPU has a 2 Kbyte Texture Cache.<br/>
-There is also a CLUT cache that is preserved between GPU drawing commands. The
-CLUT cache is invalidated when different CLUT index values are used or when
-GP0(01h) is issued.<br/>
+There is also a CLUT cache of 256 colors (512 bytes), see <a href="#clut-cache">CLUT cache</a>.<br/>
 If polygons with texture are displayed, the GPU needs to read these from the
 frame buffer. This slows down the drawing process, and as a result the number
 of polygons that can be drawn in a given timespan. To speed up this process the
@@ -4378,6 +4394,27 @@ sequentially, and are 8 bytes wide. So a cache entry holds 16 4bit clut pixels,
 The cache can hold only one cache entry by the same number. For example, if a
 piece of texture spans multiple cache blocks and it has data on entry 9 of block
 1, but also on entry 9 of block 2, these cannot be in the cache at once.<br/></p>
+<h4 id="clut-cache">CLUT cache</h4>
+<p>The GPU draws with a copy of the CLUT, and keeps that copy between drawing commands. It
+is loaded as a whole (16 or 256 colors) when a primitive needs a CLUT that is not
+there, even if the primitive uses only a few of the colors or lies outside the drawing
+area. Changes to the CLUT in VRAM are not seen before the next load. So after changing
+a palette, send GP0(01h).<br/>
+What decides about a load is the X and Y position in the CLUT attribute (bit 15 of it
+is ignored). The texture page does not matter. Primitives without a texture and 15bpp
+ones leave the cache alone, whatever their CLUT attribute is.<br/>
+Colors 0-15 and colors 16-255 are tracked separately:<br/>
+<div class="highlight"><pre><span></span><code>  Primitive   In the cache                            Colors loaded
+  4bpp        0-15 are from its CLUT                  none
+  4bpp        0-15 are from another CLUT              0-15
+  8bpp        0-15 and 16-255 are from its CLUT       none
+  8bpp        only 16-255 are from its CLUT           0-15
+  8bpp        16-255 are not from its CLUT            0-255
+</code></pre></div>
+So a 4bpp primitive after an 8bpp one with the same CLUT loads nothing. After an 8bpp
+primitive with CLUT A and a 4bpp one with CLUT B, the next 8bpp one with CLUT A loads
+colors 0-15 only: if the palette was changed without GP0(01h), it shows new colors 0-15
+and old colors 16-255. The same on v0 and v2 GPUs.<br/></p>
 
 
 

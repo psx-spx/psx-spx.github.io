@@ -4662,15 +4662,13 @@ The area within a texture window is repeated throughout the texture page. The
 data is not actually stored all over the texture page but the GPU reads the
 repeated patterns as if they were there. Considering all possible regular
 tilings of UV coordinates for powers of two, the texture window primitive can
-be constructed as follows using a desired set of parameters of <code>tiling_x</code>,
-<code>tiling_y</code>, <code>window_pos_x</code>, <code>window_pos_y</code>, <code>u</code>, <code>v</code> and <code>color_mode</code>:<br/>
+be constructed as follows. <code>tiling_x</code> and <code>tiling_y</code> are the size of the repeated
+area in texels. <code>window_pos_x</code> and <code>window_pos_y</code> are its upper left texel in the
+texture page, and must be multiples of that size:<br/>
 <div class="highlight"><pre><span></span><code>x_tiling_factor = {8: 0b11111, 16: 0b11110, 32: 0b11100, 64: 0b11000, 128: 0b10000, 256: 0b00000}[tiling_x]
 y_tiling_factor = {8: 0b11111, 16: 0b11110, 32: 0b11100, 64: 0b11000, 128: 0b10000, 256: 0b00000}[tiling_y]
-x_offset = u &amp; 0b11111
-x_offset &lt;&lt;= {15: 0, 8: 1, 4: 2}[color_mode]
-x_offset &gt;&gt;= 3;
-y_offset = v &amp; 0b11111
-y_offset &gt;&gt;= 3
+x_offset = window_pos_x &gt;&gt; 3
+y_offset = window_pos_y &gt;&gt; 3
 texture_window_prim = (0xE20 &lt;&lt; 20) | (y_offset &lt;&lt; 15) | (x_offset &lt;&lt; 10) | (y_tiling_factor &lt;&lt; 5) | x_tiling_factor
 </code></pre></div></p>
 <h4 id="gp0e3h-set-drawing-area-top-left-x1y1">GP0(E3h) - Set Drawing Area top left (X1,Y1)</h4>

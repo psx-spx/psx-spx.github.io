@@ -4465,9 +4465,9 @@ uses a normal DRAM chip (with a single 32bit databus).<br/>
 Measured drawing and transfer times for both are in
 <a href="../drawing-timings/">Drawing Timings</a>.<br/>
 The v0 GPU does not slow down on memory accesses performed simultaneously with DAC
-output. It also does not slow down on VRAM copies 17 to 32 pixels wide from
-source X=1. On the v2 GPU these are 3 to 4% slower than from X=0. Other odd X are
-not measured.<br/>
+output. It also does not slow down on VRAM copies and uploads with an odd X. On the v2
+GPU an odd X makes copies of 16 to 32 pixels width up to 8% slower and uploads 1 to 2%.
+Wider ones are at most 1% slower, except for 64 pixels wide copies on a SCPH-9002 (4%).<br/>
 On the other hand, the v2 GPU's DRAM is faster in some cases, such as
 semi-transparent rectangles. During Vblank it is also fast enough for DMA blocks far
 larger than the GPU's FIFO, apart from some wrong words in a few uploads.<br/>
@@ -4483,7 +4483,8 @@ start at the same point of the frame can avoid them entirely.<br/></p>
 board is fitted with v2 GPUs. The flipping feature does also work on retail
 consoles with v2 GPUs, but PSX games should never use that feature, to maintain
 compatibility with older PSX consoles.<br/>
-Some PSone consoles seem to be fitted with 2 MB VRAM chips, maybe because
+Some PSone consoles are fitted with a 2 MB VRAM chip (K4G163222A, on the -41 and
+-51 versions of the PM-41 board, per Sony's service manual), maybe because
 smaller chips had not been in production anymore. Only the first 1 MB region is
 accessible. However, as all PSone models use a v2 GPU which supports 2 MB VRAM,
 it should be possible to rewire the chip selects to make the upper half

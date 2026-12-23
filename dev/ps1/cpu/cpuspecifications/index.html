@@ -1275,9 +1275,9 @@ For the human-written reference, see the <a href="/">stable version</a>.
 </li>
         
           <li class="md-nav__item">
-  <a href="#cop0r16-r31-garbage" class="md-nav__link">
+  <a href="#cop0r16-r31-na" class="md-nav__link">
     <span class="md-ellipsis">
-      cop0r16-r31 - Garbage
+      cop0r16-r31 - N/A
     </span>
   </a>
   
@@ -1308,9 +1308,9 @@ For the human-written reference, see the <a href="/">stable version</a>.
 </li>
         
           <li class="md-nav__item">
-  <a href="#cop0r7bit12-13-jump-redirection-note" class="md-nav__link">
+  <a href="#cop0r7bit12-13-discard-stores-note" class="md-nav__link">
     <span class="md-ellipsis">
-      cop0r7.bit12-13 - Jump Redirection Note
+      cop0r7.bit12-13 - Discard Stores Note
     </span>
   </a>
   
@@ -5541,9 +5541,9 @@ For the human-written reference, see the <a href="/">stable version</a>.
 </li>
         
           <li class="md-nav__item">
-  <a href="#cop0r16-r31-garbage" class="md-nav__link">
+  <a href="#cop0r16-r31-na" class="md-nav__link">
     <span class="md-ellipsis">
-      cop0r16-r31 - Garbage
+      cop0r16-r31 - N/A
     </span>
   </a>
   
@@ -5574,9 +5574,9 @@ For the human-written reference, see the <a href="/">stable version</a>.
 </li>
         
           <li class="md-nav__item">
-  <a href="#cop0r7bit12-13-jump-redirection-note" class="md-nav__link">
+  <a href="#cop0r7bit12-13-discard-stores-note" class="md-nav__link">
     <span class="md-ellipsis">
-      cop0r7.bit12-13 - Jump Redirection Note
+      cop0r7.bit12-13 - Discard Stores Note
     </span>
   </a>
   
@@ -5794,7 +5794,7 @@ where the allocated 20h bytes have the following purpose:<br/>
   000001 | rs   | 10001| &lt;--immediate16bit--&gt; | bgezal
   00001x | &lt;---------immediate26bit---------&gt; | j/jal
   00010x | rs   | rt   | &lt;--immediate16bit--&gt; | beq/bne
-  00011x | rs   | N/A  | &lt;--immediate16bit--&gt; | blez/bgtz
+  00011x | rs   | 00000| &lt;--immediate16bit--&gt; | blez/bgtz
   001xxx | rs   | rt   | &lt;--immediate16bit--&gt; | alu-imm
   001111 | N/A  | rt   | &lt;--immediate16bit--&gt; | lui-imm
   100xxx | rs   | rt   | &lt;--immediate16bit--&gt; | load rt,[rs+imm]
@@ -5822,9 +5822,19 @@ where the allocated 20h bytes have the following purpose:<br/>
 </code></pre></div>
 <h4 id="illegal-opcodes">Illegal Opcodes</h4>
 <p>All opcodes that are marked as "N/A" in the Primary and Secondary opcode tables
-are causing a Reserved Instruction Exception (excode=0Ah).<br/>
-The unused operand bits (eg. Bit21-25 for LUI opcode) should be usually zero,
-but do not necessarily trigger exceptions if set to nonzero values.<br/></p>
+are causing a Reserved Instruction Exception (excode=0Ah), whatever the other
+bits are.<br/>
+The unused operand bits (eg. Bit21-25 for LUI opcode) should be usually zero.
+Nonzero values are ignored and do not cause exceptions, with one exception:
+blez and bgtz do use the rt field (Bit16-20), see
+<a href="#jumps-and-branches">jumps and branches</a>.<br/>
+Bcondz (primary opcode 01h) accepts all values in Bit16-20: Bit16 selects
+bltz (0) or bgez (1), and only the values 10h and 11h write to ra.<br/>
+For coprocessor opcodes with Bit25=0 (and the coprocessor enabled), the values
+0Ch in Bit21-25 is the same as 08h (BCnF/BCnT), and 1, 3, 5, 7, 9..0Bh and
+0Dh..0Fh do nothing. For COP0 opcodes with Bit25=1, only Bit0-4 are decoded:
+01h, 02h, 06h, 08h cause a Reserved Instruction Exception, 10h is RFE, and all
+others do nothing.<br/></p>
 <h2 id="cpu-loadstore-opcodes">CPU Load/Store Opcodes</h2>
 <h4 id="load-instructions">Load instructions</h4>
 <p><div class="highlight"><pre><span></span><code>  lb  rt,imm(rs)    rt=[imm+rs]  ;byte sign-extended
@@ -6758,9 +6768,14 @@ errors return the following values:<br/>
 For divu, the result is more or less correct: it is as close to infinite as
 possible. For div, the results are wrong, about as far away from the desired
 result as possible.<br/>
-Note: After accessing the lo/hi registers, there seems to be a rule that one
-should not touch the lo/hi registers in the next 2 cycles or so. It is not yet
-understood if, when and how that rule applies.<br/></p>
+Note: MIPS documents ask for two opcodes between mfhi/mflo and a following
+mult/multu/div/divu/mthi/mtlo, and compilers insert them. The reason given is
+that an interrupt on the mfhi/mflo makes it run again, after the write has
+already begun. That did not happen on SCPH-1000, SCPH-1001, SCPH-5501 and
+SCPH-7001: mfhi/mflo always returned the old value, with the write 1 to 3 opcodes
+behind it, in cached and uncached code, with no interrupt, and with an interrupt
+(EPC) on the mfhi/mflo or on the write. The same goes for a mfhi/mflo that is
+waiting for an earlier mult or div (tested on SCPH-5501 only).<br/></p>
 <h2 id="cpu-jump-opcodes">CPU Jump Opcodes</h2>
 <h4 id="jumps-and-branches">jumps and branches</h4>
 <p>Note that the instruction following the branch will always be executed.<br/>
@@ -6778,7 +6793,8 @@ understood if, when and how that rule applies.<br/></p>
   bgezal rs,dest     if rs&gt;=0  then pc=$+4+(..)*4; ra=$+8;
 </code></pre></div></p>
 <p>jr/jalr can be used to jump to an unaligned address, in which case an address error (AdEL) exception will be raised on the next instruction fetch.<br/>
-bltzal/bgezal will always place the return address in $ra, whether or not the branch is taken. If <code>rs</code> is $ra, then the value used for the comparison is $ra's value before linking.<br/></p>
+bltzal/bgezal will always place the return address in $ra, whether or not the branch is taken. If <code>rs</code> is $ra, then the value used for the comparison is $ra's value before linking.<br/>
+blez/bgtz compare rs with the register in the rt field, which must be 0 (r0) for the opcode to work as described. With another register there, blez jumps if rs&lt;0 or rs=rt, and bgtz jumps if neither is true.<br/></p>
 <h4 id="jalr-cautions">JALR cautions</h4>
 <p>Caution: The JALR source code syntax varies. IDT79R3041 specs say "jalr rs,rd",
 but MIPS32 specs say "jalr rd,rs".<br/>
@@ -6829,8 +6845,8 @@ SR.Bit28.<br/></p>
 destination register as operand. This is much the same as the
 <a href="#caution-load-delay">Load Delay</a> that occurs when reading from memory.<br/>
 Reportedly, the Load Delay applies for the next TWO opcodes after coprocessor
-reads. That seems to be wrong: the PSX does finish both COP0 and COP2 reads after
-ONE opcode.<br/></p>
+reads. That is wrong for COP2: MFC2 and CFC2 are finished after ONE opcode. COP0
+reads seem to be the same.<br/></p>
 <h4 id="caution-store-delay">Caution - Store Delay</h4>
 <p>In some cases, a similar delay occurs when writing to a coprocessor register.
 COP0 is more or less free of store delays, eg. one can read from a cop0 register
@@ -6994,8 +7010,8 @@ Psy-Q assembler.<br/></p>
 </tr>
 <tr>
 <td>cop0r16-r31</td>
+<td>N/A</td>
 <td></td>
-<td>Garbage</td>
 <td></td>
 </tr>
 <tr>
@@ -7488,11 +7504,10 @@ and 05h), all other exceptions (including bus errors) leave BadVaddr unchanged.<
   COP0 Break    80000040h     BFC00140h   (Debug Break)
   General       80000080h     BFC00180h   (General Interrupts &amp; Exceptions)
 </code></pre></div>
-Note: Changing vectors at 800000xxh (kseg0) seems to be automatically reflected
-to the instruction cache without needing to flush the cache. In a test program
-this worked at least sometimes, but possibly not always. It is highly recommended
-to flush the cache when changing any opcodes. Changing mirrors at 000000xxh
-(kuseg) seems to require flushing the cache.<br/>
+Note: Changing vectors at 800000xxh (kseg0) or 000000xxh (kuseg) does not update
+the instruction cache, as stores to RAM never change it. The new opcodes run at
+once only if the old ones happen not to be in the cache. So always flush the cache
+after changing any opcodes.<br/>
 The PSX uses only the BEV=0 vectors (aside from the reset vector, the PSX BIOS
 ROM doesn't contain any of the BEV=1 vectors).<br/></p>
 <h4 id="exception-priority">Exception Priority</h4>
@@ -7520,8 +7535,8 @@ ROM doesn't contain any of the BEV=1 vectors).<br/></p>
   16-31 Not used
 </code></pre></div>
 For a Playstation with CXD8606CQ CPU, the PRID value is 00000002h.<br/>
-It is unknown if other Playstation CPU versions have other values, and which
-ones do.<br/></p>
+It is also 00000002h on SCPH-5501 (CXD8606Q), SCPH-7001 (CXD8606BQ) and SCPH-9002,
+and 00000001h on SCPH-1000 and SCPH-1001.<br/></p>
 <h4 id="cop0r6-tar-target-address-r">cop0r6 - TAR - Target Address (R)</h4>
 <p><div class="highlight"><pre><span></span><code>  0-31  Return Address
 </code></pre></div>
@@ -7543,14 +7558,11 @@ see <a href="#coprocessor-branches">Coprocessor Branches</a>.<br/></p>
 <h4 id="lwc0swc0-coprocessor-cop0-loadstore">lwc0/swc0 - coprocessor cop0 load/store</h4>
 <p>Not supported by the CPU. Trying to execute these opcodes causes a Coprocessor
 Unusable Exception (excode=0Bh, ie. unlike above, not 0Ah).<br/></p>
-<h4 id="cop0r16-r31-garbage">cop0r16-r31 - Garbage</h4>
-<p>Trying to read these registers returns garbage (but does not trigger an
-exception). When reading one of the garbage registers shortly after reading a
-valid cop0 register, the garbage value is usually the same as that of the valid
-register. When doing the read later on, the return value is usually 00000020h,
-or when reading much later it returns 00000040h, or even 00000100h. The cause of
-that effect is unknown.<br/>
-Note: The garbage registers can be accessed without causing an exception even in
+<h4 id="cop0r16-r31-na">cop0r16-r31 - N/A</h4>
+<p>These registers do not exist. Trying to read them does not trigger an exception,
+and does not change the destination register: mfc0 leaves the old value in it,
+which can look like a garbage value from cop0. Writes are ignored.<br/>
+Note: These registers can be accessed without causing an exception even in
 "User mode with cop0 disabled" (SR.Bit1=1 and SR.Bit28=0). Accessing any other
 existing cop0 register in that state, or executing the rfe opcode, causes a
 Coprocessor Unusable Exception (excode=0Bh).<br/></p>
@@ -7622,8 +7634,8 @@ and in their LR33300/LR33310 datasheet, chapter 4.</p>
 <tr>
 <td>12-13</td>
 <td></td>
-<td>Jump Redirection</td>
-<td>0=Disable, 1..3=Enable (see note)</td>
+<td>Discard Stores</td>
+<td>0=Normal, 1..3=CPU stores have no effect (see note)</td>
 <td>R/W</td>
 </tr>
 <tr>
@@ -7727,20 +7739,17 @@ break.<br/>
 One of the first things to be done in the exception handler is to
 disable breakpoints (e.g. if "trace" break is enabled, then it must be
 disabled BEFORE jumping from 80000040h to the actual exception handler).</p>
-<h4 id="cop0r7bit12-13-jump-redirection-note">cop0r7.bit12-13 - Jump Redirection Note</h4>
-<p>If one or both of these bits are nonzero, then the PSX seems to check for the
-following opcode sequence,<br/>
-<div class="highlight"><pre><span></span><code>  lw   rx,imm(rs) ;load rx from memory
-  ...              ;one or more opcodes that do not change rx
-  jr/jalr rx       ;jump or call to rx
-</code></pre></div>
-If it does sense that sequence, then it sets PC=[00000000h], but does not store
-any useful information in any cop0 registers. Namely, it does not store the
-return address in EPC, so it's impossible to determine which opcode has caused
-the exception. The jump target address can be in any of 31 registers, so one
-could only guess which of them contains it. For "POP PC" code it would usually be
-R31, but for "JMP [vector]" code it may be any register. So far the feature seems
-to be more or less unusable, but that is not certain.<br/></p>
+<h4 id="cop0r7bit12-13-discard-stores-note">cop0r7.bit12-13 - Discard Stores Note</h4>
+<p>If one or both of these bits are nonzero, then the CPU stores (sb, sh, sw, swl,
+swr) have no effect, on RAM (KUSEG, KSEG0 and KSEG1), scratchpad and I/O ports
+(tested with DPCR and I_MASK). There is no exception. swc2 still stores, and
+loads and jumps work as usual. The stores do not invalidate the i-cache either.
+Bits 14-15 do not have this effect. This is the same on SCPH-1000, SCPH-1001,
+SCPH-5501 and SCPH-7001.<br/>
+With these bits set, code that uses the stack goes wrong: a function that pushes
+ra gets an old value back when it returns. That is probably what older versions
+of this document described as a "jump redirection" on jr/jalr. No sequence of a
+load and a jump was redirected in the tests.<br/></p>
 <h4 id="cop0r5-bda-breakpoint-data-address-rw">cop0r5 - BDA - Breakpoint Data Address (R/W)</h4>
 <h4 id="cop0r9-bdam-breakpoint-data-address-mask-rw">cop0r9 - BDAM - Breakpoint Data Address Mask (R/W)</h4>
 <p>Break condition is "((addr XOR BDA) AND BDAM)=0".</p>

@@ -4692,12 +4692,24 @@ take the same shifted bus value, each latching its own 16 bits of it:
   bits at 0.</li>
 <li>MDEC0, for command words. For example, <code>sb +3</code> with <code>0x40</code>, or
   <code>sh +2</code> with <code>0x4000</code>, sends the command <code>0x40000000</code>.</li>
+<li>MDEC1: <code>sb +3</code> with <code>0x80</code> resets the MDEC, <code>sb +0</code> with <code>0x80</code> does
+  nothing.</li>
+<li>The memory control registers at <code>0x1F801000-23h</code>.</li>
+<li><code>RAM_SIZE</code> (<code>0x1F801060</code>). A store to <code>+1</code>, <code>+2</code> or <code>+3</code> clears bits 0-7
+  this way. See <a href="../memorycontrol/">Memory Control</a> for bit 3, without which the
+  RAM can't be read on later consoles.</li>
 </ul>
+<p>The other halfword registers of the two serial ports, <code>SIO_MODE</code> and <code>SIO_CTRL</code>
+(<code>0x1F801048/4Ah</code> and <code>0x1F801058/5Ah</code>), and SIO0's baud rate at <code>0x1F80104E</code>,
+work like the two SIO1 registers above.</p>
+<p>The cache control register at <code>0xFFFE0130</code> takes the full source word from <code>sb</code>,
+<code>sh</code> and <code>sw</code> at <code>+0</code>, and ignores <code>sb</code> and <code>sh</code> at the other offsets.</p>
 <p>DMA2 BCR is different: it changes only the addressed bytes, and keeps the
 others. With <code>0x11223344</code> in it, <code>sb +1</code> of <code>0xAABBCCDD</code> gives
 <code>0x1122DD44</code>, and <code>sh +2</code> gives <code>0xCCDD3344</code>.</p>
 <p>Misaligned <code>sh</code> (<code>+1</code> and <code>+3</code>) traps with <code>cause=0x10000014</code>
-(ExcCode 5, AdES). The exception fires before the bus
+(ExcCode 5, AdES), or <code>0x10000414</code> when an interrupt is pending,
+too. The exception fires before the bus
 transaction; the register is unchanged.</p>
 <h2 id="sbus-behavior">SBUS behavior</h2>
 <p>The SBUS is the off-die system bus shared by SPU
@@ -5077,7 +5089,8 @@ rule above.</p>
   per-strobe SPU latch behavior may differ on SPU revisions
   shipped in other consoles.</li>
 <li>Of the on-die registers, only the ones named above were tested; <code>swl</code>
-  and <code>swr</code> only on IMASK and DPCR. Not tested: CHCR <code>sb +3</code> (start
+  and <code>swr</code> only on IMASK, DPCR, the memory control registers, MDEC1 and the
+  serial port registers. Not tested: CHCR <code>sb +3</code> (start
   and trigger bits), DICR <code>sh +2</code>, timer 2 target <code>sb +3</code>, timer 2 mode
   <code>sb +2</code>/<code>+3</code>. DICR was compared in bits 16-23 only. The other DMA
   channels and timers are expected to behave like DMA2 and timer 2. On

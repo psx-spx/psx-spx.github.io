@@ -4497,7 +4497,7 @@ SPU's asymmetric <code>/WR0</code> vs <code>/WR1</code> strobe behavior.<br/></p
   1F8010x4h-1F8010x7h   DMAx.LEN        OK      OK      OK
   1F8010x8h-1F8010xFh   DMAx.CTRL/MIRR  (w32)   (w32)   OK
   1F8010F0h-1F8010F7h   DMA.DPCR/DICR   (w32)   (w32)   OK
-  1F8010F8h-1F8010FFh   DMA.unknown     IGNORE  IGNORE  IGNORE
+  1F8010F8h-1F8010FFh   DMA.state       IGNORE  IGNORE  IGNORE
   1F801100h-1F80110Bh   Timer 0         (w32)   (w32)   OK
   1F801110h-1F80111Bh   Timer 1         (w32)   (w32)   OK
   1F801120h-1F80112Bh   Timer 2         (w32)   (w32)   OK
@@ -4505,7 +4505,7 @@ SPU's asymmetric <code>/WR0</code> vs <code>/WR1</code> strobe behavior.<br/></p
   1F801810h-1F801813h   GPU.GP0         (w32)   (w32)   OK
   1F801814h-1F801817h   GPU.GP1         (w32)   (w32)   OK
   1F801820h-1F801823h   MDEC.CMD/DTA    (w32)   (w32)   OK
-  1F801824h-1F801827h   MDEC.CTRL       ?       ?       OK
+  1F801824h-1F801827h   MDEC.CTRL       (w32)   (w32)   OK
   1F801C00h-1F801E7Fh   SPU             (i16)   OK      OK        (may lose lower 16bit)
   1F801E80h-1F801FFFh   SPU.UNUSED      IGNORE  IGNORE  IGNORE
   1F802020h-1F80202Fh   DUART           OK      ?       ?
@@ -4524,8 +4524,12 @@ Whereas,<br/>
 </code></pre></div>
 It's somewhat "legit" to use 16bit writes on 16bit registers like DRAM_CTRL,
 I_STAT, I_MASK, and Timer 0-2.<br/>
-Non-4-byte aligned 8bit/16bit writes to DRAM_CTRL do crash (probably because
-the "(w32)" effect is left-shifting the value, so lower 8bit become zero).<br/>
+Non-4-byte aligned 8bit/16bit writes to DRAM_CTRL crash the later consoles. The
+"(w32)" effect shifts the value left, so the lower 8bit become zero, and without
+bit 3 reads from RAM return FFFFFFFFh there, or nearly so (FBD7FFFFh was seen) (SCPH-5501, SCPH-7001). On
+SCPH-1000 and SCPH-1001, where the BIOS leaves bit 3 at zero, RAM can still be
+read. But an 8bit/16bit write at offset 2 or 3 also clears bits 8-11, which
+selects a 1MB bank, and everything above it causes a bus error.<br/>
 For unaligned I/O port writes (via SWL/SWR opcodes), see
 <a href="../partialwordwrites/">Partial-Word Writes to MMIO</a>.<br/>
 The SPU can miss the lower halfword of a 32bit write, see
@@ -4560,8 +4564,9 @@ example of where this behavior is required, as it issues halfword writes to the 
 controller addresses.</p>
 <h4 id="cache-problems">Cache Problems</h4>
 <p>For the size, tags and refills of the i-Cache, see
-<a href="../memorymap/#i-cache">i-Cache</a>. On an SCPH-7001, DMA2 and DMA6 transfers into RAM
-neither update nor invalidate it; the other channels are not tested.<br/>
+<a href="../memorymap/#i-cache">i-Cache</a>. DMA transfers into RAM neither update nor invalidate
+it (tested with DMA1, DMA2, DMA3, DMA4 and DMA6), so old code can still run after a
+DMA until the cache is flushed.<br/>
 KUSEG and KSEG0 share the cache: code cached through one address also runs from
 the cache through the other, old code included. The mirrors of the 2MB RAM within
 the first 8MB do not share it. They use the same cache line with another tag, so
@@ -4631,16 +4636,21 @@ Read/writeable mirrors of DMA Control registers at 1F801088h+N*10h.<br/></p>
 </code></pre></div>
 Unlike all other unused I/O addresses, these addresses are unlocked (ie. they
 do not trigger exceptions on access), however they do not seem to contain
-anything useful. The BIOS never seems to use them. Writing any values to them
-seems to have no effect. And reading acts somewhat unstable:<br/>
-Usually returns zeros (eg. 1F801130h), except that the upper halfwords of 16bit
-registers can return leftover bus data, and the first byte on a 10h-byte
-boundary often returns the lower 8bit of the memory address (eg.
-[FFFE0010h]=10h). The unused words of the cache control area return what was
-last on the internal data bus: 32bit reads right after a store to RAM all
-returned the stored value. And, when [FFFE0130h].Bit11=0, then reading from these
-registers does return the 32bit opcode that is to be executed next (or at some
-locations, the opcode thereafter).<br/></p>
+anything useful. The BIOS never seems to use them. Writing to the unused words
+has no effect. Writing to the upper half of a 16bit register does write to the
+register: the value is shifted left by 16 bits, so its lower 16bit become zero.
+Only at FFFE0132h it is ignored.<br/>
+Reading returns what was last on the internal data bus, in the unused words as
+well as in the upper halves of the 16bit registers:<br/>
+<div class="highlight"><pre><span></span><code>  Uncached code, or [FFFE0130h].Bit11=0:
+    1F80xxxxh   the second opcode after the load
+    FFFExxxxh   the opcode after the load
+  Code in the i-Cache:
+    no other access shortly before    the address of the load itself
+    a load shortly before             the word from that load
+</code></pre></div>
+In cached code with a store shortly before the load, it can be the stored value or the address, depending on
+the timing.<br/></p>
 <p><a id="psx-as-abbreviation-for-playstation-1"></a><a id="psx-as-abbreviation-for-posix1"></a><a id="psx-as-abbreviation-for-an-extended-playstation-2"></a>
 What "PSX" stands for is covered on the <a href="../../../#the-name-psx">home page</a>.<br/></p>
 

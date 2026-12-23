@@ -5509,7 +5509,7 @@ solely accessed via coprocessor opcodes:<br/>
   mfc2 rt,rd / cfc2 rt,rd  ;\read results from GTE data/control registers
   swc2 rt,imm(rs)          ;/(data registers only)
   bc2t dest                ;-jump never  ;\implemented (no exception), but,
-  bc2f dest                ;-jump always ;/flag seems to be always &quot;false&quot;
+  bc2f dest                ;-jump always ;/flag is always &quot;false&quot;
 </code></pre></div></p>
 <h4 id="gte-load-delay-slots">GTE Load Delay Slots</h4>
 <p>Using CFC2/MFC2 has a delay of 1 instruction until the GPR is loaded with its new value.
@@ -5631,8 +5631,10 @@ The MVMVA bits are used only by the MVMVA opcode (the bits are zero for all
 other opcodes).<br/>
 The "sf" and "lm" bits are usually fixed: either set or cleared, depending on
 the command. For MVMVA, the bits are variable. "sf" can also be changed for some
-commands like SQR. For most other opcodes the bits are usually fixed, but
-changing them might have some effect on some/all opcodes (unsure).<br/></p>
+commands like SQR. For most other opcodes the bits are usually fixed, but they
+can be changed, too. "sf" was tested with RTPS, SQR, OP, GPF, DPCS, DPCT and INTPL,
+and "lm" with NCDS, NCDT, CDP, DCPL, DPCS, DPCT and INTPL: they work there as shown in
+the formulas below. NCLIP and AVSZ3 ignore both bits.<br/></p>
 <h4 id="gte-data-register-summary-cop2r0-31">GTE Data Register Summary (cop2r0-31)</h4>
 <div class="highlight"><pre><span></span><code>  cop2r0-1   3xS16 VXY0,VZ0              Vector 0 (X,Y,Z)
   cop2r2-3   3xS16 VXY1,VZ1              Vector 1 (X,Y,Z)
@@ -5718,8 +5720,8 @@ unsigned 16bit value: values +8000h..+FFFFh are returned as
 FFFF8000h..FFFFFFFFh. This bug applies only to "mov rd,cop2r58" opcodes. The
 actual calculations via RTPS/RTPT opcodes are working okay.<br/>
 The DQA value is only 16bit (1bit sign, 7bit integer, 8bit fraction).<br/>
-The DQB value is 32bit (1bit sign, 7bit integer, 24bit fraction). The 24bit
-figure is uncertain.<br/>
+The DQB value is 32bit (1bit sign, 7bit integer, 24bit fraction). It is added to
+MAC0, and IR0 (12bit fraction) is MAC0/1000h.<br/>
 Used only for RTPS/RTPT commands.<br/></p>
 <h4 id="average-z-registers-zsf3zsf4input-rw-otzresult-r">Average Z Registers (ZSF3/ZSF4=Input, R/W) (OTZ=Result, R)</h4>
 <p><div class="highlight"><pre><span></span><code>  cop2r61 (cnt29) ZSF3 |  0|ZSF3 1,3,12| Z3 average scale factor (normally 1/3)
@@ -5949,7 +5951,31 @@ to FFFF8900h (negative 16bit).<br/></p>
   3Eh  GPL(sf)5   General purpose interpolation with base
   3Fh  NCCT   39  Normal Color Color triple vector
 </code></pre></div>
-It is unknown what happens, if anything, when using the "N/A" opcodes.<br/></p>
+The "N/A" numbers do not cause exceptions, and none of them is a no-op. Going by
+their times and results, most of them run the last part of the command that comes
+before them in the list. In place of the skipped calculations they use what
+earlier GTE commands have left inside the GTE, so the results depend on those
+commands, too. The sf and lm bits change the results of most of them.<br/>
+<div class="highlight"><pre><span></span><code>  Opc      Clk                             Runs
+  00h      16                              all of RTPS, with the same result
+  02h-04h  13,12,5                         last part of RTPS
+  07h-09h  7,6,5                           last part of NCLIP
+  0Dh      5                               last part of OP
+  15h      8                               last part of CDP
+  17h-1Ah  31,17,13,8                      last part of NCDT
+  1Dh      5                               last part of CC
+  1Fh      8                               last part of NCS
+  21h-27h  17,15,14,12,8,6,5               last part of NCT
+  2Bh-2Ch  13,8                            last part of DPCT
+  31h-3Bh  22,20,19,17,16,14,13,11,7,6,5   last part of RTPT
+  0Ah,0Eh  19                              like RTPS, but always with sf=0, lm=0
+  05h,0Bh,0Fh,2Fh,3Ch  18                  same
+</code></pre></div>
+0Eh can set FLAG.22 where RTPS does not, and 2Fh writes OTZ, too. Both depend on
+earlier commands. The times are up to the end of a GTE register read that follows.
+The numbers in the last line take only 5 clks each when the same one is repeated.
+The results were the same on SCPH-1000, SCPH-1001, SCPH-5501 and SCPH-7001 after
+the same previous commands.<br/></p>
 <h4 id="gte-command-summary-sorted-by-fake-opcode-bits-bit20-24">GTE Command Summary (sorted by Fake Opcode bits) (bit20-24)</h4>
 <p>The fake opcode number in bit20-24 has absolutely no effect on the hardware, it
 seems to be solely used to (or not to) confuse developers. Having the opcodes
@@ -6048,8 +6074,8 @@ using the lm-dependent range.<br/></p>
 The sign of the result indicates whether the polygon coordinates are arranged
 clockwise or anticlockwise, ie. whether the front side or backside is visible.
 If the result is zero, then it's neither one: the vertices are all arranged in a
-straight line. Note: The GPU probably renders straight lines as invisible 0
-pixel width lines (unsure).<br/></p>
+straight line. Note: The GPU draws no pixels for such a triangle (tested with flat
+diagonal, horizontal and vertical ones).<br/></p>
 <h4 id="cop2-158002dh-5-cycles-avsz3-average-of-three-z-values-for-triangles">COP2 158002Dh - 5 Cycles - AVSZ3 - Average of three Z values (for Triangles)</h4>
 <h4 id="cop2-168002eh-6-cycles-avsz4-average-of-four-z-values-for-quads">COP2 168002Eh - 6 Cycles - AVSZ4 - Average of four Z values (for Quads)</h4>
 <p><div class="highlight"><pre><span></span><code>  MAC0 =  ZSF3*(SZ1+SZ2+SZ3)       ;for AVSZ3

@@ -594,9 +594,9 @@ For the human-written reference, see the <a href="/">stable version</a>.
 </li>
       
         <li class="md-nav__item">
-  <a href="#1f8010f8h-unknown-r" class="md-nav__link">
+  <a href="#1f8010f8h-dma-arbitration-state-r" class="md-nav__link">
     <span class="md-ellipsis">
-      1F8010F8h - unknown (R)
+      1F8010F8h - DMA arbitration state (R)
     </span>
   </a>
   
@@ -4475,9 +4475,9 @@ For the human-written reference, see the <a href="/">stable version</a>.
 </li>
       
         <li class="md-nav__item">
-  <a href="#1f8010f8h-unknown-r" class="md-nav__link">
+  <a href="#1f8010f8h-dma-arbitration-state-r" class="md-nav__link">
     <span class="md-ellipsis">
-      1F8010F8h - unknown (R)
+      1F8010F8h - DMA arbitration state (R)
     </span>
   </a>
   
@@ -4603,8 +4603,8 @@ at the remote-side (eg. at the GPU-side for DMA2).<br/></p>
 </code></pre></div>
 In SyncMode=0, the hardware doesn't update the MADR registers: they contain the
 start address even during and after the transfer. If Chopping is enabled, it
-does update MADR. The same does probably also happen when getting interrupted by
-a higher priority DMA channel.<br/>
+does update MADR. A higher priority DMA channel does not interrupt a SyncMode=0
+transfer, see <a href="#1f8010f0h-dpcr-dma-control-register-rw">DPCR</a>.<br/>
 In SyncMode=1 and SyncMode=2, the hardware does update MADR. It will contain the
 start address of the next block or list node to transfer. At transfer end, it'll
 hold the end-address in SyncMode=1, or the end marker in SyncMode=2.<br/>
@@ -4634,8 +4634,12 @@ For SyncMode=2 (ie. for GPU-command-lists):<br/>
 </code></pre></div>
 BC/BS/BA can be in range 0001h..FFFFh (or 0=10000h). For BS, take care not to
 set the blocksize larger than the buffer of the corresponding unit can hold. GPU
-and SPU both have a 16-word buffer. A larger blocksize means faster
-transfer.<br/>
+and SPU both have a 16-word buffer. With more than 20h words per block, DMA1 does
+not wait for the MDEC within the block: the transfer completes, but the data has
+wrong words in it. On DMA2, a larger blocksize means faster transfer. On DMA4 it
+makes little difference for writing: sending 80h words to the SPU takes 7800 to 8900
+clks with a blocksize of 1, 2, 4, 8 or 10h. Reading 80h words takes 12200 clks with
+a blocksize of 1, and 9700 to 8200 with 2 to 10h.<br/>
 SyncMode=1 decrements BA to zero. SyncMode=0 with chopping enabled decrements BC
 to zero. Aside from those two cases, D#_BCR isn't changed during/after
 transfer.<br/></p>
@@ -4678,9 +4682,13 @@ is transferred and bit 28 stays set, until bit 29 is cleared. Setting bit 29 whe
 the transfer has already begun does not pause it (seen on DMA2).<br/>
 Bit 28 forces one unit through without DREQ: the whole transfer in SyncMode=0,
 one block in SyncMode=1, one list node in SyncMode=2 (RAM to device). The
-SyncMode=2 case was seen on DMA4. On DMA3 and DMA5 in SyncMode=2, bit 28 clears
-but D#_MADR stays at the list start. SyncMode=2 was not measured on DMA2. After
-the forced unit, the channel waits for DREQ as usual.<br/>
+SyncMode=2 case was seen on DMA2 and DMA4. On DMA3 and DMA5 in SyncMode=2, bit 28
+clears but D#_MADR stays at the list start. After the forced unit, the channel
+waits for DREQ as usual.<br/>
+If bits 28 and 29 are both set in SyncMode=1 or SyncMode=2, then all blocks or
+nodes are sent without DREQ. At the end, bits 24 and 28 are cleared, and bit 29 is
+still set (seen on DMA3, DMA4 and DMA5 in SyncMode=1, and on DMA2 in
+SyncMode=2).<br/>
 The CDROM does not assert DREQ on DMA3, whatever BFRD says, so CDROM transfers
 need bit 28 set, and normally use SyncMode=0: in SyncMode=1 with bit 29 clear,
 only one block is forced and the channel then waits for a DREQ that never
@@ -4721,62 +4729,62 @@ is all FFFFh
 (SCPH-1001, SCPH-5501, SCPH-7001).<br/></p>
 <h4 id="1f8010f0h-dpcr-dma-control-register-rw">1F8010F0h - DPCR - DMA Control Register (R/W)</h4>
 <div class="psx-figure">
-<svg xmlns="http://www.w3.org/2000/svg" width="769" height="312" viewBox="0 0 769 312" role="img" aria-label="register bit layout">
-<rect x="701" y="15" width="67" height="296" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="734.5" y="163" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,734.5,163)" class="pf-fill-fg">DMA0, MDECin Priority</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="769" height="220" viewBox="0 0 769 220" role="img" aria-label="register bit layout">
+<rect x="701" y="15" width="67" height="204" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="734.5" y="117" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,734.5,117)" class="pf-fill-fg">DMA0, MDECin Priority</text>
 <text x="701" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">2</text>
 <text x="768" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="end" class="pf-fill-fg">0</text>
-<rect x="677" y="15" width="19" height="296" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="686.5" y="163" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,686.5,163)" class="pf-fill-fg">DMA0, MDECin Master Enable</text>
+<rect x="677" y="15" width="19" height="204" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="686.5" y="117" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,686.5,117)" class="pf-fill-fg">DMA0, MDECin Master Enable</text>
 <text x="677" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">3</text>
-<rect x="605" y="15" width="67" height="296" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="638.5" y="163" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,638.5,163)" class="pf-fill-fg">DMA1, MDECout Priority</text>
+<rect x="605" y="15" width="67" height="204" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="638.5" y="117" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,638.5,117)" class="pf-fill-fg">DMA1, MDECout Priority</text>
 <text x="605" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">6</text>
 <text x="672" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="end" class="pf-fill-fg">4</text>
-<rect x="581" y="15" width="19" height="296" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="590.5" y="163" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,590.5,163)" class="pf-fill-fg">DMA1, MDECout Master Enable</text>
+<rect x="581" y="15" width="19" height="204" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="590.5" y="117" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,590.5,117)" class="pf-fill-fg">DMA1, MDECout Master Enable</text>
 <text x="581" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">7</text>
-<rect x="509" y="15" width="67" height="296" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="542.5" y="163" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,542.5,163)" class="pf-fill-fg">DMA2, GPU Priority</text>
+<rect x="509" y="15" width="67" height="204" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="542.5" y="117" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,542.5,117)" class="pf-fill-fg">DMA2, GPU Priority</text>
 <text x="509" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">10</text>
 <text x="576" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="end" class="pf-fill-fg">8</text>
-<rect x="485" y="15" width="19" height="296" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="494.5" y="163" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,494.5,163)" class="pf-fill-fg">DMA2, GPU Master Enable</text>
+<rect x="485" y="15" width="19" height="204" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="494.5" y="117" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,494.5,117)" class="pf-fill-fg">DMA2, GPU Master Enable</text>
 <text x="485" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">11</text>
-<rect x="413" y="15" width="67" height="296" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="446.5" y="163" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,446.5,163)" class="pf-fill-fg">DMA3, CDROM Priority</text>
+<rect x="413" y="15" width="67" height="204" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="446.5" y="117" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,446.5,117)" class="pf-fill-fg">DMA3, CDROM Priority</text>
 <text x="413" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">14</text>
 <text x="480" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="end" class="pf-fill-fg">12</text>
-<rect x="389" y="15" width="19" height="296" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="398.5" y="163" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,398.5,163)" class="pf-fill-fg">DMA3, CDROM Master Enable</text>
+<rect x="389" y="15" width="19" height="204" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="398.5" y="117" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,398.5,117)" class="pf-fill-fg">DMA3, CDROM Master Enable</text>
 <text x="389" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">15</text>
-<rect x="317" y="15" width="67" height="296" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="350.5" y="163" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,350.5,163)" class="pf-fill-fg">DMA4, SPU Priority</text>
+<rect x="317" y="15" width="67" height="204" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="350.5" y="117" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,350.5,117)" class="pf-fill-fg">DMA4, SPU Priority</text>
 <text x="317" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">18</text>
 <text x="384" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="end" class="pf-fill-fg">16</text>
-<rect x="293" y="15" width="19" height="296" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="302.5" y="163" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,302.5,163)" class="pf-fill-fg">DMA4, SPU Master Enable</text>
+<rect x="293" y="15" width="19" height="204" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="302.5" y="117" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,302.5,117)" class="pf-fill-fg">DMA4, SPU Master Enable</text>
 <text x="293" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">19</text>
-<rect x="221" y="15" width="67" height="296" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="254.5" y="163" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,254.5,163)" class="pf-fill-fg">DMA5, PIO Priority</text>
+<rect x="221" y="15" width="67" height="204" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="254.5" y="117" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,254.5,117)" class="pf-fill-fg">DMA5, PIO Priority</text>
 <text x="221" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">22</text>
 <text x="288" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="end" class="pf-fill-fg">20</text>
-<rect x="197" y="15" width="19" height="296" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="206.5" y="163" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,206.5,163)" class="pf-fill-fg">DMA5, PIO Master Enable</text>
+<rect x="197" y="15" width="19" height="204" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="206.5" y="117" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,206.5,117)" class="pf-fill-fg">DMA5, PIO Master Enable</text>
 <text x="197" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">23</text>
-<rect x="125" y="15" width="67" height="296" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="158.5" y="163" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,158.5,163)" class="pf-fill-fg">DMA6, OTC Priority</text>
+<rect x="125" y="15" width="67" height="204" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="158.5" y="117" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,158.5,117)" class="pf-fill-fg">DMA6, OTC Priority</text>
 <text x="125" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">26</text>
 <text x="192" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="end" class="pf-fill-fg">24</text>
-<rect x="101" y="15" width="19" height="296" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="110.5" y="163" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,110.5,163)" class="pf-fill-fg">DMA6, OTC Master Enable</text>
+<rect x="101" y="15" width="19" height="204" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="110.5" y="117" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,110.5,117)" class="pf-fill-fg">DMA6, OTC Master Enable</text>
 <text x="101" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">27</text>
-<rect x="29" y="15" width="67" height="296" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="62.5" y="163" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,62.5,163)" class="pf-fill-fg">CPU memory access priority</text>
+<rect x="29" y="15" width="67" height="204" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="62.5" y="117" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,62.5,117)" class="pf-fill-fg">CPU memory access priority</text>
 <text x="29" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">30</text>
 <text x="96" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="end" class="pf-fill-fg">28</text>
-<rect x="5" y="15" width="19" height="296" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="14.5" y="163" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,14.5,163)" class="pf-fill-fg">No effect, should be CPU memory access...</text>
+<rect x="5" y="15" width="19" height="204" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="14.5" y="117" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,14.5,117)" class="pf-fill-fg">No effect</text>
 <text x="5" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">31</text>
 </svg>
 </div>
@@ -4795,18 +4803,20 @@ is all FFFFh
   24-26 DMA6, OTC     Priority      (0..7; 0=Highest, 7=Lowest)
   27    DMA6, OTC     Master Enable (0=Disable, 1=Enable)
   28-30 CPU memory access priority  (0..7) (R/W, but no effect)
-  31    No effect, should be CPU memory access enable (R/W)
+  31    No effect (R/W)
 </code></pre></div>
 Initial value on reset is 07654321h.<br/>
 The controller picks again before every block (SyncMode 1) or list node
 (SyncMode 2), among the channels requesting at that moment, and the highest
-priority goes first. Among channels with the same priority, the highest channel
-number goes first, except that the channel that was just served sits out that
-pick. So equal-priority channels that start together go in channel number order
-(DMA6 before DMA3 before DMA2 before DMA1, DMA3 before DMA0), but a channel that
-keeps requesting does not hold the others off: an equal-priority DMA2 linked
-list lets DMA0, DMA1, DMA3, DMA4 and DMA6 in between its nodes. How long a
-served channel sits out is unknown (?).<br/>
+priority goes first. Among channels with the same priority, the one that was
+served the longest time ago goes first. Transfers from before count, too: if DMA6
+was used after DMA3, then DMA3 goes first the next time both start together. After a
+reset, before any transfer, the highest channel number counts as the longest waiting.
+So channels with the same priority that keep requesting take turns, with one block or
+list node each: DMA2, DMA3 and DMA5 each get every third turn. The current order can
+be read from <a href="#1f8010f8h-dma-arbitration-state-r">1F8010F8h</a>.<br/>
+A SyncMode=0 transfer that has begun goes on to its end, chopped or not: other
+channels get no turn before that, not even with a higher priority.<br/>
 The CPU priority in bits 28-30 does nothing: whatever its value, a transfer
 stalls the CPU as described in <a href="#cpu-operation-during-dma">CPU Operation during DMA</a>.<br/>
 A channel started while its Master Enable is off waits, and begins when the
@@ -4815,8 +4825,8 @@ A higher-priority channel that never drops its request keeps every
 lower-priority one off the bus until it finishes. A DMA2 linked list of empty
 nodes (the GPU requests all the time) at a higher priority keeps DMA1, DMA3 and
 DMA6 out for its whole length, and DMA4 gets one block in. Chopping does not
-help: a DMA3 chopped into 16-word windows gets two to four of them in and then
-waits too (seen on an SCPH-5501). Most transfers do drop the
+help: a chopped DMA3 or DMA5 transfer started beside such a list moves nothing
+until the list has ended. Most transfers do drop the
 request, which lets the others in: during a SyncMode 1 upload to the GPU the
 request is mostly off while the GPU FIFO is full, and DMA6 then runs to
 completion between two DMA2 blocks even when DMA2 has the higher priority, after
@@ -4880,15 +4890,92 @@ Upon 0-to-1 transition of Bit 31, the IRQ3 flag in I_STAT gets set. That
 includes transitions caused by writing 1 to bit 15.<br/>
 Bits 24-30 are acknowledged (reset to zero) when writing a "1" to those bits (and
 additionally, IRQ3 must be acknowledged via I_STAT).<br/></p>
-<h4 id="1f8010f8h-unknown-r">1F8010F8h - unknown (R)</h4>
-<p><div class="highlight"><pre><span></span><code>  0-23  Updated when a transfer ends, meaning unknown
-  24-31 Depends on the priorities in DPCR, and changes while a transfer is running
+<h4 id="1f8010f8h-dma-arbitration-state-r">1F8010F8h - DMA arbitration state (R)</h4>
+<!-- psx-figure --><div class="psx-figure">
+<svg xmlns="http://www.w3.org/2000/svg" width="769" height="273" viewBox="0 0 769 273" role="img" aria-label="register bit layout">
+<rect x="701" y="15" width="67" height="257" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="734.5" y="143.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,734.5,143.5)" class="pf-fill-fg">Rank of DMA0</text>
+<text x="701" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">2</text>
+<text x="768" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="end" class="pf-fill-fg">0</text>
+<rect x="629" y="15" width="67" height="257" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="662.5" y="143.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,662.5,143.5)" class="pf-fill-fg">Rank of DMA1</text>
+<text x="629" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">5</text>
+<text x="696" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="end" class="pf-fill-fg">3</text>
+<rect x="557" y="15" width="67" height="257" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="590.5" y="143.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,590.5,143.5)" class="pf-fill-fg">Rank of DMA2</text>
+<text x="557" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">8</text>
+<text x="624" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="end" class="pf-fill-fg">6</text>
+<rect x="485" y="15" width="67" height="257" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="518.5" y="143.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,518.5,143.5)" class="pf-fill-fg">Rank of DMA3</text>
+<text x="485" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">11</text>
+<text x="552" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="end" class="pf-fill-fg">9</text>
+<rect x="413" y="15" width="67" height="257" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="446.5" y="143.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,446.5,143.5)" class="pf-fill-fg">Rank of DMA4</text>
+<text x="413" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">14</text>
+<text x="480" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="end" class="pf-fill-fg">12</text>
+<rect x="341" y="15" width="67" height="257" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="374.5" y="143.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,374.5,143.5)" class="pf-fill-fg">Rank of DMA5</text>
+<text x="341" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">17</text>
+<text x="408" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="end" class="pf-fill-fg">15</text>
+<rect x="269" y="15" width="67" height="257" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="302.5" y="143.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,302.5,143.5)" class="pf-fill-fg">Rank of DMA6</text>
+<text x="269" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">20</text>
+<text x="336" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="end" class="pf-fill-fg">18</text>
+<rect x="197" y="15" width="67" height="257" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="230.5" y="143.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,230.5,143.5)" class="pf-fill-fg">Rank of the CPU</text>
+<text x="197" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">23</text>
+<text x="264" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="end" class="pf-fill-fg">21</text>
+<rect x="173" y="15" width="19" height="257" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="182.5" y="143.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,182.5,143.5)" class="pf-fill-fg">Who is ahead: 0=DMA6, 1=CPU</text>
+<text x="173" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">24</text>
+<rect x="149" y="15" width="19" height="257" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="158.5" y="143.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,158.5,143.5)" class="pf-fill-fg">Who is ahead: 0=Winner of bit 26...</text>
+<text x="149" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">25</text>
+<rect x="125" y="15" width="19" height="257" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="134.5" y="143.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,134.5,143.5)" class="pf-fill-fg">Who is ahead: 0=DMA4, 1=DMA5</text>
+<text x="125" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">26</text>
+<rect x="101" y="15" width="19" height="257" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="110.5" y="143.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,110.5,143.5)" class="pf-fill-fg">Who is ahead: 0=Winner of bit 29...</text>
+<text x="101" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">27</text>
+<rect x="77" y="15" width="19" height="257" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="86.5" y="143.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,86.5,143.5)" class="pf-fill-fg">Who is ahead: 0=DMA2, 1=DMA3</text>
+<text x="77" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">28</text>
+<rect x="53" y="15" width="19" height="257" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="62.5" y="143.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,62.5,143.5)" class="pf-fill-fg">Who is ahead: 0=Winner of bit 30...</text>
+<text x="53" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">29</text>
+<rect x="29" y="15" width="19" height="257" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="38.5" y="143.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,38.5,143.5)" class="pf-fill-fg">Who is ahead: 0=DMA0, 1=DMA1</text>
+<text x="29" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">30</text>
+<rect x="5" y="15" width="19" height="257" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
+<text x="14.5" y="143.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,14.5,143.5)" class="pf-fill-fg">Unused</text>
+<text x="5" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">31</text>
+</svg>
+</div>
+<p><div class="highlight"><pre><span></span><code>  0-2   Rank of DMA0  (0=Served most recently, 6=Longest ago)
+  3-5   Rank of DMA1
+  6-8   Rank of DMA2
+  9-11  Rank of DMA3
+  12-14 Rank of DMA4
+  15-17 Rank of DMA5
+  18-20 Rank of DMA6
+  21-23 Rank of the CPU (always 7)
+  24    Who is ahead: 0=DMA6, 1=CPU
+  25    Who is ahead: 0=Winner of bit 26, 1=Winner of bit 24
+  26    Who is ahead: 0=DMA4, 1=DMA5
+  27    Who is ahead: 0=Winner of bit 29, 1=Winner of bit 25
+  28    Who is ahead: 0=DMA2, 1=DMA3
+  29    Who is ahead: 0=Winner of bit 30, 1=Winner of bit 28
+  30    Who is ahead: 0=DMA0, 1=DMA1
+  31    Unused (always zero)
 </code></pre></div>
-Reads 0BFAC688h after boot. The low 24 bits do not move while a transfer runs
-and are not the address or the remaining length: they change only when a
-transfer ends, to a value that depends on the channel and on the transfers
-before it, and not on MADR, BCR, the length or the SyncMode. One sequence, the
-same on every console tried:
+The ranks decide between channels that have the same priority in DPCR: the higher
+rank goes first. When a channel is served, its rank becomes 0, and all ranks that
+were lower than its old rank go up by one. After a reset, before any transfer, the
+rank of each channel is its number, and the register reads 0BFAC688h.<br/>
+In bits 24-30, the lower priority number of DPCR is ahead, and the higher rank if
+the numbers are the same. This includes channels that are disabled or not
+requesting, as long as no transfer is running.<br/>
+One sequence, the same on every console tried:
 <div class="highlight"><pre><span></span><code>  transfer          bits 0-23 afterwards
   (after boot)      FAC688h
   DMA6              E358D1h
@@ -4903,12 +4990,11 @@ same on every console tried:
 </code></pre></div>
 A second transfer on the same channel right after the first leaves the value as
 it is.<br/>
-Bits 24-31 depend on the priorities in DPCR while idle: 0Bh with the usual
-07654321h, 7Fh when all channels have the same priority. While DMA2 moves data they read 23h (bit 27
-clear, bit 29 set), with some reads in the gaps of a chopped transfer back at
-0Bh, and they return to 0Bh one read after D2_CHCR bit 24 clears. The first
-read after starting DMA6 gives 0Ah (bit 24 clear), after starting DMA4 09h (bit
-25 clear) and after starting DMA0 03h (bit 27 clear). A DMA6 transfer or an
+While idle, bits 24-31 read 0Bh with the usual DPCR value of 07654321h, and 7Fh when
+all channels have the same priority. During a transfer, they show the channel that
+has the bus: 23h for DMA2, 0Ah for DMA6, 09h for DMA4, and 03h for DMA0. In the gaps
+of a chopped DMA2 transfer, some reads give 0Bh, and they return to 0Bh one read
+after D2_CHCR bit 24 clears. A DMA6 transfer or an
 unchopped DMA2 SyncMode 0 transfer cannot be sampled mid-way, because the CPU
 waits on its bus read until the transfer is done.<br/></p>
 <h4 id="1f8010fch-unknown-r">1F8010FCh - unknown (R)</h4>
@@ -4920,7 +5006,7 @@ them. The 00FFFFF7h listed here before has not been seen.<br/></p>
 <p><div class="highlight"><pre><span></span><code>  DMA0 MDEC.IN  01000201h (always)
   DMA1 MDEC.OUT 01000200h (always)
   DMA2 GPU      01000200h (VramRead), 01000201h (VramWrite), 01000401h (List)
-  DMA3 CDROM    11000000h (normal), 11400100h (chopped, rarely used)
+  DMA3 CDROM    11000000h (normal), 11400100h (chopped, used by CdGetSector2)
   DMA4 SPU      01000201h (write), 01000200h (read, rarely used)
   DMA5 PIO      11150100h (System 573 ATAPI read), ? (System 573 ATAPI write)
   DMA6 OTC      11000002h (always)
@@ -4964,7 +5050,8 @@ pending, the next node is fetched only while nothing is queued (GP1(04h)=2), or
 while the FIFO is not full (GP1(04h)=1).<br/>
 Clearing D2_CHCR bit 24 stops the list at a node boundary, and D2_MADR is then
 the address to resume from (Chrono Cross stops and resumes its main list this
-way). While the GPU draws, a stop does not land between a 1-word node and the
+way). Writing 01000401h to D2_CHCR is enough to resume; no node is lost or sent
+twice. While the GPU draws, a stop does not land between a 1-word node and the
 node after it: the DMA sends the two as one burst. Around the moment the GPU
 releases the request (a quad's first triangle finishing, or the GPU taking
 queued words after a command) a stop can land between them for some 20 to 200
@@ -5001,7 +5088,7 @@ instructions.<br/></p>
   DMA1 MDEC.OUT    1 clk/word   ;0110h clks per 100h words ;/decompression time
   DMA2 GPU         1 clk/word   ;0110h clks per 100h words ;-plus ...
   DMA3 CDROM/BIOS  24 clks/word ;1800h clks per 100h words ;\plus single/double
-  DMA3 CDROM/GAMES 40 clks/word ;2800h clks per 100h words ;/speed sector rate
+  DMA3 CDROM/GAMES 32 clks/word ;2000h clks per 100h words ;/speed sector rate
   DMA4 SPU         4 clks/word  ;0420h clks per 100h words ;-plus ...
   DMA5 PIO         20 clks/word ;1400h clks per 100h words ;-arcade only
   DMA6 OTC         1 clk/word   ;0110h clks per 100h words ;-plus nothing
@@ -5009,12 +5096,19 @@ instructions.<br/></p>
 MDEC decompression takes 512 clks per 8x8 block at every output depth, so 3072
 clks per colour macroblock; see <a href="../../cpu/mdec/macroblockdecodermdec/#timing">MDEC timing</a>.<br/>
 For the time the GPU takes to draw primitives and to move data to and from VRAM,
-see <a href="../../gpu/drawing-timings/">Drawing Timings</a> (VRAM read/write time may vary with
-horizontal screen resolution).<br/>
-For the CDROM, the values that the BIOS sets at boot give 24 clks; reportedly, most
-games change it to 40 clks. The rate depends on DEV5 and COM_DELAY:<br/>
+see <a href="../../gpu/drawing-timings/">Drawing Timings</a>. On v2 GPUs VRAM reads and writes by DMA
+take up to about 2% longer while lines are displayed, depending on the horizontal screen
+resolution. On the v0 GPU they do not.<br/>
+For the CDROM, the values that the BIOS sets at boot give 24 clks. Most games use
+Sony's CDROM library, which changes them: CdGetSector sets DEV5=00020943h and
+COM_DELAY=00001323h, and CdGetSector2 sets DEV5=21020843h and COM_DELAY=00001325h.
+CdGetSector2 also uses chopping (D3_CHCR=11400100h, one word and then 16 clks for the
+CPU), which makes 33 clks/word out of 12. The rate depends on DEV5 and
+COM_DELAY:<br/>
 <div class="highlight"><pre><span></span><code>  DEV5=00020843h, COM_DELAY=00031125h, 00001325h or 0000132Ch   24 clks/word
   DEV5=00020943h, COM_DELAY=00031125h or 00001325h              40 clks/word
+  DEV5=00020943h, COM_DELAY=00001323h                           32 clks/word
+  DEV5=21020843h, COM_DELAY=00031125h, 00001323h or 00001325h   12 clks/word
   DEV5=00020943h, COM_DELAY=0000132Ch                           68 clks/word
 </code></pre></div>
 The BIOS writes the values of the last line when it reads sectors, see
@@ -5027,7 +5121,11 @@ override value N (bits 24-27) it is 2*(N+2) clks/word. With bit 29 cleared
 writing, 639 reading. That is the bus side only: after a 16-word block the SPU
 raises its DMA request again only 940 to 1165 clks later, in both directions and
 whatever the bus timing.<br/>
-PIO is only used on some arcade systems (and configured with different timings).<br/>
+PIO is only used on some arcade systems (and configured with different timings).
+The 20 clks are for the value that the BIOS sets, DEV0=0013243Fh (8bit bus). With a
+16bit bus (0013343Fh) it is 10 clks/word, and 12 clks/word with an 8bit bus and the
+DMA timing override set to 1 (2113243Fh).<br/>
+A DMA0 or DMA1 block of 20h words keeps the bus for 33 clks or a little more.<br/>
 OTC is just writing to RAM without extra overhead.<br/>
 CDROM/SPU/PIO timings can be configured via Memory Control registers.<br/></p>
 <h4 id="dram-hyper-page-mode">DRAM Hyper Page mode</h4>
