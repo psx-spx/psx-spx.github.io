@@ -1036,7 +1036,7 @@ Measured on SCPH-1001, SCPH-5501, SCPH-7001.<br/>
 ```
   0     Unknown
   1     Enable bank on /OE1 and /WE1 (0=disable, 1=enable)
-  2-3   RAM chip size                (0=invalid?, 1=512KB, 2=2MB, 3=invalid?)
+  2-3   RAM chip size                (0=invalid, 1=512KB, 2=2MB, 3=invalid)
   4-15  Unknown
 ```
 Possible values for bits 1-3 are:<br/>
@@ -1362,8 +1362,8 @@ back unchanged after the sample ends (ENDX set, ENVX 0) and after key-off, and
 the next key-on feeds the reverb again without rewriting them. The reverb input
 is the voice output, so it goes silent when the voice does (measured on
 SCPH-1001 and SCPH-9002).<br/>
-In Reverb mode, the voice seems to be output both normally (immediately) and via
-Reverb (delayed).<br/>
+In Reverb mode, the voice is output both normally (immediately) and via Reverb
+(delayed).<br/>
 
 #### Reverb Bits in ATTR Register (R/W)
 The ATTR register contains a Reverb Master Enable flag, and Reverb Enable flags
@@ -1645,10 +1645,14 @@ reverb bits should be set to zero.<br/>
 #### `0x1f801da0` - unused?
 #### `0x1f801dbc` - 4 bytes - unused?
 #### `0x1f801e60` - 32 bytes - unused?
+1F801E60h..1F801E7Fh keep what is written to them, and hold random values after
+power-on. 1F801DA0h returns the written value only at first, and sometimes a changed
+one. Some time later, at most about 3000 scanlines, it reads 0. This was measured on
+SCPH-1000, SCPH-1001, SCPH-5501 and SCPH-7001.<br/>
 The registers are read/write-able. Writing any values to them doesn't seem to
 have any effect on sound output, with one exception. On some consoles any write
 to 1F801DBCh, including of the value read from it, can stop the capture buffer
-of voice 1 from being written. Also, the SPU doesn't seem to modify the
+of voice 1 from being written. Apart from 1F801DA0h, the SPU doesn't seem to modify the
 registers at any time during sound output, reverb calculations, or activated
 external audio input. The registers seem to be just some kind of general-purpose
 RAM.<br/>
@@ -1740,7 +1744,7 @@ Read [UNRELATED ADR ? Not related to current block...]
     - With 24x24 + 4x8 + 14x8 = 720 cycles out of 768 cycles.
     - That would mean 6 READ/WRITE should still be possible.
     - They are all between Voice 1 and Voice 2: the SPU interrupts of these two come 216 cycles apart, where 1x Voice, 4x WRITE and Reverb make 168. All other voices follow each other after 24 cycles.
-- UNRELATED READ in voices : probably used for transfer from [CPU->SPU RAM] or [SPU RAM->CPU]
+- UNRELATED READ in voices : this fits the transfers from [CPU->SPU RAM] or [SPU RAM->CPU], which move one halfword along with each voice (measured, see Transfer Speed)
     - That would equate to a transfer performance of 24 x 2 byte x 44100 Hz = 2,116,800 bytes/sec
 - The fixed READ timing would also explain why the CPU can't directly read SPU RAM, as the SPU needs to be the master to push the data.
     - It only works with DMA waiting for the data to be sent.

@@ -395,7 +395,8 @@ at 1F8020xxh:<br/>
   2    Atcons TX Word Ready    (0=Busy, 1=Ready) ;can write 16bit word at 1F802004h
   3    TTY/Atcons TX Ready     (0=Busy, 1=Ready) ;can write 8bit byte at 1F802002h
   4    TTY/Atcons RX Available (0=None, 1=Yes)   ;8bit byte readable at 1F802002h
-  5-7  Unknown/unused
+  5-6  Unknown/unused
+  7    Unknown (reads as 1 on a DTL-H2700)
 ```
 There are two parallel data channels: an 8bit channel at 1F802002h (status bits
 3/4) and a 16bit channel at 1F802004h (status bits 0/2). The console TTY uses the
@@ -499,7 +500,7 @@ Possible values are:<br/>
   0-3  Current Boot Status (00h..0Fh)
   4-7  Not used by BIOS    (always set to 0)
 ```
-During boot, the BIOS writes incrementing values to this register. An external
+During boot, the BIOS writes 0Fh, 0Eh, and then 01h..09h to this register. An external
 7 segment display can use them to show the current boot status, much the same as
 Port 80h used in PC BIOSes.<br/>
 In SCPH-1001 the writes go through:<br/>

@@ -45,7 +45,9 @@ the wrong texel once per texture cache line: for every U that is a multiple of 1
 (4bpp), 8 (8bpp) or 4 (15bpp), it shows the texel to its left. The first pixel of the
 row is always right. For example, a 15bpp rectangle starting at U=9 shows
 9,10,11,11,13,14,15,15. This is the same on v0 and v2 GPUs, and with or without the
-texels in the texture cache. An odd width is harmless: from an even start U, widths
+texels in the texture cache. With a texture window, an odd start U can also show a
+texel from outside of the window: with an 8-texel window at 4bpp, U=1 shows
+1,2,3,4,5,6,7,8,1,2. An odd width is harmless: from an even start U, widths
 of 1 to 33 pixels gave no wrong pixel at any color depth.<br/>
 
 #### Texture Origin and X/Y-Flip
@@ -63,8 +65,10 @@ early consoles such as the SCPH-1000.<br/>
 
 #### Note
 There are also two VRAM Transfer commands which work similarly to GP0(60h) and
-GP0(65h). Those commands might be even faster, although it is not certain if they
-use the Texture Cache.<br/>
+GP0(65h). At 32x32 and 64x64 pixels, a GP0(80h) copy takes 0.45 to 0.6 times as long
+as a 15bit rectangle whose texels are not in the Texture Cache, but about 3 times as
+long as a rectangle whose texels are all cached. VRAM Transfers flush the Texture
+Cache.<br/>
 The difference is that VRAM Transfers do not clip to the Drawing Area boundary,
 and do not support fully-transparent nor semi-transparent texture pixels. They
 also do not convert color depths, eg. there is no 4bit texture to 16bit

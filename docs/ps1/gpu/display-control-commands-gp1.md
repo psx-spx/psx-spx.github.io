@@ -2,7 +2,9 @@
 GP1 Display Control Commands are sent by writing the 8bit Command number
 (MSBs), and 24bit parameter (LSBs) to Port 1F801814h. Unlike GP0 commands, GP1
 commands are passed directly to the GPU (ie. they can be sent even when the
-FIFO is full).<br/>
+FIFO is full). GP1(03h), GP1(08h) and GP1(10h) were seen to take effect at once, while
+the GPU is still drawing, and the GP0 commands in the FIFO are still carried out
+afterwards. GP1(00h) and GP1(01h) clear the FIFO.<br/>
 
 #### GP1(00h) - Reset GPU
 ```
@@ -154,8 +156,15 @@ Video clock unit used depends on console region, regardless of NTSC/PAL video
 mode set by GP1(08h).3; see section on [nominal video clocks](timings.md#nominal-video-clock)
 for values.<br/>
 
-For official games, X1 and X2 seem to vary based on resolution.<br/>
-The following values are used for the fullscreen range:
+For official games, X1 and X2 depend on the version of Sony's graphics library.
+PutDispEnv takes x and w from the screen field of its DISPENV structure. The versions
+of 1996/12 and 1997/09 (sys.c 1.129 and 1.135) set X1=260h+x\*10 at every resolution,
+and X2=X1+w\*10 (or X2=X1+A00h if w=0).<br/>
+The version of 1998/01 (sys.c 1.140) picks X1 and X2 from the table below, by the video
+mode and the width of the disp field. It then moves both by x pixels, and multiplies
+the range by w/256 (unless w=0). X1 is limited to 1F4h..CB2h in NTSC and 21Ch..C94h in
+PAL (1F4h..CDAh in both older versions).<br/>
+The table has the values for the fullscreen range:
 
 | Width    | X1  | X2   | Range |
 | -------: | :-- | :--- | :---- |
@@ -187,7 +196,9 @@ scanline of the short frame, 105h in NTSC and 137h in PAL. With a higher Y2 ther
 no vblank interrupt (IRQ0) at all, not even in the long frames. The exception is the
 overrun described in
 [Switching interlace on and off](status-register.md#switching-interlace-on-and-off).
-Y1=Y2 gives no vblank interrupts either (seen on v2 GPUs).<br/>
+Y1=Y2 gives no vblank interrupts either (seen on v2 GPUs), nor does a Y1 past the end
+of the frame. All 10 bits of Y1 and Y2 count: 10h..300h gives no IRQ0, unlike
+10h..100h.<br/>
 VBlank starts when the scan reaches the line Y2 and ends when it reaches Y1; the
 current line is not compared against the range. So a mid-frame GP1(07h) write
 never raises IRQ0 by itself:<br/>
@@ -227,6 +238,8 @@ those particular cases.<br/>
   7    REV?  Flip screen horizontally    (0=Off, 1=On, v1 only)       ;GP1.R.14
   8-23       Not used (zero)
 ```
+Without bit 5, bit 2 sets GPUSTAT.19 but does not change the timing: the frames are 263
+lines long and GPUSTAT.31 toggles per line, as in 240-line mode (measured in NTSC).<br/>
 Note: Interlace must be enabled to see all lines in 480-lines mode. Interlace
 causes ugly flickering, so a non-interlaced low resolution image typically has
 better quality than a high resolution interlaced image. The intro screens shown
@@ -285,12 +298,13 @@ On v2 GPUs, the following indices are supported (v1 may differ, see
   10h-FFFFFFh = Mirrors of 00h..0Fh
 ```
 The selected data is latched in GP0. The latched value can be read multiple
-times, but the latch isn't automatically updated when changing GP0 registers.<br/>
+times, but the latch isn't automatically updated when changing GP0 registers: after a
+new GP0(E2h..E5h) value, send GP1(10h) again.<br/>
 
 #### GP1(09h) - Set VRAM size (v2)
 ```
   0     Allow Y coordinates in 512-1023 range (0=No/wrap to 0-511, 1=Yes)
-  1-23  Unknown (seems to have no effect)
+  1-23  Not used (no effect on VRAM transfers, GPUSTAT and GP1(10h) index 8)
 ```
 Gates whether the upper Y address bit reaches the VRAM address decoder. With
 bit 0 = 0 all Y addressing is masked to

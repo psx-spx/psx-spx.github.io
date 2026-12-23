@@ -80,9 +80,8 @@ So on a v2 GPU bit 13 tells the fields apart all the way through the vblank.
 On a v0 GPU bit 13 never sets in this mode, which leaves bit 31. Bit 31 behaves
 the same on both and, with an even Y, only reads 1 during the displayed lines
 of the long field.
-The timeline is the same at 256, 320 and 640 pixels wide and does not depend on
-GP0(E1h).10 or on the display being enabled. PAL was measured at 256 pixels
-wide only. The 368 and 512 pixel widths are not covered here.<br/>
+The timeline is the same at 256, 320, 368, 512 and 640 pixels wide, in NTSC and in
+PAL, and does not depend on GP0(E1h).10 or on the display being enabled.<br/>
 With GP0(E1h).10=0, the GPU does not draw the rows of the parity bit 31
 indicates: odd rows while it reads 1, even rows while it reads 0. See
 [Draw to display enable](misc.md#draw-to-display-enable).<br/>
