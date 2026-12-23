@@ -911,14 +911,14 @@ the volume matrix (`ATV0`..`ATV3`, see [CDROM Drive](cdromdrive.md)) are applied
     while phase<7
       l=Filter1(ringL,phase), r=Filter1(ringR,phase)
       if emphasis then l=EmphasisL(l), r=EmphasisR(r)
-      stepL[q AND 3Fh]=MinMax(Wrap17(l*ATV0 + r*ATV3),-8000h,+7FFFh)
-      stepR[q AND 3Fh]=MinMax(Wrap17(r*ATV2 + l*ATV1),-8000h,+7FFFh)
+      stepL[q AND 3Fh]=MinMax(Wrap22(((l*ATV0) SAR 2) + ((r*ATV3) SAR 2)) SAR 5,-8000h,+7FFFh)
+      stepR[q AND 3Fh]=MinMax(Wrap22(((r*ATV2) SAR 2) + ((l*ATV1) SAR 2)) SAR 5,-8000h,+7FFFh)
       q=q+1, phase=phase+(2 for 37800Hz, 1 for 18900Hz)
       if (q MOD 3)=0 then Output44100Hz(Filter2(stepL),Filter2(stepR))
     endwhile
     phase=phase-7
-<B>  Wrap17(sum):</B>
-    return sign_extend_17bit((sum SAR 7) AND 1FFFFh)   ;range -10000h..+0FFFFh
+<B>  Wrap22(sum):</B>
+    return sign_extend_22bit(sum AND 3FFFFFh)   ;range -200000h..+1FFFFFh
 <B>  Filter1(ring,phase):</B>
     sum=0
     for i=0 to 13, sum=sum+((ring[(p-14+i) AND 0Fh]*Table1[phase][i]) SAR 3), next i
@@ -941,7 +941,7 @@ the volume matrix (`ATV0`..`ATV3`, see [CDROM Drive](cdromdrive.md)) are applied
 ```
 The ATV values are the four volume registers (80h=100%). All "SAR" shifts round
 towards minus infinity, and each product is shifted before it is added. The ring
-sizes above are arbitrary, only the last 14 samples and the last 47 steps matter.<br/>
+sizes above are arbitrary, only the last 14 samples (16 for CD-DA, see below) and the last 47 steps matter.<br/>
 The coefficients of both filters are 1/256 units, and add up to less than 100h, so the
 combined gain is about 0.906: with these formulas, a signal held at +7FFFh comes out as
 29670..29729 at 37800Hz and 100% volume. From volume 8Ah up it stays at 31870, because the
@@ -953,6 +953,35 @@ matrix has only one spare bit: with more than double volume (eg. mono with all f
 above 80h), loud samples wrap around to the opposite sign before they are saturated.<br/>
 Combining both filters into one set of seven 29-point tables (for 37800Hz, one per 44100Hz output)
 gives the same result, apart from rounding, only as long as nothing is saturated in between.<br/>
+
+#### CD-DA Filter
+CD-DA goes through the same decoder, although it is already at 44100Hz: a filter of its own
+upsamples it to 132300Hz, then come the volume matrix and Filter2 as above.<br/>
+```
+<B>  OutputCDDA(left,right):</B>
+    ringL[p AND 0Fh]=left, ringR[p AND 0Fh]=right, p=p+1
+    for phase=0 to 2
+      l=FilterCDDA(ringL,phase), r=FilterCDDA(ringR,phase)
+      stepL[q AND 3Fh]=MinMax(Wrap22(((l*ATV0) SAR 2) + ((r*ATV3) SAR 2)) SAR 5,-8000h,+7FFFh)
+      stepR[q AND 3Fh]=MinMax(Wrap22(((r*ATV2) SAR 2) + ((l*ATV1) SAR 2)) SAR 5,-8000h,+7FFFh)
+      q=q+1
+      if (q MOD 3)=0 then Output44100Hz(Filter2(stepL),Filter2(stepR))
+    next phase
+<B>  FilterCDDA(ring,phase):</B>
+    sum=0
+    for i=0 to 15, sum=sum+((ring[(p-16+i) AND 0Fh]*Table3[phase][i]) SAR 3), next i
+    return MinMax(sum SAR 5,-8000h,+7FFFh)
+<B>  Table3 (decimal):  ;oldest sample first</B>
+         3,   -2,    4,   -5,    6,   -6,    7,  232,    7,   -6,    6,   -5,    4,   -2,    3,    0  ;phase 0/3
+         0,    3,   -4,    8,  -12,   22,  -44,  194,  101,  -40,   24,  -15,   10,   -6,    5,   -4  ;phase 1/3
+        -4,    5,   -6,   10,  -15,   24,  -40,  101,  194,  -44,   22,  -12,    8,   -4,    3,    0  ;phase 2/3
+```
+The output is about 15 samples behind the input. The phase it comes with never changes while CD-DA
+plays, because q advances by 3 per sample. It was phase 2 all through one test run, and phase 1 all
+through another.<br/>
+At 100% volume, a signal held at +7FFFh comes out as 30292, and from volume 88h up as 31870.<br/>
+This matches the samples from the CD audio capture buffers bit for bit, on an SCPH-9002 at fifteen
+different volume settings.<br/>
 
 #### XA-ADPCM Emphasis
 With XA-Emphasis enabled in Sub-header, output will appear as so:<br/>

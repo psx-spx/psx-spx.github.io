@@ -277,7 +277,7 @@ volume it works. For example, overflows that occur on "FFh,0,FFh,0" or
 "80h,80h,80h,80h" are clipped to min/max levels. Above double volume, for example
 mono with quad-volume "FFh,FFh,FFh,FFh", it does not work properly. The sum is cut
 to 17bit before it is saturated, so loud samples wrap around to the opposite sign
-(tested with XA-ADPCM).<br/>
+(tested with XA-ADPCM and CD-DA).<br/>
 
 ```
   0-7  Volume Level (00h..FFh) (00h=Off, FFh=Max/Double, 80h=Default/Normal)
