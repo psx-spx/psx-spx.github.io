@@ -73,7 +73,7 @@ transfer.<br/>
   1     MADR increment per step (0=+4, 1=-4)
   2-7   Unused
   8     When 1:
-        -Burst mode: enable "chopping" (cycle stealing by CPU)
+        -Burst mode (SyncMode=0): enable "chopping" (cycle stealing by CPU)
         -Slice mode: locks up the whole console
         -Linked-list mode: the node headers are sent to the device along
          with the data
@@ -182,8 +182,10 @@ reset, before any transfer, the highest channel number counts as the longest wai
 So channels with the same priority that keep requesting take turns, with one block or
 list node each: DMA2, DMA3 and DMA5 each get every third turn. The current order can
 be read from [1F8010F8h](#1f8010f8h-dma-arbitration-state-r).<br/>
-A SyncMode=0 transfer that has begun goes on to its end, chopped or not: other
-channels get no turn before that, not even with a higher priority.<br/>
+A SyncMode=0 transfer that has begun goes on to its end, and no other channel
+gets a turn before that, not even a higher-priority one. This holds whether or not
+chopping is on: chopping yields the bus to the CPU in its gaps, never to another
+DMA channel.<br/>
 The CPU priority in bits 28-30 does nothing: whatever its value, a transfer
 stalls the CPU as described in [CPU Operation during DMA](#cpu-operation-during-dma).<br/>
 A channel started while its Master Enable is off waits, and begins when the
