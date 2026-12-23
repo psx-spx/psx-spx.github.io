@@ -955,8 +955,8 @@ Combining both filters into one set of seven 29-point tables (for 37800Hz, one p
 gives the same result, apart from rounding, only as long as nothing is saturated in between.<br/>
 
 #### CD-DA Filter
-CD-DA goes through the same decoder, although it already has 44100Hz: up to 132300Hz with a filter
-of its own, then the volume matrix and Filter2 as above.<br/>
+CD-DA goes through the same decoder, although it is already at 44100Hz: a filter of its own
+upsamples it to 132300Hz, then come the volume matrix and Filter2 as above.<br/>
 ```
 <B>  OutputCDDA(left,right):</B>
     ringL[p AND 0Fh]=left, ringR[p AND 0Fh]=right, p=p+1
@@ -976,10 +976,11 @@ of its own, then the volume matrix and Filter2 as above.<br/>
          0,    3,   -4,    8,  -12,   22,  -44,  194,  101,  -40,   24,  -15,   10,   -6,    5,   -4  ;phase 1/3
         -4,    5,   -6,   10,  -15,   24,  -40,  101,  194,  -44,   22,  -12,    8,   -4,    3,    0  ;phase 2/3
 ```
-The output is about 15 samples behind the input. "q MOD 3" does not start from 0 with each track: on one day
-all outputs came with phase 2, on another with phase 1. At 100% volume,
-a signal held at +7FFFh comes out as 30292, and from volume 88h up as 31870.<br/>
-This matches the samples from the CD audio capture buffers bit by bit, on a SCPH-9002 at fifteen
+The output is about 15 samples behind the input. The phase it comes with never changes while CD-DA
+plays, because q advances by 3 per sample. It was phase 2 all through one test run, and phase 1 all
+through another.<br/>
+At 100% volume, a signal held at +7FFFh comes out as 30292, and from volume 88h up as 31870.<br/>
+This matches the samples from the CD audio capture buffers bit for bit, on an SCPH-9002 at fifteen
 different volume settings.<br/>
 
 #### XA-ADPCM Emphasis
