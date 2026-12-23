@@ -1094,8 +1094,8 @@ block is short. One must instead use a hardcoded delay. 900h cycles are enough f
 #### SPU RAM Manual-Read
 SPU RAM can only be read by DMA. Reading DATA doesn't work, see there.<br/>
 
-#### SPU RAM DMA-Read (stable reading, with DEV4\_CTRL.bit24-27 = nonzero)
-- Be sure that DEV4\_CTRL is set to 220931E1h (bit24-27 MUST be nonzero)<br/>
+#### SPU RAM DMA-Read (stable reading, with DEV4\_CTRL.bit24-27 = 2 or more)
+- Be sure that DEV4\_CTRL is set to 220931E1h (bit24-27 MUST be 2 or more)<br/>
 - Be sure that SPU.RAM\_CTRL is set to 0004h<br/>
 - Set ATTR to "Stop" (and wait until it is applied in STATX)<br/>
 - Set the transfer address<br/>
@@ -1103,11 +1103,21 @@ SPU RAM can only be read by DMA. Reading DATA doesn't work, see there.<br/>
 - Start DMA4 at CPU Side (blocksize=10h, control=01000200h)<br/>
 - Wait until DMA4 finishes (at CPU side)<br/>
 
+With bit 29 of DEV4\_CTRL set, /RD is active for (bits 24-27)+1 cycles per halfword.
+Three cycles work on every console tested. With two (bits 24-27 = 1), SCPH-5501
+still reads correct data, SCPH-1001 and SCPH-7001 don't. The BIOS value 200931E1h
+gives one, which is enough for writes only.<br/>
+With bit 29 cleared, the length is Read Delay (bits 4-7) plus 1, and three cycles
+are needed there too. With 000931E1h that works, but a block of 10h words takes
+about 680 clock cycles, against 177 with 220931E1h.<br/>
+Measured on SCPH-1001, SCPH-5501, SCPH-7001.<br/>
+
 #### SPU RAM DMA-Read (unstable reading, with DEV4\_CTRL.bit24-27 = zero)
 This section describes some read errors that occur with this setting, and some
 ways to work around them.<br/>
 ```
-  Below problems (and workarounds) apply ONLY if DEV4_CTRL.bit24-27 = zero.
+  Below problems (and workarounds) are those of DEV4_CTRL.bit24-27 = zero, with
+  bit29 set.
   Ie. below info describes what happens when DEV4_CTRL is mis-initialized.
   Normally one should set DEV4_CTRL=220931E1h (and can ignore below info).
 ```
