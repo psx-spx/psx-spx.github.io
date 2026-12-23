@@ -485,7 +485,7 @@ Note that the instruction following the branch will always be executed.<br/>
 
 jr/jalr can be used to jump to an unaligned address, in which case an address error (AdEL) exception will be raised on the next instruction fetch.<br/>
 bltzal/bgezal will always place the return address in $ra, whether or not the branch is taken. If `rs` is $ra, then the value used for the comparison is $ra's value before linking.<br/>
-blez/bgtz compare rs with the register in the rt field, which must be 0 (r0) for the opcode to work as described. With another register there, blez jumps if rs\<0 or rs=rt, and bgtz jumps if neither is true.<br/>
+blez/bgtz compare rs with the register in the rt field, which must be 0 (r0) for the opcode to work as described. With another register there, blez jumps if rs<0 or rs=rt, and bgtz jumps if neither is true.<br/>
 
 #### JALR cautions
 Caution: The JALR source code syntax varies. IDT79R3041 specs say "jalr rs,rd",
