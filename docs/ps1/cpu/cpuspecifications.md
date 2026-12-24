@@ -801,6 +801,8 @@ Note that jumps to faulty memory locations are executed without exception, but
 will trigger address errors and bus errors at the target location. EPC then
 points to the faulty address, not to the opcode that has jumped to that address.
 In case of address errors, the same applies to BadAddr.<br/>
+If there is another branch in the delay slot of that jump, then the failed fetch is
+the delay slot of the second branch: BD is set, and EPC points to that branch.<br/>
 
 #### Interrupts vs GTE Commands
 If an interrupt occurs "on" a GTE command (cop2cmd), then the GTE command is
