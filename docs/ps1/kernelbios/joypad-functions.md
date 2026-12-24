@@ -40,7 +40,8 @@ additionally initialize some flags.<br/>
 #### B(14h) - StopPAD2()
 `void StopPAD2(void);`<br/>
 Dequeues the PadCardIrq handler. Note that this handler is also used for memory
-cards, so it'll "stop" cards, too.<br/>
+cards, so it'll "stop" cards, too: A memory card command (eg. \_card\_info) does
+then stay busy until StartCARD2 is called.<br/>
 
 #### B(15h) - PAD\_init2(type, button\_dest, unused, unused)
 `int PAD_init2(uint32_t type, uint32_t *button_dest, int unused1, int unused2);`<br/>

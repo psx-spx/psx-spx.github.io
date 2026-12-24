@@ -13,7 +13,7 @@ used to identify the event to the other event functions. A list of event
 classes, specs and modes is at the end of this section. Initially, the event is
 disabled.<br/>
 Note: The desired max number of events can be specified in the SYSTEM.CNF boot
-file. The default is "EVENT = 10", which is a HEX number, ie. 16 decimal. Of
+file. The usual setting is "EVENT = 10", which is a HEX number, ie. 16 decimal. Of
 these 16 events, 5 are internally used by the BIOS for CDROM functions, so only
 11 events are available to the game.<br/>
 A bigger amount of events will slow down the DeliverEvent function, which always

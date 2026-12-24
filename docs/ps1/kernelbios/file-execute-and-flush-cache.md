@@ -3,7 +3,8 @@
 `int LoadTest(const char *filename, /* ? */ void *headerbuf);`<br/>
 Loads the 800h-byte exe file header to an internal sector buffer, and does then
 copy bytes [10h..4Bh] of that header to headerbuf[00h..3Bh]. Returns 1=okay, or
-0=failed.<br/>
+0=failed (file not found, or smaller than 800h bytes), headerbuf is left unchanged
+in that case.<br/>
 
 #### A(42h) - Load(filename, headerbuf)
 `int Load(const char *filename, /* ? */ void *headerbuf);`<br/>
@@ -22,7 +23,8 @@ BUG: Uses the unstable FlushCache function (see there for details).<br/>
 `int Exec(/* ? */ void *headerbuf, /* ? */ int param1, /* ? */ char **param2);`<br/>
 Can be used to start a previously loaded executable. The function saves
 R16,R28,R30,SP,RA in the reserved region of headerbuf (rather than on stack). It
-zerofills the memfill region specified in headerbuf, which is more or less slow.
+zerofills the memfill region specified in headerbuf (with the size rounded up to a
+multiple of 4), which is more or less slow.
 It reads the stack base and offset values and sets SP and FP to base+offset (or
 leaves them unchanged if base=0). It reads the GP value from headerbuf and sets
 GP to that value. Then it calls the executable's entrypoint, with param1 and

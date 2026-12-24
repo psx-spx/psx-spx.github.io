@@ -59,7 +59,8 @@ enters its memory card menu.<br/>
 All other functions like erase or format always act synchronously. Opening an
 existing file with accessmode bit15 set, and nextfile, complete immediately
 without accessing the card at all (so open works only if the directory is already
-loaded). firstfile2 reads sector 0. If the directory wasn't yet
+loaded, otherwise it fails with error code 02h, or 1Ch when creating a file).
+firstfile2 reads sector 0. If the directory wasn't yet
 read, or if the card was changed, then open and firstfile2 load the directory in
 synchronous fashion.<br/>
 Unfortunately, the asynchronous response doesn't rely on a single callback
@@ -89,6 +90,7 @@ would be even slower, which would be more annoying than useful.<br/>
 `int StopCARD2(void);`<br/>
 #### A(55h) or A(70h) - \_bu\_init()
 `int _bu_init(void);`<br/>
+\_bu\_init also writes a copy of sector 0 to sector 3Fh of the memory card.<br/>
 
 ```
   --- Below are some lower level memory card functions ---
@@ -102,13 +104,22 @@ Can be used to check if the most recent call to \_card\_write has completed
 okay. Issues an incomplete dummy read command (similar to B(4Fh) -
 \_card\_read). The read command is aborted when receiving the status
 byte from the memory card (the actual data transfer is skipped).<br/>
+The functions return 1=okay, or 0=failed (if the previous command for that slot is
+still busy). Completion is delivered as event (class=F0000011h), and, only for
+\_card\_info, also as event (class=F4000001h).<br/>
+BUG: When \_card\_info fails because the slot is busy, it still disturbs the
+operation in progress: The class=F4000001h event of a previous \_card\_info is not
+delivered, and an asynchronous file read stops after the current sector, without
+delivering its class=F4000001h event.<br/>
 
 #### A(AFh) - card\_write\_test(port)  ;not supported by old CEX-1000 version
 `int card_write_test(int port);`<br/>
 Prototype read from the retail BIOS (SCPH-7001 v4.1): one argument, int return (0 or 1).<br/>
 Resets the card changed flag. This flag isn't automatically reset after reading
 the flag. Instead, it is reset upon sector writes. To do that, this function
-issues a dummy write to sector 3Fh.<br/>
+issues a dummy write to sector 3Fh (with whatever data is in the BIOS sector
+buffer). The function returns without waiting for completion, which is delivered as
+events (class=F0000011h and class=F4000001h).<br/>
 
 #### B(50h) - \_new\_card()
 `void _new_card(void);`<br/>
@@ -181,7 +192,8 @@ number of the most recently completed command (eg. 00h=slot1, 10h=slot2).<br/>
 Invokes asynchronous reading of the memory card directory. The function isn't
 too useful. The BIOS tends to read the directory automatically in various places
 in synchronous mode, so there isn't much chance to replace that by asynchronous
-reading.<br/>
+reading. Returns 1=okay, completion is delivered as event
+(class=F4000001h).<br/>
 
 #### A(ADh) - \_card\_auto(flag)
 `int _card_auto(int flag);`<br/>
@@ -203,5 +215,8 @@ Allows to get/set the card find mode (0=normal, 1=find deleted files). The mode
 setting affects only the firstfile2/nextfile functions. All other file functions
 use fixed mode settings (always mode=0 for open, rename, erase, and mode=1 for
 undelete).<br/>
+Deleted files are no longer found after the directory was reloaded via
+\_card\_load.<br/>
 Caution: Using open, rename, erase, or undelete on a memory card resets the card
-find mode to 0.<br/>
+find mode to 0. An open that fails because there is no card inserted leaves it
+unchanged.<br/>
