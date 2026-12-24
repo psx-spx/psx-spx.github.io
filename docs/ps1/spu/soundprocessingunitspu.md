@@ -124,6 +124,15 @@ The main output follows after Voice 23, the right side about 700 CPU cycles afte
 side about 740. MVOLR and MVOLL are taken there, and MVOLXR and MVOLXL step there or shortly after. ATTR.Bit14
 (mute) is taken twice: about 600 cycles after the refresh for what the voices send to the reverb, and between 700
 and 750 cycles after it for what they add to the output (the latter measured on an SCPH-1001 only).<br/>
+The reverb unit runs from about the place of Voice 23 on, for the left side in one 44.1kHz cycle and for the
+right side in the next. It does not take its registers all at once, but reads each one when it comes to it: dLSAME or dRSAME
+about 560 CPU cycles after the refresh of STATX, then vLIN/vRIN, vWALL, mLSAME/mRSAME, vIIR and dLDIFF/dRDIFF
+at about 560 to 590, mLDIFF/mRDIFF and the comb filters at 600 to 660, and the APF registers at 630 to 670.
+vLIN/vRIN, vWALL and vIIR are read a second time for the different side reflection. ESA, and ATTR.Bit7 when it is
+cleared, count from the reverb unit's next write to sound RAM on. The buffer address goes on after the right side, at about 720.<br/>
+EVOLR and EVOLL are taken at about 720 and 740 cycles (SCPH-1001 only), and reach the output one sample earlier than an
+MVOL written at the same moment. For CD audio sent to the reverb, AVOLL and AVOLR are taken at about 550 and
+580 cycles (SCPH-5501 and SCPH-7001 only).<br/>
 The places of the voices are not the points where they read sound RAM (see Voice Interrupt): Voices 1 to 23 read shortly
 after they have taken their registers, but Voice 0 only at the end of the cycle.
 A new VxPitch does not change the read of Voice 1 to 23 that follows at once, only the one after it.
@@ -565,7 +574,10 @@ right.<br/>
 Sweep starts at the current volume, which can be set via Bit15=0. Caution: the
 Bit15=0 setting isn't applied until the next 44.1kHz cycle. So setting the
 initial level with Bit15=0, followed by the sweep parameter with Bit15=1, works
-only if there's a suitable delay between the two operations. Once sweep is
+only if there's a suitable delay between the two operations. Otherwise the fixed
+level is lost, and the sweep starts from the volume before it (measured on
+SCPH-5501 and SCPH-7001). A delay of clearly more than one 44.1kHz cycle is always enough. Until the SPU has taken a fixed level, VOLX and MVOLX
+return the old one too. Once sweep is
 started, the current volume level increases to +7FFFh, or decreases to
 0000h.<br/>
 The current level can be read back from VOLXL/VOLXR (1F801E00h+N\*4). Sweep
@@ -1368,7 +1380,10 @@ All src/dst/disp/base registers are addresses in SPU memory (divided by 8). The
 src/dst registers are relative to the current buffer address. The disp registers
 are relative to src registers. The base register defines the start address of
 the reverb buffer. The end address is fixed, at 7FFFEh. Writing a value to ESA
-also sets the current buffer address to that value.<br/>
+also sets the current buffer address to that value. Written after the
+left side has run and before the right one does (see When a register write counts), the left side starts one sample
+(2 bytes) further in the new area. Written after the right side, but before the buffer address goes
+on, both do.<br/>
 There is no ESA value that disables the reverb unit. It also runs with
 ESA=0000h..0200h (from the capture buffers on), and with ESA=FFFFh (a work area
 of 8 bytes), as measured on SCPH-1001, SCPH-5501, SCPH-7001.<br/>
