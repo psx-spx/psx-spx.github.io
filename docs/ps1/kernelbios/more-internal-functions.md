@@ -71,6 +71,10 @@ C prototypes for the entries above that have a known signature:<br/>
   int _circgetc(struct CircularBuffer *circ);                                ;C(17h)
 ```
 A(61h), A(6Ch), C(15h) and C(17h) were read from the retail BIOS (SCPH-7001 v4.1): argument count from the registers read, return from whether v0 is set before the return. A(61h) ignores its argument and returns 0, C(15h) returns nothing. The rest come from nugget and OpenBIOS.<br/>
+DelDrv returns 1=okay, or 0=failed (if there is no such device). After
+DelDrv("bu"), opening memory card files fails with error code 13h, but \_card\_info
+does still work. AddMemCardDevice() (which returns 1=okay) installs the device
+again.<br/>
 
 #### Device Names
 Device Names are case-sensitive (usually lowercase, eg. "bu" for memory cards).

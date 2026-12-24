@@ -11,8 +11,8 @@ assuming that 4 TCBs are allocated) or FFFFFFFFh if there's no free TCB. The
 function returns to the old current thread. Use "ChangeTh" to switch to the new
 thread.<br/>
 Note: The desired max number of TCBs can be specified in the SYSTEM.CNF boot
-file. The default is "TCB = 4": one initially used for the boot executable, plus
-3 free threads.<br/>
+file. The usual setting is "TCB = 4": one initially used for the boot executable,
+plus 3 free threads.<br/>
 
 <a id="bug-unitialized-sr-register"></a>
 

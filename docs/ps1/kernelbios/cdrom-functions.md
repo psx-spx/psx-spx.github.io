@@ -41,6 +41,11 @@ Reads &lt;count\> sectors, starting at &lt;sector\>, and writes data to
 &lt;buffer\>. The read is done in mode=80h (double speed, 800h-bytes per
 sector). The function waits until all sectors are transferred, and does then
 return the number of sectors (ie. count), or -1 in case of error.<br/>
+If the seek fails (eg. with an empty drive), it does ten tries, and calls
+SystemError("D",0Ch) after each of them, and once more before returning -1. With
+count=0, it calls SystemError once. So the function does actually return -1 only if
+the program has replaced A(A1h), otherwise it hangs. The same applies to open,
+firstfile2, and cd with an empty drive.<br/>
 
 #### A(A6h) - CdGetStatus()
 `int CdGetStatus(void);`<br/>
@@ -53,14 +58,16 @@ error).<br/>
 `int CdAsyncSeekL(uint8_t *src);`<br/>
 Issues Setloc and SeekL commands. The parameter (src) is a pointer to a 3-byte
 sector number (MM,SS,FF) (in BCD format).<br/>
-The function returns 0=failed, or 1=okay. Completion is indicated by events
+The function returns 0=failed (if another command is still in progress), or
+1=okay. Completion is indicated by events
 (class=F0000003h, and spec=20h, or 8000h).<br/>
 
 #### A(7Ch) - CdAsyncGetStatus(dst)
 `int CdAsyncGetStatus(uint8_t *dst);`<br/>
 Issues a GetStat command. The parameter (dst) is a pointer to a 1-byte location
 that receives the status response byte.<br/>
-The function returns 0=failed, or 1=okay. Completion is indicated by events
+The function returns 0=failed (if another command is still in progress), or
+1=okay. Completion is indicated by events
 (class=F0000003h, and spec=20h, or 8000h).<br/>
 Caution: The command acknowledges the door-open flag, but doesn't automatically
 reload the path table, which is required if a new disk is inserted. If the
