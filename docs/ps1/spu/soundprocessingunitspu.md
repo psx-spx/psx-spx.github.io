@@ -124,6 +124,13 @@ after they have taken their registers, but Voice 0 only at the end of the cycle.
 A new VxPitch does not change the read of Voice 1 to 23 that follows at once, only the one after it.<br/>
 To find the point in a program, wait for STATX.Bit11 to change, and count the cycles from there with a timer.
 Measured on SCPH-1001, SCPH-5501 and SCPH-7001 with up to six voices for each of these registers.<br/>
+The bits of PMON are taken one by one too, the bit of a voice about 24 cycles before its VxPitch, that is, when
+the SPU gets to the voice before it (setting the bits of Voice 1, 2, 12 and 15).<br/>
+Reading goes by the same order: a step of the envelope or of a volume sweep shows in ENVX and VOLX when the SPU
+gets to that voice, or shortly after (a rising envelope and a rising left volume, Voice 0, 1, 12 and 23). An
+ENVX write at about that moment, within some 8 to 24 cycles, can get lost, and the envelope then goes on as if
+nothing had been written. In the Voice 1 and 3 capture buffers, KON, KOFF, ENVX, ADSR and NON count from the same
+points in the cycle as in the output.<br/>
 
 #### SPU Bus-Width
 The SPU is connected to a 16bit databus. 8bit/16bit/32bit reads and 16bit
