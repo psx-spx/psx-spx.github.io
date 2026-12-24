@@ -738,7 +738,8 @@ Bits marked 0 read back 0 after writing 1. No bit reads back 1 after writing 0.
 
 - IEc..KUo: rfe pops IEp/KUp into IEc/KUc and IEo/KUo into IEp/KUp, and
   leaves IEo/KUo unchanged. In user mode, loads and instruction fetches outside
-  KUSEG raise AdEL, and COP0 needs CU0.
+  KUSEG raise AdEL, and mfc0, mtc0 and rfe need CU0. COP0 opcodes that do
+  nothing don't cause an exception there either, whatever CU0 is.
 - Im (bits 8-9): with IEc set, writing 1 to a CAUSE bit whose mask bit is set
   raises an interrupt immediately. With the mask bit clear, the CAUSE bit stays
   set and fires once the mask bit (and IEc) is set.
@@ -750,6 +751,9 @@ Bits marked 0 read back 0 after writing 1. No bit reads back 1 after writing 0.
   cache line selected by the address, without comparing the line's tag. Only
   address bits 11-2 select the word, so any address works, and an isolated
   access never raises a bus error, even at an address that does with IsC clear.
+  An isolated load or store to RAM takes no longer than a nop. Set IsC from code
+  in KSEG1: in code that runs from the i-cache, the CPU gets through the first
+  cache line it enters after the mtc0, and hangs on entering the second one.
   Halfword and byte stores write the whole register. Isolated loads never read
   the scratchpad; stores to it are covered in
   [BCC](../system/memorycontrol.md#fffe0130h-bcc-biucache-configuration-register-rw).
