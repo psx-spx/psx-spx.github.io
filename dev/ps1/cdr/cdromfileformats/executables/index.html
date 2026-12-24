@@ -5339,7 +5339,17 @@ The first line specifies the executable to load:<br/></p>
 </ul>
 <p>Each line in the file should be terminated by 0Dh,0Ah characters. Some retail
 discs have only 0Ah (eg. Final Fantasy IX France), so that does work, too. It is
-not known if only 0Dh works.<br/></p>
+not known if only 0Dh works.<br/>
+All four lines should be present. If a line is missing, or doesn't contain a
+number, then its value is 0 (rather than some default value):<br/></p>
+<ul>
+<li>Without EVENT, the BIOS hangs before starting the executable.</li>
+<li>Without TCB, the executable is started, but the kernel has no memory allocated
+  for storing its registers, and overwrites other kernel memory on exceptions.</li>
+<li>Without STACK, the executable is started with the stack pointer of the kernel.</li>
+</ul>
+<p>If the SYSTEM.CNF file doesn't exist, then the BIOS starts "cdrom:PSX.EXE;1" with
+TCB=4, EVENT=10h, and STACK=801FFF00h.<br/></p>
 <h4 id="abcd_12345">ABCD_123.45</h4>
 <p>This is a normal executable, exactly as for the .EXE files described below. Its
 filename/extension is taken from the game code, which is the "ABCD-12345" text
@@ -5389,12 +5399,13 @@ system.cnf). When SP is 0, the unmodified caller's stack is used. In most
 cases, the stack values in the exeheader seem to be ignored though (eg.
 replaced by the SYSTEM.CNF value). Manually calling DoExecute is an
 exception.<br/>
-The memfill region is zerofilled by a "relative" fast word-by-word fill, so
-address and size must be multiples of 4. Despite the word-by-word filling, it
-is still slow, because the memfill executes in uncached slow ROM.<br/>
+The memfill region is zerofilled by a "relative" fast word-by-word fill, so the
+address must be a multiple of 4, and the size is rounded up to whole words.
+Despite the word-by-word filling, it is still slow, because the memfill executes
+in uncached slow ROM.<br/>
 The reserved region at [038h-04Bh] is internally used by the BIOS to memorize
-the caller's RA,SP,R30,R28,R16 registers. It is unknown why this information is
-saved in the exe header, rather than on the caller's stack.<br/>
+the caller's SP,R30,R28,RA,R16 registers (in that order). It is unknown why this
+information is saved in the exe header, rather than on the caller's stack.<br/>
 In addition to the initial PC,R28,SP,R30 values that are contained in the
 header, two parameter values are passed to the executable, in the R4 and R5
 registers. Usually those values are simply R4=1 and R5=0.<br/>

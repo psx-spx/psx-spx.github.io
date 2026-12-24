@@ -4871,9 +4871,10 @@ Used in alone1 at 800AE214h:<br/>
 <h4 id="patch_pad_error_handling_and_get_pad_enable_functions">patch_pad_error_handling_and_get_pad_enable_functions:</h4>
 <p>If a transmission error occurs (or if there's no controller connected), then the
 Pad handler usually issues a strange chip select signal to the OTHER controller
-slot, and then executes the bizarre_pad_delay function. The patch below
-overwrites that behaviour with NOPs. The purpose of the original (and patched)
-behaviour is unknown.<br/>
+slot (by writing 2002h to SIO0_CTRL for errors on slot 1, or 0002h for slot 2),
+then executes the bizarre_pad_delay function, and then sets SIO0_CTRL to 0.
+The patch below overwrites that behaviour with NOPs. The purpose of the original
+(and patched) behaviour is unknown.<br/>
 Used by Perfect Assassin at 800519D4h:<br/>
 <div class="highlight"><pre><span></span><code>  240A00B0 li $t2, 0xb0                          ;\
   0140F809 jalr $t2                              ; B(57h) GetB0Table

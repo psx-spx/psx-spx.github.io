@@ -4415,8 +4415,8 @@ assuming that 4 TCBs are allocated) or FFFFFFFFh if there's no free TCB. The
 function returns to the old current thread. Use "ChangeTh" to switch to the new
 thread.<br/>
 Note: The desired max number of TCBs can be specified in the SYSTEM.CNF boot
-file. The default is "TCB = 4": one initially used for the boot executable, plus
-3 free threads.<br/></p>
+file. The usual setting is "TCB = 4": one initially used for the boot executable,
+plus 3 free threads.<br/></p>
 <p><a id="bug-unitialized-sr-register"></a></p>
 <h4 id="bug-uninitialized-sr-register">BUG - Uninitialized SR Register</h4>
 <p>OpenTh does NOT initialize the SR register (cop0r12) of the new thread, and the
