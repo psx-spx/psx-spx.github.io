@@ -109,6 +109,22 @@ halfword.<br/>
 The SPU seems to process written values at 44100Hz rate, so it may take 1/44100
 seconds (300h clock cycles) until it has actually applied the new value.<br/>
 
+#### When a register write counts
+In each 44.1kHz cycle the SPU takes the registers of one voice after the other, 24 CPU clock cycles apart:
+those of Voice 0 right after the point where STATX is refreshed (within about 30 cycles), then Voice 1, and
+so on up to Voice 23. So when the same register of Voice 1 and Voice 12 is written about 170 cycles after
+that point, Voice 12 uses the new value one 44.1kHz cycle earlier than Voice 1. This is so for VxVOL,
+VxPitch, ADSR and ENVX, and for the bits of EON and NON, which are taken one by one. The last 150 cycles
+before STATX is refreshed again are the same for all voices.<br/>
+Written at the same moment, a new VxVOL or ADSR reaches the voice's output one sample later than a new ENVX
+or a new bit in EON or NON. ATTR.Bit14 (mute) is taken once for all voices, right after Voice 23. KON and
+KOFF are taken once for all voices too, at the start of every second cycle.<br/>
+These are not the points where the voices read sound RAM (see Voice Interrupt): Voices 1 to 23 read shortly
+after they have taken their registers, but Voice 0 only at the end of the cycle.
+A new VxPitch does not change the read of Voice 1 to 23 that follows at once, only the one after it.<br/>
+To find the point in a program, wait for STATX.Bit11 to change, and count the cycles from there with a timer.
+Measured on SCPH-1001, SCPH-5501 and SCPH-7001 with up to six voices for each of these registers.<br/>
+
 #### SPU Bus-Width
 The SPU is connected to a 16bit databus. 8bit/16bit/32bit reads and 16bit
 writes are implemented. 32bit writes are also supported but can lose their low
@@ -341,11 +357,7 @@ The pitch counter is adjusted at 44100Hz rate as follows:<br/>
 ```
 Counter.Bit12 and up indicates the current sample (within an ADPCM block).<br/>
 Counter.Bit4..11 are used as 8bit interpolation index.<br/>
-VxPitch is read once per sample, when the SPU gets to that voice. Voice 1 comes first, just when
-SPUSTAT changes. So, when the pitch of voice 1 and voice 15 is written about 170 clock
-cycles after SPUSTAT has changed, voice 15 uses its new pitch one sample earlier than voice 1. Seen with
-voices 1, 3 and 15 on SCPH-1001, SCPH-5501 and SCPH-7001. The 24 clock cycles per voice of the
-interrupts and of the envelope fit, but were not measured for the pitch.<br/>
+VxPitch is read once per sample, when the SPU gets to that voice (see When a register write counts).<br/>
 
 #### Maximum Sound Frequency
 The Mixer and DAC support a 44.1kHz output rate, which allows tones of max
