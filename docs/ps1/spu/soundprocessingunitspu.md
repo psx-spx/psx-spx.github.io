@@ -116,12 +116,20 @@ so on up to Voice 23. So when the same register of Voice 1 and Voice 12 is writt
 that point, Voice 12 uses the new value one 44.1kHz cycle earlier than Voice 1. This is so for VxVOL,
 VxPitch, ADSR and ENVX, and for the bits of EON and NON, which are taken one by one. The last 150 cycles
 before STATX is refreshed again are the same for all voices.<br/>
-Written at the same moment, a new VxVOL or ADSR reaches the voice's output one sample later than a new ENVX
-or a new bit in EON or NON. ATTR.Bit14 (mute) is taken once for all voices, right after Voice 23. KON and
-KOFF are taken once for all voices too, at the start of every second cycle.<br/>
-These are not the points where the voices read sound RAM (see Voice Interrupt): Voices 1 to 23 read shortly
+Written at the same moment, a new VxVOL or ADSR, or a 0 in ATTR.Bit15, reaches the voice's output one sample later than a new ENVX
+or a new bit in EON or NON. KON and KOFF are taken once for all voices, at the start of every second cycle.<br/>
+ATTR.Bit15 (SPU enable) counts voice by voice: a voice whose place in the cycle comes while the bit is 0 ends
+there, and one whose place does not come before the bit is 1 again plays on.<br/>
+The main output follows after Voice 23, the right side about 700 CPU cycles after the refresh of STATX, the left
+side about 740. MVOLR and MVOLL are taken there, and MVOLXR and MVOLXL step there or shortly after. ATTR.Bit14
+(mute) is taken twice: about 600 cycles after the refresh for what the voices send to the reverb, and between 700
+and 750 cycles after it for what they add to the output (the latter measured on an SCPH-1001 only).<br/>
+The places of the voices are not the points where they read sound RAM (see Voice Interrupt): Voices 1 to 23 read shortly
 after they have taken their registers, but Voice 0 only at the end of the cycle.
-A new VxPitch does not change the read of Voice 1 to 23 that follows at once, only the one after it.<br/>
+A new VxPitch does not change the read of Voice 1 to 23 that follows at once, only the one after it.
+A start address written after a Key On, and a repeat address written shortly before the voice reads past the last
+block, have to be there about 60 cycles before the voice's place for Voice 12, 15 and 23, and about 250 cycles
+before it for Voice 0 and 1. A write after that is a 44.1kHz cycle late.<br/>
 To find the point in a program, wait for STATX.Bit11 to change, and count the cycles from there with a timer.
 Measured on SCPH-1001, SCPH-5501 and SCPH-7001 with up to six voices for each of these registers.<br/>
 The bits of PMON are taken one by one too, the bit of a voice about 24 cycles before its VxPitch, that is, when
@@ -940,13 +948,13 @@ one sample, as does setting it again. The voices keep playing, and the capture
 buffers of voices 1 and 3 still receive them. Muted voices do
 not feed the reverb either, but the reverb output itself is not muted, and
 neither is CD Audio.<br/>
-Bit15=0 ends the voices (tested on voice 1): the envelope is 0 from the next
-44.1kHz cycle on, and stays 0 when the bit is set again, until the next Key On.
-The bit is sampled once per 44.1kHz cycle, so clearing it for less than that may
-or may not end them. A Key On written while the bit is 0 still restarts the
+Bit15=0 ends the voices, each at its place in the 44.1kHz cycle (see When a
+register write counts): the envelope is 0 from there on, and stays 0 when the bit
+is set again, until the next Key On. So clearing it for less than a cycle can
+end all of them, some or none. A Key On written while the bit is 0 still restarts the
 readout at the start address and clears the ENDX bit. The voice stays silent,
-though, unless the bit is set again before the Key On is serviced, which is
-about 1 to 3 44.1kHz cycles after the write.<br/>
+though, unless the bit is set again by the voice's place in the 44.1kHz cycle in
+which the Key On is serviced, about 1 to 3 cycles after the write.<br/>
 While Bit15=0, IRQ9 is acknowledged and does not occur. DMA started in either
 direction waits until the bit is set (with the DMA transfer mode still
 selected), and STATX.Bit7 stays 0. A DMA write already running stops. Manual
