@@ -330,9 +330,14 @@ rule above.
   the compiler emits a matching-width load and store, and the
   partial-word rules above never come into play. The hazard is
   aliasing an MMIO register through a different-width pointer
-  (e.g., a `volatile uint8_t *` to a 32-bit register) - the load
-  is harmless but the store becomes an `sb` and clobbers the
-  entire register per the rules above (except BCR).
+  (e.g., a `volatile uint8_t *` to a 32-bit register) - the store
+  becomes an `sb` and clobbers the entire register per the rules
+  above (except BCR).
+- Loads are simpler: `lb`, `lh`, `lwl` and `lwr` from on-die
+  registers, the MDEC status and the SPU return the matching part
+  of the word. A load with side effects has them at any width: each
+  one of a timer's mode register resets the "Reached COMP Value"
+  bit, even if it reads other bytes of the word.
 - `sw` to a 16-bit SPU register also writes the neighboring
   register, and can lose the low one. Use `sh` for SPU writes, two
   of them for a register pair.

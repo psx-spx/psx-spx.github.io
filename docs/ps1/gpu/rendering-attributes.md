@@ -140,6 +140,8 @@ texture_window_prim = (0xE20 << 20) | (y_offset << 15) | (x_offset << 10) | (y_t
 ```
 Sets the drawing area corners. The Render commands GP0(20h..7Fh) are
 automatically clipping any pixels that are outside of this region.<br/>
+Both corners belong to the area: with X1=X2 and Y1=Y2 it is a single pixel, and
+still drawn to. With X2 less than X1 or Y2 less than Y1, nothing is drawn.<br/>
 
 #### GP0(E5h) - Set Drawing Offset (X,Y)
 ```
