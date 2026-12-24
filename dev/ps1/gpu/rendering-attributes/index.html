@@ -4681,7 +4681,9 @@ texture_window_prim = (0xE20 &lt;&lt; 20) | (y_offset &lt;&lt; 15) | (x_offset &
   24-31  Command  (Exh)
 </code></pre></div>
 Sets the drawing area corners. The Render commands GP0(20h..7Fh) are
-automatically clipping any pixels that are outside of this region.<br/></p>
+automatically clipping any pixels that are outside of this region.<br/>
+Both corners belong to the area: with X1=X2 and Y1=Y2 it is a single pixel, and
+still drawn to. With X2 less than X1 or Y2 less than Y1, nothing is drawn.<br/></p>
 <h4 id="gp0e5h-set-drawing-offset-xy">GP0(E5h) - Set Drawing Offset (X,Y)</h4>
 <p><div class="highlight"><pre><span></span><code>  0-10   X-offset (-1024..+1023) (usually within X1,X2 of Drawing Area)
   11-21  Y-offset (-1024..+1023) (usually within Y1,Y2 of Drawing Area)
