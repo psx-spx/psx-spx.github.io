@@ -136,6 +136,8 @@ a bus error on the first instruction fetch (Cause.ExcCode=6, and EPC pointing in
 scratchpad). Attempting to force the scratchpad to be 
 executable using bit 17 "Swap cache mode" in cop0 r12/SR does not work, and 
 a bus error will still occur.<br/>
+At all other addresses tested, an instruction fetch causes a bus error if a data read
+there does, and only then. Code can even run from DMA registers (1F801084h) and SPU voice registers.<br/>
 
 #### Memory Mirrors
 As described above, the 512Mbyte KUSEG, KSEG0, and KSEG1 regions are mirrors of
