@@ -37,7 +37,8 @@ blocks.<br/>
 ```
 Filesize [04h..07h] and Filename [0Ah..1Eh] are stored only in the first
 directory entry of a file (ie. with State=51h or A1h), other directory entries
-have those bytes zero-filled.<br/>
+have those bytes zero-filled (or, if the BIOS created the file in the blocks of
+deleted files, still filled with the old values).<br/>
 
 #### Filename Notes
 The first few letters of the filename should indicate the game to which the
@@ -69,7 +70,7 @@ range of 20h..7Fh. Of course it shouldn't contain "?" and "\*" wildcards.<br/>
 ```
 The BIOS format function writes only frame 0 to 35, ie. the header, 15 free
 directory entries, and an empty broken sector list. All other frames of the card
-keep their old content (taken from the BIOS code, not tested).<br/>
+keep their old content.<br/>
 If Block0/Frame(16+N) indicates that a given sector is broken, then the data
 for that sector is stored in Block0/Frame(36+N).<br/>
 
@@ -88,8 +89,8 @@ The BIOS uses this frame for dummy writes, which reset the card change flag. Whe
 it loads the directory (except in \_card\_load), it reads frame 0, and writes the
 same data to frame 63, so that is usually the same as frame 0 ("MC", 125
 zero-bytes, plus checksum 0Eh). The
-card\_write\_test function writes the data that is left in the BIOS sector buffer
-(taken from the BIOS code, not tested).<br/>
+card\_write\_test function writes the data that is left in the BIOS sector
+buffer.<br/>
 
 #### Title Frame (Block 1..15, Frame 0) (in first block of file only)
 ```
