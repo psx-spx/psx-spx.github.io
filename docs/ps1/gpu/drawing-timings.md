@@ -328,9 +328,18 @@ GPU, not 1150 and 1050. Both GPUs.<br/>
   cycles per pixel depending on the blend mode, which is within the scatter of
   that GPU's 16-pixel chunks.
 - GP0(A0h) uploads by DMA in 16-word blocks take about the same time on both GPUs;
-  GP0(C0h) downloads of 32x32 and more take 27 to 34% less time on the v2 GPU. Larger
-  blocks are faster, so the block size sets the rate. On the v2 GPU an upload to an odd
-  X takes 1 to 2% longer at widths of 16 and 32 pixels, and less than 1% at 64 and more.
+  GP0(C0h) downloads of 32x32 and more take 27 to 34% less time on the v2 GPU.
+  Uploads take less time per word the larger the blocks are, downloads up to blocks of
+  8 words. In cycles per block, from the CHCR write to the end of the DMA:
+
+    ```
+      Words per block             1     2     4     8     12    16
+      GP0(A0h), both GPUs         11.4  13.0  14.2  18.3  23.3  27.2
+      GP0(C0h), v2 GPU            9.1   10.2  13.3  16.3  25.6  35.0
+      GP0(C0h), v0 GPU            9.1   10.2  13.3  23.5  35.7  51.0
+    ```
+
+- On the v2 GPU an upload to an odd X takes 1 to 2% longer at widths of 16 and 32 pixels, and less than 1% at 64 and more.
   An odd X makes no difference to downloads, nor to anything on the v0 GPU.
 - The 4bpp uncached quad and rectangle rows fit their eight shapes only to within
   about 600 cycles: they cost more at 120x128 and less at 240x64 than rows and
