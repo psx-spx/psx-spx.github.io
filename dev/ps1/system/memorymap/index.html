@@ -4647,7 +4647,9 @@ Note that the scratchpad is NOT executable. Attempts to jump to this region will
 a bus error on the first instruction fetch (Cause.ExcCode=6, and EPC pointing into the
 scratchpad). Attempting to force the scratchpad to be 
 executable using bit 17 "Swap cache mode" in cop0 r12/SR does not work, and 
-a bus error will still occur.<br/></p>
+a bus error will still occur.<br/>
+At all other addresses tested, an instruction fetch causes a bus error if a data read
+there does, and only then. Code can even run from DMA registers (1F801084h) and SPU voice registers.<br/></p>
 <h4 id="memory-mirrors">Memory Mirrors</h4>
 <p>As described above, the 512Mbyte KUSEG, KSEG0, and KSEG1 regions are mirrors of
 each other. Additional mirrors within these 512MB regions are:<br/>
