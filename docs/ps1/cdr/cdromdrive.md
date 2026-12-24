@@ -151,6 +151,9 @@ then be read from this register.<br/>
 The PSX hardware allows to read 800h-byte or 924h-byte sectors, indexed as
 \[000h..7FFh\] or \[000h..923h\]. When software tries to read further bytes, the
 PSX repeats the byte at index \[800h-8\] or \[924h-4\] as padding value.<br/>
+DRQSTS drops once the last byte of the sector has been read. Setting BFRD again after
+that, even without clearing it first, starts the same sector over from index \[000h\].
+Setting it again in the middle of a sector has no effect.<br/>
 RDDATA can be accessed with 8bit or 16bit reads. For example, a 2048-byte sector
 can be read with 2048 load-byte opcodes, with 1024 load halfword opcodes, or,
 more conventionally, with a 512 word DMA transfer. The actual CDROM databus is
