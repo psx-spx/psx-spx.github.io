@@ -1037,9 +1037,16 @@ response byte, with the following values:<br/>
   ___These values appear even if no command was sent; with stat.bit2 set___
   08h - Drive door became opened
 ```
-80h appears on some commands when the disk is missing, or when the drive unit is
-disconnected from the mainboard. These commands are 02h..09h, 0Bh..0Dh,
-10h..16h, 1Ah, 1Bh, and 1Dh. For 1Bh this is taken from the firmware.<br/>
+80h appears on some commands when the disk is missing, when the shell is open, or
+when the drive unit is disconnected from the mainboard. These commands are
+02h..09h, 0Bh..0Dh, 10h..16h, 1Ah, 1Bh, and 1Dh. The error comes before the
+parameter values are checked, so Setloc or GetTD with invalid values get 80h
+instead of 10h. With the shell closed and no disk, 1Ah (GetID) has its own error,
+see there. Init and ReadTOC succeed in both cases, with the second response less
+than 1 ms after the first, and the motor stays off.<br/>
+With the shell closed, the drive first searches for a disk after power-up or
+command 1Ch. The commands do not give this error during the search, which took
+more than 3 seconds on an SCPH-5501.<br/>
 
 When the shell is opened while the disc is spinning, the error cause is triggered
 regardless of whether a command was executing or not. When this happens, the
