@@ -102,9 +102,11 @@ needs to be set only in SyncMode=0 (and not for DMA4, where the SPU requests tha
 transfer too). Setting it in other SyncModes would force
 the first block to be transferred instantly without DREQ, which isn't
 desired.<br/>
-If bits 28 and 29 are both set when starting a SyncMode=0 transfer, then nothing
-is transferred and bit 28 stays set, until bit 29 is cleared. Setting bit 29 when
-the transfer has already begun does not pause it (seen on DMA2).<br/>
+If bits 28 and 29 are both set when starting a SyncMode=0 transfer, and there is
+no DREQ, then nothing is transferred and bit 28 stays set, until bit 29 is
+cleared. If there is a DREQ, then the transfer runs to its end, and bit 28 stays
+set after it. Setting bit 29 when the transfer has already begun does not pause
+it (all seen on DMA2).<br/>
 Bit 28 forces one unit through without DREQ: the whole transfer in SyncMode=0,
 one block in SyncMode=1, one list node in SyncMode=2 (RAM to device). The
 SyncMode=2 case was seen on DMA2 and DMA4. On DMA3 and DMA5 in SyncMode=2, bit 28
@@ -113,7 +115,7 @@ waits for DREQ as usual.<br/>
 If bits 28 and 29 are both set in SyncMode=1 or SyncMode=2, then all blocks or
 nodes are sent without DREQ. At the end, bits 24 and 28 are cleared, and bit 29 is
 still set (seen on DMA3, DMA4 and DMA5 in SyncMode=1, and on DMA2 in
-SyncMode=2).<br/>
+SyncMode=2). With a DREQ, SyncMode=1 on DMA2 ends the same way.<br/>
 The CDROM does not assert DREQ on DMA3, whatever BFRD says, so CDROM transfers
 need bit 28 set, and normally use SyncMode=0: in SyncMode=1 with bit 29 clear,
 only one block is forced and the channel then waits for a DREQ that never
