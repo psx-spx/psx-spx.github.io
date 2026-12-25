@@ -913,8 +913,9 @@ branch (cop0r13.31=1), and the branch is to be taken or is an unconditional jump
 #### cop0r0..r2, cop0r4, cop0r10, cop0r32..r63 - N/A
 Registers 0,1,2,4,10 control virtual memory on some MIPS processors (but
 there's none such in the PSX), and Registers 32..63 (aka "control registers")
-aren't used in any MIPS processors. Trying to read any of these registers
-causes a Reserved Instruction Exception (excode=0Ah).<br/>
+aren't used in any MIPS processors. Trying to read or write any of these registers
+causes a Reserved Instruction Exception (excode=0Ah), even in user mode with cop0
+disabled, where the existing registers cause a Coprocessor Unusable Exception.<br/>
 
 #### cop0cmd=01h,02h,06h,08h - TLBR,TLBWI,TLBWR,TLBP
 The PSX supports only one cop0cmd (cop0cmd=10h aka RFE). Trying to execute the
