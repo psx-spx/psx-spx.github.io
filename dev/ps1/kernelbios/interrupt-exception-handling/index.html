@@ -4601,9 +4601,11 @@ may even acknowledge it, so the high priority handler never receives it.<br/>
 To avoid such problems, there should be only ONE handler installed for each IRQ
 source. However, that isn't always possible because the Kernel automatically
 installs some predefined handlers. Most noteworthy, the totally bugged
-DefaultInterruptHandler is always installed (and cannot be removed), so it
-randomly triggers Events. Fortunately, it does not acknowledge the IRQs, unless
-SetIrqAutoAck was used to enable that fatal behaviour.<br/></p>
+DefaultInterruptHandler is always installed, so it randomly triggers Events. It
+can be removed with SysDeqIntRP(3,struc), where struc is the first element of the
+priority 3 chain, and InitDefInt(3) adds it again. Fortunately, it does not
+acknowledge the IRQs, unless SetIrqAutoAck was used to enable that fatal
+behaviour.<br/></p>
 <h4 id="b18h-resetentryint">B(18h) - ResetEntryInt()</h4>
 <p><code>void ResetEntryInt(void);</code><br/>
 Applies the default "Exit" structure. It consists of a pointer to
@@ -4625,9 +4627,9 @@ executed. After processing an IRQ, many interrupt handlers call
 ReturnFromException to abort further exception handling, and thus skip the hook
 function. Once the hook function has finished, it should execute
 ReturnFromException.<br/>
-The hook function is called with r2=1. That is important if the hook address was
-recorded with setjmp, where it "returns" to the setjmp caller, with r2 as
-"return value".<br/></p>
+The hook function is called with interrupts disabled, and with r2=1. That is
+important if the hook address was recorded with setjmp, where it "returns" to the
+setjmp caller, with r2 as "return value".<br/></p>
 <h4 id="priority-chains">Priority Chains</h4>
 <p>The Kernel's exception handler has four priority chains, each may contain one
 or more Interrupt or Exception handlers. The default handlers are:<br/>
@@ -4648,7 +4650,10 @@ If it has processed and acknowledged the IRQ, then the handler may execute
 ReturnFromException, which causes the handlers of lower priority to be skipped.
 If there are still other unacknowledged IRQs pending, then the hardware will
 re-enter the exception handler as soon as the RFE opcode in ReturnFromException
-re-enables interrupts.<br/></p>
+re-enables interrupts.<br/>
+EnterCriticalSection and ExitCriticalSection end in SyscallException, so they don't
+reach the chains of lower priority, nor the hook function. For other exceptions, see
+<a href="../misc-functions/#misc-functions">SystemErrorUnresolvedException</a>.<br/></p>
 <p><a id="c02h-sysenqintrpprioritystruc-bugged-use-with-care"></a></p>
 <h4 id="c02h-sysenqintrpprioritystruc">C(02h) - SysEnqIntRP(priority,struc)</h4>
 <p><code>int SysEnqIntRP(int priority, struct HandlerInfo *struc);</code><br/>
@@ -4660,6 +4665,9 @@ element has highest priority.<br/>
   08h 4  pointer to FIRST  function (0=none)  ;executed first
   0Ch 4  Not used (usually zero)
 </code></pre></div>
+The SECOND function receives the return value of the FIRST function in r4. After
+it has returned, the exception handler goes on with the next element. If there is no
+FIRST function, then the SECOND function isn't called.<br/>
 Do not add an element that is already in the same chain: the chain then becomes a
 loop, and walking it never ends. The return value is 0.<br/></p>
 <p><a id="c03h-sysdeqintrpprioritystruc-bugged-use-with-care"></a></p>
@@ -4669,7 +4677,9 @@ Removes the specified element from the specified priority chain, wherever it is 
 the chain. Returns the element, or 0 if it was not in the chain (tested on
 SCPH-1000, SCPH-1001, SCPH-5501 and SCPH-7001; the retail BIOS versions from 1.0
 to 4.5 all have the same code for it). The code has two paths that would use an
-uninitialized stack value, but they are never reached.<br/></p>
+uninitialized stack value, but they are never reached.<br/>
+The FIRST function of an element may remove that same element. The exception
+handler does then still go on with the element after it.<br/></p>
 <h4 id="sys01h-entercriticalsection-syscall-with-r401h">SYS(01h) - EnterCriticalSection()  ;syscall with r4=01h</h4>
 <p>Disables interrupts by clearing SR (cop0r12) Bit 2 and 10. Of these, Bit2 gets
 copied to Bit0 once when returning from the syscall exception. Returns 1 if both
@@ -4721,7 +4731,11 @@ lower priority.<br/></p>
 <p><code>int EnqueueSyscallHandler(int priority);</code><br/></p>
 <h4 id="c0ch-initdefintpriority-used-with-prio3">C(0Ch) - InitDefInt(priority) ;used with prio=3</h4>
 <p><code>int InitDefInt(int priority);</code><br/>
-Internally used to add some default IRQ and Exception handlers.<br/></p>
+Internally used to add some default IRQ and Exception handlers.<br/>
+EnqueueTimerAndVblankIrqs also disables IRQ0 and IRQ4..IRQ6 in I_MASK, and resets
+the timers (mode and target are set to 0, and the ChangeClearRCnt flag to 1; tested
+for timer 1).<br/>
+InitDefInt also disables AutoAck (see SetIrqAutoAck; tested for IRQ1). It returns 0.<br/></p>
 <h4 id="no-nested-exceptions">No Nested Exceptions</h4>
 <p>The Kernel doesn't support nested exceptions. That would require a decreasing
 exception stack. However, the kernel saves the incoming CPU registers in the

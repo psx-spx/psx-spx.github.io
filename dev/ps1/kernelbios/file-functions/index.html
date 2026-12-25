@@ -4664,6 +4664,7 @@ Opens a file on the target device for io. Accessmode is set like this:<br/>
   bit1     1=Write ;/least 1 should be set; won&#39;t work when all 32bits are zero
   bit2     1=Exit without waiting for incoming data (when TTY buffer empty)
   bit9     0=Open Existing File, 1=Create New file (memory card only)
+  bit12    1=Call the device&#39;s ioctl on each read and _cdevscan (see C(16h))
   bit15    1=Asynchronous mode (memory card only; don&#39;t wait for completion)
   bit16-31 Number of memory card blocks for a new file on the memory card
 </code></pre></div>

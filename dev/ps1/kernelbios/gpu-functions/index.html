@@ -4465,7 +4465,7 @@ Writes [1F801814h]=gp1cmd. There's no return value (r2 is left unchanged).<br/><
 Calls gpu_sync(), and does then write [1F801810h]=gp0cmd. Returns the return
 value from the gpu_sync() call.<br/></p>
 <h4 id="a4ah-gpu_cwpsrcnum-send-gp0-command-word-and-parameter-words">A(4Ah) - GPU_cwp(src,num) ;send GP0 command word and parameter words</h4>
-<p><code>void GPU_cwp(const uint32_t *src, int num);</code><br/>
+<p><code>int GPU_cwp(const uint32_t *src, int num);</code><br/>
 Calls gpu_sync(), and then copies "num" words from [src and up] to [1F801810h].
 src should usually point to a command word, followed by num-1 parameter words.
 Transfer is done by software (without DMA). Always returns 0.<br/></p>
@@ -4477,7 +4477,7 @@ Transfers an OT via DMA. Calls gpu_sync(), and does then write
 additionally output a bunch of TTY status messages via printf. The function
 doesn't wait until the DMA is completed. There's no return value.<br/></p>
 <h4 id="a4ch-gpu_abort_dma">A(4Ch) - gpu_abort_dma()</h4>
-<p><code>void gpu_abort_dma(void);</code><br/>
+<p><code>uint32_t gpu_abort_dma(void);</code><br/>
 Writes [1F8010A8h]=401h, [1F801814h]=4000000h, [1F801814h]=2000000h,
 [1F801814h]=1000000h. Ie. stops GPU DMA, and issues GP1(4), GP1(2), GP1(1).
 Returns 1F801814h, ie. the I/O address.<br/></p>
@@ -4485,13 +4485,13 @@ Returns 1F801814h, ie. the I/O address.<br/></p>
 <p><code>uint32_t GetGPUStatus(void);</code><br/>
 Reads [1F801814h] and returns that value.<br/></p>
 <h4 id="a46h-gpu_dwxdstydstxsizysizsrc">A(46h) - GPU_dw(Xdst,Ydst,Xsiz,Ysiz,src)</h4>
-<p><code>void GPU_dw(unsigned Xdst, unsigned Ydst, unsigned Xsiz, unsigned Ysiz, const void *src);</code><br/>
+<p><code>const void *GPU_dw(unsigned Xdst, unsigned Ydst, unsigned Xsiz, unsigned Ysiz, const void *src);</code><br/>
 Waits until GP1.R.IDLE is set (unlike gpu_sync, which waits for WFEP), and
 does then [1F801810h]=A0000000h, [1F801810h]=YdstXdst, [1F801810h]=YsizXsiz,
 and finally transfers "N" words from [src and up] to [1F801810h], where "N" is
 "Xsiz*Ysiz/2". The data is transferred by software (without DMA). The code is
 executed in the uncached BIOS region with high waitstates, so the data transfer
-is very slow.<br/>
+is very slow. The upper 16bit of Xdst are ignored.<br/>
 Caution: If "Xsiz*Ysiz" is odd, then the last halfword is NOT transferred, so
 the GPU stays waiting for the last data value.<br/>
 Returns [SP+04h]=Ydst, [SP+08h]=Xsiz, [SP+0Ch]=Ysiz, [SP+10h]=src+N*4, and
@@ -4499,7 +4499,7 @@ R2=src+N*4 (or R2=0 when N=0).<br/>
 If the GPU doesn't become idle, then the function displays a timeout message,
 calls gpu_abort_dma(), and does then wait again (without giving up).<br/></p>
 <h4 id="a47h-gpu_send_dmaxdstydstxsizysizsrc">A(47h) - gpu_send_dma(Xdst,Ydst,Xsiz,Ysiz,src)</h4>
-<p><code>void gpu_send_dma(unsigned Xdst, unsigned Ydst, unsigned Xsiz, unsigned Ysiz, const void *src);</code><br/>
+<p><code>uint32_t gpu_send_dma(unsigned Xdst, unsigned Ydst, unsigned Xsiz, unsigned Ysiz, const void *src);</code><br/>
 Calls gpu_sync(), writes [1F801810h]=A0000000h, [1F801810h]=YdstXdst,
 [1F801810h]=YsizXsiz, [1F801814h]=4000002h,
 [1F8010F0h]=[1F8010F0h] OR 800h, [1F8010A0h]=src, [1F8010A4h]=N*10000h+10h
