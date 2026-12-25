@@ -124,12 +124,23 @@ The main output follows after Voice 23, the right side about 700 CPU cycles afte
 side about 740. MVOLR and MVOLL are taken there, and MVOLXR and MVOLXL step there or shortly after. ATTR.Bit14
 (mute) is taken twice: about 600 cycles after the refresh for what the voices send to the reverb, and between 700
 and 750 cycles after it for what they add to the output (the latter measured on an SCPH-1001 only).<br/>
-The reverb unit runs from about the place of Voice 23 on, for the left side in one 44.1kHz cycle and for the
-right side in the next. It does not take its registers all at once, but reads each one when it comes to it: dLSAME or dRSAME
-about 560 CPU cycles after the refresh of STATX, then vLIN/vRIN, vWALL, mLSAME/mRSAME, vIIR and dLDIFF/dRDIFF
-at about 560 to 590, mLDIFF/mRDIFF and the comb filters at 600 to 660, and the APF registers at 630 to 670.
-vLIN/vRIN, vWALL and vIIR are read a second time for the different side reflection. ESA, and ATTR.Bit7 when it is
-cleared, count from the reverb unit's next write to sound RAM on. The buffer address goes on after the right side, at about 720.<br/>
+The reverb unit runs after Voice 23, for the left side in one 44.1kHz cycle and for the right side in the next. It does
+not take its registers all at once, but each one whenever it uses it, so a write in the middle counts for the rest of the
+calculation. ESA and ATTR.Bit7 count for each single read or write of sound RAM. The places, in CPU cycles after the
+refresh of STATX, to about 4 cycles (left side, the right side is the same):<br/>
+```
+  612  read [dLSAME]                 668  read [mLCOMB2]
+  620  read [mLSAME-2]               676  read [mLCOMB3], take vCOMB1
+  628  read [dLDIFF]                 688  read [mLCOMB4], take vCOMB2
+  632  take vLIN, vWALL, vIIR        692  read [mLAPF1-dAPF1], take vCOMB3
+  640  write [mLSAME]                700  read [mLAPF2-dAPF2]
+  642  read [mLDIFF-2]               704  take vCOMB4, vAPF1, write [mLAPF1]
+  648  take vLIN, vWALL again        708  take vAPF1 again, vAPF2
+  656  read [mLCOMB1], take vIIR     724  write [mLAPF2]
+       again, write [mLDIFF]         728  take vAPF2 again, for the output only
+```
+The buffer address goes on at the end of the 44.1kHz cycle with the right side, at about 760. (The order was measured on
+SCPH-1001, SCPH-5501 and SCPH-7001, the places on the digital output of an SCPH-1001.)<br/>
 EVOLR and EVOLL are taken at about 720 and 740 cycles (SCPH-1001 only), and reach the output one sample earlier than an
 MVOL written at the same moment. For CD audio sent to the reverb, AVOLL and AVOLR are taken at about 550 and
 580 cycles (SCPH-5501 and SCPH-7001 only).<br/>
