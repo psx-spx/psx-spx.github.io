@@ -211,6 +211,21 @@ up to 3 samples after the KON write, and the new note starts with that address.
 Writing LSAX prevents that, before the KON write or directly after it (SCPH-1001,
 SCPH-5501, SCPH-7001).<br/>
 
+#### Addresses in the middle of a block
+Bit0 of SSA and LSAX is not ignored. Samples are made of 16-byte blocks, so with
+Bit0 set the address points to the middle of one. The voice does not take the
+second half for a block of its own: it plays the last 12 samples of the block
+(those at 0Ah..0Fh), and goes on with the next block as usual. The data at
+00h..09h is skipped.<br/>
+The halfword at 08h is taken for the header only on the sample on which the voice
+gets there. Its shift and filter apply to the first four of the 12 samples, its
+Loop-Start-Bit copies the address of the block (with Bit0=0) to LSAX, and an IRQ
+address of block+08h matches while one of block+00h does not. From the next
+sample on it is the real header at 00h that counts. After Key On this
+is so for the first two of the three header fetches.<br/>
+A written LSAX reads back with Bit0 as it was written. Measured on SCPH-1001,
+SCPH-5501 and SCPH-7001.<br/>
+
 #### Sample Data (BRR/SPU-ADPCM)
 Samples consist of one or more 16-byte blocks:<br/>
 ```
