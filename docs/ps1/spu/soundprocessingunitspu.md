@@ -126,12 +126,13 @@ side about 740. MVOLR and MVOLL are taken there, and MVOLXR and MVOLXL step ther
 and 750 cycles after it for what they add to the output (the latter measured on an SCPH-1001 only).<br/>
 The reverb unit runs after Voice 23, for the left side in one 44.1kHz cycle and for the right side in the next. It does
 not take its registers all at once, but each one whenever it uses it, so a write in the middle counts for the rest of the
-calculation. ESA and ATTR.Bit7 count for each single read or write of sound RAM. The places, in CPU cycles after the
-refresh of STATX, to about 4 cycles (left side, the right side is the same):<br/>
+calculation. ESA counts for each single read or write of sound RAM, and ATTR.Bit7 for each write. These are the places
+for the left side, in CPU cycles after the refresh of STATX, to about 4 cycles. The right side has the same ones for its
+own registers.<br/>
 ```
   612  read [dLSAME]                 668  read [mLCOMB2]
   620  read [mLSAME-2]               676  read [mLCOMB3], take vCOMB1
-  628  read [dLDIFF]                 688  read [mLCOMB4], take vCOMB2
+  628  read [dRDIFF]                 688  read [mLCOMB4], take vCOMB2
   632  take vLIN, vWALL, vIIR        692  read [mLAPF1-dAPF1], take vCOMB3
   640  write [mLSAME]                700  read [mLAPF2-dAPF2]
   642  read [mLDIFF-2]               704  take vCOMB4, vAPF1, write [mLAPF1]
