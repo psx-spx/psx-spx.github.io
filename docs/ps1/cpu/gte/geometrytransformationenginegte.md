@@ -94,7 +94,12 @@ don't wait, and write into the register file while the command runs. A write tha
 comes too early changes the result of the running command, see
 [GTE Pipeline Timings](gtepipelinetimings.md). The hold
 covers only what is left of the command: cycles spent on other instructions
-between the command and the read come off it one for one.<br/>
+between the command and the read come off it one for one. With only one cycle
+left, MFC2 and SWC2 don't hold at all: MVMVA (8 cycles) holds an MFC2 or SWC2 right behind it for
+8 cycles, one after six NOPs for 2, and one after seven for 0. SWC2 already stores
+the new value then. SWC2 behind OP and SQR does the same at their last cycle.<br/>
+SWC2 of MAC1, MAC2 and MAC3 in a row, straight after a command, stores the final
+value of all three.<br/>
 
 #### GTE Command Encoding (COP2 imm25 opcodes)
 ```
