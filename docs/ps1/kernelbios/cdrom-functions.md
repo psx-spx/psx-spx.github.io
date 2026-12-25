@@ -33,7 +33,10 @@ BUG: If the file is not found, then the function accidentally returns the word
 at [A00091DCh] (rather than -1). The BIOS clears that word on boot and does not
 use it, so the return value is usually 0.<br/>
 The filename must be given without device name, in uppercase, and with version
-suffix (eg. "\PATH\FILE.EXT;1").<br/>
+suffix (eg. "\PATH\FILE.EXT;1"). The return value for the root directory ("\") is
+the same as if the file is not found.<br/>
+Caution: Like open, the function changes the position of a firstfile2/nextfile
+search.<br/>
 
 #### A(A5h) - CdReadSector(count,sector,buffer)
 `int CdReadSector(int count, int sector, void *buffer);`<br/>
@@ -102,12 +105,14 @@ successful completion, so the values are quite useless.<br/>
 
 #### A(54h) or A(71h) - \_96\_init()
 `void _96_init(void);`<br/>
+Installs the CDROM events and IRQ handlers again after \_96\_remove, and returns
+with interrupts enabled.<br/>
 <a id="a56h-or-a72h-_96_remove-does-not-work-due-to-sysdeqintrp-bug"></a>
 
 #### A(56h) or A(72h) - \_96\_remove()
 `void _96_remove(void);`<br/>
 Closes the five CDROM events that \_96\_init has opened, and removes the CDROM IRQ
-handlers with DequeueCdIntr (taken from the BIOS code, not tested). The function
+handlers with DequeueCdIntr. The function
 calls EnterCriticalSection, but not ExitCriticalSection, so it returns with
 interrupts disabled.<br/>
 #### A(90h) - CdromIoIrqFunc1()

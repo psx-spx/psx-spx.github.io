@@ -14,7 +14,8 @@ for an unknown reason.<br/>
 `void SysInitMemory(void *addr, size_t size);`<br/>
 Initializes the address (A000E000h) and size (2000h) of the allocate-able Kernel
 Memory region. Like InitHeap, it also forgets all memory blocks which have been
-allocated via B(00h).<br/>
+allocated via B(00h). Other addresses work, too. SetConf changes the region back to
+the default.<br/>
 
 #### C(09h) - SysInitKernelVariables()
 `void SysInitKernelVariables(void);`<br/>

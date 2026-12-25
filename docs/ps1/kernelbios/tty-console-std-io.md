@@ -22,15 +22,24 @@ Additionally, the following prefixes (inserted between "%" and escape code):<br/
 ```
   + or SPC  show leading plus or space character in positive signed numbers
   NNN       fixed width (for padding or so) (first digit must be 1..9) (not 0)
-  .NNN      max length (strings), or min number of digits (numbers)
+  .NNN      max length (strings), or min number of characters, including the
+            sign and "0x" (numbers) (.0 with value 0 shows no digits)
   *         variable width (using one of the parameters) (negative=ending_spc)
-  .*        variable width
+  .*        variable .NNN (using one of the parameters) (negative=ignored)
   -         force ending space padding (in case of width being specified)
   #         show leading "0x" or "0X" (x,X, unless zero), or ensure 1 leading
             zero (octal)
-  0         show leading zeros
+  0         pad with leading zeros instead of spaces (also for s and c)
+            (no effect with "-", nor in numbers with .NNN)
   L         no effect
   h,l       force 16bit (h=halfword), or 32bit (l=long/word)
+```
+The prefixes can be in any order. If there are two widths (or two .NNN), then the
+last one is used. For example:<br/>
+```
+  "%.3d",-7   -07       "%05d",-42    -0042      "%#.6x",FFh   0x00ff
+  "%5.0d",0   5 spaces  "%05.3d",7    2 spaces, 007
+  "%08s","hello"        000hello      "%#08x",FFh  0x0000ff
 ```
 The force32bit codes (D,U,O,p,l) are of little use, since the PSX defaults to
 32bit parameters anyways. The force16bit code (h) may be useful as "%hn"
@@ -40,7 +49,9 @@ work at all: It accidentally sign-expands 16bit to 32bit, and then displays that
 signed 32bit value as giant unsigned value. Printf supports only octal, decimal,
 and hex (but not binary).<br/>
 If a "%s" parameter is 00000000h, then "(null)" is output. Unknown escape codes
-output the character after the "%". The return value (and the "%n" value) counts
+output the character after the "%", without padding, and without using up a
+parameter. If the string ends within an escape code, then nothing is output for
+it. The return value (and the "%n" value) counts
 only the characters that were output by escape codes, not the normal text.<br/>
 
 #### A(3Eh) or B(3Fh) - puts(src) - Write string to TTY
@@ -63,7 +74,8 @@ thus masked by 7Fh). The received characters are stored in the buffer, and are
 additionally sent back as echo to the TTY via std\_out\_putc.<br/>
 The following characters are handled in a special way. 09h (TAB) is replaced by
 a single SPC. 08h or 7FH (BS or DEL) remove the last character from the buffer
-(unless it is empty) and send 08h,20h,08h (BS,SPC,BS) to the TTY. 0Dh or 0Ah (CR
+and send 08h,20h,08h (BS,SPC,BS) to the TTY. If the buffer is empty, they do
+nothing (and don't send 07h). 0Dh or 0Ah (CR
 or LF) terminate the input: They append 00h to the buffer, send 0Ah to the TTY
 (which is expanded to 0Dh,0Ah by the std\_out\_putc function), and then return
 from the gets function.<br/>
@@ -92,14 +104,15 @@ cursor one position to the left), and 07h (BELL, produce a short beep sound).<br
 
 #### C(13h) - FlushStdInOutPut()
 `void FlushStdInOutPut(void);`<br/>
-Closes and re-opens the std\_in (fd=0) and std\_out (fd=1) file handles.<br/>
+Closes and re-opens the std\_in (fd=0) and std\_out (fd=1) file handles, with
+accessmode 1 and 2.<br/>
 
 #### C(1Bh) - KernelRedirect(ttyflag)  ;PS2: ttyflag=1 causes SystemError
 `void KernelRedirect(int ttyflag);`<br/>
 Removes, re-mounts, and flushes the TTY device. The parameter selects whether to
 mount the real DUART-TTY device (r4=1), or a Dummy-TTY device (r4=0). The latter
-one sends any std\_out to nowhere. Values other than r4=0 or r4=1 remove the
-device, but do not re-mount it (which might result in problems).<br/>
+one sends any std\_out to nowhere (write returns 0). Values other than r4=0 or
+r4=1 remove the device, but do not re-mount it (which might result in problems).<br/>
 Caution: Trying to use r4=1 on a PSX that does not have the DUART hardware
 installed makes the BIOS almost hang: KernelRedirect(1) takes about 4 to 6
 seconds, and then each output character takes another 4 to 10 seconds, until a

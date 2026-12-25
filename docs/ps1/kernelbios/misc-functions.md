@@ -169,7 +169,9 @@ structure.<br/>
 #### A(06h) or B(38h) - exit(exitcode)
 `void exit(int exitcode);`<br/>
 Terminates the program and returns control to the BIOS, which then locks itself
-up via A(3Ah) _exit.<br/>
+up via A(3Ah) _exit. Before that, it closes all files, and opens std\_in and
+std\_out again. _exit is called through the A(NNh) jump list with the same
+exitcode, so a program can patch that entry to get control back.<br/>
 
 #### A(A0h) - \_boot()
 `void _boot(void);`<br/>
@@ -216,6 +218,13 @@ main program (ie. it doesn't cause a SystemError).<br/>
 These are used "SystemError" functions. The functions are repeatedly jumping to
 themselves, causing the system to hang. Possibly useful for debugging software
 which may hook those functions.<br/>
+A(40h) is called through the A(NNh) jump list, after the event
+(class=F0000010h, spec=1000h) was delivered. A patched function finds the address of
+the instruction at [TCB+88h], and can add 4 to that value to go on after it. It may
+call ReturnFromException. If it returns, then the exception handler goes on with
+the priority 1..3 chains and the HookEntryInt function (the return value is ignored).
+Either way, the program then continues with all registers except k0
+unchanged.<br/>
 
 #### A(4Fh,50h,52h,53h,9Ah,9Bh) B(1Ah..1Fh,21h..23h,2Ah,2Bh,52h,5Ah) C(0Bh) - N/A
 These are additional "SystemError" functions, but they are never used. The
