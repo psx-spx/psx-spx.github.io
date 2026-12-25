@@ -57,6 +57,9 @@ This function is usually called by the kernel. It triggers all events that are
 enabled/busy, and that have the specified class and spec values. Depending on
 the mode, either the callback function is called (mode=1000h), or the event is
 marked as enabled/ready (mode=2000h).<br/>
+Callback functions may use DeliverEvent, OpenEvent, EnableEvent, and CloseEvent (also
+for their own event). If a callback closes its own event and opens a new one in the
+same EvCB, then the new one isn't triggered by the same DeliverEvent call.<br/>
 
 #### B(20h) - UnDeliverEvent(class, spec)
 `void UnDeliverEvent(uint32_t class, uint32_t spec);`<br/>

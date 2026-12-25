@@ -71,6 +71,31 @@ C prototypes for the entries above that have a known signature:<br/>
   int _circgetc(struct CircularBuffer *circ);                                ;C(17h)
 ```
 A(61h), A(6Ch), C(15h) and C(17h) were read from the retail BIOS (SCPH-7001 v4.1): argument count from the registers read, return from whether v0 is set before the return. A(61h) ignores its argument and returns 0, C(15h) returns nothing. The rest come from nugget and OpenBIOS.<br/>
+The device functions for cdrom and memory card return:<br/>
+```
+  Function                                       Okay             Failed
+  dev_cd_open                                    0                -1
+  dev_cd_read                                    number of bytes  -1
+  dev_cd_firstfile                               direntry         0
+  dev_cd_chdir                                   1
+  dev_card_open/erase/undelete/format/rename     0                1
+  dev_card_read/write                            number of bytes  -1
+  dev_card_firstfile                             direntry         0
+  dev_card_close                                 0                1=busy
+```
+dev\_cd\_nextfile and dev\_card\_nextfile return 0 if there are no more files. If
+dev\_cd\_open, dev\_cd\_read, or a memory card function fails, then the error number
+is stored in [fcb+18h]. The memory card functions set it to 0 if okay (but
+dev\_card\_close leaves it unchanged, even if it fails). dev\_cd\_open sets
+[fcb+20h] and [fcb+24h]. The memory card functions use the port number at [fcb+04h].
+dev\_card\_read and dev\_card\_write start at the file position at [fcb+10h], and
+advance it.<br/>
+\_cdevscan calls the device's ioctl function for the files that were opened with
+accessmode bit12 set. "read" does the same before reading, no matter which file is
+read. The kernel of the SCPH-1000 doesn't have this feature, neither in \_cdevscan
+nor in "read".<br/>
+AddDrv and the AddXxxDevice functions (A(96h), A(97h), A(99h)) return 1=okay, or
+0=failed (if all 10 DCBs are used).<br/>
 DelDrv returns 1=okay, or 0=failed (if there is no such device). After
 DelDrv("bu"), opening memory card files fails with error code 13h, but \_card\_info
 does still work. AddMemCardDevice() (which returns 1=okay) installs the device
