@@ -139,7 +139,10 @@ rows are written, and while it is 0 only odd rows are. This applies to polygons,
 lines and rectangles as well as to GP0(02h) fills. A fill takes about half as
 long with the rows skipped. With GP0(E1h).10=1 every row is drawn. See the
 [status register](status-register.md#bits-13-and-31-in-480-line-interlaced-mode)
-for when GPUSTAT.31 changes.<br/>
+for when GPUSTAT.31 changes. It doesn't change during the vblank, so whatever is drawn
+between the vblank IRQ and scanline Y1 gets the same rows in both fields: the odd ones
+with an even GP1(05h) Y, the even ones with an odd Y. This was checked in NTSC with
+rectangles drawn entirely inside the vblank before either field, on v0 and v2 GPUs.<br/>
 A consequence is that a frame drawn in less than one field with the bit cleared
 comes out with half of its lines missing. Drawing to the display area in 480i
 either needs the bit set, or the frame redrawn on every field.<br/>

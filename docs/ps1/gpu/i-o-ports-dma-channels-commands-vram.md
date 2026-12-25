@@ -130,7 +130,10 @@ or rectangles gets one node in, and a GP0(E1h) node plus a 3-word sprite node go
 in as a pair. Then the list waits
 until the GPU takes those words, which is after the command is drawn.<br/>
 Header-only nodes (empty OT entries) add no words, so with the FIFO empty a chain
-of them is walked to the end within a few hundred cycles. During a quad's first
+of them is walked to the end at about 10.2 CPU cycles per node, on v0 and v2 GPUs:
+670 cycles for 64 nodes, 10500 for 1024 and 42000 for 4096. The rate is the same with
+the GPU idle and behind a fill, a rectangle or a copy that is being drawn, with
+addresses going up or down, and with the nodes 4 to 256 bytes apart. During a quad's first
 triangle nothing is fetched, not even empty headers. The DMA acts up to ~200
 cycles after GPUSTAT reports the request.<br/>
 With a node made of
