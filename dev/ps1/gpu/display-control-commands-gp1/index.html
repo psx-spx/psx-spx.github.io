@@ -4624,7 +4624,8 @@ For the human-written reference, see the <a href="/">stable version</a>.
 commands are passed directly to the GPU (ie. they can be sent even when the
 FIFO is full). GP1(03h), GP1(08h) and GP1(10h) were seen to take effect at once, while
 the GPU is still drawing, and the GP0 commands in the FIFO are still carried out
-afterwards. GP1(00h) and GP1(01h) clear the FIFO.<br/></p>
+afterwards. GP1(00h) and GP1(01h) clear the FIFO and stop the command being
+drawn, see <a href="#gp101h-reset-command-buffer">GP1(01h)</a>.<br/></p>
 <h4 id="gp100h-reset-gpu">GP1(00h) - Reset GPU</h4>
 <p><div class="highlight"><pre><span></span><code>  0-23  Not used (zero)
 </code></pre></div>
@@ -4662,8 +4663,8 @@ Because the reset includes GP1(04h)=0, a DMA2 transfer still running stays
 stalled after it: CHCR bit 24 stays set and nothing times out (no change in 3
 seconds), even though GPUSTAT bit 28 reads 1. It carries on once GP1(04h)
 selects a DMA direction again.<br/>
-GP1(00h) can also lose the last words of a DMA upload that has just ended, so wait
-for GPUSTAT.26 first, as for GP1(01h).<br/></p>
+GP1(00h) stops a command that is being drawn, and can lose the last words of a DMA
+upload that has just ended, so wait for GPUSTAT.26 first, as for GP1(01h).<br/></p>
 <h4 id="gp101h-reset-command-buffer">GP1(01h) - Reset Command Buffer</h4>
 <p><div class="highlight"><pre><span></span><code>  0-23  Not used (zero)
 </code></pre></div>
@@ -4683,7 +4684,30 @@ of an unfinished row, GP1(01h) writes them out, where GP1(00h) discards them (se
 Words still in the FIFO are lost. This can hit the last words of a DMA upload that
 has just ended (seen on v0 and v2 GPUs, see
 <a href="../versions/#summary-of-gpu-differences">Versions</a>), so wait for GPUSTAT.26 before
-GP1(01h).<br/></p>
+GP1(01h).<br/>
+A command that has all its parameters and is being drawn is cut short too, by
+GP1(01h) and GP1(00h) alike. The drawing stops within about 50 CPU cycles of the
+write, also in the middle of a row. The pixels drawn so far stay in VRAM and the
+rest are never drawn; a quad stopped in its first triangle doesn't get its second
+one. This was seen with GP0(02h) fills, GP0(80h) copies, lines and untextured
+rectangles and polygons. For example, with GP0(E1h).10=1, a 640x480 fill stopped
+about 1100 cycles after its start has 22 to 24 rows. GP0 commands sent after the reset are
+carried out as usual.<br/>
+The first GPUSTAT read after the write can still show bit 26 as 0. From then on the
+GPU versions differ:<br/></p>
+<ul>
+<li>v0: bit 26 is 1 from the second read on, within 30 cycles of the write.</li>
+<li>v2, GP1(00h): the same. The drawing ends a little earlier than with GP1(01h), by up
+  to about 500 pixels in a fill and 100 in other commands. These are probably pixels
+  the GPU still holds and discards, as in an upload.</li>
+<li>v2, GP1(01h): bit 26 takes up to about 170 cycles.</li>
+</ul>
+<p>A linked list still running behind the command carries on after GP1(01h): the words
+already in the FIFO are lost, and the next node is fetched as usual. To stop it as
+well, clear D2_CHCR first. With D2_CHCR=401h, GP1(04h)=0, GP1(02h) and GP1(01h)
+written in this order during a fill, the fill is cut short and none of the nodes behind
+it are drawn. So to keep the last frame complete, wait for the end of the DMA and then
+for GPUSTAT.26 before such a reset.<br/></p>
 <h4 id="gp102h-acknowledge-gpu-interrupt-irq1">GP1(02h) - Acknowledge GPU Interrupt (IRQ1)</h4>
 <p><div class="highlight"><pre><span></span><code>  0-23  Not used (zero)                                        ;GP1.R.24
 </code></pre></div>
