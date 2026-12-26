@@ -64,6 +64,38 @@ blend mode or dithering bits of GP0(E1h) or sending GP0(E2h..E6h) with unchanged
 values. The same on v0 and v2 GPUs. For what flushes the cache after a change in VRAM, see
 [Clear Cache](i-o-ports-dma-channels-commands-vram.md#clear-cache).<br/>
 
+#### Drawing over the texture being sampled
+A primitive can sample the area it is drawing to. Whether it sees its own pixels there
+depends on when a cache entry is loaded, and on the GPU:<br/>
+
+- A cache entry is loaded as a whole, when the first of its texels is needed. It then
+  keeps what it holds, whatever is drawn over it.
+- The v0 GPU has every earlier pixel in VRAM by the time an entry is loaded.
+- The v2 GPU has a write buffer. It collects pixels and writes them 32 at a time, or 16
+  at a time when it also has to read VRAM for each pixel: with a semi-transparent
+  command (even if no texel has bit 15 set), or with the mask check of GP0(E6h) bit 1.
+  It counts from the first pixel of the primitive, not from a fixed X position. It also
+  loads the next cache entry early, before a full buffer is written.
+
+For example, a 15bpp sprite drawn 16 pixels to the right of its own texels, in the same
+row. 0 is an original texel, 1 a pixel that this sprite has drawn, 2 a copy of such a pixel:<br/>
+```
+  Pixel            0               16              32              48
+  v0               0000000000000000111111111111111122222222222222223333333333333333
+  v2, opaque       0000000000000000000000000000000000001111111111110000000000000000
+  v2, semi         0000000000000000000011111111111100002222222222220000333333333333
+```
+This is the same for rectangles, triangles and quads, and at 4bpp, 8bpp and 15bpp. On the
+v2 GPU a write sometimes comes later than shown, so the result is not always the same.<br/>
+The end of a row empties the write buffer. But in primitives up to 32 pixels wide (16 or less
+if semi-transparent), the first cache entry of a row is loaded before the row above is
+written, and now and then one or more of the next entries, too.<br/>
+The same can happen between two primitives on the v2 GPU: the second one sometimes reads its
+first few texels (up to 12 were seen at 15bpp) before the last pixels of the first one are
+written. In a test with rectangles one row high it did so in about 3% of the cases. GP0(01h) or
+GP0(E1h) between the two does not prevent it. Waiting for GPUSTAT.26 and GPUSTAT.28 does. The v0
+GPU never did it.<br/>
+
 #### CLUT cache
 The GPU draws with a copy of the CLUT, and keeps that copy between drawing commands. It
 is loaded as a whole (16 or 256 colors) when a primitive needs a CLUT that is not

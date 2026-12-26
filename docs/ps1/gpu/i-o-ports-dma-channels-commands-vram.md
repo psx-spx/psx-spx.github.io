@@ -223,7 +223,8 @@ between 4bpp and one of the other color depths, flushes the texture cache, see
 [Texture Caching](texture-caching.md#changing-the-texture-page-or-the-color-depth).<br/>
 Note that it is possible to abuse the texture cache by changing pixels in VRAM
 that the GPU loaded in its cache. This creates unusual drawing effects, but it is
-only seen in some demos, and never in actual games.<br/>
+mostly seen in demos. At least one game draws over the texture it is sampling, see
+[Texture Caching](texture-caching.md#drawing-over-the-texture-being-sampled).<br/>
 
 #### Quick Rectangle Fill
 ```

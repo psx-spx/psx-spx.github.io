@@ -327,7 +327,8 @@ GPU, not 1150 and 1050. Both GPUs.<br/>
   segments behaves like one horizontal line.
 - On the v2 GPU the horizontal semi-transparent line fits between 0.89 and 1.09
   cycles per pixel depending on the blend mode, which is within the scatter of
-  that GPU's 16-pixel chunks.
+  that GPU's 16-pixel chunks (see
+  [Texture Caching](texture-caching.md#drawing-over-the-texture-being-sampled)).
 - GP0(A0h) uploads by DMA in 16-word blocks take about the same time on both GPUs;
   GP0(C0h) downloads of 32x32 and more take 27 to 34% less time on the v2 GPU.
   Uploads take less time per word the larger the blocks are, downloads up to blocks of
