@@ -46,6 +46,7 @@ Because the reset includes GP1(04h)=0, a DMA2 transfer still running stays
 stalled after it: CHCR bit 24 stays set and nothing times out (no change in 3
 seconds), even though GPUSTAT bit 28 reads 1. It carries on once GP1(04h)
 selects a DMA direction again.<br/>
+GP1(00h) flushes the texture cache and the CLUT cache, unlike GP1(01h).<br/>
 GP1(00h) stops a command that is being drawn, and can lose the last words of a DMA
 upload that has just ended, so wait for GPUSTAT.26 first, as for GP1(01h).<br/>
 
