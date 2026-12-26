@@ -4668,14 +4668,16 @@ The need for it depends on how the VRAM was changed:<br/>
 </code></pre></div>
 The texture cache is flushed by any GP0(A0h), GP0(80h) or GP0(C0h) transfer,
 even if it is for a different part of VRAM. The CLUT cache isn't flushed by
-any of them, so changing a palette in place needs GP0(01h), unless something using
-a different CLUT is drawn in between.<br/>
+any of them, so changing a palette in place needs GP0(01h). Drawing something with a
+different CLUT in between also works, but for a 256 color palette it has to be 8bpp, see
+<a href="../texture-caching/#clut-cache">CLUT cache</a>.<br/>
 GP1(00h) flushes both caches, GP1(01h) neither. Changing the texture page, or changing
 between 4bpp and one of the other color depths, flushes the texture cache, see
 <a href="../texture-caching/#changing-the-texture-page-or-the-color-depth">Texture Caching</a>.<br/>
 Note that it is possible to abuse the texture cache by changing pixels in VRAM
 that the GPU loaded in its cache. This creates unusual drawing effects, but it is
-only seen in some demos, and never in actual games.<br/></p>
+mostly seen in demos. At least one game draws over the texture it is sampling, see
+<a href="../texture-caching/#drawing-over-the-texture-being-sampled">Texture Caching</a>.<br/></p>
 <h4 id="quick-rectangle-fill">Quick Rectangle Fill</h4>
 <p><div class="highlight"><pre><span></span><code>  1st  Color+Command     (02BbGgRrh)  ;24bit RGB value (see note)
   2nd  Top Left Corner   (YyyyXxxxh)  ;Xpos counted in halfwords, steps of 10h
