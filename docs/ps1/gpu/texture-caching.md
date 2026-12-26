@@ -122,7 +122,11 @@ For example, these three primitives drawn one after the other:<br/>
   8bpp, CLUT A again   0-15            all from A
 ```
 If CLUT A was changed in VRAM after the first one, without GP0(01h), the third one shows
-new colors 0-15 and old colors 16-255. A 4bpp primitive after an 8bpp one with the same
+new colors 0-15 and old colors 16-255. So using another CLUT in between and then going
+back is not always enough to reload a palette. To reload all 256 colors, send GP0(01h), or draw
+something at 8bpp with another CLUT in between (a rectangle outside the drawing area will do).
+For a 4bpp palette, any other CLUT in between is enough, at 4bpp or 8bpp.<br/>
+A 4bpp primitive after an 8bpp one with the same
 CLUT loads nothing. The same on v0 and v2 GPUs.<br/>
 A load takes this long, in CPU cycles (33.8688 MHz):<br/>
 ```

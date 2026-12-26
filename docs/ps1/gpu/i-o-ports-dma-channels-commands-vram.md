@@ -216,8 +216,9 @@ The need for it depends on how the VRAM was changed:<br/>
 ```
 The texture cache is flushed by any GP0(A0h), GP0(80h) or GP0(C0h) transfer,
 even if it is for a different part of VRAM. The CLUT cache isn't flushed by
-any of them, so changing a palette in place needs GP0(01h), unless something using
-a different CLUT is drawn in between.<br/>
+any of them, so changing a palette in place needs GP0(01h). Drawing something with a
+different CLUT in between also works, but for a 256 color palette it has to be 8bpp, see
+[CLUT cache](texture-caching.md#clut-cache).<br/>
 GP1(00h) flushes both caches, GP1(01h) neither. Changing the texture page, or changing
 between 4bpp and one of the other color depths, flushes the texture cache, see
 [Texture Caching](texture-caching.md#changing-the-texture-page-or-the-color-depth).<br/>
