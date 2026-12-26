@@ -114,15 +114,21 @@ Colors 0-15 and colors 16-255 are tracked separately:<br/>
   8bpp        only 16-255 are from its CLUT           0-15
   8bpp        16-255 are not from its CLUT            0-255
 ```
-So a 4bpp primitive after an 8bpp one with the same CLUT loads nothing. After an 8bpp
-primitive with CLUT A and a 4bpp one with CLUT B, the next 8bpp one with CLUT A loads
-colors 0-15 only: if the palette was changed without GP0(01h), it shows new colors 0-15
-and old colors 16-255. The same on v0 and v2 GPUs.<br/>
+For example, these three primitives drawn one after the other:<br/>
+```
+  Primitive            Colors loaded   In the cache afterwards
+  8bpp, CLUT A         0-255           all from A
+  4bpp, CLUT B         0-15            0-15 from B, 16-255 still from A
+  8bpp, CLUT A again   0-15            all from A
+```
+If CLUT A was changed in VRAM after the first one, without GP0(01h), the third one shows
+new colors 0-15 and old colors 16-255. A 4bpp primitive after an 8bpp one with the same
+CLUT loads nothing. The same on v0 and v2 GPUs.<br/>
 A load takes this long, in CPU cycles (33.8688 MHz):<br/>
 ```
   Colors loaded        v0 GPU   v2 GPU
   16 (4bpp)                21       25
-  0-15 only (8bpp)         21       25
+  0-15 (8bpp, see above)   21       25
   0-255 (8bpp)            265      275
 ```
 This is about one cycle per color, plus 5 to 10, and comes on top of the drawing time.
