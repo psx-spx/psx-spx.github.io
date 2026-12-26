@@ -122,8 +122,9 @@ For example, these three primitives drawn one after the other:<br/>
   8bpp, CLUT A again   0-15            all from A
 ```
 If CLUT A was changed in VRAM after the first one, without GP0(01h), the third one shows
-new colors 0-15 and old colors 16-255. So using another CLUT in between and then going
-back is not always enough to reload a palette. To reload all 256 colors, send GP0(01h), or draw
+new colors 0-15 and old colors 16-255. Drawing with CLUT A again right away, at the same
+color depth, loads nothing and shows only old colors. So neither giving the same CLUT again nor
+using another one in between is always enough to reload a palette. To reload all 256 colors, send GP0(01h), or draw
 something at 8bpp with another CLUT in between (a rectangle outside the drawing area will do).
 For a 4bpp palette, any other CLUT in between is enough, at 4bpp or 8bpp.<br/>
 A 4bpp primitive after an 8bpp one with the same
