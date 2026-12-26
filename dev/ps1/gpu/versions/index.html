@@ -4462,6 +4462,14 @@ patterns.<br/></p>
 <p>The v0 GPU uses two Dual-ported VRAM chips. Each has two 16bit databusses, one
 for CPU/DMA/rendering access, and one for output to the video DAC. The v2 GPU
 uses a normal DRAM chip (with a single 32bit databus).<br/>
+On the v0 GPU, the display does not read VRAM pixel by pixel. Each VRAM chip has a buffer
+for one row of its memory. Once per scanline, a single cycle on the rendering bus copies a whole
+row into that buffer. The chip then shifts it out on the second bus, with a clock of its own.
+A row is 512 halfwords in each of the two chips, together one line of VRAM (1024
+halfwords). Texels and CLUTs are read on the rendering bus, like everything else that
+is drawn.<br/>
+The v2 GPU has to read the pixels for the display on the same bus that it draws with. This is why
+its drawing gets slower while lines are being displayed.<br/>
 Measured drawing and transfer times for both are in
 <a href="../drawing-timings/">Drawing Timings</a>.<br/>
 The v0 GPU does not slow down on memory accesses performed simultaneously with DAC
