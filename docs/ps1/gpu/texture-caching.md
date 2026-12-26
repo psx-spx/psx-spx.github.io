@@ -64,6 +64,38 @@ blend mode or dithering bits of GP0(E1h) or sending GP0(E2h..E6h) with unchanged
 values. The same on v0 and v2 GPUs. For what flushes the cache after a change in VRAM, see
 [Clear Cache](i-o-ports-dma-channels-commands-vram.md#clear-cache).<br/>
 
+#### Drawing over the texture being sampled
+A primitive can sample the area it is drawing to. Whether it sees its own pixels there
+depends on when a cache entry is loaded, and on the GPU:<br/>
+
+- A cache entry is loaded as a whole, when the first of its texels is needed. It then
+  keeps what it holds, whatever is drawn over it.
+- The v0 GPU has every earlier pixel in VRAM by the time an entry is loaded.
+- The v2 GPU has a write buffer. It collects pixels and writes them 32 at a time, or 16
+  at a time when it also has to read VRAM for each pixel: with a semi-transparent
+  command (even if no texel has bit 15 set), or with the mask check of GP0(E6h) bit 1.
+  It counts from the first pixel of the primitive, not from a fixed X position. It also
+  loads the next cache entry early, before a full buffer is written.
+
+For example, a 15bpp sprite drawn 16 pixels to the right of its own texels, in the same
+row. 0 is an original texel, 1 a pixel that this sprite has drawn, 2 a copy of such a pixel:<br/>
+```
+  Pixel            0               16              32              48
+  v0               0000000000000000111111111111111122222222222222223333333333333333
+  v2, opaque       0000000000000000000000000000000000001111111111110000000000000000
+  v2, semi         0000000000000000000011111111111100002222222222220000333333333333
+```
+This is the same for rectangles, triangles and quads, and at 4bpp, 8bpp and 15bpp. On the
+v2 GPU a write sometimes comes later than shown, so the result is not always the same.<br/>
+The end of a row empties the write buffer. But in primitives up to 32 pixels wide (16 or less
+if semi-transparent), the first cache entry of a row is loaded before the row above is
+written, and now and then one or more of the next entries, too.<br/>
+The same can happen between two primitives on the v2 GPU: the second one sometimes reads its
+first few texels (up to 12 were seen at 15bpp) before the last pixels of the first one are
+written. In a test with rectangles one row high it did so in about 3% of the cases. GP0(01h) or
+GP0(E1h) between the two does not prevent it. Waiting for GPUSTAT.26 and GPUSTAT.28 does. The v0
+GPU never did it.<br/>
+
 #### CLUT cache
 The GPU draws with a copy of the CLUT, and keeps that copy between drawing commands. It
 is loaded as a whole (16 or 256 colors) when a primitive needs a CLUT that is not
@@ -82,15 +114,26 @@ Colors 0-15 and colors 16-255 are tracked separately:<br/>
   8bpp        only 16-255 are from its CLUT           0-15
   8bpp        16-255 are not from its CLUT            0-255
 ```
-So a 4bpp primitive after an 8bpp one with the same CLUT loads nothing. After an 8bpp
-primitive with CLUT A and a 4bpp one with CLUT B, the next 8bpp one with CLUT A loads
-colors 0-15 only: if the palette was changed without GP0(01h), it shows new colors 0-15
-and old colors 16-255. The same on v0 and v2 GPUs.<br/>
+For example, these three primitives drawn one after the other:<br/>
+```
+  Primitive            Colors loaded   In the cache afterwards
+  8bpp, CLUT A         0-255           all from A
+  4bpp, CLUT B         0-15            0-15 from B, 16-255 still from A
+  8bpp, CLUT A again   0-15            all from A
+```
+If CLUT A was changed in VRAM after the first one, without GP0(01h), the third one shows
+new colors 0-15 and old colors 16-255. Drawing with CLUT A again right away, at the same
+color depth, loads nothing and shows only old colors. So neither giving the same CLUT again nor
+using another one in between is always enough to reload a palette. To reload all 256 colors, send GP0(01h), or draw
+something at 8bpp with another CLUT in between (a rectangle outside the drawing area will do).
+For a 4bpp palette, any other CLUT in between is enough, at 4bpp or 8bpp.<br/>
+A 4bpp primitive after an 8bpp one with the same
+CLUT loads nothing. The same on v0 and v2 GPUs.<br/>
 A load takes this long, in CPU cycles (33.8688 MHz):<br/>
 ```
   Colors loaded        v0 GPU   v2 GPU
   16 (4bpp)                21       25
-  0-15 only (8bpp)         21       25
+  0-15 (8bpp, see above)   21       25
   0-255 (8bpp)            265      275
 ```
 This is about one cycle per color, plus 5 to 10, and comes on top of the drawing time.
