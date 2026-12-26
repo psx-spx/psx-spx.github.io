@@ -49,6 +49,21 @@ The cache can hold only one cache entry by the same number. For example, if a
 piece of texture spans multiple cache blocks and it has data on entry 9 of block
 1, but also on entry 9 of block 2, these cannot be in the cache at once.<br/>
 
+#### Changing the texture page or the color depth
+The cache holds texels of one texture page only. Changing the page base (GP0(E1h) bits
+0-4, or the texpage attribute of a polygon) flushes it, even if nothing is drawn from
+the new page and the old one is selected again right after. A polygon that is too large
+to be drawn still changes the page, so it flushes the cache, too.<br/>
+Changing the color depth:<br/>
+```
+  Between 4bpp and 8bpp or 15bpp     flushes the cache
+  Between 8bpp and 15bpp             keeps it, texels loaded at one are used at the other
+```
+Sending the same page and depth again flushes nothing, and neither does changing the
+blend mode or dithering bits of GP0(E1h) or sending GP0(E2h..E6h) with unchanged
+values. The same on v0 and v2 GPUs. For what flushes the cache after a change in VRAM, see
+[Clear Cache](i-o-ports-dma-channels-commands-vram.md#clear-cache).<br/>
+
 #### CLUT cache
 The GPU draws with a copy of the CLUT, and keeps that copy between drawing commands. It
 is loaded as a whole (16 or 256 colors) when a primitive needs a CLUT that is not
@@ -71,3 +86,13 @@ So a 4bpp primitive after an 8bpp one with the same CLUT loads nothing. After an
 primitive with CLUT A and a 4bpp one with CLUT B, the next 8bpp one with CLUT A loads
 colors 0-15 only: if the palette was changed without GP0(01h), it shows new colors 0-15
 and old colors 16-255. The same on v0 and v2 GPUs.<br/>
+A load takes this long, in CPU cycles (33.8688 MHz):<br/>
+```
+  Colors loaded        v0 GPU   v2 GPU
+  16 (4bpp)                21       25
+  0-15 only (8bpp)         21       25
+  0-255 (8bpp)            265      275
+```
+This is about one cycle per color, plus 5 to 10, and comes on top of the drawing time.
+Rectangles of 1x1 to 64x64 pixels pay the same, within 3 cycles on the v0 GPU, and
+within 5 (16 colors) or 13 (256 colors) on the v2 GPU.<br/>

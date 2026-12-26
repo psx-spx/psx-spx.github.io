@@ -164,7 +164,8 @@ GPU, not 1150 and 1050. Both GPUs.<br/>
   The texture depth does not matter for cached texels. Uncached means the cache (and CLUT
   cache) was invalidated with GP0(01h) before the draw and the texture is mapped
   1:1, so no texel is fetched twice. Most textured primitives fall in between.
-- The setup of 4bpp and 8bpp uncached primitives includes loading the CLUT.
+- The setup of 4bpp and 8bpp uncached primitives includes loading the CLUT, see
+  [CLUT cache](texture-caching.md#clut-cache) for what a load costs.
 - Rectangles cost the same with a raw texture and a modulated one. Gouraud
   shading on a textured polygon adds setup and leaves the per-pixel cost of the
   textured polygon unchanged.
