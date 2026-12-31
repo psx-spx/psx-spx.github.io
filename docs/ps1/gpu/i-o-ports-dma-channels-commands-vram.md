@@ -43,7 +43,7 @@ With GP1(04h)=1, bit 25 reads 0 once 9 words are counted in the FIFO behind a
 busy GPU. That is the 10th or 11th word written, as the GPU has already taken one
 or two. It comes before the 16 words are used up. Bit 25 goes back to 1 as the
 GPU takes words. The count is 5 bits wide: bit 25 reads 1 again at the 33rd word
-written and falls once 9 more are counted. GP0(00h) words never clear it.
+written and falls once 9 more are counted.
 Waiting for bit 25 before each write is enough to stream any amount of data. That
 includes a poly-line much longer than the FIFO: the GPU consumes it one segment
 at a time, and a 60-vertex poly-line written this way draws completely. Without
@@ -70,9 +70,9 @@ a stream. Bit 28 also reads 0 throughout such a stream.<br/>
 DMA2 transfers:
 ```
   DMA2 mode  GP1(04h)  Result
-  1 (block)  1         completes, but 16-word blocks lose words (lines,
-                       polygons and rectangles); 1-word blocks are exact,
-                       poly-lines included
+  1 (block)  1         completes. Blocks of up to 8 words are intact (tested
+                       with rectangles, 1-word blocks also with poly-lines),
+                       blocks of 12 and 16 words lose words
   1 (block)  2         hangs if a block ends inside a polygon or line command
                        (poly-lines included); blocks of whole commands are fine,
                        rectangles do not hang
@@ -156,11 +156,17 @@ the GP0(E6h), the quad's packet, which keeps its slots during the first
 triangle, and the 11 words that fit behind it. Linking each primitive as its
 own node avoids the problem; packing several primitives into one node does
 not, as soon as the GPU can be busy when the node starts.<br/>
-Not every GP0 command takes up space in the FIFO. GP0(00h), GP0(04h..1Eh), GP0(E0h),
-GP0(E3h..E5h) and GP0(E7h..EFh) do not take up space in it, even while the GPU
-is busy. GP0(01h), GP0(1Fh), GP0(E1h), GP0(E2h), GP0(E6h) and all drawing and
-transfer commands are queued. GP0(03h) is queued on v2 GPUs only. GP0(E3h..E5h) still
-take effect in order with the rectangles, polygons and lines queued before them. See
+Every word sent to GP0 takes a slot in the FIFO. But some commands don't wait for the
+drawing to finish: once GP0(00h), GP0(04h..1Eh), GP0(E0h), GP0(E3h..E5h) or
+GP0(E7h..FFh) is the next word in the FIFO, the GPU takes it at once, even while it
+draws. (Of these, 00h, 04h-08h, 1Eh, E0h, E3h-E5h, E7h, EFh, F0h, FAh, FBh and FFh were
+tested in this way.) So behind a slow triangle, 40 words of GP0(00h) are gone before
+the dots after them arrive, and the FIFO reads as empty. With one dot in front of them,
+they have to wait behind it and fill the FIFO like all other words. GP0(01h),
+GP0(1Fh), GP0(E1h), GP0(E2h), GP0(E6h) and all drawing and transfer commands wait for the
+drawing to finish. GP0(03h) waits on v2 GPUs only.<br/>
+GP0(E3h..E5h) still take effect in order: they apply to the primitives sent after them.
+A triangle that is already being drawn is neither cut nor moved by them. See
 [Other Commands](other-commands.md).<br/>
 
 #### GP0 FIFO overflow
@@ -169,9 +175,10 @@ replaces the oldest one, and the count goes on and wraps at 32. The read positio
 stays where it was. This is the same for words from DMA2 and from the CPU, and on v0
 and v2 GPUs.<br/>
 The GPU also holds the start of the next command outside of the ring while it draws.
-With M words sent behind that part, it then takes M mod 32 words, beginning with the
-slot of the first of them. Where that is more than 16 words, it goes around the ring
-again and executes some of them twice.<br/>
+Words that are taken while it draws (see above) are gone from the count, and all others
+are included, GP0(00h) too. With M words sent behind that part, it then takes M mod 32
+words, beginning with the slot of the first of them. Where that is more than 16 words,
+it goes around the ring again and executes some of them twice.<br/>
 For example, a node with nothing but GP0(68h) dots (2 words each, W0, W1, and so on)
 behind a large triangle in a node of its own. The GPU holds W0 and W1:
 ```
@@ -194,21 +201,28 @@ the next command the GPU holds depends on the command:
   Next command     Held     Remaining words
   GP0(E2h)         1 word   -
   GP0(60h), (68h)  all      -
+  GP0(02h)         all      -
+  flat line        all      -
   flat triangle    1 word   read from the ring when it is drawn; it then takes 3
                             words, even if the count is lower by then (it wraps
                             below 0)
   flat quad        1 word   read from the ring when it is drawn; it waits until
                             the count is at least 4
+  GP0(80h)         1 word   the same, for a count of at least 3
+  shaded line      1 word   like a triangle. If the count wraps, the GPU also takes
+                            2 words in the middle of the transfer (W12-W13 or
+                            W28-W29 with dots behind the line)
 ```
 So the vertices of a polygon can be overwritten while it waits, and it is then drawn
 with other words as its vertices. While a quad waits with a count of 2 or 3, GPUSTAT
 bit 28 stays 0, which can stop a list for good, as described above. With a count of 0
-it reads 1. Other commands were not measured as the next command.<br/>
-A count of exactly 31 right after a rectangle is a special case: the GPU takes
+it reads 1. A waiting GP0(80h) leaves it at 1. Other commands were not measured as the
+next command.<br/>
+A count of exactly 31 right after a rectangle or a fill is a special case: the GPU takes
 nothing, and GPUSTAT bit 26 stays 0, while bits 25 and 28 read 1, even before the slow
 command is finished. The next word sent, for example the first one of the next node,
 makes the count 0 and is lost too, and the GPU goes on with the word after it. After
-GP0(E2h) or a triangle, a count of 31 is taken like any other.<br/>
+GP0(E2h), a line or a triangle, a count of 31 is taken like any other.<br/>
 If the slow command is in the same node as the words behind it, the GPU takes the next
 command as soon as the setup of the slow one is done, in the middle of the transfer.
 Which words it finds in the ring at that moment depends on the timing: with a large

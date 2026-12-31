@@ -186,6 +186,6 @@ So bit 28 does not mean that an upload is finished. DMA2 in that state keeps
 sending words, and the GPU takes them as image data. This holds however long the
 GPU waits, for a transfer one word short of a valid size as for a huge one.<br/>
 Bit25: This is the DMA Request bit. It is also useful for non-DMA transfers,
-especially in the FIFO State mode. With GP1(04h)=2 it follows bit 28 within a few
+especially with GP1(04h)=1. With GP1(04h)=2 it follows bit 28 within a few
 cycles: a read can catch bit 28 already set and bit 25 still clear, but not the
 other way round.<br/>

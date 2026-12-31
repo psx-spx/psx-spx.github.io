@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760px" height="430px" viewBox="0 0 760 430" role="img" aria-label="GPU ports, FIFO and DMA request"><defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0.5 L8,4 L0,7.5 z" fill="#1a7f37"/></marker><marker id="b" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0.5 L8,4 L0,7.5 z" fill="#b35900"/></marker></defs>
+<rect width="760" height="430" fill="#fff"/>
+<rect x="10" y="10" width="200" height="410" fill="none" stroke="#57606a" stroke-dasharray="5 4"/>
+<text x="18" y="27" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="bold" text-anchor="start">CPU chip</text>
+<rect x="330" y="10" width="420" height="410" fill="none" stroke="#57606a" stroke-dasharray="5 4"/>
+<text x="338" y="27" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="bold" text-anchor="start">GPU chip</text>
+<text x="270" y="182" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="normal" text-anchor="middle">reads: GPUREAD</text>
+<text x="270" y="197" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="normal" text-anchor="middle">and GPUSTAT</text>
+<rect x="35" y="55" width="150" height="44" fill="#f6f8fa" stroke="#222"/>
+<text x="110.0" y="73.5" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="normal" text-anchor="middle">MIPS CPU</text>
+<text x="110.0" y="88.5" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="normal" text-anchor="middle">loads and stores</text>
+<rect x="35" y="215" width="150" height="60" fill="#f6f8fa" stroke="#222"/>
+<text x="110.0" y="241.5" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="normal" text-anchor="middle">DMA controller</text>
+<text x="110.0" y="256.5" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="normal" text-anchor="middle">channel 2</text>
+<rect x="240" y="55" width="60" height="110" fill="#f6f8fa" stroke="#222"/>
+<text x="270.0" y="106.5" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="normal" text-anchor="middle">32-bit</text>
+<text x="270.0" y="121.5" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="normal" text-anchor="middle">bus</text>
+<path d="M185,77 L238,77" fill="none" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M110,215 L110,140 L238,140" fill="none" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="360" y="55" width="110" height="44" fill="#f6f8fa" stroke="#222"/>
+<text x="415.0" y="73.5" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="normal" text-anchor="middle">GP0 write</text>
+<text x="415.0" y="88.5" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="normal" text-anchor="middle">16-word FIFO</text>
+<rect x="560" y="55" width="160" height="44" fill="#f6f8fa" stroke="#222"/>
+<text x="640.0" y="73.5" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="normal" text-anchor="middle">Command decoder</text>
+<text x="640.0" y="88.5" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="normal" text-anchor="middle">and drawing</text>
+<rect x="360" y="121" width="110" height="44" fill="#f6f8fa" stroke="#222"/>
+<text x="415.0" y="139.5" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="normal" text-anchor="middle">GP1</text>
+<text x="415.0" y="154.5" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="normal" text-anchor="middle">control port</text>
+<path d="M300,77 L358,77" fill="none" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="316" y="68" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="normal" text-anchor="middle">GP0</text>
+<path d="M300,143 L358,143" fill="none" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="316" y="134" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="normal" text-anchor="middle">GP1</text>
+<path d="M470,77 L558,77" fill="none" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M470,143 L640,143 L640,101" fill="none" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="585" y="134" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="normal" text-anchor="middle">past the FIFO</text>
+<rect x="360" y="215" width="150" height="60" fill="#f6f8fa" stroke="#222"/>
+<text x="435.0" y="241.5" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="normal" text-anchor="middle">Request select</text>
+<text x="435.0" y="256.5" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="normal" text-anchor="middle">GP1(04h) bits 0-1</text>
+<path d="M415,165 L415,213" fill="none" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M358,245 L187,245" fill="none" stroke="#b35900" stroke-width="1.5" marker-end="url(#b)"/>
+<text x="272" y="238" fill="#b35900" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="bold" text-anchor="middle">DREQ</text>
+<text x="362" y="305" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="bold" text-anchor="start">0:</text>
+<text x="382" y="305" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="normal" text-anchor="start">off </text>
+<text x="362" y="327" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="bold" text-anchor="start">1:</text>
+<text x="382" y="327" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="normal" text-anchor="start">count below 9 (GPUSTAT.25 in this mode)</text>
+<text x="362" y="349" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="bold" text-anchor="start">2:</text>
+<text x="382" y="349" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="normal" text-anchor="start">ready for a new command or block (GPUSTAT.28)</text>
+<text x="362" y="371" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="bold" text-anchor="start">3:</text>
+<text x="382" y="371" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="normal" text-anchor="start">VRAM data ready to be read (GPUSTAT.27)</text>
+<path d="M430,99 L430,109 L530,109 L530,235 L512,235" fill="none" stroke="#b35900" stroke-width="1.5" marker-end="url(#b)"/>
+<path d="M700,99 L700,255 L512,255" fill="none" stroke="#b35900" stroke-width="1.5" marker-end="url(#b)"/>
+<text x="536" y="190" fill="#b35900" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="normal" text-anchor="start">count</text>
+<text x="694" y="205" fill="#b35900" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="normal" text-anchor="end">command state</text>
+<text x="362" y="400" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="normal" text-anchor="start">GPUSTAT.25 always shows the selected request.</text>
+</svg>

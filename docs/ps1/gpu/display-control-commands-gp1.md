@@ -113,19 +113,37 @@ the television set). VBlank IRQ0 keeps coming every frame with the display off.<
 
 #### GP1(04h) - DMA Direction / Data Request
 ```
-  0-1  DMD  DMA Direction (0=Off, 1=WFNF, 2=WFEP, 3=RFFL) ;GP1.R.29-30
-              0 ---> DMA requests off
-              1 ---> DMA request on GP0 write FIFO not full (off at 9 words, see below)
-              2 ---> DMA request on GP0 write FIFO empty
-              3 ---> DMA request while GPUREAD data is ready
+  0-1  DMD  DMA Direction                                 ;GP1.R.29-30
+              0 ---> No request (off)
+              1 ---> Request while less than 9 words are counted in the GP0 FIFO
+              2 ---> Request while the GPU can take a block or node (GPUSTAT.28)
+              3 ---> Request while VRAM data is ready to be read (GPUSTAT.27)
   2-23      Not used (zero)
 ```
-Notes: Manually sending/reading data by software (non-DMA) is ALWAYS possible,
-regardless of the GP1(04h) setting. The GP1(04h) setting does affect the
-meaning of GP1.R.DREQ.<br/>
-With GP1(04h)=1 the request drops once 9 words are counted in the FIFO, though it
-holds 16. Behind a quad's first triangle fewer new words fit, see
-[GP0 write FIFO](i-o-ports-dma-channels-commands-vram.md#gp0-write-fifo).<br/>
+![The two GPU ports, the FIFO and the DMA request](diagrams/gpu-ports.svg)
+
+The DMA controller is part of the CPU chip. The GPU only sees reads and writes on
+its two ports, and doesn't treat words from the DMA and from the CPU differently:
+everything written to GP0 goes through the same FIFO, in every mode. GP1 goes past the
+FIFO. What the GPU gives back to the DMA controller is one signal, the request (DREQ;
+the DMA controller answers on DACK).
+This command only selects what the GPU shows on that signal, and GPUSTAT bit 25 reads the
+same. It doesn't open, close or redirect anything: the CPU can always write to GP0 and
+read GPUREAD, whatever is set here.<br/>
+DMA2 looks at the request before each block (SyncMode 1) or each list node (SyncMode
+2). The words of one block or node are then sent without looking at it again.<br/>
+```
+  Mode  Use                  Limits
+  1     blocks to GP0        blocks of up to 8 words arrive intact. Larger blocks
+                             lose words, as up to 8 words can be counted already
+                             when the block starts, and the FIFO holds 16
+  2     blocks to GP0,       blocks of 16 words are fine. The request drops at the
+        linked lists         command word of a polygon or line until its last word is
+                             in, so a block or node must not end inside one
+  3     GPUREAD to RAM       after GP0(C0h) and its parameters
+```
+See [GP0 write FIFO](i-o-ports-dma-channels-commands-vram.md#gp0-write-fifo) for
+details on modes 1 and 2.<br/>
 
 #### Display start/end
 Specifies where the display area is positioned on the screen, and how much data
