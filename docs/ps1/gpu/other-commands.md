@@ -25,10 +25,17 @@ On v2 GPUs, this makes drawing slower. CPU cycles added for each row, with a val
 A flat 64x200 rectangle takes 7168 CPU cycles with 0, and 2984 more with 15. A steep line
 can take several times as long with 15. Sprites and semi-transparent rectangles are hardly
 slowed down by small values.<br/>
+Polygons are slowed down as well, also textured and shaded ones: with a value of 8, a
+textured triangle of 64x100 pixels takes 4440 CPU cycles instead of 3648, and a textured
+gouraud quad of 32x32 pixels takes 1998 instead of 1494.<br/>
 What is drawn stays the same, and so do the contents of VRAM. The value can't be read back.
 GP1(00h) doesn't change it, so it stays in place until the next GP0(03h) or a reset of
 the console. Its purpose is unknown; it looks like a setting for the timing of the
-video memory. It doesn't seem to be used by any games.<br/>
+video memory.<br/>
+No game is known to use it on purpose, but at least one sends it by accident. The size of
+one of its list nodes is a word too large, so the GPU also gets the word behind the packet.
+That is the header of another node, 030A8AF8h, which sets a value of 8. As the game
+doesn't send the command again, everything it draws from then on is slower on v2 GPUs.<br/>
 The command waits in the FIFO until the drawing is finished, like GP0(E1h).<br/>
 On v0 GPUs it does nothing, and doesn't wait, like GP0(00h).<br/>
 
