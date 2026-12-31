@@ -4498,6 +4498,15 @@ Param=3F1h..3FFh is rounded-up and handled as Xsiz=400h.<br/></p>
 <p>Note that because of the height (Ysiz) masking, a maximum of 511 rows can be
 filled in a single command. Calling a fill with a full VRAM height of 512 rows
 will be ineffective as the height will be masked to 0.<br/></p>
+<p>On v2 GPUs, a fill that follows another fill directly can come out wrong. In
+lists of small fills, sent by DMA or by the CPU, up to about one in a hundred
+had its first row left out, and its other rows in the color of the fill before
+it or in another wrong color. More rarely, one row had the color of the next
+fill. Waiting until the GPU is idle again (GPUSTAT bit 26) before each fill
+avoids it, and so does a 1x1 rectangle between two fills. GP0(00h) or GP0(E1h)
+in between does not help. It was seen with 16x5 to 16x8, 32x8 and 32x16 pixels,
+not with 16x1, 16x2, 16x4, 16x12, 16x16, 16x32, 16x64 or 256x8, and never on the
+v0 GPU.<br/></p>
 <p>The 9-bit Ysiz mask is intrinsic to GP0(02h) and applies regardless of the
 GP1(09h) state on 2 MB systems. Even with the upper bank enabled, a single
 fast-fill can only cover 511 rows at a time; covering the full 1024-row
