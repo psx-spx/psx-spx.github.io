@@ -27,12 +27,13 @@ for other renamed registers.<br/>
   25    DREQ  DMA / Data Request, meaning depends on GP1(04h) DMA Direction:
                 When GP1(04h)=0 ---> Always zero (0)
                 When GP1(04h)=1 ---> GP0 write FIFO below 9 words (0=No, 1=Yes)
-                When GP1(04h)=2 ---> Same as WFEP
-                When GP1(04h)=3 ---> Same as RFFL
+                When GP1(04h)=2 ---> Same as bit 28
+                When GP1(04h)=3 ---> Same as bit 27
   26    IDLE  Ready to receive Cmd Word   (0=No, 1=Ready)  ;GP0(...) ;via GP0 write
   27    RFFL  GP0 read data ready         (0=No, 1=Ready)  ;GP0(C0h) ;via GPUREAD
-  28    WFEP  GP0 write FIFO empty        (0=No, 1=Empty)  ;GP0(...) ;via GP0 write
-  29-30 DMD   DMA Direction               (0=Off, 1=WFNF, 2=WFEP, 3=RFFL)    ;GP1(04h).0-1
+  28    WFEP  Ready for a DMA block/node  (0=No, 1=Ready)  ;GP0(...) ;via GP0 write
+  29-30 DMD   DMA Direction, selects the DMA request (0=Off, 1=GP0 FIFO below 9
+              words, 2=Bit 28, 3=Bit 27)                                ;GP1(04h).0-1
   31    ODE   LSB of the VRAM row being displayed (see below)
 ```
 Bits 0-8 are also changed by the texpage attribute of a textured polygon, bits 9-10
@@ -151,7 +152,8 @@ PAL video clock and the others from an NTSC one.<br/>
 Further GPU status information can be retrieved via GP1(10h) and GP0(C0h).<br/>
 
 #### Ready Bits
-WFEP (bit 28): For Polygon and Line Rendering commands, the bit gets cleared
+WFEP (bit 28): Reads 0 while words are waiting in the GP0 FIFO, but it is more than a
+"FIFO empty" flag. For Polygon and Line Rendering commands, the bit gets cleared
 immediately after receiving the command word (ie. before receiving the vertex
 parameters). It does not stay cleared while the command draws: bit 28 reads 1
 while a triangle, rectangle, fill or copy is still being drawn, and only bit 26
@@ -186,6 +188,6 @@ So bit 28 does not mean that an upload is finished. DMA2 in that state keeps
 sending words, and the GPU takes them as image data. This holds however long the
 GPU waits, for a transfer one word short of a valid size as for a huge one.<br/>
 Bit25: This is the DMA Request bit. It is also useful for non-DMA transfers,
-especially in the FIFO State mode. With GP1(04h)=2 it follows bit 28 within a few
+especially with GP1(04h)=1. With GP1(04h)=2 it follows bit 28 within a few
 cycles: a read can catch bit 28 already set and bit 25 still clear, but not the
 other way round.<br/>
