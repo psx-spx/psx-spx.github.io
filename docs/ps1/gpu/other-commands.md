@@ -35,9 +35,11 @@ video memory.<br/>
 No game is known to use it on purpose, but some send it by accident. The usual cause is
 a list node whose size is a word too large, so the GPU also gets the word behind the
 packet. If that is the header of a 3-word node, it reads as GP0(03h), and the low
-bits of the address in it are the value. For example, 030A8AF8h sets 8. A game that sends
-such a word once, and never GP0(03h) with 0, draws everything after it more slowly on v2
-GPUs. Others send different values all the time.<br/>
+bits of the address in it are the value. For example, Silent Hill does this during the
+black screen before its first scene in the fog: the European version sends 030A8AF8h,
+which sets 8, and the US version 030A8F1Ch, which sets 12. Without a later GP0(03h), all
+drawing after it is slower on v2 GPUs. Other games send different values all the
+time.<br/>
 The command waits in the FIFO until the drawing is finished, like GP0(E1h).<br/>
 On v0 GPUs it does nothing, and doesn't wait, like GP0(00h).<br/>
 
