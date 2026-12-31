@@ -4722,19 +4722,91 @@ NTSC on a PAL screen if NTSC mode is selected."<br/>
 The "Off" setting displays a black picture (and still sends /SYNC signals to
 the television set). VBlank IRQ0 keeps coming every frame with the display off.<br/></p>
 <h4 id="gp104h-dma-direction-data-request">GP1(04h) - DMA Direction / Data Request</h4>
-<p><div class="highlight"><pre><span></span><code>  0-1  DMD  DMA Direction (0=Off, 1=WFNF, 2=WFEP, 3=RFFL) ;GP1.R.29-30
-              0 ---&gt; DMA requests off
-              1 ---&gt; DMA request on GP0 write FIFO not full (off at 9 words, see below)
-              2 ---&gt; DMA request on GP0 write FIFO empty
-              3 ---&gt; DMA request while GPUREAD data is ready
+<div class="highlight"><pre><span></span><code>  0-1  DMD  DMA Direction                                 ;GP1.R.29-30
+              0 ---&gt; No request (off)
+              1 ---&gt; Request while less than 9 words are counted in the GP0 FIFO
+              2 ---&gt; Request while the GPU can take a block or node (GPUSTAT.28)
+              3 ---&gt; Request while VRAM data is ready to be read (GPUSTAT.27)
   2-23      Not used (zero)
 </code></pre></div>
-Notes: Manually sending/reading data by software (non-DMA) is ALWAYS possible,
-regardless of the GP1(04h) setting. The GP1(04h) setting does affect the
-meaning of GP1.R.DREQ.<br/>
-With GP1(04h)=1 the request drops once 9 words are counted in the FIFO, though it
-holds 16. Behind a quad's first triangle fewer new words fit, see
-<a href="../i-o-ports-dma-channels-commands-vram/#gp0-write-fifo">GP0 write FIFO</a>.<br/></p>
+<div class="psx-figure">
+<svg xmlns="http://www.w3.org/2000/svg" width="760px" height="430px" viewBox="0 0 760 430" role="img" aria-label="GPU ports, FIFO and DMA request"><defs><marker id="fig1-gpu-ports-a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0.5 L8,4 L0,7.5 z" fill="#1a7f37" class="pf-fill-signal"/></marker><marker id="fig1-gpu-ports-b" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0.5 L8,4 L0,7.5 z" fill="#b35900"/></marker></defs>
+<rect width="760" height="430" fill="#fff" class="pf-fill-bg"/>
+<rect x="10" y="10" width="200" height="410" fill="none" stroke="#57606a" stroke-dasharray="5 4"/>
+<text x="18" y="27" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="bold" text-anchor="start" class="pf-fill-fg">CPU chip</text>
+<rect x="330" y="10" width="420" height="410" fill="none" stroke="#57606a" stroke-dasharray="5 4"/>
+<text x="338" y="27" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="bold" text-anchor="start" class="pf-fill-fg">GPU chip</text>
+<text x="270" y="182" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="normal" text-anchor="middle" class="pf-fill-fg">reads: GPUREAD</text>
+<text x="270" y="197" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="normal" text-anchor="middle" class="pf-fill-fg">and GPUSTAT</text>
+<rect x="35" y="55" width="150" height="44" fill="#f6f8fa" stroke="#222" class="pf-fill-bg pf-stroke-fg"/>
+<text x="110.0" y="73.5" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="normal" text-anchor="middle" class="pf-fill-fg">MIPS CPU</text>
+<text x="110.0" y="88.5" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="normal" text-anchor="middle" class="pf-fill-fg">loads and stores</text>
+<rect x="35" y="215" width="150" height="60" fill="#f6f8fa" stroke="#222" class="pf-fill-bg pf-stroke-fg"/>
+<text x="110.0" y="241.5" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="normal" text-anchor="middle" class="pf-fill-fg">DMA controller</text>
+<text x="110.0" y="256.5" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="normal" text-anchor="middle" class="pf-fill-fg">channel 2</text>
+<rect x="240" y="55" width="60" height="110" fill="#f6f8fa" stroke="#222" class="pf-fill-bg pf-stroke-fg"/>
+<text x="270.0" y="106.5" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="normal" text-anchor="middle" class="pf-fill-fg">32-bit</text>
+<text x="270.0" y="121.5" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="normal" text-anchor="middle" class="pf-fill-fg">bus</text>
+<path d="M185,77 L238,77" fill="none" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#fig1-gpu-ports-a)" class="pf-stroke-signal"/>
+<path d="M110,215 L110,140 L238,140" fill="none" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#fig1-gpu-ports-a)" class="pf-stroke-signal"/>
+<rect x="360" y="55" width="110" height="44" fill="#f6f8fa" stroke="#222" class="pf-fill-bg pf-stroke-fg"/>
+<text x="415.0" y="73.5" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="normal" text-anchor="middle" class="pf-fill-fg">GP0 write</text>
+<text x="415.0" y="88.5" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="normal" text-anchor="middle" class="pf-fill-fg">16-word FIFO</text>
+<rect x="560" y="55" width="160" height="44" fill="#f6f8fa" stroke="#222" class="pf-fill-bg pf-stroke-fg"/>
+<text x="640.0" y="73.5" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="normal" text-anchor="middle" class="pf-fill-fg">Command decoder</text>
+<text x="640.0" y="88.5" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="normal" text-anchor="middle" class="pf-fill-fg">and drawing</text>
+<rect x="360" y="121" width="110" height="44" fill="#f6f8fa" stroke="#222" class="pf-fill-bg pf-stroke-fg"/>
+<text x="415.0" y="139.5" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="normal" text-anchor="middle" class="pf-fill-fg">GP1</text>
+<text x="415.0" y="154.5" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="normal" text-anchor="middle" class="pf-fill-fg">control port</text>
+<path d="M300,77 L358,77" fill="none" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#fig1-gpu-ports-a)" class="pf-stroke-signal"/>
+<text x="316" y="68" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="normal" text-anchor="middle" class="pf-fill-fg">GP0</text>
+<path d="M300,143 L358,143" fill="none" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#fig1-gpu-ports-a)" class="pf-stroke-signal"/>
+<text x="316" y="134" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="normal" text-anchor="middle" class="pf-fill-fg">GP1</text>
+<path d="M470,77 L558,77" fill="none" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#fig1-gpu-ports-a)" class="pf-stroke-signal"/>
+<path d="M470,143 L640,143 L640,101" fill="none" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#fig1-gpu-ports-a)" class="pf-stroke-signal"/>
+<text x="585" y="134" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="normal" text-anchor="middle" class="pf-fill-fg">past the FIFO</text>
+<rect x="360" y="215" width="150" height="60" fill="#f6f8fa" stroke="#222" class="pf-fill-bg pf-stroke-fg"/>
+<text x="435.0" y="241.5" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="normal" text-anchor="middle" class="pf-fill-fg">Request select</text>
+<text x="435.0" y="256.5" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="normal" text-anchor="middle" class="pf-fill-fg">GP1(04h) bits 0-1</text>
+<path d="M415,165 L415,213" fill="none" stroke="#1a7f37" stroke-width="1.5" marker-end="url(#fig1-gpu-ports-a)" class="pf-stroke-signal"/>
+<path d="M358,245 L187,245" fill="none" stroke="#b35900" stroke-width="1.5" marker-end="url(#fig1-gpu-ports-b)"/>
+<text x="272" y="238" fill="#b35900" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="bold" text-anchor="middle">DREQ</text>
+<text x="362" y="305" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="bold" text-anchor="start" class="pf-fill-fg">0:</text>
+<text x="382" y="305" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="normal" text-anchor="start" class="pf-fill-fg">off </text>
+<text x="362" y="327" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="bold" text-anchor="start" class="pf-fill-fg">1:</text>
+<text x="382" y="327" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="normal" text-anchor="start" class="pf-fill-fg">count below 9 (GPUSTAT.25 in this mode)</text>
+<text x="362" y="349" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="bold" text-anchor="start" class="pf-fill-fg">2:</text>
+<text x="382" y="349" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="normal" text-anchor="start" class="pf-fill-fg">ready for a new command or block (GPUSTAT.28)</text>
+<text x="362" y="371" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="bold" text-anchor="start" class="pf-fill-fg">3:</text>
+<text x="382" y="371" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="normal" text-anchor="start" class="pf-fill-fg">VRAM data ready to be read (GPUSTAT.27)</text>
+<path d="M430,99 L430,109 L530,109 L530,235 L512,235" fill="none" stroke="#b35900" stroke-width="1.5" marker-end="url(#fig1-gpu-ports-b)"/>
+<path d="M700,99 L700,255 L512,255" fill="none" stroke="#b35900" stroke-width="1.5" marker-end="url(#fig1-gpu-ports-b)"/>
+<text x="536" y="190" fill="#b35900" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="normal" text-anchor="start">count</text>
+<text x="694" y="205" fill="#b35900" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="normal" text-anchor="end">command state</text>
+<text x="362" y="400" fill="#222" font-family="Helvetica, Arial, sans-serif" font-size="12px" font-weight="normal" text-anchor="start" class="pf-fill-fg">GPUSTAT.25 always shows the selected request.</text>
+</svg>
+</div>
+<p>The DMA controller is part of the CPU chip. The GPU only sees reads and writes on
+its two ports, and doesn't treat words from the DMA and from the CPU differently:
+everything written to GP0 goes through the same FIFO, in every mode. GP1 goes past the
+FIFO. What the GPU gives back to the DMA controller is one signal, the request (DREQ;
+the DMA controller answers on DACK).
+This command only selects what the GPU shows on that signal, and GPUSTAT bit 25 reads the
+same. It doesn't open, close or redirect anything: the CPU can always write to GP0 and
+read GPUREAD, whatever is set here.<br/>
+DMA2 looks at the request before each block (SyncMode 1) or each list node (SyncMode
+2). The words of one block or node are then sent without looking at it again.<br/>
+<div class="highlight"><pre><span></span><code>  Mode  Use                  Limits
+  1     blocks to GP0        blocks of up to 8 words arrive intact. Larger blocks
+                             can lose words, as up to 8 words can be counted already
+                             when the block starts, and the FIFO holds 16
+  2     blocks to GP0,       blocks of 16 words are fine. The request drops at the
+        linked lists         command word of a polygon or line until its last word is
+                             in, so a block or node must not end inside one
+  3     GPUREAD to RAM       after GP0(C0h) and its parameters
+</code></pre></div>
+See <a href="../i-o-ports-dma-channels-commands-vram/#gp0-write-fifo">GP0 write FIFO</a> for
+details on modes 1 and 2.<br/></p>
 <h4 id="display-startend">Display start/end</h4>
 <p>Specifies where the display area is positioned on the screen, and how much data
 gets sent to the screen. The screen sizes of the display area are valid only if
@@ -4912,7 +4984,7 @@ a screen shake effect, so proper emulation of this command is necessary for
 those particular cases. Chrono Cross can also shift the GP1(06h) range in the same
 effect. It uses a separate random offset for each direction.<br/></p>
 <h4 id="gp108h-display-mode">GP1(08h) - Display mode</h4>
-<div class="psx-figure">
+<!-- psx-figure --><div class="psx-figure">
 <svg xmlns="http://www.w3.org/2000/svg" width="353" height="233" viewBox="0 0 353 233" role="img" aria-label="register bit layout">
 <rect x="293" y="15" width="59" height="217" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
 <text x="322.5" y="123.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,322.5,123.5)" class="pf-fill-fg">HDS Horizontal Resolution 1</text>

@@ -4463,10 +4463,10 @@ for other renamed registers.<br/></p>
 <text x="110.5" y="169.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,110.5,169.5)" class="pf-fill-fg">RFFL GP0 read data ready</text>
 <text x="101" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">27</text>
 <rect x="77" y="15" width="19" height="309" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="86.5" y="169.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,86.5,169.5)" class="pf-fill-fg">WFEP GP0 write FIFO empty</text>
+<text x="86.5" y="169.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,86.5,169.5)" class="pf-fill-fg">WFEP Ready for a DMA block/node</text>
 <text x="77" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">28</text>
 <rect x="29" y="15" width="43" height="309" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
-<text x="50.5" y="169.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,50.5,169.5)" class="pf-fill-fg">DMD DMA Direction</text>
+<text x="50.5" y="169.5" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="12" fill="black" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90,50.5,169.5)" class="pf-fill-fg">DMD DMA Direction, selects the DMA...</text>
 <text x="29" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="start" class="pf-fill-fg">30</text>
 <text x="72" y="12" font-family='"Trebuchet MS", Verdana, Arial, Helvetica, sans-serif' font-size="10" fill="black" text-anchor="end" class="pf-fill-fg">29</text>
 <rect x="5" y="15" width="19" height="309" fill="#efefef" stroke="black" stroke-width="1" class="pf-fill-bg pf-stroke-fg"/>
@@ -4496,12 +4496,13 @@ for other renamed registers.<br/></p>
   25    DREQ  DMA / Data Request, meaning depends on GP1(04h) DMA Direction:
                 When GP1(04h)=0 ---&gt; Always zero (0)
                 When GP1(04h)=1 ---&gt; GP0 write FIFO below 9 words (0=No, 1=Yes)
-                When GP1(04h)=2 ---&gt; Same as WFEP
-                When GP1(04h)=3 ---&gt; Same as RFFL
+                When GP1(04h)=2 ---&gt; Same as bit 28
+                When GP1(04h)=3 ---&gt; Same as bit 27
   26    IDLE  Ready to receive Cmd Word   (0=No, 1=Ready)  ;GP0(...) ;via GP0 write
   27    RFFL  GP0 read data ready         (0=No, 1=Ready)  ;GP0(C0h) ;via GPUREAD
-  28    WFEP  GP0 write FIFO empty        (0=No, 1=Empty)  ;GP0(...) ;via GP0 write
-  29-30 DMD   DMA Direction               (0=Off, 1=WFNF, 2=WFEP, 3=RFFL)    ;GP1(04h).0-1
+  28    WFEP  Ready for a DMA block/node  (0=No, 1=Ready)  ;GP0(...) ;via GP0 write
+  29-30 DMD   DMA Direction, selects the DMA request (0=Off, 1=GP0 FIFO below 9
+              words, 2=Bit 28, 3=Bit 27)                                ;GP1(04h).0-1
   31    ODE   LSB of the VRAM row being displayed (see below)
 </code></pre></div>
 Bits 0-8 are also changed by the texpage attribute of a textured polygon, bits 9-10
@@ -4614,7 +4615,8 @@ PAL video clock and the others from an NTSC one.<br/></p>
 <h4 id="note">Note</h4>
 <p>Further GPU status information can be retrieved via GP1(10h) and GP0(C0h).<br/></p>
 <h4 id="ready-bits">Ready Bits</h4>
-<p>WFEP (bit 28): For Polygon and Line Rendering commands, the bit gets cleared
+<p>WFEP (bit 28): Reads 0 while words are waiting in the GP0 FIFO, but it is more than a
+"FIFO empty" flag. For Polygon and Line Rendering commands, the bit gets cleared
 immediately after receiving the command word (ie. before receiving the vertex
 parameters). It does not stay cleared while the command draws: bit 28 reads 1
 while a triangle, rectangle, fill or copy is still being drawn, and only bit 26
@@ -4649,7 +4651,7 @@ So bit 28 does not mean that an upload is finished. DMA2 in that state keeps
 sending words, and the GPU takes them as image data. This holds however long the
 GPU waits, for a transfer one word short of a valid size as for a huge one.<br/>
 Bit25: This is the DMA Request bit. It is also useful for non-DMA transfers,
-especially in the FIFO State mode. With GP1(04h)=2 it follows bit 28 within a few
+especially with GP1(04h)=1. With GP1(04h)=2 it follows bit 28 within a few
 cycles: a read can catch bit 28 already set and bit 25 still clear, but not the
 other way round.<br/></p>
 <!-- psx-figure -->
