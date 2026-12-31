@@ -157,17 +157,20 @@ triangle, and the 11 words that fit behind it. Linking each primitive as its
 own node avoids the problem; packing several primitives into one node does
 not, as soon as the GPU can be busy when the node starts.<br/>
 Every word sent to GP0 takes a slot in the FIFO. But some commands don't wait for the
-drawing to finish: once GP0(00h), GP0(04h..1Eh), GP0(E0h), GP0(E3h..E5h) or
-GP0(E7h..FFh) is the next word in the FIFO, the GPU takes it at once, even while it
-draws. (Of these, 00h, 04h-08h, 1Eh, E0h, E3h-E5h, E7h, EFh, F0h, FAh, FBh and FFh were
-tested in this way.) So behind a slow triangle, 40 words of GP0(00h) are gone before
-the dots after them arrive, and the FIFO reads as empty. With one dot in front of them,
-they have to wait behind it and fill the FIFO like all other words. GP0(01h),
-GP0(1Fh), GP0(E1h), GP0(E2h), GP0(E6h) and all drawing and transfer commands wait for the
-drawing to finish. GP0(03h) waits on v2 GPUs only.<br/>
+drawing to finish: GP0(00h), GP0(04h..1Eh), GP0(E0h), GP0(E3h..E5h) and
+GP0(E7h..FFh). The GPU takes them as soon as nothing sent before them is still waiting,
+neither the rest of the packet being drawn nor another command. (Of these, 00h, 04h-08h, 1Eh, E0h, E3h-E5h, E7h, EFh, F0h, FAh, FBh and FFh were
+tested in this way.) So behind a slow triangle, whose packet is no longer in the FIFO, 40
+words of GP0(00h) are gone before the dots after them arrive, and the FIFO reads as
+empty. They do have to wait, and fill the FIFO like all other words, behind a dot that
+is not drawn yet, behind a quad during its first triangle, and behind a poly-line before
+its last segment, as part of those packets is still in the FIFO. See the table in
+[Other Commands](other-commands.md#gp000h-nop).<br/>
+GP0(01h), GP0(1Fh), GP0(E1h), GP0(E2h), GP0(E6h) and all drawing and transfer commands
+wait for the drawing to finish. GP0(03h) waits on v2 GPUs only.<br/>
 GP0(E3h..E5h) still take effect in order: they apply to the primitives sent after them.
-A triangle that is already being drawn is neither cut nor moved by them. See
-[Other Commands](other-commands.md).<br/>
+A triangle, quad or poly-line that is already being drawn is neither cut nor moved by
+them, in either half of the quad.<br/>
 
 #### GP0 FIFO overflow
 The FIFO is a ring of 16 words with a 5-bit count. A word sent to a full FIFO

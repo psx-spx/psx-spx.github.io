@@ -175,7 +175,7 @@ Fill-VRAM command.<br/>
 This setting is used in games such as Metal Gear Solid and Silent Hill.
 
 #### Note
-GP0(E3h..E5h) don't wait for the drawing to finish when they are next in the FIFO, but
-still take effect in order: a rectangle, polygon or line before them is drawn with the
-old area or offset. This includes a triangle that is still being drawn when the GPU
-takes them.<br/>
+GP0(E3h..E5h) don't wait for the drawing to finish if nothing sent before them is still
+waiting (see [GP0(00h)](other-commands.md#gp000h-nop)), but still take effect in order: a rectangle, polygon or line before them
+is drawn with the old area or offset. This includes a triangle, quad or poly-line that is
+still being drawn when the GPU takes them.<br/>
