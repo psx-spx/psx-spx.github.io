@@ -15,12 +15,16 @@ bug.<br/>
        4-23  Not used (no effect)
        24-31 Command                       (03h)
 ```
-On v2 GPUs, this makes drawing slower. For flat rectangles, each step adds about 1 CPU
-cycle to each row of pixels, however wide the row is: one of 64x200 pixels takes 7168
-CPU cycles with 0, about 200 more per step, and 2984 more with 15. A steep line can
-take several times as long with 15, and wide VRAM-to-VRAM copies get more per row.
-Fills, sprites and semi-transparent rectangles are hardly slowed down by small
-values.<br/>
+On v2 GPUs, this makes drawing slower. CPU cycles added for each row, with a value of N:
+```
+  Flat rectangle          N, for any width (measured from 16 to 1008 pixels)
+  VRAM-to-VRAM copy       N for each 128 pixels of the row, rounded up. For
+                          example, 4*N for 385 to 512 pixels
+  GP0(02h) fill           0 up to about N=3, then N-3
+```
+A flat 64x200 rectangle takes 7168 CPU cycles with 0, and 2984 more with 15. A steep line
+can take several times as long with 15. Sprites and semi-transparent rectangles are hardly
+slowed down by small values.<br/>
 What is drawn stays the same, and so do the contents of VRAM. The value can't be read back.
 GP1(00h) doesn't change it, so it stays in place until the next GP0(03h) or a reset of
 the console. Its purpose is unknown; it looks like a setting for the timing of the
