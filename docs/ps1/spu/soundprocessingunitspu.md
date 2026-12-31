@@ -116,6 +116,14 @@ so on up to Voice 23. So when the same register of Voice 1 and Voice 12 is writt
 that point, Voice 12 uses the new value one 44.1kHz cycle earlier than Voice 1. This is so for VxVOL,
 VxPitch, ADSR and ENVX, and for the bits of EON and NON, which are taken one by one. The last 150 cycles
 before STATX is refreshed again are the same for all voices.<br/>
+The registers of one voice are not taken together. In CPU cycles after the refresh of STATX, for Voice V:
+```
+  24*V-27  start and repeat address (Voice 0 and 1: at 568 and 592 of the cycle before)
+  24*V+13  ADSR, the voice's bit in EON, the bit of Voice V+1 in PMON
+  24*V+21  VxPitch
+  24*V+29  VxVOL
+```
+(Measured on the digital output of an SCPH-1001 with writes at places 4 cycles apart, so to about 5 cycles.)<br/>
 Written at the same moment, a new VxVOL or ADSR, or a 0 in ATTR.Bit15, reaches the voice's output one sample later than a new ENVX
 or a new bit in EON or NON. KON and KOFF are taken once for all voices, at the start of every second cycle.<br/>
 ATTR.Bit15 (SPU enable) counts voice by voice: a voice whose place in the cycle comes while the bit is 0 ends
