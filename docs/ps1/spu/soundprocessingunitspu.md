@@ -271,6 +271,10 @@ hardware by tens of units over a few blocks.<br/>
 The old/older values are not reset by Key On. The first block of a new sample
 starts with values left by whatever the voice was decoding before, unless that
 block uses filter 0 (or 5..15).<br/>
+A voice decodes in groups of 12 samples, counted from its Key On, and the values
+left are the last two samples of the latest group it has decoded. After a Key On
+that was serviced while ATTR.Bit15=0, the voice's place in the groups isn't set
+back, so the next note can start with the values of one group earlier or later.<br/>
 
 #### Flag Bits (in 2nd byte of ADPCM Header)
 ```
