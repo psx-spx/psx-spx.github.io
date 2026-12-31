@@ -349,8 +349,8 @@ a v0 GPU took 223 of them. Do not rely on this way to end a list: in some runs m
 than 255 words arrived, or words other than FFFFFFFFh. Probably some bits of the header
 read 0 then, and the list went on at another node.<br/>
 While the list runs, D2_MADR holds the address of the next node to fetch. The
-DMA reads a node header only when the GPU is not holding its DMA request and at
-most one word is queued in the GP0 FIFO; see
+DMA reads a node header only when the GPU is not holding its DMA request and no
+word is queued in the GP0 FIFO; see
 [GP0 write FIFO](../gpu/i-o-ports-dma-channels-commands-vram.md#gp0-write-fifo).<br/>
 If a node ends inside a polygon or line command, the list stops there for good,
 with D2_MADR at the next node. GP1(01h) with CHCR still busy resumes it from

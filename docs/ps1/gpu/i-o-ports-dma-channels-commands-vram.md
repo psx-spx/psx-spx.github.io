@@ -123,12 +123,11 @@ of one node are sent back to back: a long node is transferred at once even
 while the GPU is still drawing, and then overflows the FIFO (see
 [GP0 FIFO overflow](#gp0-fifo-overflow)). D2_MADR holds the
 address of the next node to fetch. The DMA reads the next node header when the
-GPU is not holding the request (above) and at most one word is queued in the
-FIFO. So behind a drawing command it neither waits for an empty FIFO nor
-streams until the FIFO is full. Behind a drawing triangle, a chain of 1-word
-nodes gets two nodes in: a 1-word node is always followed at once by the next
-one. Also behind a drawing triangle, a chain of 2-, 4- or 8-word nodes, triangles
-or rectangles gets one node in, and a GP0(E1h) node plus a 3-word sprite node go
+GPU is not holding the request (above) and no word is queued in the FIFO. The GPU takes
+the start of the next command out of the FIFO even while it draws (see the
+table in [GP0 FIFO overflow](#gp0-fifo-overflow)), so behind a drawing triangle a chain
+of 1-word nodes gets two nodes in, as the first one leaves the FIFO empty. Also behind a drawing
+triangle, a chain of 2-, 4- or 8-word nodes, triangles or rectangles gets one node in, and a GP0(E1h) node plus a 3-word sprite node go
 in as a pair. Then the list waits
 until the GPU takes those words, which is after the command is drawn.<br/>
 Header-only nodes (empty OT entries) add no words, so with the FIFO empty a chain
@@ -154,8 +153,8 @@ behind a 256x200 quad, split into nodes of up to 8 words, are drawn correctly,
 because the DMA waits for the GPU between nodes. The 17 words are 1 + 5 + 11:
 the GP0(E6h), the quad's packet, which keeps its slots during the first
 triangle, and the 11 words that fit behind it. Linking each primitive as its
-own node avoids the problem; packing several primitives into one node does
-not, as soon as the GPU can be busy when the node starts.<br/>
+own node avoids the problem. Several primitives can be packed into one node too, as
+long as it has no more than 16 words, see below.<br/>
 Every word sent to GP0 takes a slot in the FIFO. But some commands don't wait for the
 drawing to finish: GP0(00h), GP0(04h..1Eh), GP0(E0h), GP0(E3h..E5h) and
 GP0(E7h..FFh). The GPU takes them as soon as nothing sent before them is still waiting,
@@ -172,6 +171,34 @@ GP0(E3h..E5h) still take effect in order: they apply to the primitives sent afte
 A triangle, quad or poly-line that is already being drawn is neither cut nor moved by
 them, in either half of the quad.<br/>
 
+#### Commands across Blocks and Nodes
+To the GPU, everything that comes in on GP0 is one stream of words. It can't tell where
+a DMA block or a list node ends, or whether a word is from the CPU. One node per
+primitive, as many libraries make it, is only a convention. The rules for lists that are
+made in another way:
+```
+  Several commands in one node     works
+  Rectangle, GP0(02h), GP0(80h),   works, wherever it is cut; so does the data of an
+  GP0(A0h), GP0(C0h) header cut    upload
+  across two nodes
+  Polygon or line cut across       the list hangs, as the GPU holds the request
+  two nodes                        until the last word (see above)
+  Node size                        up to 16 words are safe, more can lose words
+```
+16 words are safe because a node is only sent once the FIFO is empty. Larger nodes can
+work for as long as the GPU keeps up, and then fail behind a large primitive.<br/>
+If a header is cut behind a slow command, the words before the cut decide when the rest is
+sent. This is the same on v0 and v2 GPUs:
+```
+  Command            Rest sent at once    Rest sent after the drawing
+  A0h, C0h, 80h      cut after 1 word     cut after 2 or 3 words
+  rectangle, 02h     cut after 1 or 2     cut after 3 words (textured)
+  dot, GP0(68h)      cut after 1 word     -
+```
+In both cases all words arrive if the nodes have up to 16 words, and a node of 17 loses one
+where the GPU has taken as much as it can before the cut (the last cut of the middle
+column).<br/>
+
 #### GP0 FIFO overflow
 The FIFO is a ring of 16 words with a 5-bit count. A word sent to a full FIFO
 replaces the oldest one, and the count goes on and wraps at 32. The read position
@@ -183,18 +210,19 @@ are included, GP0(00h) too. With M words sent behind that part, it then takes M 
 words, beginning with the slot of the first of them. Where that is more than 16 words,
 it goes around the ring again and executes some of them twice.<br/>
 For example, a node with nothing but GP0(68h) dots (2 words each, W0, W1, and so on)
-behind a large triangle in a node of its own. The GPU holds W0 and W1:
+behind a large triangle in a node of its own. The GPU holds W0. It has also read W1 by then,
+which is still counted:
 ```
   Words   Count   Words executed, in this order
-  18      16      W0-W17 (all)
-  20      18      W0-W1, W18-W19, W4-W17, W18-W19
-  32      30      W0-W1, W18-W31, W16-W17, W18-W31
-  33      31      W0-W1, then the GPU waits (see below)
-  34      0       W0-W1
-  40      6       W0-W1, W34-W39
-  50      16      W0-W1, W34-W49
-  66      0       W0-W1
-  106     8       W0-W1, W98-W105
+  18      17      W0-W17 (all)
+  20      19      W0-W1, W18-W19, W4-W17, W18-W19
+  32      31      W0-W1, W18-W31, W16-W17, W18-W31
+  33      0       none, the GPU waits (see below)
+  34      1       W0-W1
+  40      7       W0-W1, W34-W39
+  50      17      W0-W1, W34-W49
+  66      1       W0-W1
+  106     9       W0-W1, W98-W105
 ```
 With an odd number of words lost, positions are taken as commands and commands as
 positions. The result is the same behind a line, a poly-line, a rectangle, a fill, a
@@ -203,8 +231,12 @@ the next command the GPU holds depends on the command:
 ```
   Next command     Held     Remaining words
   GP0(E2h)         1 word   -
-  GP0(60h), (68h)  all      -
-  GP0(02h)         all      -
+  GP0(68h) dot     1 word   the position is read early, and can't be
+                            overwritten, but is still counted
+  rectangle        2 words  size, texture coordinates and CLUT: read from the
+                            ring when it is drawn. It waits until the count is
+                            at least their number (1 or 2)
+  GP0(02h)         2 words  the size, in the same way
   flat line        all      -
   flat triangle    1 word   read from the ring when it is drawn; it then takes 3
                             words, even if the count is lower by then (it wraps
@@ -212,22 +244,22 @@ the next command the GPU holds depends on the command:
   flat quad        1 word   read from the ring when it is drawn; it waits until
                             the count is at least 4
   GP0(80h)         1 word   the same, for a count of at least 3
+  GP0(A0h), (C0h)  1 word   can be overwritten as well
   shaded line      1 word   like a triangle. If the count wraps, the GPU also takes
                             2 words in the middle of the transfer (W12-W13 or
                             W28-W29 with dots behind the line)
 ```
-So the vertices of a polygon can be overwritten while it waits, and it is then drawn
-with other words as its vertices. While a quad waits with a count of 2 or 3, GPUSTAT
-bit 28 stays 0, which can stop a list for good, as described above. With a count of 0
-it reads 1. A waiting GP0(80h) leaves it at 1. Other commands were not measured as the
+So the vertices of a polygon or the size of a rectangle can be overwritten while it
+waits, and it is then drawn with other words in their place. While a quad waits with a
+count of 2 or 3, GPUSTAT bit 28 stays 0, which can stop a list for good, as described
+above. With a count of 0 it reads 1. A waiting GP0(80h) leaves it at 1. Other commands were not measured as the
 next command.<br/>
-A count of exactly 31 is a special case if the command that the GPU holds (the next one,
-not the slow one that it is drawing) is a rectangle or a fill. It executes that command,
-but then takes nothing more and leaves GPUSTAT bit 26 at 0. Bits 25 and 28 read 1, even
-while the slow command is still being drawn. The next word sent, for example the first
-one of the next node, makes the count 0 and is lost too, and the GPU goes on with the
-word after it. If it holds GP0(E2h), a flat line or a triangle, a count of 31 is taken
-like any other.<br/>
+The words that a command still needs are counted like all others. If the count has wrapped
+to 0 (or to 1, for a textured rectangle with a size), the GPU waits for them, with GPUSTAT
+bit 26 at 0, and with bits 25 and 28 at 1. It then takes the next words that are sent as the
+missing ones. For example, GP0(60h) with 34 words sent in all is not drawn, and the 35th
+word becomes its size. With dots, the 34th word only makes the GPU draw the first dot. If that
+word is the start of the next node, that command is lost.<br/>
 If the slow command is in the same node as the words behind it, the GPU takes the next
 command as soon as the setup of the slow one is done, in the middle of the transfer.
 Which words it finds in the ring at that moment depends on the timing: with a large
