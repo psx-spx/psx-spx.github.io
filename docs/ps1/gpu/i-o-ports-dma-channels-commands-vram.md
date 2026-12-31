@@ -218,11 +218,13 @@ with other words as its vertices. While a quad waits with a count of 2 or 3, GPU
 bit 28 stays 0, which can stop a list for good, as described above. With a count of 0
 it reads 1. A waiting GP0(80h) leaves it at 1. Other commands were not measured as the
 next command.<br/>
-A count of exactly 31 right after a rectangle or a fill is a special case: the GPU takes
-nothing, and GPUSTAT bit 26 stays 0, while bits 25 and 28 read 1, even before the slow
-command is finished. The next word sent, for example the first one of the next node,
-makes the count 0 and is lost too, and the GPU goes on with the word after it. After
-GP0(E2h), a line or a triangle, a count of 31 is taken like any other.<br/>
+A count of exactly 31 is a special case if the command that the GPU holds (the next one,
+not the slow one that it is drawing) is a rectangle or a fill. It executes that command,
+but then takes nothing more and leaves GPUSTAT bit 26 at 0. Bits 25 and 28 read 1, even
+while the slow command is still being drawn. The next word sent, for example the first
+one of the next node, makes the count 0 and is lost too, and the GPU goes on with the
+word after it. If it holds GP0(E2h), a flat line or a triangle, a count of 31 is taken
+like any other.<br/>
 If the slow command is in the same node as the words behind it, the GPU takes the next
 command as soon as the setup of the slow one is done, in the middle of the transfer.
 Which words it finds in the ring at that moment depends on the timing: with a large

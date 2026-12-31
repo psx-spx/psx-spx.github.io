@@ -36,7 +36,7 @@ nothing in any of the GP1(10h) internal registers, and nothing in VRAM, on both
 v0 and v2 GPUs. That is the whole of the state the GPU exposes for readback, so
 whatever the command does, it leaves no observable trace.<br/>
 
-#### GP0(04h..1Eh,E0h,E7h..EFh) - Mirrors of GP0(00h) - NOP (?)
+#### GP0(04h..1Eh,E0h,E7h..FFh) - Mirrors of GP0(00h) - NOP (?)
 Like GP0(00h), the GPU takes these commands at once when they are next in the FIFO, even
 while it is still drawing, on v0 and v2 GPUs alike. So maybe they are the same as
 GP0(00h). But it does the same with the Drawing Area/Offset commands GP0(E3h..E5h),
