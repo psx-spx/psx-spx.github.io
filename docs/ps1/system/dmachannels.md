@@ -211,7 +211,8 @@ which DMA2 resumes.<br/>
         No effect if the interrupt is masked by bits 16-22.
         Bit 6 always reads 0 (DMA6 has neither slices nor list nodes).
   7-14  Unused (always zero)
-  15    Bus error flag. Raised when transferring to/from an address outside of RAM. Forces bit 31. (R/W)
+  15    Bus error flag. Raised when transferring to/from an address outside of the
+        RAM window of DRAM_CTRL (1F801060h). Forces bit 31. (R/W)
   16-22 Channel 0-6 interrupt mask. If enabled, channels cause interrupts as per bits 0-6.
   23    Master channel interrupt enable.
   24-30 Channel 0-6 interrupt flags. (R, write 1 to reset)
@@ -321,8 +322,20 @@ is formatted like this:<br/>
 ```
 
 The transfer is stopped once an end marker is reached, or an error occurs. The
-normal end marker is when all bits of the address are set, aka FFFFFFh. On a
-console with its default memory settings, any address above 8MB is invalid,
+normal end marker is when all bits of the address are set, aka FFFFFFh. The error
+is raised for any other address outside of the RAM window that DRAM_CTRL
+(1F801060h) sets, and D2\_MADR then holds that address:
+```
+  Window  First address with an error  200000h        50506Ah
+  2MB     200000h                      error          error
+  4MB     400000h                      mirror of 0h   error
+  8MB     800000h                      mirror of 0h   mirror of 105068h
+```
+The mirrors are those of a console with 2MB of RAM. If a node starts inside the window
+and goes on past its end, the words before the end are still sent, and D2\_MADR holds
+the address of the next node. DMA2 in SyncMode 1, DMA3, DMA5 and DMA6 stop at the end of a
+2MB window with the same error.<br/>
+On a console with its default memory settings, any address above 8MB is invalid,
 so it is possible to stop a transfer by toggling the high bit to 1. This will
 trigger a DMA error, reflected in the DICR register. Some games might use
 this to end a DMA chain instead of the normal FFFFFFh marker, which can't work

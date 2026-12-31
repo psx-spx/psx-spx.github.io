@@ -11,7 +11,8 @@ GP0 has a 64-byte (16-word) command FIFO buffer, in addition to the command the
 GPU is currently executing. Writing to a full FIFO does not stall the CPU and
 does not drop the new word: the newest words overwrite the oldest queued ones.
 Software must check GPUSTAT (or use DMA) before writing.<br/>
-See [GP0 write FIFO](#gp0-write-fifo) below for the flags that report it.<br/>
+See [GP0 write FIFO](#gp0-write-fifo) below for the flags that report it, and
+[GP0 FIFO overflow](#gp0-fifo-overflow) for what the GPU then executes.<br/>
 Optionally, Port 1F801810h (Read/Write) can be also accessed via DMA2.<br/>
 The communication between the CPU and the GPU is a 32-bit data-only bus called
 the VBUS. Address line 2 is connected, to tell port 0 and port 1 apart. There are
@@ -119,7 +120,8 @@ and 28 rise together here, to within a few cycles. Between a quad's two halves b
 vertex has not been sent yet, all three stay 0 after the first half is drawn.<br/>
 In linked-list mode the DMA request is only checked between nodes. The words
 of one node are sent back to back: a long node is transferred at once even
-while the GPU is still drawing, and is then corrupted. D2_MADR holds the
+while the GPU is still drawing, and then overflows the FIFO (see
+[GP0 FIFO overflow](#gp0-fifo-overflow)). D2_MADR holds the
 address of the next node to fetch. The DMA reads the next node header when the
 GPU is not holding the request (above) and at most one word is queued in the
 FIFO. So behind a drawing command it neither waits for an empty FIFO nor
@@ -160,6 +162,59 @@ is busy. GP0(01h), GP0(1Fh), GP0(E1h), GP0(E2h), GP0(E6h) and all drawing and
 transfer commands are queued. GP0(03h) is queued on v2 GPUs only. GP0(E3h..E5h) still
 take effect in order with the rectangles, polygons and lines queued before them. See
 [Other Commands](other-commands.md).<br/>
+
+#### GP0 FIFO overflow
+The FIFO is a ring of 16 words with a 5-bit count. A word sent to a full FIFO
+replaces the oldest one, and the count goes on and wraps at 32. The read position
+stays where it was. This is the same for words from DMA2 and from the CPU, and on v0
+and v2 GPUs.<br/>
+The GPU also holds the start of the next command outside of the ring while it draws.
+With M words sent behind that part, it then takes M mod 32 words, beginning with the
+slot of the first of them. Where that is more than 16 words, it goes around the ring
+again and executes some of them twice.<br/>
+For example, a node with nothing but GP0(68h) dots (2 words each, W0, W1, and so on)
+behind a large triangle in a node of its own. The GPU holds W0 and W1:
+```
+  Words   Count   Words executed, in this order
+  18      16      W0-W17 (all)
+  20      18      W0-W1, W18-W19, W4-W17, W18-W19
+  32      30      W0-W1, W18-W31, W16-W17, W18-W31
+  33      31      W0-W1, then the GPU waits (see below)
+  34      0       W0-W1
+  40      6       W0-W1, W34-W39
+  50      16      W0-W1, W34-W49
+  66      0       W0-W1
+  106     8       W0-W1, W98-W105
+```
+With an odd number of words lost, positions are taken as commands and commands as
+positions. The result is the same behind a line, a poly-line, a rectangle, a fill, a
+copy and the second triangle of a quad, if they were sent before the node. How much of
+the next command the GPU holds depends on the command:
+```
+  Next command     Held     Remaining words
+  GP0(E2h)         1 word   -
+  GP0(60h), (68h)  all      -
+  flat triangle    1 word   read from the ring when it is drawn; it then takes 3
+                            words, even if the count is lower by then (it wraps
+                            below 0)
+  flat quad        1 word   read from the ring when it is drawn; it waits until
+                            the count is at least 4
+```
+So the vertices of a polygon can be overwritten while it waits, and it is then drawn
+with other words as its vertices. While a quad waits with a count of 2 or 3, GPUSTAT
+bit 28 stays 0, which can stop a list for good, as described above. With a count of 0
+it reads 1. Other commands were not measured as the next command.<br/>
+A count of exactly 31 right after a rectangle is a special case: the GPU takes
+nothing, and GPUSTAT bit 26 stays 0, while bits 25 and 28 read 1, even before the slow
+command is finished. The next word sent, for example the first one of the next node,
+makes the count 0 and is lost too, and the GPU goes on with the word after it. After
+GP0(E2h) or a triangle, a count of 31 is taken like any other.<br/>
+If the slow command is in the same node as the words behind it, the GPU takes the next
+command as soon as the setup of the slow one is done, in the middle of the transfer.
+Which words it finds in the ring at that moment depends on the timing: with a large
+triangle in front of the dots, it was W0-W1, W16-W17 or W32-W33 in different nodes.
+The words after that follow the rules above. A line, poly-line or quad in the same
+node can also lose its own last words.<br/>
 
 #### GPU Command Summary
 It is probably simpler for the MIPS software to see GPU commands as a collection
