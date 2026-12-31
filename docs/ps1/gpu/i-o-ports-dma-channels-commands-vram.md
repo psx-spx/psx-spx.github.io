@@ -72,7 +72,7 @@ DMA2 transfers:
   DMA2 mode  GP1(04h)  Result
   1 (block)  1         completes. Blocks of up to 8 words are intact (tested
                        with rectangles, 1-word blocks also with poly-lines),
-                       blocks of 12 and 16 words lose words
+                       blocks of 16 words lose words, and mostly those of 12
   1 (block)  2         hangs if a block ends inside a polygon or line command
                        (poly-lines included); blocks of whole commands are fine,
                        rectangles do not hang

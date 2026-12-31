@@ -135,7 +135,7 @@ DMA2 looks at the request before each block (SyncMode 1) or each list node (Sync
 ```
   Mode  Use                  Limits
   1     blocks to GP0        blocks of up to 8 words arrive intact. Larger blocks
-                             lose words, as up to 8 words can be counted already
+                             can lose words, as up to 8 words can be counted already
                              when the block starts, and the FIFO holds 16
   2     blocks to GP0,       blocks of 16 words are fine. The request drops at the
         linked lists         command word of a polygon or line until its last word is
