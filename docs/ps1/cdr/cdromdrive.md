@@ -998,6 +998,12 @@ following rules apply:<br/>
   any active reads.
 - If Read is issued with an unprocessed Setloc, the drive automatically seeks the
   Setloc location and marks Setloc as processed.
+- The same goes for a Read with an unprocessed Setloc while reading is in
+  progress, without a Pause. No more sectors of the old read arrive after the
+  acknowledge. The stat of the acknowledge still has the read bit, and the seek
+  bit replaces it 1 to 9 ms later. Without a read in progress the acknowledge
+  doesn't have the read bit. Sony's libds waits for the read bit before it sends
+  the next command.
 - If Read is issued without an unprocessed Setloc while reading is already in
   progress, it just continues reading.
 - If Read is issued without an unprocessed Setloc after reading was Paused,
@@ -1011,6 +1017,31 @@ following rules apply:<br/>
   sector (4 to 5 ms at normal speed, 1.5 to 2.2 ms at double speed), then the next
   sector counts as the most recent one although it is never received. So the next
   Read starts one sector later: with the last received sector.
+
+#### Time Until the First Sector
+After a short jump, the first sector of a Read has to wait for the disc to come
+round. One turn of the disc is about 9.5 sectors at the start of the disc, and 17
+sectors at 35:30 (on a CD-R it was 9.8 and 17). In between, it is about
+sqrt(89.5+0.00121\*n), where n is the sector number. For a Read that is sent right
+after a sector was received, with a target of d sectors after that sector:<br/>
+
+- If the target lies ahead by less than one turn, the drive just keeps reading:
+  the target arrives after d sector periods. The only exception was d=1 at double
+  speed. There, the two commands often take too long, and it arrives one turn
+  later.
+- Otherwise, let T be the time until the target passes the head for the first time,
+  which is d sector periods, plus or minus as many whole turns as needed to get
+  between zero and one turn. If T is at least 67 ms (at double speed: 44 ms), then
+  the target arrives after T. If T is less than 30 ms (double speed: 23 ms), it
+  arrives one turn later. For a T in between, it arrives two turns later.
+
+For example, going back by one sector near the start of the disc takes 114 ms at
+normal speed and 57 ms at double speed, and going back by five sectors takes 314
+ms and 157 ms. All these times were within 1/20 of a sector period on an SCPH-7001
+and an SCPH-9002, for jumps of up to 40 sectors in both directions. Times near one
+of the limits came out either way.<br/>
+Longer jumps take additional time for moving the head: mostly 0.1 to 0.4 seconds
+in total for 400 sectors, and 0.4 to 0.9 seconds for 100000 sectors.<br/>
 
 
 
@@ -1266,6 +1297,11 @@ songs:<br/>
 was a pending unprocessed Setloc. Otherwise it starts at the current location,
 eg. the last point seeked, or the current location of the current song if it was
 already playing.<br/>
+
+Sending Setloc and Play again with the same position, while the drive is still
+seeking there, doesn't start the seek over. K-1 Grand Prix sends Setmode,
+Setloc, Play and two Nops every 5 ms until a Nop has the play bit. With that, an
+SCPH-9002 started playing after 65 ms, with the seek bit set in the meantime.<br/>
 
 The motor is switched off automatically when Play reaches the end of the disk,
 and end(stat) is generated (with stat.bit7 cleared).<br/>
