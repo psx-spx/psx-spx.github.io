@@ -103,7 +103,11 @@ the cache is explicitly flushed. This behavior is relied upon by some games
 serve old instructions until an explicit FlushCache syscall. The loader of Formula
 One 2001 copies four opcodes to 80027F00h or slightly above and calls them once. It
 then unpacks the game over them and calls the same address again, without a cache
-flush. The old opcodes run from the cache and jump to the entrypoint of the game.<br/>
+flush. The old opcodes run from the cache and jump to the entrypoint of the game.
+Formula One 2000 does the same from 8002BF00h on, and Formula One 99 and Formula One
+Arcade crash at the same point in an emulator without an i-cache. The loader picks
+the first 16-byte line that shares no cache line with the unpacker, so that running
+the unpacker doesn't push the opcodes out.<br/>
 
 #### Scratchpad
 MIPS CPUs usually have a d-Cache. In the PSX, Sony has assigned it as what's
