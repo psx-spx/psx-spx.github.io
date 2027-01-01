@@ -703,6 +703,11 @@ error(stat,80h). This applies to explicit SeekL/SeekP seeks, and also to the
 implicit seek at the beginning of ReadN/ReadS/Play. It also applies while ReadN
 is trying to read a bad sector again. The error stops when the drive has
 found the target position (measured on SCPH-9002, except for ReadS).<br/>
+After a Read, the second response comes about 8 sector periods after the most
+recent sector (107 to 111 ms at normal speed, 54 to 60 ms at double speed), or
+after 70 to 81 ms and 35 to 42 ms if only one sector was received since the Read
+began. What counts as the most recent sector is described in Setloc, Read, Pause
+below (both measured on SCPH-7001 and SCPH-9002).<br/>
 
 #### Data/ADPCM Sector Filtering/Delivery
 The PSX CDROM BIOS first tries to send sectors to the ADPCM decoder. If that
@@ -997,7 +1002,14 @@ following rules apply:<br/>
 - If Read is issued without an unprocessed Setloc after reading was Paused,
   reading resumes one sector before the most recently received sector. For
   example, after a Pause that follows receiving 00:02:21, the next Read returns
-  00:02:20 first, then 00:02:21 again.
+  00:02:20 first, then 00:02:21 again. But it never goes back before the sector
+  where the previous Read began: if that one was the only sector received, the
+  next Read returns it again. Rise 2 relies on this: it reads the first sector of
+  a file for its header, and then the whole file without a new Setloc.
+- If the Pause comes late, more than about 1/3 of a sector period after the last
+  sector (4 to 5 ms at normal speed, 1.5 to 2.2 ms at double speed), then the next
+  sector counts as the most recent one although it is never received. So the next
+  Read starts one sector later: with the last received sector.
 
 
 
