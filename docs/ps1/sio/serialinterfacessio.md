@@ -207,16 +207,23 @@ Stop bits are invalid). On SIO1 this needs CR.2 set. When the stop bit is 0, SIO
 takes that same low level as the next start bit, so the bytes after it can be
 wrong, too.
 
-Note: A 16bit read allows reading two FIFO entries at once, but it removes only
-ONE entry from the FIFO. On the contrary, a 32bit read DOES remove FOUR
-entries, although nothing indicates if the FIFO did actually contain four
-entries.
+Note: A read shows the first four FIFO entries, whatever it removes. A read of the
+whole 32bit word (also LWL at +3 and LWR at +0) removes FOUR entries, although
+nothing indicates if the FIFO did actually contain four entries. Any other read
+removes only ONE entry: 8bit, 16bit, and also reads that only look at the upper
+bytes of the word. This is the same on SIO0 and SIO1.
 
-Reading from Empty RX FIFO returns either the most recently received byte or
-zero. The hardware stores incoming data in ALL unused FIFO entries. For
-example, if five entries are used, then the data gets stored thrice. After
-reading 6 bytes, the FIFO empty flag gets set, but the last byte can be read
-two more times. Further reads return 00h.
+The hardware stores incoming data in ALL unused FIFO entries, and zeros move in at
+the end when entries are removed. For example, if five entries are used, the last
+byte is there four times. After reading those five bytes, the FIFO empty flag gets
+set, but the last byte can be read three more times. Further reads return 00h. On
+SIO0, resetting the port with CR.6 only clears the number of entries, the bytes can
+still be read.
+
+On SIO0, a character of less than 8 bits comes in with zeros in the upper bits. A
+write of any width to any byte of DR sends one byte, which is bits 0-7 of what the
+CPU puts on the bus: 00h for SB to 1F801041h-1F801043h and for SH to 1F801042h (see
+[Partial-Word Writes to MMIO](../system/partialwordwrites.md)).
 
 #### Interrupt Acknowledge Notes
 First reset I\_STAT.8, then set CR.4. When doing it vice-versa, the hardware

@@ -48,9 +48,8 @@ register" do not work for hardware registers, and an `sw` to a
 All numbers below are hardware-verified, with the same results on
 SCPH-1000, SCPH-5501 and SCPH-7001,
 except where noted. The SBUS rules below were measured against
-SPU registers. The CD-ROM registers (8-bit bus) were measured with
-`sh` and `sw` only, see [SBUS behavior](#sbus-behavior). The BIOS ROM
-was not measured.
+SPU registers, the CD-ROM registers and the BIOS ROM, with both bus
+widths, on SCPH-1000, 1001, 5501, 7001, 7501 and 9002.
 
 
 
@@ -201,13 +200,13 @@ registers (16-bit configured). The 16-bit-bus dispatch
 rules apply unchanged for any 16-bit-configured SBUS
 device that latches on `/WR0`.
 
-The CD-ROM registers (8-bit bus) were measured with `sh` and `sw`
-only: such a store makes one write per byte, low byte first. With
+A `sh` or `sw` to the CD-ROM registers (8-bit bus) makes one write
+per byte, low byte first. With
 auto increment off (bit 13 of the Delay/Size register at `0x1F801018`
 is 0, the BIOS default) all of them go to the addressed register, so
 `sh` of `0x0201` to `0x1F801800` leaves bank 2 selected. With auto
-increment on they go to consecutive registers. `swl`, `swr` and the
-BIOS ROM were not measured.
+increment on they go to consecutive registers. See
+[8-bit bus](#8-bit-bus) for the other stores.
 
 ###   BIU dispatch rules
 
@@ -235,6 +234,56 @@ strobing alone does nothing. With the usual Delay/Size value
 4-byte store: the lower register then keeps its old value, while
 the upper one is always written. See
 [Unstable and Delayed I/O](../spu/soundprocessingunitspu.md#unstable-and-delayed-io).
+
+###   8-bit bus
+
+With bit 12 of the Delay/Size register clear, an access makes one bus
+cycle for each of its bytes, also the three of `swl +2` and `swr +1`.
+They start at the first byte that is enabled, and the address goes up
+by one each time, or stays there if bit 13 is clear. The byte is on
+`SBUS.D[7:0]` every time.
+
+The SPU has no address bit 0 and always takes a halfword, whose upper
+byte is then `0xFF`. So in this mode `sb +1` does write, and of two
+bytes for one register the later one stays. With auto increment on,
+over `0x2222:0x1111` (upper:lower register) and with source
+`0xAABBCCDD`:
+
+| op               | result          |
+|------------------|-----------------|
+| `sb +0`, `sb +1` | `0x2222:0xFFDD` |
+| `sh +0`          | `0x2222:0xFFCC` |
+| `sw`             | `0xFFAA:0xFFCC` |
+| `swl +1`         | `0x2222:0xFFAA` |
+| `swl +2`         | `0xFFAA:0xFFBB` |
+| `swr +1`         | `0xFFBB:0xFFDD` |
+
+###   8-bit device on a 16-bit bus
+
+The CD-ROM controller and the BIOS ROM only have 8 data lines. With
+bit 12 set, their reads return `0xFF` for every odd byte. A store to
+the CD-ROM registers writes one byte per halfword, and `sb` to an odd
+address writes nothing.
+
+###   Loads
+
+Loads are cut up in the same way, by the same two bits. On a 16-bit
+bus that leaves `lwl +2` and `lwr +1`, which need three bytes, with
+one bus cycle, for the halfword of the first byte. The other halfword
+is not read. Its bytes come back as what the upper half of the bus
+held after an earlier load, of any address on the SBUS. After an `lw`
+of `0x2D3C0F1E` from one voice of the SPU, with `0x1ABC5678` in
+another one and `0x11223344` in the CPU register before:
+
+| op       | result       | expected     |
+|----------|--------------|--------------|
+| `lwl +2` | `0x3C567844` | `0xBC567844` |
+| `lwr +1` | `0x112D3C56` | `0x111ABC56` |
+
+So an unaligned word at an odd address, read with the usual `lwr` and
+`lwl` pair, is wrong with the BIOS settings of the SPU, and should be
+on any other 16-bit device. Byte, halfword and aligned word loads are
+right, and so are all loads on an 8-bit bus.
 
 ###   SBUS writes to MAINVOL_L
 
@@ -379,6 +428,5 @@ rule above.
   behavior is expected to apply to other 16-bit-configured
   SBUS devices but has not been verified there. CD-ROM and
   BIOS ROM are 8-bit-configured (Delay/Size bit 12 = 0) so the
-  number of bus cycles per CPU access differs. On the CD-ROM, `sh`
-  and `sw` were measured, but not `swl` and `swr`. Writes to the BIOS
-  ROM were not measured.
+  number of bus cycles per CPU access differs, see
+  [8-bit bus](#8-bit-bus). Writes to the BIOS ROM were not measured.
