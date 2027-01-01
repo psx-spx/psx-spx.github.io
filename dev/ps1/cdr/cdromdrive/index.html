@@ -8638,7 +8638,8 @@ these).<br/>
 After the seek, the disk stays on the seeked location forever. When seeking
 sector N, it stays at around N-8..N-0 in single speed mode, or at around N-5..N+2
 in double speed mode. This command will stop any current or pending ReadN or
-ReadS.<br/>
+ReadS: no data ready comes after the first response (SeekP does the same, both
+measured on SCPH-7001 and SCPH-9002).<br/>
 In audio tracks, the result depends on Setmode Bit0 (CDDA). When it is set, SeekL
 finds its target through Subchannel Q, and sends the normal second response. When
 it is cleared, SeekL waits for a data sector header. The first response is okay,
@@ -8984,7 +8985,14 @@ GetlocL also fails with error code 80h when the drive is in Seek phase, such as
 shortly after a new ReadN/ReadS command. In that case one can retry issuing
 GetlocL until it passes, ie. until the seek has completed. During Seek, the
 drive seems to decode only Subchannel position data, but no header/subheader
-data. Accordingly, GetlocL won't work during Seek, but GetlocP does.<br/></p>
+data. Accordingly, GetlocL won't work during Seek, but GetlocP does.<br/>
+After a Pause or a SeekL, GetlocL does work: the drive stays at the place by going
+over the same 8 to 10 sectors again and again, and decodes their headers on each
+pass. The sector returned is one from about 8 before to 3 after the last one
+received (or the target of the SeekL). After a SeekP it fails with error code 80h
+until the next SeekL or Read. After a Stop, it keeps returning the last header
+(measured on SCPH-7001 and SCPH-9002). Star Ixiom and Ballerburg rely on GetlocL
+after a Pause.<br/></p>
 <h4 id="getlocp-command-11h-acknowledgetrackindexmmsssectammassasect">GetlocP - Command 11h - acknowledge(track,index,mm,ss,sect,amm,ass,asect)</h4>
 <p>Retrieves 8 bytes of position information from Subchannel Q with ADR=1. Mainly
 intended for displaying the current audio position during Play. All results are
