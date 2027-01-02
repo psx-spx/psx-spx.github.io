@@ -16,6 +16,8 @@
   0-15  Scanlines since VSYNC (05h/0Ah=Error, PAL=20h..127h, NTSC=19h..F8h)
 ```
 Caution: The gun should be read only shortly after the beginning of VBLANK.<br/>
+The gun answers only to command 42h. To any other command it sends its ID byte 63h
+without /ACK, and then nothing more.<br/>
 
 #### Error/Busy Codes
 Coordinates X=0001h, Y=0005h indicate "unexpected light":<br/>
@@ -37,6 +39,11 @@ up to eight controllers via multitaps would be absolutely impossible. As a
 workaround, one may arrange the read-order to read lightguns at VBLANK, and
 joypads at a later time. If more than one lightgun is connected, then one may
 need to restrict reading to only one (or maybe: max two) guns per frame.<br/>
+
+Without a video signal on the cinch plug, X and Y are neither of the two codes:
+they hold whatever the gun's memory had at power-up (for example 9078h/6823h, or
+0001h/0824h) and don't change. So, a program should check if both are in range,
+and not only if X is 0001h.<br/>
 
 #### Minimum Brightness
 Below are some average minimum brightness values. The gun may be unable to
