@@ -4440,7 +4440,9 @@ For the human-written reference, see the <a href="/">stable version</a>.
   __Halfword 3 (Y)_________________________________
   0-15  Scanlines since VSYNC (05h/0Ah=Error, PAL=20h..127h, NTSC=19h..F8h)
 </code></pre></div>
-Caution: The gun should be read only shortly after the beginning of VBLANK.<br/></p>
+Caution: The gun should be read only shortly after the beginning of VBLANK.<br/>
+The gun answers only to command 42h. To any other command it sends its ID byte 63h
+without /ACK, and then nothing more.<br/></p>
 <h4 id="errorbusy-codes">Error/Busy Codes</h4>
 <p>Coordinates X=0001h, Y=0005h indicate "unexpected light":<br/>
 <div class="highlight"><pre><span></span><code>  ERROR: Sensed light during VSYNC (eg. from a Bulb or Sunlight).
@@ -4459,6 +4461,10 @@ up to eight controllers via multitaps would be absolutely impossible. As a
 workaround, one may arrange the read-order to read lightguns at VBLANK, and
 joypads at a later time. If more than one lightgun is connected, then one may
 need to restrict reading to only one (or maybe: max two) guns per frame.<br/></p>
+<p>Without a video signal on the cinch plug, X and Y are neither of the two codes:
+they hold whatever the gun's memory had at power-up (for example 9078h/6823h, or
+0001h/0824h) and don't change. So, a program should check if both are in range,
+and not only if X is 0001h.<br/></p>
 <h4 id="minimum-brightness">Minimum Brightness</h4>
 <p>Below are some average minimum brightness values. The gun may be unable to
 return position data near/below those limits. Coordinates close to the left
